@@ -30,6 +30,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+/** The benchmark metric the product writes into a scorecard, read from its one definition so a renamed metric is expected here too. */
+const benchMetric = /export const ONYX_BENCH_METRIC = '(?<metric>[^']+)';/.exec(fs.readFileSync(path.join(repoRoot, 'src', 'vs', 'workbench', 'contrib', 'onyx', 'common', 'onyxRepoBench.ts'), 'utf8'))?.groups?.metric ?? 'ONYX_BENCH_METRIC not found';
 const keep = process.argv.includes('--keep');
 const mockPort = Number(process.env.ONYX_MOCK_PORT ?? 11434);
 const lmStudioPort = Number(process.env.ONYX_MOCK_LMSTUDIO_PORT ?? 1234);
@@ -1308,7 +1310,7 @@ async function main() {
 	check('R-51: the measurement ran every planned unit against two or more models and journaled a completed run', !!whole.json && !whole.json.partial && whole.json.attempts.length === whole.json.plannedUnits && whole.json.models.length >= 2 && new Set(whole.json.models.map(model => model.id)).size === whole.json.models.length && whole.json.attempts.every(attempt => attempt.outcome === 'attempted') && measureRun?.status === 'completed', `${whole.json?.attempts.length} of ${whole.json?.plannedUnits}; models ${whole.json?.models.length}; run ${measureRun?.status}`);
 	check('R-51: the scorecard has provenance, a datasheet section for every model, and the task counts', !!whole.json && /^[0-9a-f]{40}$/.test(whole.json.repository.commit ?? '') && whole.json.machine.cpu.length > 0 && whole.json.tasks.total >= 1 && whole.json.tasks.bySource.history === whole.json.tasks.total
 		&& whole.markdown.includes('## Provenance') && whole.markdown.includes('Weights digest:') && (whole.markdown.match(/- Datasheet/g) ?? []).length === whole.json.models.length && /\d+ tasks: \d+ from this repository's history, 0 from your own accepted requests\./.test(whole.markdown)
-		&& whole.svg.startsWith('<svg') && whole.svg.includes('metric changed-line-f1-preserving/2'), whole.markdown.slice(0, 400));
+		&& whole.svg.startsWith('<svg') && whole.svg.includes(`metric ${benchMetric}`), whole.markdown.slice(0, 400));
 	check('R-51: below the minimum sample the scorecard says there are not enough tasks to rank, and does not rank', whole.json?.ranking.ranked === false && whole.json?.ranking.reason === 'too-few-tasks' && whole.markdown.includes('**Not enough tasks to rank.**') && !whole.markdown.includes('**Ranking**') && whole.svg.includes('Not ranked'), JSON.stringify(whole.json?.ranking));
 	check('R-51: the router\'s hit rate is printed with its denominators and as logged choices, not a comparison', !!whole.json?.routing && whole.markdown.includes(` of ${whole.json.routing.tournament.of} tournaments.`) && whole.markdown.includes(` of ${whole.json.routing.outcomes.of} runs with a recorded outcome.`) && whole.markdown.includes('not a randomized comparison'), whole.markdown.split('\n').filter(line => /tournament|recorded outcome|randomized/.test(line)).join(' / ').slice(0, 300));
 
