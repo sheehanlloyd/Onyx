@@ -109,30 +109,52 @@ suite('OnyxVerification', () => {
 		});
 	});
 
-	test('C2, R-21: a clean file that stays clean is "verified" when a language service answers for it, and "not checked" when none does; neither is "timed out"', async () => {
-		const clean = (attach: boolean) => withRig(async rig => {
-			// A language service for the file: what one registers besides its diagnostics.
+	test('C2, R-21, IA-03: with no diagnostic response after the acceptance a clean file is "not checked", whether or not a language service is attached; a report for the accepted content that finds no problems is "verified"', async () => {
+		const outcome = (attach: boolean, before: IMarkerData[], after: IMarkerData[] | undefined) => withRig(async rig => {
+			const uri = rig.uri(PATH);
+			// A language service for the file: what one registers besides its diagnostics. Registering it examines nothing.
 			const attached = attach ? rig.languageFeatures.documentSymbolProvider.register({ scheme: 'file' }, { provideDocumentSymbols: () => [] }) : undefined;
 			const run = rig.controlPlane.beginRun({ sessionResource: URI.parse('onyx-test://verification'), requestId: 'r3', title: 'verification', task: 'quick-edit', modelKey: 'auto' });
-			// No problem before, and nothing to report after: the marker service fires no event when an empty set
-			// stays empty, so no report ever comes, whether or not a language service looked.
+			if (before.length) {
+				report(rig, uri, before);
+			}
 			await rig.changeSet.stage(PATH, [ADD], run.runId);
 			await rig.changeSet.acceptFile(PATH);
 			const running = state(rig);
-			await timeout(16_000);
+			if (after) {
+				// The language service reports on the accepted content (the buffer has not changed since).
+				report(rig, uri, after);
+				await timeout(1000);
+			} else {
+				// No report: the marker service fires no event when an empty set stays empty, so nothing ever arrives.
+				await timeout(16_000);
+			}
 			const verdict = rig.verification.resultFor(PATH)!;
+			const oks = (rig.controlPlane.getRun(run.runId)?.activity.get() ?? []).filter(entry => entry.label.startsWith('Verification')).map(entry => entry.ok);
 			run.complete('completed');
 			attached?.dispose();
-			return { running, state: verdict.state, unreported: verdict.unreported, languageService: verdict.languageService, counts: [verdict.diff?.before, verdict.diff?.after], timeline: notes(rig, run.runId) };
+			return { running, state: verdict.state, diagnostics: verdict.diagnostics, languageService: verdict.languageService, counts: [verdict.diff?.before, verdict.diff?.after], timeline: notes(rig, run.runId), oks };
 		});
-		assert.deepStrictEqual({ withALanguageService: await clean(true), withNone: await clean(false) }, {
-			withALanguageService: {
-				running: 'running', state: 'verified', unreported: true, languageService: ['symbols'], counts: [0, 0],
-				timeline: ['Verification: verified — no problems in src/math.ts before or after the acceptance, and none reported while waiting; a language service answers for the file (symbols), and a clean file that stays clean gets no new report'],
+		const warning = problem('Unused variable.', 6, 'TS6133');
+		assert.deepStrictEqual({
+			silentWithALanguageService: await outcome(true, [], undefined),
+			silentWithNone: await outcome(false, [], undefined),
+			reportedClean: await outcome(false, [warning], []),
+		}, {
+			silentWithALanguageService: {
+				running: 'running', state: 'not checked', diagnostics: 'no response', languageService: ['symbols'], counts: [0, 0],
+				timeline: ['Verification: not checked — no diagnostics for src/math.ts arrived after the acceptance; a language service is attached to the file (symbols), but nothing shows it examined the accepted content'],
+				oks: [undefined],
 			},
-			withNone: {
-				running: 'running', state: 'not checked', unreported: undefined, languageService: undefined, counts: [0, 0],
-				timeline: ['Verification: not checked — no problems were reported for src/math.ts, but no language service answers for its language, so nothing looked at the accepted content'],
+			silentWithNone: {
+				running: 'running', state: 'not checked', diagnostics: 'no response', languageService: undefined, counts: [0, 0],
+				timeline: ['Verification: not checked — no diagnostics for src/math.ts arrived after the acceptance, and no language service answers for its language, so nothing looked at the accepted content'],
+				oks: [undefined],
+			},
+			reportedClean: {
+				running: 'running', state: 'verified', diagnostics: 'no problems reported', languageService: undefined, counts: [1, 0],
+				timeline: ['Verification: verified — diagnostics for src/math.ts arrived after the acceptance and report no problems (1 resolved)'],
+				oks: [true],
 			},
 		});
 	});
