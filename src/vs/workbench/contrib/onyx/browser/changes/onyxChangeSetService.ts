@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { VSBuffer } from '../../../../../base/common/buffer.js';
+import { CancellationToken } from '../../../../../base/common/cancellation.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
 import { Disposable } from '../../../../../base/common/lifecycle.js';
 import { IObservable, ISettableObservable, observableValue } from '../../../../../base/common/observable.js';
@@ -14,6 +15,7 @@ import { EndOfLinePreference, ITextModel } from '../../../../../editor/common/mo
 import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
 import { localize } from '../../../../../nls.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
+import { ILogService } from '../../../../../platform/log/common/log.js';
 import { createDecorator, IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
@@ -67,7 +69,8 @@ export interface IOnyxEditOrigin {
 }
 
 export type OnyxStageOutcome =
-	| { readonly ok: true; readonly summary: string }
+	/** `retained` is whether the change set now holds a proposal from this call: an edit that changes nothing leaves none. */
+	| { readonly ok: true; readonly summary: string; readonly retained: boolean }
 	| { readonly ok: false; readonly error: string };
 
 /** One call that asked to stage an edit: what it sent and what became of it. */
@@ -113,8 +116,11 @@ export interface IOnyxChangeSetService {
 	readonly onDidApply: Event<IOnyxAppliedEvent>;
 	/** Fires for every edit a tool asked to stage, placed or refused, with the text as it was sent (L9: a campaign keeps every attempt). */
 	readonly onDidAttemptStage: Event<IOnyxStageAttempt>;
-	/** Stages SEARCH/REPLACE blocks for a workspace-qualified path. Never edits the buffer. */
-	stage(path: string, blocks: readonly IOnyxEditBlock[], runId?: string, origin?: IOnyxEditOrigin): Promise<OnyxStageOutcome>;
+	/**
+	 * Stages SEARCH/REPLACE blocks for a workspace-qualified path. Never edits the buffer.
+	 * Nothing is staged once `token` is cancelled, however late in the call that happens.
+	 */
+	stage(path: string, blocks: readonly IOnyxEditBlock[], runId?: string, origin?: IOnyxEditOrigin, token?: CancellationToken): Promise<OnyxStageOutcome>;
 	/**
 	 * What a run's model is being sent in the turn that is starting, after
 	 * eviction (L6): the edits that turn stages are certified against it.
@@ -133,9 +139,10 @@ export interface IOnyxChangeSetService {
 	 * Stages an anchored edit (L7): the lines from `startAnchor` to
 	 * `endAnchor` are replaced. Each anchor has to be exactly one line of
 	 * the file as it is, and in that order, or nothing is staged and the
-	 * reason is given. Never edits the buffer.
+	 * reason is given. Never edits the buffer. Nothing is staged once
+	 * `token` is cancelled, however late in the call that happens.
 	 */
-	stageAnchored(path: string, startAnchor: string, endAnchor: string, replace: string, runId?: string, origin?: IOnyxEditOrigin): Promise<OnyxStageOutcome>;
+	stageAnchored(path: string, startAnchor: string, endAnchor: string, replace: string, runId?: string, origin?: IOnyxEditOrigin, token?: CancellationToken): Promise<OnyxStageOutcome>;
 	acceptFile(path: string): Promise<OnyxAcceptOutcome>;
 	rejectFile(path: string): void;
 	/**
@@ -162,6 +169,9 @@ export interface IOnyxChangeSetService {
 	/** The file a change-set path names, when it is inside the workspace. */
 	fileUri(path: string): URI | undefined;
 }
+
+/** Why nothing was staged by a call whose run was stopped (B10, I-05): the same words the edit tool uses before it calls. */
+const STOPPED = 'the run was stopped by the user. Nothing was staged.';
 
 /** What the user is told when what they reviewed is no longer what would be applied. */
 function reviewChangedMessage(path: string): string {
@@ -196,10 +206,11 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		@IFileService private readonly _fileService: IFileService,
 		@IEditorService private readonly _editorService: IEditorService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IStorageService private readonly _storageService: IStorageService,
+		@IStorageService protected readonly _storageService: IStorageService,
 		@INotificationService private readonly _notificationService: INotificationService,
 		@IOnyxControlPlaneService private readonly _controlPlaneService: IOnyxControlPlaneService,
 		@IOnyxWorkspaceAccessService private readonly _workspaceAccessService: IOnyxWorkspaceAccessService,
+		@ILogService private readonly _logService: ILogService,
 	) {
 		super();
 		// Staged edits survive a crash: restore them marked stale, so the next
@@ -207,34 +218,75 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		// shows (with both texts, never silently) whatever no longer applies.
 		// A restored proposal is a new generation: no earlier review of it holds.
 		this._generation = this._storageService.getNumber(GENERATION_STORAGE_KEY, StorageScope.WORKSPACE, 0);
-		try {
-			const persisted: (IOnyxProposedFile & { edits?: readonly IOnyxCertifiedEdit[] })[] = JSON.parse(this._storageService.get(STAGED_STORAGE_KEY, StorageScope.WORKSPACE, '[]'));
-			if (Array.isArray(persisted) && persisted.length > 0) {
-				const restored: IOnyxStagedFile[] = [];
-				for (const proposal of persisted) {
-					if (typeof proposal?.path !== 'string' || typeof proposal.base !== 'string' || typeof proposal.proposed !== 'string') {
-						continue;
-					}
-					// Refused before it is diffed when it is over the size a proposal is reviewed at (R-38).
-					const opened = openReview(proposal.base, proposal.proposed, ++this._generation);
-					if (!opened.ok) {
-						this._notificationService.notify({ severity: Severity.Warning, message: localize('onyx.changes.restoreTooLarge', "A stored proposal for {0} was not restored: {1}. Your file was never changed by it.", proposal.path, opened.error) });
-						continue;
-					}
-					const { edits, ...stored } = proposal;
-					restored.push({ edits: Array.isArray(edits) ? edits : [], proposal: { ...stored, stale: true }, hunks: opened.review.hunks, conflicts: [], generation: opened.review.generation, baseVersion: { versionId: undefined, contentHash: traceDigest(proposal.base) }, risk: undefined, runId: undefined });
-				}
-				this._filesObs.set(restored, undefined);
-			}
-		} catch {
-			// corrupt storage: start with an empty change set
+		const restored = this._restore(this._storageService.get(STAGED_STORAGE_KEY, StorageScope.WORKSPACE));
+		if (restored.length > 0) {
+			this._filesObs.set(restored, undefined);
 		}
 		this._register(this._storageService.onWillSaveState(() => this._persist()));
 	}
 
+	/**
+	 * The staged files as they were stored, each a new generation and marked
+	 * stale, with the conflicts that were on show. Whatever cannot be read
+	 * back is reported, never dropped in silence (IA-15).
+	 */
+	private _restore(stored: string | undefined): IOnyxStagedFile[] {
+		if (stored === undefined) {
+			return [];
+		}
+		let persisted: unknown;
+		let parseError: unknown;
+		try {
+			persisted = JSON.parse(stored);
+		} catch (error) {
+			parseError = error;
+		}
+		if (!Array.isArray(persisted)) {
+			this._reportRestoreProblem(localize('onyx.changes.restoreUnreadable', "The edits staged in this workspace could not be read back, so none of them was restored. Your files were never changed by them."), parseError);
+			return [];
+		}
+		const restored: IOnyxStagedFile[] = [];
+		for (const entry of persisted) {
+			const read = readStoredProposal(entry);
+			if (!read) {
+				const path = readStoredPath(entry);
+				this._reportRestoreProblem(path === undefined
+					? localize('onyx.changes.restoreEntryUnnamed', "A staged edit could not be read back and was not restored. Your file was never changed by it.")
+					: localize('onyx.changes.restoreEntry', "A staged edit for {0} could not be read back and was not restored. Your file was never changed by it.", path));
+				continue;
+			}
+			const { proposal, edits } = read;
+			// Refused before it is diffed when it is over the size a proposal is reviewed at (R-38).
+			const opened = openReview(proposal.base, proposal.proposed, ++this._generation);
+			if (!opened.ok) {
+				this._reportRestoreProblem(localize('onyx.changes.restoreTooLarge', "A stored proposal for {0} was not restored: {1}. Your file was never changed by it.", proposal.path, opened.error));
+				continue;
+			}
+			// Stored before conflicts were kept: there were none on record.
+			const conflicts = read.conflicts === undefined ? [] : readStoredConflicts(read.conflicts);
+			if (!conflicts) {
+				this._reportRestoreProblem(localize('onyx.changes.restoreConflicts', "The conflicts recorded for the staged edit to {0} could not be read back, so they are not shown. The rest of the edit was restored; look at the file before accepting it.", proposal.path));
+			}
+			restored.push({ edits, proposal, hunks: opened.review.hunks, conflicts: conflicts ?? [], generation: opened.review.generation, baseVersion: { versionId: undefined, contentHash: traceDigest(proposal.base) }, risk: undefined, runId: undefined });
+		}
+		return restored;
+	}
+
+	/** Says what of the stored change set could not be restored: in the log, and to the user. */
+	protected _reportRestoreProblem(message: string, error?: unknown): void {
+		this._logService.warn(`[onyx changes] ${message}`, ...(error === undefined ? [] : [error]));
+		this._notificationService.notify({ severity: Severity.Warning, message });
+	}
+
+	/** Creates an accepted new file. Never over an existing one: a file that appeared meanwhile is not overwritten. */
+	protected async _createNewFile(uri: URI, content: string): Promise<void> {
+		await this._fileService.createFile(uri, VSBuffer.fromString(content), { overwrite: false });
+	}
+
 	private _persist(): void {
-		// A proposal is stored with the certificates of its edits: they hold digests and counts, no text.
-		const proposals = this._filesObs.get().map(file => ({ ...file.proposal, edits: file.edits }));
+		// A proposal is stored with the certificates of its edits (they hold digests and counts, no text) and
+		// with its conflicts, which are not in the proposed content and would otherwise be lost (IA-15).
+		const proposals = this._filesObs.get().map(file => ({ ...file.proposal, edits: file.edits, conflicts: file.conflicts }));
 		this._storageService.store(GENERATION_STORAGE_KEY, this._generation, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 		if (proposals.length === 0) {
 			this._storageService.remove(STAGED_STORAGE_KEY, StorageScope.WORKSPACE);
@@ -277,9 +329,9 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		return certified;
 	}
 
-	async stage(path: string, blocks: readonly IOnyxEditBlock[], runId?: string, origin?: IOnyxEditOrigin): Promise<OnyxStageOutcome> {
+	async stage(path: string, blocks: readonly IOnyxEditBlock[], runId?: string, origin?: IOnyxEditOrigin, token: CancellationToken = CancellationToken.None): Promise<OnyxStageOutcome> {
 		const evidence = runId ? this._promptEvidence.get(runId) : undefined;
-		const outcome = await this._stage(path, blocks, runId, origin);
+		const outcome = await this._stage(path, blocks, runId, origin, token);
 		this._onDidAttemptStage.fire({
 			path, runId, call: origin?.call, protocol: 'search-replace', blocks: blocks.map(block => ({ search: block.search, replace: block.replace })),
 			ok: outcome.ok, ...(outcome.ok ? {} : { error: outcome.error }), grounding: blocks.map(block => groundAnchor(block.search, evidence).grounding),
@@ -287,7 +339,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		return outcome;
 	}
 
-	private async _stage(path: string, blocks: readonly IOnyxEditBlock[], runId?: string, origin?: IOnyxEditOrigin): Promise<OnyxStageOutcome> {
+	private async _stage(path: string, blocks: readonly IOnyxEditBlock[], runId: string | undefined, origin: IOnyxEditOrigin | undefined, token: CancellationToken): Promise<OnyxStageOutcome> {
 		const uri = this._resolveUri(path);
 		if (!uri) {
 			return { ok: false, error: `Path "${path}" is not inside the workspace.` };
@@ -318,10 +370,14 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		if (!opened.ok) {
 			return { ok: false, error: `Edit refused for ${path}: ${opened.error}. Nothing was staged${existing ? '; the edits already staged for the file are unchanged' : ''}. Make a smaller edit.` };
 		}
+		// The last moment before anything is published: a Stop during the reads above is honoured here (IA-10).
+		if (token.isCancellationRequested) {
+			return { ok: false, error: STOPPED };
+		}
 		this._generation++;
 		if (opened.review.hunks.length === 0) {
 			this._remove(path);
-			return { ok: true, summary: `No change left for ${path}: the edits cancel out. Nothing is staged.` };
+			return { ok: true, retained: false, summary: `No change left for ${path}: the edits cancel out. Nothing is staged.` };
 		}
 		const staged: IOnyxStagedFile = {
 			proposal: result.file, hunks: opened.review.hunks, conflicts: [], generation: opened.review.generation,
@@ -352,6 +408,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		const summary = summarizeChangeSet([result.file]);
 		return {
 			ok: true,
+			retained: true,
 			summary: `Staged ${result.appliedCount} edit(s) to ${path} (+${summary.addedLines} −${summary.removedLines}). The user reviews them in Onyx Changes before anything is applied — do not re-apply the same edit.`,
 		};
 	}
@@ -366,9 +423,9 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		return proposeEdits(existing, path, currentContent, blocks);
 	}
 
-	async stageAnchored(path: string, startAnchor: string, endAnchor: string, replace: string, runId?: string, origin?: IOnyxEditOrigin): Promise<OnyxStageOutcome> {
+	async stageAnchored(path: string, startAnchor: string, endAnchor: string, replace: string, runId?: string, origin?: IOnyxEditOrigin, token: CancellationToken = CancellationToken.None): Promise<OnyxStageOutcome> {
 		const evidence = runId ? this._promptEvidence.get(runId) : undefined;
-		const outcome = await this._stageAnchored(path, startAnchor, endAnchor, replace, runId, origin);
+		const outcome = await this._stageAnchored(path, startAnchor, endAnchor, replace, runId, origin, token);
 		const search = anchorPairText(startAnchor, endAnchor);
 		this._onDidAttemptStage.fire({
 			path, runId, call: origin?.call, protocol: 'constrained-anchors', blocks: [{ search, replace }], anchors: { start: startAnchor, end: endAnchor },
@@ -377,7 +434,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		return outcome;
 	}
 
-	private async _stageAnchored(path: string, startAnchor: string, endAnchor: string, replace: string, runId?: string, origin?: IOnyxEditOrigin): Promise<OnyxStageOutcome> {
+	private async _stageAnchored(path: string, startAnchor: string, endAnchor: string, replace: string, runId: string | undefined, origin: IOnyxEditOrigin | undefined, token: CancellationToken): Promise<OnyxStageOutcome> {
 		const uri = this._resolveUri(path);
 		if (!uri) {
 			return { ok: false, error: `Path "${path}" is not inside the workspace.` };
@@ -402,9 +459,13 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		if (!opened.ok) {
 			return { ok: false, error: `Edit refused for ${path}: ${opened.error}. Nothing was staged. Make a smaller edit.` };
 		}
+		// The last moment before anything is published: a Stop during the reads above is honoured here (IA-10).
+		if (token.isCancellationRequested) {
+			return { ok: false, error: STOPPED };
+		}
 		this._generation++;
 		if (opened.review.hunks.length === 0) {
-			return { ok: true, summary: `No change for ${path}: the replacement is what the lines already are. Nothing is staged.` };
+			return { ok: true, retained: false, summary: `No change for ${path}: the replacement is what the lines already are. Nothing is staged.` };
 		}
 		const staged: IOnyxStagedFile = { proposal, hunks: opened.review.hunks, conflicts: [], generation: opened.review.generation, baseVersion: { versionId: read.versionId, contentHash: traceDigest(proposal.base) }, risk: undefined, runId, edits: [] };
 		// The certificate (L6): what was quoted is the pair of anchors, and each was found to be exactly one line.
@@ -412,7 +473,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		this._upsert(this._certify(staged, [certifiedEdit(certificate, resolved.replaced, replace)]));
 		this._scoreRisk(proposal).catch(() => { /* risk stays unknown */ });
 		const summary = summarizeChangeSet([proposal]);
-		return { ok: true, summary: `Staged an edit of lines ${resolved.startLine} to ${resolved.endLine} of ${path} (+${summary.addedLines} −${summary.removedLines}). The user reviews it in Onyx Changes before anything is applied — do not re-apply the same edit.` };
+		return { ok: true, retained: true, summary: `Staged an edit of lines ${resolved.startLine} to ${resolved.endLine} of ${path} (+${summary.addedLines} −${summary.removedLines}). The user reviews it in Onyx Changes before anything is applied — do not re-apply the same edit.` };
 	}
 
 	async stageProposal(path: string, proposedContent: string, runId?: string, origin?: IOnyxEditOrigin): Promise<OnyxStageOutcome> {
@@ -434,7 +495,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		this._generation++;
 		if (opened.review.hunks.length === 0) {
 			this._remove(path);
-			return { ok: true, summary: `No change for ${path}.` };
+			return { ok: true, retained: false, summary: `No change for ${path}.` };
 		}
 		const staged: IOnyxStagedFile = { proposal, hunks: opened.review.hunks, conflicts: [], generation: opened.review.generation, baseVersion: { versionId: read?.versionId, contentHash: traceDigest(proposal.base) }, risk: undefined, runId, edits: [] };
 		// The whole proposal is one edit without an anchor: the user's own selection, or a whole-file result (L6).
@@ -442,7 +503,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		this._upsert(this._certify(staged, [certifiedEdit(certificate, undefined, undefined)]));
 		this._scoreRisk(proposal).catch(() => { /* risk stays unknown */ });
 		const summary = summarizeChangeSet([proposal]);
-		return { ok: true, summary: `Staged ${path} (+${summary.addedLines} −${summary.removedLines}).` };
+		return { ok: true, retained: true, summary: `Staged ${path} (+${summary.addedLines} −${summary.removedLines}).` };
 	}
 
 	async acceptFile(path: string): Promise<OnyxAcceptOutcome> {
@@ -604,11 +665,21 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 			return { applied: false, reason: 'failed', message: localize('onyx.changes.leavesWorkspace', "{0} now resolves to a location outside the workspace through a symbolic link. Nothing was applied.", path) };
 		}
 		if (shown.proposal.kind === 'create') {
-			const content = hunkId === undefined || shown.hunks.length === 1 ? shown.proposal.proposed : applyHunkSelection('', shown.hunks, index => shown.hunks[index].id === hunkId);
+			// What is staged now, not what was staged when the user clicked: the proposal may have been
+			// rejected, or staged again, while the containment check ran (IA-02).
+			const staged = this._filesObs.get().find(file => file.proposal.path === path);
+			if (!staged || staged.generation !== shown.generation) {
+				return this._refuse(path, staged ? 'review-changed' : 'not-staged');
+			}
+			const content = hunkId === undefined || staged.hunks.length === 1 ? staged.proposal.proposed : applyHunkSelection('', staged.hunks, index => staged.hunks[index].id === hunkId);
 			this._onWillApply.fire({ path });
-			await this._fileService.createFile(uri, VSBuffer.fromString(content), { overwrite: false });
-			this._remove(path);
-			this._onDidApply.fire({ path, generation: shown.generation, runId: shown.runId });
+			await this._createNewFile(uri, content);
+			// Only the generation that was written leaves the change set: one staged while the file was being
+			// created is a later proposal, and stays for its own review.
+			if (this._filesObs.get().find(file => file.proposal.path === path)?.generation === staged.generation) {
+				this._remove(path);
+			}
+			this._onDidApply.fire({ path, generation: staged.generation, runId: staged.runId });
 			await this._editorService.openEditor({ resource: uri, options: { preserveFocus: true } });
 			return { applied: true };
 		}
@@ -776,7 +847,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 	 * SEARCH text match (B6), and a SEARCH text that carries a carriage
 	 * return matches nothing.
 	 */
-	private async _readCurrent(uri: URI): Promise<{ readonly content: string; readonly versionId: number } | undefined> {
+	protected async _readCurrent(uri: URI): Promise<{ readonly content: string; readonly versionId: number } | undefined> {
 		if (!await this._fileService.exists(uri)) {
 			return undefined;
 		}
@@ -788,6 +859,52 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 			reference.dispose();
 		}
 	}
+}
+
+/** A proposal as `_persist` stores it, when `entry` has the fields one needs; `conflicts` is left to be read on its own. */
+function readStoredProposal(entry: unknown): { readonly proposal: IOnyxProposedFile; readonly edits: readonly IOnyxCertifiedEdit[]; readonly conflicts: unknown } | undefined {
+	if (typeof entry !== 'object' || entry === null) {
+		return undefined;
+	}
+	const stored: { path?: unknown; kind?: unknown; base?: unknown; proposed?: unknown; edits?: unknown; conflicts?: unknown } = entry;
+	if (typeof stored.path !== 'string' || typeof stored.base !== 'string' || typeof stored.proposed !== 'string') {
+		return undefined;
+	}
+	return {
+		// A restored proposal is stale until the next look at it rebases it onto the file as it is then.
+		proposal: { path: stored.path, kind: stored.kind === 'create' ? 'create' : 'modify', base: stored.base, proposed: stored.proposed, stale: true },
+		edits: Array.isArray(stored.edits) ? stored.edits : [],
+		conflicts: stored.conflicts,
+	};
+}
+
+/** The path a stored entry names, when it names one. */
+function readStoredPath(entry: unknown): string | undefined {
+	if (typeof entry !== 'object' || entry === null) {
+		return undefined;
+	}
+	const stored: { path?: unknown } = entry;
+	return typeof stored.path === 'string' ? stored.path : undefined;
+}
+
+/** Stored conflicts, or undefined when any one of them is not a whole conflict. */
+function readStoredConflicts(value: unknown): IOnyxHunkConflict[] | undefined {
+	if (!Array.isArray(value)) {
+		return undefined;
+	}
+	const lines = (candidate: unknown): candidate is readonly string[] => Array.isArray(candidate) && candidate.every(line => typeof line === 'string');
+	const conflicts: IOnyxHunkConflict[] = [];
+	for (const item of value) {
+		if (typeof item !== 'object' || item === null) {
+			return undefined;
+		}
+		const stored: { id?: unknown; reason?: unknown; originalLines?: unknown; newLines?: unknown; wasAtLine?: unknown } = item;
+		if (typeof stored.id !== 'string' || (stored.reason !== 'missing' && stored.reason !== 'ambiguous') || !lines(stored.originalLines) || !lines(stored.newLines) || typeof stored.wasAtLine !== 'number') {
+			return undefined;
+		}
+		conflicts.push({ id: stored.id, reason: stored.reason, originalLines: [...stored.originalLines], newLines: [...stored.newLines], wasAtLine: stored.wasAtLine });
+	}
+	return conflicts;
 }
 
 /**
