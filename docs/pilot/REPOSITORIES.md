@@ -21,6 +21,17 @@ people have read its source; each has a suite that finishes in seconds.
 
 All commands below are run from the root of the cloned repository.
 
+## Prerequisites
+
+The tools each repository needs are not installed on a stock Mac. Check them before a session; a session that starts without them is a setup failure, not a result.
+
+| Repository | Needs | Check |
+|---|---|---|
+| all | Git | `git --version` (on a new macOS user the first run offers to install the Command Line Tools) |
+| A, Python | Python 3.11 or later, `venv`, `pip`, then pytest from the setup below (a network connection for `pip install`) | `python3 -c 'import sys; assert sys.version_info >= (3, 11)'` and `python3 -m pip --version`; after setup `.venv/bin/python -m pytest --version` |
+| B, TypeScript | Node.js and pnpm (a network connection for `pnpm install`) | `node --version` and `pnpm --version` |
+| C, Go | Go 1.21 or later | `go version` |
+
 ## A. cachetools (Python)
 
 - URL: https://github.com/tkem/cachetools

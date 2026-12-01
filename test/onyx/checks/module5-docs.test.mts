@@ -54,6 +54,17 @@ test('IA-23: the fork notice ships in the packaged licence files', () => {
 	assert.deepStrictEqual({ listsNotice: licenceSources.includes("'NOTICE.md'"), noticeExists: exists('NOTICE.md') }, { listsNotice: true, noticeExists: true });
 });
 
+test('IA-22: the clean-install runbook lists what its fixture needs, with a check for each, and UPDATING.md says rollback evidence is same-build only', () => {
+	const runbook = read('docs/RUNBOOK-clean-install.md');
+	const updating = read('docs/UPDATING.md');
+	assert.deepStrictEqual({
+		prerequisites: /^## Prerequisites for the task in step 5$/m.test(runbook),
+		checks: ['git --version', 'sys.version_info >= (3, 11)', 'python3 -m pip --version', 'pytest --version'].filter(check => !runbook.includes(check)),
+		recordNamesCandidate: /^Candidate commit: /m.test(runbook) && /^Candidate SHA-256: /m.test(runbook),
+		rollbackSameBuildOnly: /Only a replacement and a rollback between two copies of the same build/.test(updating) && /across versions is therefore untested/.test(updating),
+	}, { prerequisites: true, checks: [], recordNamesCandidate: true, rollbackSameBuildOnly: true });
+});
+
 test('D6: the first screen of the README has the download, the supported matrix, the tool list and the research report within reach', () => {
 	const firstScreen = read('README.md').split('\n').slice(0, 45).join('\n');
 	assert.deepStrictEqual({
