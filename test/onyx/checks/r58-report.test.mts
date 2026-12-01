@@ -53,7 +53,7 @@ function checkCopies(change: { report?: (text: string) => string; readme?: strin
 
 test('R-58: the committed report, numbers and indexes are what the committed data gives, with the analyses run again', () => {
 	const result = check([]);
-	assert.deepStrictEqual({ exit: result.exit, said: /^make-report: checked \d+ numbers, \d+ tables and \d+ indexes; 11 of 12 analyses run/m.test(result.output) }, { exit: 0, said: true }, result.output);
+	assert.deepStrictEqual({ exit: result.exit, said: /^make-report: checked \d+ numbers, \d+ tables and \d+ indexes; 12 of 13 analyses run/m.test(result.output) }, { exit: 0, said: true }, result.output);
 });
 
 test('R-58: unchanged copies pass, a changed number in a generated table fails, and an unsourced number in the prose or the README fails and is named', () => {
@@ -72,4 +72,29 @@ test('R-58: unchanged copies pass, a changed number in a generated table fails, 
 		prose: { exit: 1, named: true },
 		readme: { exit: 1, named: true },
 	}, [unchanged.output, table.output, prose.output, readme.output].join('\n---\n'));
+});
+
+test('IA-18: an ordinal or single-digit number must name its number, and an "N of M" must be one number with that denominator; the old turn sentence fails', () => {
+	const insert = (sentence: string) => (text: string) => text.replace('## 7 Negative and inconclusive results\n', `## 7 Negative and inconclusive results\n\n${sentence}\n`);
+	const unchanged = checkCopies({});
+	const oldSentence = checkCopies({ report: insert('The four divergences are all the runtime\'s, all of the 7B and at a fourth turn, and none changed the outcome.') });
+	const wrongBinding = checkCopies({ report: insert('The divergences first differ at the fourth<!-- n:a5.determinism.firstDivergingTurn --> turn.') });
+	const rightBinding = checkCopies({ report: insert('The divergences first differ at the sixth<!-- n:a5.determinism.firstDivergingTurn --> turn.') });
+	const unboundDigit = checkCopies({ report: insert('There were 7 such runs.') });
+	const mismatchedPair = checkCopies({ report: insert('The largest prompt was 3,384 of 8,192 tokens.') });
+	assert.deepStrictEqual({
+		unchanged: unchanged.exit,
+		oldSentence: { exit: oldSentence.exit, named: /REPORT\.md:\d+: fourth is an ordinal with no binding/.test(oldSentence.output) },
+		wrongBinding: { exit: wrongBinding.exit, named: /fourth is bound to a5\.determinism\.firstDivergingTurn, which is 6/.test(wrongBinding.output) },
+		rightBinding: rightBinding.exit,
+		unboundDigit: { exit: unboundDigit.exit, named: /REPORT\.md:\d+: 7 is a single-digit number with no binding/.test(unboundDigit.output) },
+		mismatchedPair: { exit: mismatchedPair.exit, named: /3,384 of 8,192 is no number of numbers\.json with that value and that denominator/.test(mismatchedPair.output) },
+	}, {
+		unchanged: 0,
+		oldSentence: { exit: 1, named: true },
+		wrongBinding: { exit: 1, named: true },
+		rightBinding: 0,
+		unboundDigit: { exit: 1, named: true },
+		mismatchedPair: { exit: 1, named: true },
+	}, [oldSentence.output, wrongBinding.output, rightBinding.output, unboundDigit.output, mismatchedPair.output].join('\n---\n'));
 });

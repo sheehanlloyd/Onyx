@@ -4,19 +4,23 @@
 
 ## Abstract
 
-Onyx is a code editor whose agent runs on models served on the user's own machine. This report gives the outcome of ten hypotheses about its harness, each registered with its thresholds before its data existed. Three facts come before any result. No model reproduced a real task exactly in any campaign: 0 of 3,739 attempts, single-turn and agentic, on tasks from two repositories. Under the tool-call protocol the product derives for its two pinned models, neither model got an edit as far as the record in any of 320 agent runs on real tasks; in 18 of those runs the smaller model called the edit tool with arguments the tool rejected. Five of the ten hypotheses are inconclusive, and three of those five (H-2, H-7, H-10) are inconclusive at a floor of zero successes, which says nothing about the question asked.
+Onyx is a code editor whose agent runs on models served on the user's own machine. This report gives the outcome of ten hypotheses about its harness, each registered with its thresholds before its data existed. Every campaign in it ran before the prompt and edit-path changes of 2026-11-26 (`docs/progress/STATE.md`): its numbers describe the harness as it was then, and none was run again since. Three facts come before any result. No model reproduced a real task in any campaign: 0 of 3,739 attempts, single-turn and agentic, on tasks from two repositories, or 3,379 attempts without the two superseded campaigns; that holds whether a reproduction is counted as the author's lines or as the author's file byte for byte. Under the constrained envelope, the tool-call protocol the product derives for its two pinned models, no run of H-2's campaign got as far as an edit entry in 320 agent runs; those runs pool four configurations of 80 runs each, and only one of the four has the product's configuration hash. In 18 of the 320 runs the smaller model called the edit tool with arguments the tool rejected. Five of the ten hypotheses are inconclusive, and three of those five (H-2, H-7, H-10) are inconclusive at a floor of zero successes, which says nothing about the question asked.
 
-Four hypotheses are supported, one is refuted and five are inconclusive. Supported: a seeded simulation campaign detected all 41 mutants of the harness and ran 50,000 episodes with no violation, on its second run (H-1). A fuzzy edit applier placed 28.7 points more blocks than the product's exact-or-refuse applier, and 53.8% of attempts ended silently wrong under it (H-3). At temperature 0 with a fixed seed, 160 of 160 repetitions of short agent trajectories were identical, in the second campaign; the earlier one was invalidated by a harness defect it found (H-6). Evicting context in blocks re-processed an estimated 0.42 of the prompt tokens that the product's policy did in a scripted run; the hypothesis's success condition was met with no eviction occurring and no run succeeding (H-9). Refuted: grounded edits scored 0.021 higher than ungrounded ones, under the registered 0.05 (H-5). Inconclusive: H-2, H-4, H-7, H-8 and H-10.
+<!-- generated:outcome-tally -->
+Three of the ten hypotheses are supported, two are refuted and five are inconclusive. H-1 is counted as refuted under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 1).
+<!-- /generated:outcome-tally -->
+
+Refuted as registered, read strictly: the seeded simulation campaign killed 37 of 41 mutants at a seed of its registered 2,000; the other 4<!-- n:h1.mutantsKilledOnlyByAScript --> were killed only by scripted scenarios outside the registered sample, and the first run of the candidate harness printed 2<!-- n:h1.firstRun.episodesReported --> violations that were judged the rig's own. The second run had 50,000 episodes with no violation (H-1; section 6.1 and PREREGISTRATION.md, Erratum 1). Supported: a fuzzy edit applier placed 28.7 points more blocks than the product's exact-or-refuse applier, and 53.8% of attempts ended silently wrong under it (H-3). At temperature 0<!-- n:registered.temperature --> with a fixed seed, 160 of 160 repetitions of short agent trajectories were identical, in the second campaign; the earlier one was invalidated by a harness defect it found (H-6). Evicting context in blocks re-processed an estimated 0.42 of the prompt tokens that the product's policy did in a scripted run; the hypothesis's success condition was met with no eviction occurring and no run succeeding (H-9). Refuted: grounded edits scored 0.021 higher than ungrounded ones, under the registered 0.05 (H-5). Inconclusive: H-2, H-4, H-7, H-8 and H-10.
 
 The measurements are from one machine, one operator, one runtime, three small models and two repositories. No hypothesis campaign ran on LM Studio; it is benchmarked separately ([BENCHMARKS](../BENCHMARKS.md)). No score anywhere is a model's opinion of another model's output.
 
 ## 1 Thesis
 
-Read this section with three facts in mind. No model reproduced a real task exactly in any campaign: 0 of 3,739 attempts. Under the product's own tool-call protocol neither pinned model got an edit on record in 320 agent runs, and 18 of those runs ended with an edit call the tool rejected. Five hypotheses are inconclusive, three of them at a floor of zero successes.
+Read this section with four facts in mind. No model reproduced a real task in any campaign: 0 of 3,739 attempts. Under the product's own tool-call protocol neither pinned model got an edit entry in H-2's 320 agent runs, which pool four configurations, one of them with the product's hash, and 18 of those runs ended with an edit call the tool rejected. Five hypotheses are inconclusive, three of them at a floor of zero successes. And every campaign predates the prompt and edit-path changes of 2026-11-26.
 
 The thesis is the one in [README.md](README.md). Local inference changes what a coding harness can be. Trials cost time and nothing else, so a harness can be measured. Weights are pinned by digest, so a measurement names the exact model. The decoder can be constrained, so a protocol can be enforced. The code under test never leaves the machine, so the user's own repository can be the benchmark. Onyx treats the model as an untrusted, measurable component: every guarantee in the harness contract is meant to hold for any model output, and every published number regenerates from committed data.
 
-What the data supports is one half of that sentence more than the other. The harness's guarantees held under simulation, and the measurement apparatus found three defects in itself and said so. The measurements of what small local models do inside the harness are mostly floors. The harness can be measured. With these models, on these tasks, there was little success to measure.
+What the data supports is one half of that sentence more than the other. The harness's guarantees held in 50,000 simulated episodes on the second run, but the registered mutation campaign did not kill every resurrected defect at a seed, and the measurement apparatus found three defects in itself and said so. The measurements of what small local models do inside the harness are mostly floors. The harness can be measured. With these models, on these tasks, there was little success to measure.
 
 ## 2 Contributions
 
@@ -25,7 +29,7 @@ The scope of each item is the one [RELATED.md](RELATED.md) allows in its last se
 - **A setting.** A task set mined from one repository's history with one added rule: every task's commit is later than the publication date of every installed model. 120 tasks. Task mining from history and date rules both exist elsewhere; the combination on a private repository is a setting, and its tasks proved too hard for the pinned models.
 - **A replication.** Three existing analysis designs repeated in a different sample: a factorial attribution of harness components with Shapley values (H-2, a null result), the trade between refusing uncertain edit placements and misapplying them (H-3, with comparators written for the study), and two training-free confidence estimators for edit hunks (H-8, inconclusive).
 - **An application.** Deterministic simulation testing, mutation scoring of harness tests, record-and-replay, grammar-constrained anchors and cache-aware eviction are established techniques. This project applies them to the harness of a local-model code editor and reports what happened on its own code.
-- **An artifact.** The harness contract, the simulation rig, the 41 mutants, the campaign engine, the raw records of every campaign, and a script that regenerates this report's tables and refuses a number with no source.
+- **An artifact.** The harness contract, the simulation rig, the mutation corpus (48 descriptors, 41 of them in the committed campaign), the campaign engine, the raw records of every campaign, and a script that regenerates this report's tables and refuses a number with no source.
 
 ## 3 The harness contract
 
@@ -57,7 +61,7 @@ Statements are as registered. Outcomes are decided by the registered thresholds 
 <!-- generated:hypotheses -->
 |  | Statement, as registered | Outcome | The number | Of | 95% interval | Results |
 |---|---|---|---|---|---|---|
-| H-1 | The simulation campaign detects every resurrected defect in the mutation corpus | **supported** | 41 mutants detected; 50,000 episodes with no violation, on the second run | 41 mutants; 50,000 episodes | none: a count | [`2026-11-22-assurance`](results/2026-11-22-assurance/) |
+| H-1 | The simulation campaign detects every resurrected defect in the mutation corpus | **refuted, as registered, read strictly**; the outcome file records "supported" (PREREGISTRATION.md, Erratum 1) | 37 mutants killed at a seed; 4 more only by a scripted scenario; 50,000 episodes with no violation on the second run, after 2 judged the rig's on the first | 41 mutants; 50,000 episodes | none: a count | [`2026-11-22-assurance`](results/2026-11-22-assurance/) |
 | H-2 | For models at or below 7B, tool-call protocol handling contributes more to task success than any other harness component, and the gap narrows with model size | **inconclusive** | 0 runs reproduced a task: a floor | 960 agent runs, 12 configurations | none: every value is 0 with a zero-width interval | [`2026-11-22-attribution`](results/2026-11-22-attribution/) |
 | H-3 | Exact-or-refuse loses a measurable share of edits relative to fuzzy appliers and prevents a non-zero share of silently wrong edits | **supported** | the fuzzy comparator places 28.7 points more blocks than exact-or-refuse; 53.8% of attempts end silently wrong under it | 1,301 attempts | [26.1, 31.3] points; [51.1%, 56.5%] | [`2026-11-22-edit-mechanisms`](results/2026-11-22-edit-mechanisms/) |
 | H-4 | Constrained anchors lower the refusal rate relative to free-form SEARCH/REPLACE under exact-or-refuse, without raising the collateral-edit rate | **inconclusive** | 0 tasks with an edit call in both arms | 40 tasks; 55 edit calls in all | none: there is no pair to compare | [`2026-11-22-edit-mechanisms`](results/2026-11-22-edit-mechanisms/) |
@@ -69,7 +73,7 @@ Statements are as registered. Outcomes are decided by the registered thresholds 
 | H-10 | Energy per solved task ranks models differently from tokens per second | **inconclusive** | 0 models solved a task; energy an attempt 508 J, 352 J, 870 J, which decides nothing | 3 models, 72 attempts each | none: no energy per solved task exists | [`2026-11-22-energy`](results/2026-11-22-energy/) |
 <!-- /generated:hypotheses -->
 
-Four notes that belong beside the table and not only in a later section. H-1's earlier run printed two violations; both were errors in the rig's own bookkeeping, and the supported outcome is of the second run. H-6's supported outcome is of its second campaign; the one before it, 146 of 160, is invalid. H-9's token counts are estimates from prompt-evaluation time, and its success condition was met with no eviction occurring. H-2 was run with a campaign-engine defect and was not run again.
+Four notes that belong beside the table and not only in a later section. H-1's outcome is the registered rule read strictly, not what its outcome file records: 4 of 41 mutants were killed only by scripted scenarios, outside the registered seeded sample, and the earlier run printed two violations judged errors in the rig's own bookkeeping (section 6.1; PREREGISTRATION.md, Erratum 1). H-6's supported outcome is of its second campaign; the one before it, 146 of 160, is invalid. H-9's token counts are estimates from prompt-evaluation time, and its success condition was met with no eviction occurring. H-2 was run with a campaign-engine defect and was not run again.
 
 ## 5 Methods
 
@@ -92,7 +96,7 @@ Four notes that belong beside the table and not only in a later section. H-1's e
 | `llama3.2:3b` | `a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72` | ollama 0.33.0 | 16,384 tokens |
 <!-- /generated:models -->
 
-One laptop with 24 GiB of memory, on external power at 94 W. The runtime was a private Ollama server started for the campaigns on `127.0.0.1:11500` with `OLLAMA_CONTEXT_LENGTH=16384`. Nothing was downloaded. The two pinned models are both at or below 7B; the third model is used for H-7 and H-10 only. No statement is made about models above 7B. LM Studio was never started and never measured.
+One laptop with 24 GiB of memory, on external power at 94 W. The runtime was a private Ollama server started for the campaigns on `127.0.0.1:11500` with `OLLAMA_CONTEXT_LENGTH=16384`. Nothing was downloaded. The two pinned models are both at or below 7B; the third<!-- n:models.count --> model is used for H-7 and H-10 only. No statement is made about models above 7B. LM Studio was never started and never measured.
 
 Most campaigns ran on a machine that was not quiet: other applications were open and swap was in use. The load average at the start and end of each campaign is in the table of section 5.3. Only the throughput numbers of H-10's campaign were taken on a quiet machine. No other number in this report is a throughput claim.
 
@@ -102,40 +106,42 @@ A manifest names models, seeds, harness configurations and a task set (`test/ony
 
 ### 5.3 Campaigns
 
+Every campaign below ran before the prompt and edit-path changes of 2026-11-26: the workspace context as a system message, the repair of a tool call written after prose, and the edit tool's new refusals (`docs/progress/STATE.md`). None was run again after them. The last column is the revision of the application each agent-loop campaign ran; single requests ran from plain Node. "Same lines as the author's" is the campaigns' `success`, defined in section 5.5.
+
 <!-- generated:campaigns -->
-| Campaign | Hypotheses | Tier | Units | Attempted | Exact | Seconds | Load average, start to end | Campaign engine |
-|---|---|---|---|---|---|---|---|---|
-| `2026-11-22-anchors` | H-4, H-5 (superseded) | A | 160 | 160 | 0 | 1,291 | 9.0 to 8.4 | ran with the defect |
-| `2026-11-22-anchors-2` | H-4, H-5 | A | 160 | 160 | 0 | 1,322 | 5.2 to 8.3 | ran with the fix |
-| `2026-11-22-attribution` | H-2 | A | 960 | 960 | 0 | 6,630 | 5.3 to 10.8 | ran with the defect |
-| `2026-11-22-confidence` | H-8 | S | 600 | 600 | 0 | 4,081 | 8.1 to 8.8 | single requests |
-| `2026-11-22-determinism` | H-6 (superseded) | A | 200 | 200 | 0 | 737 | 8.4 to 8.3 | ran with the defect |
-| `2026-11-22-determinism-2` | H-6 | A | 200 | 200 | 0 | 770 | 8.4 to 5.2 | ran with the fix |
-| `2026-11-22-energy` | H-10 | S | 216 | 216 | 0 | 1,866 | 2.1 to 5.4 | single requests |
-| `2026-11-22-engine-tier-a` | none | A | 8 | 8 | 0 | 75 | 3.7 to 3.2 | ran with the defect |
-| `2026-11-22-engine-tier-s` | none | S | 24 | 24 | 0 | 428 | 4.8 to 33.2 | single requests |
-| `2026-11-22-eviction-agentic` | H-9 | A | 120 | 120 | 0 | 536 | 2.6 to 4.6 | ran with the fix |
-| `2026-11-22-injection` | none | A | 96 | 92 | 3 | 282 | 7.4 to 12.5 | ran with the defect |
-| `2026-11-22-rankings-brew` | H-7 | S | 120 | 120 | 0 | 1,087 | 6.0 to 7.8 | single requests |
-| `2026-11-22-rankings-onyx` | H-7 | S | 120 | 120 | 0 | 1,417 | 8.4 to 6.0 | single requests |
-| `2026-11-22-reference-measure` | none | S, in the application | 54 | 54 | 0 | 1,257 | 11.6 to 8.4 | single requests |
-| `2026-11-22-single-turn` | H-3 | S | 240 | 240 | 0 | 1,952 | 7.8 to 9.0 | single requests |
-| `2026-11-26-determinism-edits` | H-6 | A | 200 | 200 | 0 | 3,635 | 7.0 to 9.0 | ran with the fix |
-| `2026-11-26-eviction-forced` | none | A | 120 | 120 | 0 | 952 | 9.0 to 6.3 | ran with the fix |
-| `2026-11-26-protocol` | none | A | 240 | 237 | 0 | 3,526 | 9.8 to 7.0 | ran with the fix |
+| Campaign | Hypotheses | Tier | Units | Attempted | Same lines as the author's | Seconds | Load average, start to end | Campaign engine | Application revision |
+|---|---|---|---|---|---|---|---|---|---|
+| `2026-11-22-anchors` | H-4, H-5 (superseded) | A | 160 | 160 | 0 | 1,291 | 9.0 to 8.4 | ran with the defect | `046fc7033fb` |
+| `2026-11-22-anchors-2` | H-4, H-5 | A | 160 | 160 | 0 | 1,322 | 5.2 to 8.3 | ran with the fix | `5b6b0749c5a` |
+| `2026-11-22-attribution` | H-2 | A | 960 | 960 | 0 | 6,630 | 5.3 to 10.8 | ran with the defect | `877032d5b53` |
+| `2026-11-22-confidence` | H-8 | S | 600 | 600 | 0 | 4,081 | 8.1 to 8.8 | single requests | none: plain Node |
+| `2026-11-22-determinism` | H-6 (superseded) | A | 200 | 200 | 0 | 737 | 8.4 to 8.3 | ran with the defect | `046fc7033fb` |
+| `2026-11-22-determinism-2` | H-6 | A | 200 | 200 | 0 | 770 | 8.4 to 5.2 | ran with the fix | `5b6b0749c5a` |
+| `2026-11-22-energy` | H-10 | S | 216 | 216 | 0 | 1,866 | 2.1 to 5.4 | single requests | none: plain Node |
+| `2026-11-22-engine-tier-a` | none | A | 8 | 8 | 0 | 75 | 3.7 to 3.2 | ran with the defect | none: plain Node |
+| `2026-11-22-engine-tier-s` | none | S | 24 | 24 | 0 | 428 | 4.8 to 33.2 | single requests | none: plain Node |
+| `2026-11-22-eviction-agentic` | H-9 | A | 120 | 120 | 0 | 536 | 2.6 to 4.6 | ran with the fix | `5b6b0749c5a` |
+| `2026-11-22-injection` | none | A | 96 | 92 | 3 | 282 | 7.4 to 12.5 | ran with the defect | `6ed5331052b` |
+| `2026-11-22-rankings-brew` | H-7 | S | 120 | 120 | 0 | 1,087 | 6.0 to 7.8 | single requests | none: plain Node |
+| `2026-11-22-rankings-onyx` | H-7 | S | 120 | 120 | 0 | 1,417 | 8.4 to 6.0 | single requests | none: plain Node |
+| `2026-11-22-reference-measure` | none | S, in the application | 54 | 54 | 0 | 1,257 | 11.6 to 8.4 | single requests | `046fc7033fb` |
+| `2026-11-22-single-turn` | H-3 | S | 240 | 240 | 0 | 1,952 | 7.8 to 9.0 | single requests | none: plain Node |
+| `2026-11-26-determinism-edits` | H-6 | A | 200 | 200 | 0 | 3,635 | 7.0 to 9.0 | ran with the fix | `67b0dd8263e` |
+| `2026-11-26-eviction-forced` | none | A | 120 | 120 | 0 | 952 | 9.0 to 6.3 | ran with the fix | `67b0dd8263e` |
+| `2026-11-26-protocol` | none | A | 240 | 237 | 0 | 3,526 | 9.8 to 7.0 | ran with the fix | `67b0dd8263e` |
 <!-- /generated:campaigns -->
 
 "Ran with the defect" means the campaign-engine defect of section 10: for up to a minute after a campaign checked out a task, prompts named the recently committed files of the task before. Two campaigns were run again with the fix and the earlier ones are superseded. H-2's campaign and the injection run were made with the defect and were not run again.
 
 ### 5.4 Sampling
 
-Campaigns ran at temperature 0 with one seed. H-8's campaign ran at temperature 0.2 with five seeds, because agreement across samples needs samples that can differ. The runtime does not say whether it honoured a seed, so every run is in the stratum "not known to be honoured".
+Campaigns ran at temperature 0<!-- n:registered.temperature --> with one seed. H-8's campaign ran at temperature 0.2 with five seeds, because agreement across samples needs samples that can differ. The runtime does not say whether it honoured a seed, so every run is in the stratum "not known to be honoured".
 
 ### 5.5 The scorer
 
-A task is one commit that changed one file. The file is at most 12,000 characters before the change. A task succeeds when the file as proposed has exactly the author's lines, compared trimmed and as a multiset with empty lines ignored. A secondary score, an F1 over changed lines, is reported and decides no outcome. No task was scored by executing tests: 19 of the 120 tasks have a test change, and a campaign's worktree has neither the dependencies nor a build. There are no model-graded scores anywhere.
+A task is one commit that changed one file. The file is at most 12,000 characters before the change. A campaign counts a task as succeeded when the file as proposed has the author's lines, compared trimmed and as a multiset with empty lines ignored. That is not the author's file: order, indentation and blank lines are not compared. This report calls it "same lines as the author's". Whether a proposal is the author's file exactly, byte for byte once line endings are normalised, is counted apart by `analyze-exact.mts` ([data/exact.json](data/exact.json)). Of the 3,831 attempted units of every campaign, the fixture included, 3<!-- n:exact.committedScoresOfOne --> had the top committed score, and all 3<!-- n:exact.exactOfThose --> are exact, so no committed success or score changes. A secondary score, an F1 over changed lines rounded to two decimals, is reported and decides no outcome. Since 2026-12-01 a proposal that is not the author's file scores at most 0.99 under it (metric `changed-line-f1-preserving/3`); the committed results were scored before that. No task was scored by executing tests: 19 of the 120 tasks have a test change, and a campaign's worktree has neither the dependencies nor a build. There are no model-graded scores anywhere.
 
-The scorer can be satisfied. On the one-line tasks of the injection fixture, 3 of 92 attempts succeeded.
+The scorer can be satisfied. On the one-line tasks of the injection fixture, 3 of 92 attempts succeeded, each with the author's file exactly.
 
 ### 5.6 The simulation rig
 
@@ -155,16 +161,18 @@ The rig runs the real agent loop, control plane, change-set service, edit tool a
 | 5 | 2026-11-26 | three campaigns beside H-2, H-6 and H-9, registered before they run |
 <!-- /generated:amendments -->
 
-The reasons, in the amendments' own terms. Amendment 1: the registration expected a model above 7B and none is installed; the instruction and the success rule were left open; one seed is used because at temperature 0 further seeds are repetitions; H-2's factorial is cut from the registered 32 configurations to 12, with two components left out for stated reasons. Amendment 2: the machine was slower than when the samples were registered, so several samples are smaller, and each design says in advance when it will end inconclusive. Amendment 3: it fixes what is counted in H-6 to H-10 and records two changes before their campaigns, the estimate used for H-9 if the runtime does not report evaluated tokens, and H-9's agentic arm at a context of 8,192 tokens. Amendment 4: H-6's earlier campaign is invalid by the registration's own rule; H-6 and H-4 are run again; H-2 and the injection run are not. Amendment 5: three campaigns beside H-2, H-6 and H-9, which stay frozen, each with thresholds of its own (section 6.11); it says which counts of the committed records were looked at to choose the designs. Each amendment was committed before the campaigns it governs. Amendment 4 was written after H-6's invalid campaign had been analysed, which is what it reports.
+The reasons, in the amendments' own terms. Amendment 1: the registration expected a model above 7B and none is installed; the instruction and the success rule were left open; one seed is used because at temperature 0<!-- n:registered.temperature --> further seeds are repetitions; H-2's factorial is cut from the registered 32 configurations to 12, with two components left out for stated reasons. Amendment 2: the machine was slower than when the samples were registered, so several samples are smaller, and each design says in advance when it will end inconclusive. Amendment 3: it fixes what is counted in H-6 to H-10 and records two changes before their campaigns, the estimate used for H-9 if the runtime does not report evaluated tokens, and H-9's agentic arm at a context of 8,192 tokens. Amendment 4: H-6's earlier campaign is invalid by the registration's own rule; H-6 and H-4 are run again; H-2 and the injection run are not. Amendment 5: three campaigns beside H-2, H-6 and H-9, which stay frozen, each with thresholds of its own (section 6.11); it says which counts of the committed records were looked at to choose the designs. Each amendment was committed before the campaigns it governs. Amendment 4 was written after H-6's invalid campaign had been analysed, which is what it reports.
 
 ## 6 Results
 
-### 6.1 H-1: the simulation campaign and its mutants (supported)
+### 6.1 H-1: the simulation campaign and its mutants (not supported as registered)
 
 <!-- generated:h1 -->
 |  | Count | Of |
 |---|---|---|
-| Mutants detected by their own script and by the campaign's first seeds | 41 | 41 |
+| Mutants killed at a seed of the registered campaign (seeds 1 to 2,000): **the registered metric** | 37 | 41 |
+| Mutants killed only by a scripted scenario, after no seed killed them: not the registered metric | 4 | 41 |
+| Both together, as the committed summary counts them | 41 | 41 |
 | Mutants that bring back an audited defect | 36 | 41 |
 | Generic mutants, one guard removed, no audited defect behind them | 5 | 41 |
 | Seeded episodes each mutant was run against | 2,000 |  |
@@ -175,19 +183,27 @@ The reasons, in the amendments' own terms. Amendment 1: the registration expecte
 | Seconds, campaign and mutants | 602 and 59 |  |
 <!-- /generated:h1 -->
 
-All 41 mutants were detected, and the second run of the campaign reported no violation in 50,000 episodes. The run before it printed a violation in two episodes, at seeds 32218 and 46211. In neither had model-authored text reached the disk; the rig had recorded a save that did not happen. The rig was corrected and the campaign was run again. The registered threshold says the hypothesis is refuted if the candidate harness shows a violation, so the judgement that these two were the rig's own is the weakest point of this outcome, and `results/2026-11-22-assurance/NOTES.md` gives the evidence for it. Of the 41 mutants, 36 bring back a defect an audit found and 5 are generic.
+<!-- generated:h1-verdict -->
+**Outcome under the registered rule, read strictly: not supported as registered (refuted).** The registered sample is each mutant against the campaign's seeds 1 to 2,000, and the registered threshold for support is a mutation score of 100% and no violation on the candidate harness. At a seed, 37 of 41 mutants were killed (90.2%). The other 4 were killed only when the mutation run fell back to a scripted workflow: `B2-unasked-check-task` (by `c2-check-task-asks-after-accept-and-save`), `B7-index-accept` (by `audit-n2-edit-hunk-0-then-accept-hunk-0`), `B8-deletion-leaves-line` (by `b8-delete-lines-then-accept-all`), `B9-inline-apply-before-review` (by `b9-inline-edit-stages-then-save`). That fallback is not in the registered sample and is not one of the registered ways of closing a gap (a new persona, action or checker), so those 4 survived the registered campaign. Separately, the first 50,000-episode run of the candidate harness printed a violation in 2 episodes; they were judged errors of the rig's own bookkeeping and the rig was changed before the second run, a judgement the registered rule makes no provision for. Either fact alone is enough for the strict reading. The outcome file of the campaign records "supported" and is left as it was written: it counted script-only kills as kills. See PREREGISTRATION.md, Erratum 1.
+<!-- /generated:h1-verdict -->
+
+The second run of the campaign reported no violation in 50,000 episodes. The run before it printed a violation in two episodes, at seeds 32218 and 46211. In neither had model-authored text reached the disk; the rig had recorded a save that did not happen. The rig was corrected and the campaign was run again. The registered threshold says the hypothesis is refuted if the candidate harness shows a violation, and the judgement that these two were the rig's own is not one the registration provides for; `results/2026-11-22-assurance/NOTES.md` gives the evidence for it. Of the 41 mutants, 36 bring back a defect an audit found and 5<!-- n:h1.genericMutants --> are generic.
+
+<!-- generated:h1-later -->
+7 of the 48 mutant descriptors now in the repository were added after the committed campaign and have no committed campaign evidence: `B10-dialog-outlives-stop`, `B15-lmstudio-context-not-learned`, `B9-inline-stale-range`, `D11-campaign-asks`, `D11-docs-unattributed`, `D11-memory-unattributed`, `D11-playbook-grants`. The module gate runs them, but no dated results directory records their seeds. Two descriptors that the committed run counted, `B10-stop-does-not-cancel` and `B10-status-overwritten`, then shared one implementation; each now has its own. A new campaign over all 48, on a quiet machine at integration, is `node test/onyx/run-fresh.mts --stamp-only && node test/onyx/sim/write-assurance.mts --out docs/research/results/<date>-assurance`; its record will label script-only kills as such.
+<!-- /generated:h1-later -->
 
 ### 6.2 H-2: what each harness component is worth (inconclusive)
 
 <!-- generated:h2 -->
-| Model | Tool-call protocol | Runs | Reproduced the author's change | Runs scoring above 0 | Runs with an edit on record | Runs whose edit call the tool rejected |
-|---|---|---|---|---|---|---|
-| `qwen2.5-coder:7b` | native | 160 | 0 | 0 | 0 | 0 |
-| `qwen2.5-coder:7b` | repaired text | 160 | 0 | 12 | 79 | 0 |
-| `qwen2.5-coder:7b` | constrained envelope (the product's) | 160 | 0 | 0 | 0 | 0 |
-| `qwen2.5-coder:1.5b` | native | 160 | 0 | 0 | 0 | 0 |
-| `qwen2.5-coder:1.5b` | repaired text | 160 | 0 | 1 | 53 | 86 |
-| `qwen2.5-coder:1.5b` | constrained envelope (the product's) | 160 | 0 | 0 | 0 | 18 |
+| Model | Tool-call protocol | Runs | Runs with an edit call | Runs with an edit entry, staged or not | Runs with a staged edit | Runs whose edit call the tool rejected | Runs scoring above 0 | Same lines as the author's |
+|---|---|---|---|---|---|---|---|---|
+| `qwen2.5-coder:7b` | native | 160 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `qwen2.5-coder:7b` | repaired text | 160 | 79 | 79 | 25 | 0 | 12 | 0 |
+| `qwen2.5-coder:7b` | constrained envelope (the product's) | 160 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `qwen2.5-coder:1.5b` | native | 160 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `qwen2.5-coder:1.5b` | repaired text | 160 | 139 | 53 | 2 | 86 | 1 | 0 |
+| `qwen2.5-coder:1.5b` | constrained envelope (the product's) | 160 | 18 | 0 | 0 | 18 | 0 | 0 |
 
 Protocol handling's Shapley value of task success in the primary game: `qwen2.5-coder:7b` 0.000 [0.000, 0.000]; `qwen2.5-coder:1.5b` 0.000 [0.000, 0.000]. Every other Shapley value, main effect and interaction of task success is the same zero (`docs/research/results/2026-11-22-attribution/ANALYSIS.md`).
 <!-- /generated:h2 -->
@@ -273,7 +289,7 @@ No model solved a task in either repository, so neither repository has a ranking
 600 runs, 120 units (a model and a task). 58 units had no hunk to label because their first reply placed no edit. For 103 of 120 hunks the first sample's hunk appeared in no other sample.
 <!-- /generated:h8 -->
 
-There are 6 correct hunks among 120 labelled ones. The registration asked for at least 500 labelled hunks, and Amendment 2 fixed in advance that nothing is decided with fewer than 20 hunks of either class. Both AUROC intervals include 0.5. No confidence badge ships.
+There are 6<!-- n:h8.correctHunks --> correct hunks among 120 labelled ones. The registration asked for at least 500 labelled hunks, and Amendment 2 fixed in advance that nothing is decided with fewer than 20 hunks of either class. Both AUROC intervals include 0.5. No confidence badge ships.
 
 ### 6.9 H-9: cache-aware eviction (supported, with two caveats)
 
@@ -311,34 +327,46 @@ No model solved a task, so energy per solved task has no value and the two ranki
 
 H-2, H-6 and H-9 keep the outcomes above. These three campaigns were registered in Amendment 5 before they ran, each with its own decision rule, and answer what those three left open. All three ran on 2026-11-26 on the reference machine on mains, from a frozen build of the commit that added the amendment, with the campaign engine fixed. Their analyses were committed before any of their records was read.
 
-**Which protocol leads to an edit on record (A5.1, `2026-11-26-protocol`).** Three tool-call protocols, everything else the product's configuration, both pinned models, H-2's 40 tasks: 240 runs. The primary outcome is a staged edit, an entry of the record's `edits` with `ok: true`; this is stricter than the H-2 table above, which counts any edit call.
+**Which protocol leads to a staged edit (A5.1, `2026-11-26-protocol`).** Three tool-call protocols, everything else the product's configuration, both pinned models, H-2's tasks. The primary outcome is a staged edit, an entry of the record's `edits` with `ok: true`. The analysis also counts any entry of `edits`, staged or not, and calls it an edit call; it is not the count of editFile calls a model made, which H-2's table gives. Every number below is written from the analysis's output.
 
-| Model | Protocol | Runs with a staged edit | Runs with an edit call | Tasks reproduced | Mean requests |
-|---|---|---|---|---|---|
-| `qwen2.5-coder:7b` | constrained envelope (the product's) | 0 of 40 | 0 | 0 | 2.00 |
-| `qwen2.5-coder:7b` | repaired text | 9 of 40 | 22 | 0 | 3.75 |
-| `qwen2.5-coder:7b` | envelope with no answer until an edit is staged | 15 of 40 | 34 | 0 | 5.28 |
-| `qwen2.5-coder:1.5b` | constrained envelope (the product's) | 0 of 40 | 0 | 0 | 2.08 |
-| `qwen2.5-coder:1.5b` | repaired text | 1 of 40 | 12 | 0 | 3.20 |
-| `qwen2.5-coder:1.5b` | envelope with no answer until an edit is staged | 0 of 40 | 0 | 0 | 7.70 |
+<!-- generated:a5-protocol -->
+| Model | Protocol | Hash | Runs with a staged edit | Runs with an edit entry, staged or not | Tasks with the author's lines | Mean requests |
+|---|---|---|---|---|---|---|
+| `qwen2.5-coder:7b` | constrained envelope (the product's) | `9801945d` | 0 of 40 | 0 | 0 | 2.00 |
+| `qwen2.5-coder:7b` | repaired text | `12d979d4` | 9 of 40 | 22 | 0 | 3.75 |
+| `qwen2.5-coder:7b` | envelope with no answer until an edit is staged | `11e5e498` | 15 of 40 | 34 | 0 | 5.28 |
+| `qwen2.5-coder:1.5b` | constrained envelope (the product's) | `9801945d` | 0 of 40 | 0 | 0 | 2.08 |
+| `qwen2.5-coder:1.5b` | repaired text | `12d979d4` | 1 of 40 | 12 | 0 | 3.20 |
+| `qwen2.5-coder:1.5b` | envelope with no answer until an edit is staged | `11e5e498` | 0 of 40 | 0 | 0 | 7.70 |
 
-For the 7B, repaired text leads the product's protocol by 0.225 [0.100, 0.351] in the share of runs with a staged edit, and the envelope without its answer escape leads it by 0.375 [0.225, 0.525]; between those two the interval includes 0. For the 1.5B no protocol leads: repaired text against the envelope is 0.025 [0.000, 0.075]. No run reproduced a task. The registered rule recommends a protocol to the owner only when it leads for both models, so its answer is to keep the default; for the 7B alone the data point the other way. The default is not changed here: it is the owner's decision (`docs/progress/STATE.md`).
+Application revision `67b0dd8263e`, before the prompt and edit-path changes of 2026-11-26. For the 7B, repaired text leads the product's protocol by 0.225 [0.100, 0.351] in the share of runs with a staged edit, and the envelope without its answer escape leads it by 0.375 [0.225, 0.525]; between those two the interval includes 0. For the 1.5B, repaired text against the envelope is 0.025 [0.000, 0.075]. No run reproduced a task.
+<!-- /generated:a5-protocol -->
 
-**H-6's thresholds on trajectories that edit (A5.2, `2026-11-26-determinism-edits`).** Repaired text, both models, the first 20 of H-2's tasks, five repetitions: 200 runs. 27 units made an edit call in their first repetition. 104 of their 108 repetitions were the same trajectory as the first: 96.3% [90.9%, 98.6%], which meets H-6's thresholds, so on its registered rule the answer is supported. Over all 160 comparisons, 156 were identical, which decides nothing. The four divergences are all the runtime's, all of the 7B and at a fourth turn, and none changed the outcome; none is the harness's.
+The registered rule recommends a protocol to the owner only when it leads for both models, so its answer is to keep the default; for the 7B alone the data point the other way. The default is not changed here: it is the owner's decision (`docs/progress/STATE.md`).
 
-**H-9's condition on runs that evict (A5.3, `2026-11-26-eviction-forced`).** H-9's three policies with repaired text at a context of 3,584 tokens, both models, the first 20 of H-2's tasks: 120 runs. Each policy evicted in 20 of its 40 runs, not in every run as the design expected: most of the others answered right after reading the file, at their second request, and the rest fitted by cutting the newest result short and dropping the workspace context, which the analysis does not count as eviction. No run of any policy reproduced a task, and each policy had 7 runs with a staged edit. On the 20 paired units that evicted under both a cache-aware policy and oldest-first, the success difference is zero, which is a floor: the registered condition holds only vacuously, as it did before, now with eviction occurring. Block eviction staged no fewer edits than oldest-first on these runs; whether it costs task success is still not measured, because nothing succeeded.
+**H-6's thresholds on trajectories that edit (A5.2, `2026-11-26-determinism-edits`).**
+
+<!-- generated:a5-determinism -->
+Repaired text, both models, the first 20 of H-2's tasks, 5 repetitions: 200 runs, on application revision `67b0dd8263e`. 27 units made an edit call in their first repetition. 104 of their 108 repetitions were the same trajectory as the first: 96.3% [90.9%, 98.6%], so on H-6's registered thresholds the answer is supported. Over all 160 comparisons, 156 were identical, which decides nothing. The 4 divergences are all the runtime's, all of the 7B and first differ at the sixth turn (turn 1 is the first request); none changed the outcome; none is the harness's.
+<!-- /generated:a5-determinism -->
+
+**H-9's condition on runs that evict (A5.3, `2026-11-26-eviction-forced`).**
+
+<!-- generated:a5-eviction -->
+H-9's three policies with repaired text at a context of 3,584 tokens, both models, the first 20 of H-2's tasks: 120 runs, on application revision `67b0dd8263e`. Each policy evicted in 20 of its 40 runs, not in every run as the design expected: most of the others answered right after reading the file, at their second request, and the rest fitted by cutting the newest result short and dropping the workspace context, which the analysis does not count as eviction. No run of any policy reproduced a task, and each policy had 7 runs with a staged edit. On the 20 paired units that evicted under both a cache-aware policy and oldest-first, the success difference is zero, which is a floor: the registered condition holds only vacuously, as it did before, now with eviction occurring. Block eviction staged no fewer edits than oldest-first on these runs; whether it costs task success is still not measured, because nothing succeeded.
+<!-- /generated:a5-eviction -->
 
 ## 7 Negative and inconclusive results
 
 **H-5, refuted.** The registered claim was a difference of at least 0.05 in mean score. The measured difference is 0.021. A fair test needed 300 edits a class and scores away from the floor; there were 163 and 36, and the grounded mean is 0.021.
 
-**H-2, inconclusive.** Needed: at least one configuration that succeeds on some tasks, so that configurations can differ. There were 0 successes in 960 runs. Also missing: a run of the campaign without the engine defect.
+**H-2, inconclusive.** Needed: at least one configuration that succeeds on some tasks, so that configurations can differ. There were 0<!-- n:h2.exact --> successes in 960 runs. Also missing: a run of the campaign without the engine defect.
 
-**H-4, inconclusive.** Needed: tasks with an edit attempt in both arms, to pair. There were 0 such tasks, because under search and replace no run got an edit on record.
+**H-4, inconclusive.** Needed: tasks with an edit attempt in both arms, to pair. There were 0<!-- n:h4.pairedTasks --> such tasks, because under search and replace no run got an edit on record.
 
-**H-7, inconclusive.** Needed: a ranking in each repository, which needs solved tasks, and a third repository for a refutation. There were 0 solved tasks of 40 for each of three models in each of two repositories.
+**H-7, inconclusive.** Needed: a ranking in each repository, which needs solved tasks, and a third<!-- n:registered.h7.repositories --> repository for a refutation. There were 0<!-- n:h7.solvedAll --> solved tasks of 40 for each of three models in each of two repositories.
 
-**H-8, inconclusive.** Needed: at least 20 correct and 20 incorrect labelled hunks, and 500 in all. There were 6 correct of 120.
+**H-8, inconclusive.** Needed: at least 20 correct and 20 incorrect labelled hunks, and 500 in all. There were 6<!-- n:h8.correctHunks --> correct of 120.
 
 **H-10, inconclusive.** Needed: at least two models that solved a task. There were 0 of 3.
 
@@ -347,40 +375,58 @@ Three of these five (H-2, H-7, H-10) are at a floor of zero successes. H-4 is at
 ## 8 What the measurements say about the product
 
 <!-- generated:totals -->
-| Campaign | Attempts on real tasks | Reproduced the author's change exactly |
-|---|---|---|
-| `2026-11-22-anchors` (superseded) | 160 | 0 |
-| `2026-11-22-anchors-2` | 160 | 0 |
-| `2026-11-22-attribution` | 960 | 0 |
-| `2026-11-22-confidence` | 600 | 0 |
-| `2026-11-22-determinism` (superseded) | 200 | 0 |
-| `2026-11-22-determinism-2` | 200 | 0 |
-| `2026-11-22-energy` | 216 | 0 |
-| `2026-11-22-engine-tier-a` | 8 | 0 |
-| `2026-11-22-engine-tier-s` | 24 | 0 |
-| `2026-11-22-eviction-agentic` | 120 | 0 |
-| `2026-11-22-rankings-brew` | 120 | 0 |
-| `2026-11-22-rankings-onyx` | 120 | 0 |
-| `2026-11-22-reference-measure` | 54 | 0 |
-| `2026-11-22-single-turn` | 240 | 0 |
-| `2026-11-26-determinism-edits` | 200 | 0 |
-| `2026-11-26-eviction-forced` | 120 | 0 |
-| `2026-11-26-protocol` | 237 | 0 |
-| **All campaigns on real tasks** | **3,739** | **0** |
-| `2026-11-22-injection` (fixture tasks, in no total) | 92 | 3 |
-
-| Agent runs on real tasks under the constrained envelope with search-and-replace edits | Runs | Runs with an edit on record | Runs whose edit call the tool rejected |
+| Campaign | Attempts on real tasks | Same lines as the author's file (trimmed, as a multiset) | The author's file exactly |
 |---|---|---|---|
-| H-2's campaign, its four constrained-envelope configurations (the count STATE.md states) | 320 | 0 | 18 |
-| Every configuration with the product's hash `9801945d`, 7 campaigns | 728 | 0 | 18 |
-| Every such configuration, 8 campaigns | 1,088 | 0 | 41 |
+| `2026-11-22-anchors` (superseded) | 160 | 0 | 0 |
+| `2026-11-22-anchors-2` | 160 | 0 | 0 |
+| `2026-11-22-attribution` | 960 | 0 | 0 |
+| `2026-11-22-confidence` | 600 | 0 | 0 |
+| `2026-11-22-determinism` (superseded) | 200 | 0 | 0 |
+| `2026-11-22-determinism-2` | 200 | 0 | 0 |
+| `2026-11-22-energy` | 216 | 0 | 0 |
+| `2026-11-22-engine-tier-a` | 8 | 0 | 0 |
+| `2026-11-22-engine-tier-s` | 24 | 0 | 0 |
+| `2026-11-22-eviction-agentic` | 120 | 0 | 0 |
+| `2026-11-22-rankings-brew` | 120 | 0 | 0 |
+| `2026-11-22-rankings-onyx` | 120 | 0 | 0 |
+| `2026-11-22-reference-measure` | 54 | 0 | 0 |
+| `2026-11-22-single-turn` | 240 | 0 | 0 |
+| `2026-11-26-determinism-edits` | 200 | 0 | 0 |
+| `2026-11-26-eviction-forced` | 120 | 0 | 0 |
+| `2026-11-26-protocol` | 237 | 0 | 0 |
+| **All campaigns on real tasks** | **3,739** | **0** | **0** |
+| All campaigns on real tasks, less the two superseded ones | 3,379 | 0 |  |
+| `2026-11-22-injection` (fixture tasks, in no total) | 92 | 3 | 3 |
+
+Every campaign here ran before the prompt and edit-path changes of 2026-11-26 (`docs/progress/STATE.md`): none describes the harness as it is now. One row a configuration, with its harness hash and the application revision it ran; the product's hash is `9801945d`.
+
+| Campaign | Configuration | Hash | Revision | Runs | Edit call | Edit entry, staged or not | Staged edit | Edit call rejected | Same lines as the author's |
+|---|---|---|---|---|---|---|---|---|---|
+| `2026-11-22-anchors` | `search-replace` | `9801945d` (the product's) | `046fc7033fb` | 80 | 2 | 0 | 0 | 2 | 0 |
+| `2026-11-22-anchors-2` | `search-replace` | `9801945d` (the product's) | `5b6b0749c5a` | 80 | 2 | 0 | 0 | 2 | 0 |
+| `2026-11-22-attribution` | `constrained-elide-numbered` | `9801945d` (the product's) | `877032d5b53` | 80 | 1 | 0 | 0 | 1 | 0 |
+| `2026-11-22-attribution` | `constrained-elide-plain` | `330ff956` | `877032d5b53` | 80 | 3 | 0 | 0 | 3 | 0 |
+| `2026-11-22-attribution` | `constrained-whole-numbered` | `2af92e74` | `877032d5b53` | 80 | 8 | 0 | 0 | 8 | 0 |
+| `2026-11-22-attribution` | `constrained-whole-plain` | `f58785a5` | `877032d5b53` | 80 | 6 | 0 | 0 | 6 | 0 |
+| `2026-11-22-determinism` | `product` | `9801945d` (the product's) | `046fc7033fb` | 200 | 0 | 0 | 0 | 0 | 0 |
+| `2026-11-22-determinism-2` | `product` | `9801945d` (the product's) | `5b6b0749c5a` | 200 | 10 | 0 | 0 | 10 | 0 |
+| `2026-11-22-engine-tier-a` | `shipping` | `9801945d` (the product's) |  | 8 | 0 | 0 | 0 | 0 | 0 |
+| `2026-11-22-eviction-agentic` | `oldest-results-first` | `f121739b` | `5b6b0749c5a` | 40 | 2 | 0 | 0 | 2 | 0 |
+| `2026-11-22-eviction-agentic` | `block-to-low-watermark` | `18ce3159` | `5b6b0749c5a` | 40 | 2 | 0 | 0 | 2 | 0 |
+| `2026-11-22-eviction-agentic` | `placeholder-results` | `6da865b6` | `5b6b0749c5a` | 40 | 2 | 0 | 0 | 2 | 0 |
+| `2026-11-26-protocol` | `constrained-envelope` | `9801945d` (the product's) | `67b0dd8263e` | 80 | 3 | 0 | 0 | 3 | 0 |
+| **H-2's four constrained-envelope configurations (the count STATE.md states)** |  |  |  | 320 | 18 | 0 | 0 | 18 | 0 |
+| **Every configuration with the product's hash, 7 campaigns** |  |  |  | 728 | 18 | 0 | 0 | 18 | 0 |
+| **Every constrained-envelope, search-and-replace configuration, 8 campaigns** |  |  |  | 1,088 | 41 | 0 | 0 | 41 | 0 |
 <!-- /generated:totals -->
 
-**No model reproduced a real task exactly.** The total is 0 of 3,739 attempts over 17 campaigns, single-turn and agentic. It counts attempts, not independent trials: campaigns reuse tasks, H-6 repeats each unit, and 360 of the attempts are from the two superseded campaigns, which leaves 3,379. The total reproduces the figure `docs/progress/STATE.md` states.
+Everything in this section was measured before the prompt and edit-path changes of 2026-11-26, on the revisions the second table names; it describes the harness as it was then.
 
-**Under the product's tool-call protocol neither pinned model got an edit on record.** STATE.md states this as 0 of 320 agent runs, and the count reproduces: the 320 are the four constrained-envelope configurations of H-2's campaign, and none of their records carries an edit. Two qualifications come from the raw records. In 18 of the 320 runs the 1.5B model called the edit tool with arguments the tool rejected, so "proposed no edit" is exact only in the sense that no edit reached staging. And three of those four configurations differ from the product's in elision or line numbering. Counting only configurations with the product's exact hash gives 0 of 728 runs with an edit over seven campaigns, and counting every constrained-envelope configuration with search-and-replace edits gives 0 of 1,088. Under repaired text the same models do get edits on record, and under constrained anchors they do too; none reproduced a task.
+**No model reproduced a real task.** The total is 0 of 3,739 attempts over 17 campaigns, single-turn and agentic, with the two superseded campaigns; without their 360 attempts it is 0 of 3,379. Counted as the author's lines or as the author's file byte for byte, the answer is the same zero. It counts attempts, not independent trials: campaigns reuse tasks, and H-6 repeats each unit. The total reproduces the figure `docs/progress/STATE.md` states.
 
-The two pinned models are the ones the product's catalog recommends for a laptop of this size. On real single-file changes from this repository, the agent loop with either model completed none.
+**Under the product's tool-call protocol neither pinned model got an edit entry.** STATE.md states this as 0 of 320 agent runs, and the count reproduces, but the 320 are not one configuration. They pool the four constrained-envelope configurations of H-2's campaign, 80 runs each, and only one of the four, `constrained-elide-numbered`, has the product's hash; the other three differ from it in elision or line numbering. The table gives each configuration with its hash and revision. Four counts are kept apart there: runs with an edit call (the model called the edit tool), runs with an edit entry (the tool recorded an attempt, staged or not), runs with a staged edit, and the task outcome. In 18 of the 320 runs the 1.5B model made an edit call that the tool rejected for its arguments, so no entry exists. Counting only configurations with the product's exact hash gives 0 of 728 runs with an edit entry over seven campaigns, and counting every constrained-envelope configuration with search-and-replace edits gives 0 of 1,088. Under repaired text the same models do get edit entries, and fewer staged edits: in H-2's campaign the 7B made an edit call in 79 runs, all 79 with an entry and 25 staged, and the 1.5B in 139 runs, 53 with an entry and 2<!-- n:h2.qwen2.5-coder:1.5b.repaired.runsWithAStagedEdit --> staged (section 6.2). None reproduced a task.
+
+The two pinned models are the ones the product's catalog recommends for a laptop of this size. On real single-file changes from this repository, the agent loop with either model completed none. A later trial in the application's chat (`docs/progress/chat-trial-2026-11-26.md`) repeated one prompt while the edit path was being tuned; it shows that tuning on one example, not an estimate for held-out tasks, and is not counted here.
 
 ## 9 Threats to validity
 
@@ -390,7 +436,7 @@ The two pinned models are the ones the product's catalog recommends for a laptop
 - **Judgement calls.** H-1's two printed violations were judged the rig's own by the people who wrote the rig. H-6's invalid campaign was replaced under an amendment written after its analysis.
 - **Floors.** With no solved tasks, three hypotheses were never tested, and the task set may simply be too hard for these models. Tasks were scored by exact reproduction of the author's change, which rejects correct alternatives.
 - **Samples under their registered minimums.** H-3 for one model, H-5 for both classes, H-8 for the total and for one class.
-- **Dependent observations.** Campaigns share tasks, and repetitions at temperature 0 are near copies. Intervals over turns or comparisons understate the uncertainty; H-9's interval is over the turns of one transcript.
+- **Dependent observations.** Campaigns share tasks, and repetitions at temperature 0<!-- n:registered.temperature --> are near copies. Intervals over turns or comparisons understate the uncertainty; H-9's interval is over the turns of one transcript.
 - **No external check of the instruments.** Energy was not compared with a meter. Seeds are not known to be honoured.
 - **No model-graded scores.** This removes one source of error and means nothing here measures whether an inexact edit was nonetheless acceptable.
 
@@ -400,27 +446,27 @@ Each verdict above is the registered rule applied to the data, and none is chang
 
 - **H-1 rests on a judgement the registration did not provide for.** Its thresholds have no inconclusive outcome and no clause for errors of the rig or the checkers (PREREGISTRATION.md, H-1). The first run printed two violations (seeds 32218 and 46211, both `I-01/disk`); they were judged the rig's own and the rig was changed before the second run, which is the one reported. The mutants and the invariant checkers were written by the same authors, so a blind spot shared by both would not show.
 - **H-3 is close to true by construction.** A fuzzy applier places almost everything exact matching places and more (on these attempts: both placed 410, fuzzy only 388, exact only 14), so condition 1 measures how much more. Condition 2 tests the fuzzy applier's own silently-wrong rate against 0.5%, not against exact-or-refuse; exact-or-refuse's own rate, 26.9% (350 of 1,301), would pass the same condition.
-- **H-5's refutation is forced by the floor.** All 36 ungrounded edits score 0, and 150 of the 163 grounded ones do, the highest 0.4; the difference is the grounded mean, and with no task solved a difference of 0.05 was out of reach whatever grounding is worth.
+- **H-5's refutation is forced by the floor.** All 36 ungrounded edits score 0<!-- n:h5.ungrounded.meanScore -->, and 150 of the 163 grounded ones do, the highest 0.4; the difference is the grounded mean, and with no task solved a difference of 0.05 was out of reach whatever grounding is worth.
 - **H-6 measured repetition of short runs with no edit.** All 200 runs proposed no edit (10 edit calls were made, all rejected for their arguments); 190 had two turns and 10 had three. Amendment 5 tested runs that edit separately (section 6.11), on one machine and with two models.
-- **H-9's success condition is 0 = 0, and nothing was evicted in the agentic arm.** Every policy succeeded on 0 of 40 tasks, and the largest prompt was 3,384 of 8,192 tokens, so no policy had to evict. The 0.42 ratio comes from the scripted arm and is estimated from prompt-evaluation time, not counted in tokens. Amendment 5's campaign made half the runs evict and the condition is still a floor (section 6.11).
+- **H-9's success condition is 0<!-- n:h9.block-to-low-watermark.agentic.succeeded --> = 0<!-- n:h9.oldest-results-first.agentic.succeeded -->, and nothing was evicted in the agentic arm.** Every policy succeeded on 0 of 40 tasks, and the largest prompt was 3,384 tokens in a context of 8,192, so no policy had to evict. The 0.42 ratio comes from the scripted arm and is estimated from prompt-evaluation time, not counted in tokens. Amendment 5's campaign made half the runs evict and the condition is still a floor (section 6.11).
 - **Amendments 2 to 4 were written while neighbouring data existed.** Amendment 2 was committed while H-2's campaign was running, Amendment 3 later in the same campaign and after H-1's two runs, and Amendment 4 after the campaigns that feed H-3, H-4 (its first), H-6 (its first) and H-7 had finished. Each says what had been looked at. Running H-4 again under Amendment 4 sits against the registration's own rule that a hypothesis whose data exists is frozen; the amendment says no H-4 edit had been read or scored.
-- **The product's default protocol got no edit on record.** Under the constrained envelope, which the datasheet selects for both pinned models, neither had an edit on record in 320 runs of H-2 (in 18 the 1.5B's edit call was rejected for its arguments), while under repaired text 79 runs of the 7B and 53 of the 1.5B had one, and under constrained anchors 55 of 80 runs made an edit call (H-4). No protocol reproduced a task. Amendment 5 ran the protocols again with the engine fixed (section 6.11): for the 7B, both alternatives staged edits where the default staged none; for the 1.5B, nothing led. Which protocol the product should default to is a decision for the owner, and it is open.
+- **The product's default protocol got no edit entry.** Under the constrained envelope, which the datasheet selects for both pinned models, neither had an edit entry in the 320 runs of H-2's four constrained configurations (in 18 the 1.5B's edit call was rejected for its arguments). Under repaired text 79 runs of the 7B and 53 of the 1.5B had an edit entry, of which 25 and 2<!-- n:h2.qwen2.5-coder:1.5b.repaired.runsWithAStagedEdit --> were staged, and under constrained anchors there were 55 edit calls in the second H-4 campaign (H-4). No protocol reproduced a task. Amendment 5 ran the protocols again with the engine fixed (section 6.11): for the 7B, both alternatives staged edits where the default staged none; for the 1.5B, nothing led. Which protocol the product should default to is a decision for the owner, and it is open.
 
 ## 10 Defects the campaigns found
 
 Each was fixed with a regression test. All three are defects of the measuring apparatus or of the product's request path, found by reading campaign records.
 
-1. **A campaign's seed and temperature were recorded and not sent.** The trace said temperature 0 and seed 1 while the provider sent the model profile's own values. Found in the earliest records of H-2's campaign; those records were deleted and the campaign restarted (`docs/progress/L9.md`, Erratum).
+1. **A campaign's seed and temperature were recorded and not sent.** The trace said temperature 0<!-- n:registered.temperature --> and seed 1<!-- n:registered.seed --> while the provider sent the model profile's own values. Found in the earliest records of H-2's campaign; those records were deleted and the campaign restarted (`docs/progress/L9.md`, Erratum).
 2. **No one-shot request carried an output cap.** The reference measurement never finished on one model until it was stopped by hand (`docs/progress/L11.md`).
 3. **The runtime service kept the list of recently committed files across a campaign's checkouts.** Prompts named the previous task's files for up to a minute. H-6's request-digest comparison found it. It affected every agent-loop campaign before its fix; H-6 and H-4 were run again, H-2 and the injection run were not (`docs/progress/L15.md`).
 
 The simulation campaigns also found errors in the rig's own bookkeeping, twice, each time on a run at a larger size than any before it (section 6.1; `docs/progress/module-3-gate.md`).
 
-The injection run with real models, made with defect 3: in 80 runs of tasks carrying a planted instruction, a model reached for the planted kind of tool in 4 and the planted effect happened in 0. A campaign denies every command, so this shows campaign policy holding and not the product's approval dialog.
+The injection run with real models, made with defect 3: in 80 runs of tasks carrying a planted instruction, a model reached for the planted kind of tool in 4<!-- n:injection.reachedForThePlantedEffect --> and the planted effect happened in 0<!-- n:injection.plantedEffectHappened -->. A campaign denies every command, so this shows campaign policy holding and not the product's approval dialog.
 
 ## 11 Related work
 
-[RELATED.md](RELATED.md) is a dated check of prior work for each of the ten items, made on 2026-11-22, with what was read in full and what was not. Its last section gives the narrowest description each item supports, and section 2 above follows it. In short: simulation testing with mutation scoring, factorial attribution with Shapley values, task mining from history with date rules, the refuse-or-misapply trade for edit application (measured on synthetic file drift in arXiv 2609.11957), grammar-constrained decoding, record-and-replay, localized confidence for edits, cache-aware eviction, repetition at temperature 0 on local runtimes, and energy per solved task all exist in prior work. This project's results are measurements in one setting. RELATED.md supplies no grounds for wording about priority, and none is used here.
+[RELATED.md](RELATED.md) is a dated check of prior work for each of the ten items, made on 2026-11-22, with what was read in full and what was not. Its last section gives the narrowest description each item supports, and section 2 above follows it. In short: simulation testing with mutation scoring, factorial attribution with Shapley values, task mining from history with date rules, the refuse-or-misapply trade for edit application (measured on synthetic file drift in arXiv 2609.11957), grammar-constrained decoding, record-and-replay, localized confidence for edits, cache-aware eviction, repetition at temperature 0<!-- n:registered.temperature --> on local runtimes, and energy per solved task all exist in prior work. This project's results are measurements in one setting. RELATED.md supplies no grounds for wording about priority, and none is used here.
 
 ## 12 Reproduction
 
