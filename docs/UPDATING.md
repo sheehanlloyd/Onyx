@@ -40,6 +40,8 @@ Your settings, journals, profiles and extensions are where they were.
 2. Move the newer `Onyx.app` to the Trash and rename `Onyx-previous.app` back to `Onyx.app`, or drag the older release's application out of its disk image again.
 3. Open Onyx.
 
+**What has been checked so far.** Only a replacement and a rollback between two copies of the same build: `run-replace-check.mts` uses the same application on both sides unless it is given a second one, and no run so far has been given one. Nothing has shown that an older release reads the state a newer release wrote, because no two different releases exist yet. A rollback across versions is therefore untested. Checking one needs two real builds with different commits (the older one the previous release, signed or not), a task run in the newer one so that its journal and settings exist, the older one started on that data, and the same byte-for-byte comparison and a task in the older one afterwards; pass the older build as the check's replacement argument and read what it prints about the two commits.
+
 The data folder is shared between versions and is not rolled back with the application. A newer version may have written state that an older one ignores or reads as missing. During the alpha, treat a rollback as "the older application on the current data", and keep a copy of the data folder if that worries you:
 
 ```bash

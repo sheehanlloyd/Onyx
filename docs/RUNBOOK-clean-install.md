@@ -2,7 +2,7 @@
 
 A person runs this once on each release candidate, on the signed and notarized disk image from the draft release. It has **not been run**: no signed candidate exists yet. Budget two hours. Record the screen for the whole run; the recording is linked from the release notes.
 
-It proves what no automated check can: that someone with a Mac, no checkout and no developer tools can get from the download to a verified change, and that macOS shows only its normal confirmation (the last clause of R-39).
+It proves what no automated check can: that someone with a Mac and no checkout can get from the download to a verified change, and that macOS shows only its normal confirmation (the last clause of R-39).
 
 ## Before you start
 
@@ -10,6 +10,20 @@ It proves what no automated check can: that someone with a Mac, no checkout and 
 - The release candidate's `.dmg` and `.dmg.sha256`, downloaded with a browser from the draft release (a browser download carries the quarantine attribute; a file copied over AirDrop or `scp` may not, and then Gatekeeper is not exercised).
 - A stopwatch, or the recording's clock. Two times are wanted, kept apart: **app setup** and **model download**.
 - Do not use `xattr`, do not right-click and Open, do not change anything in Privacy & Security. If the normal path fails, that is the result. Stop and report it.
+
+## Prerequisites for the task in step 5
+
+Task A1 runs in the Python repository `cachetools`, so the test account needs Git, Python 3.11 or later with `venv` and `pip`, and pytest, which the setup installs into the repository's own virtual environment from the internet (so it needs a connection at that point, though not for the first launch). A new macOS user has none of these set up: the first `git` or `python3` in Terminal opens a prompt to install the Command Line Tools, a download of a few hundred megabytes that you should do before the stopwatch starts. Check each; every check must print what is shown or the run cannot reach step 5:
+
+| Needs | Check | Passes when |
+|---|---|---|
+| Git | `git --version` | prints `git version 2.` or later, and no install prompt appears |
+| Python 3.11 or later | `python3 -c 'import sys; assert sys.version_info >= (3, 11); print(sys.version.split()[0])'` | prints a version, no error |
+| venv and pip | `python3 -m venv --help > /dev/null && python3 -m pip --version` | prints a pip version, no error |
+| pytest (after the repository setup in `docs/pilot/REPOSITORIES.md`, section A) | `.venv/bin/python -m pytest --version` | prints `pytest 8` or later |
+| The repository at its pinned commit | `git -C cachetools rev-parse HEAD` | prints `c5de5137153b301933922e47bc70b598970e0627` |
+
+If Python 3.11 is not on the machine, install it as a new user would (python.org installer) and note which. Do this before the recording is judged for time: it is not part of **app setup**.
 
 ## 1. A fresh account
 
@@ -55,6 +69,13 @@ Use the first task of the pilot list (`docs/pilot/TASKS.md`, task A1) in its rep
 3. Stop the recording. Log out and delete the test user.
 
 ## Record
+
+Two lines the record must carry, copied exactly from the release's `gatekeeper-evidence.json` (`commit` and `sha256`); `test/onyx/checks/owner-evidence.mts` reads them and refuses a record for another build:
+
+```
+Candidate commit: <the 40-digit commit>
+Candidate SHA-256: <the 64-digit digest of the .dmg>
+```
 
 | | |
 |---|---|
