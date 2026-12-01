@@ -96,6 +96,13 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		// extensionManagementService.ts). docs/SUPPORT.md says so to the user.
 		'extensions.verifySignature': false,
 		'workbench.enableExperiments': false,
+		// Two built-in extensions ask a host the user did not choose: the JSON
+		// language server downloads a schema from the URL a file names (or from
+		// the schema catalog), and the npm extension sends what is typed in a
+		// package.json to registry.npmjs.org. Both are opt-in here, and
+		// .github/SECURITY.md lists what leaves the machine when they are on.
+		'json.schemaDownload.enable': false,
+		'npm.fetchOnlinePackageInfo': false,
 	},
 }]);
 

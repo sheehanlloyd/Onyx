@@ -35,6 +35,25 @@ startup or while the window is idle. That sentence is checked, not assumed:
 `docs/progress/production-readiness.md` has the capture and says what the
 method could not see.
 
+**Two built-in extensions can reach other hosts, and are off until you turn
+them on.** Both ship in upstream VS Code, and Onyx changes their defaults to off
+(`json.schemaDownload.enable` and `npm.fetchOnlinePackageInfo`); a settings file
+that sets either to `true` turns it back on, and then:
+
+| Setting | Host | When it is contacted | What leaves the machine |
+|---|---|---|---|
+| `json.schemaDownload.enable` | the host of a `$schema` URL in a JSON file you open; `www.schemastore.org` for the schemas built in for `package.json`, `tsconfig.json`, `bower.json` and OpenAPI files | such a file is opened and its schema is not cached | the schema's URL, which names the host and the path; no file content |
+| `npm.fetchOnlinePackageInfo` | `registry.npmjs.org` and `registry.npmjs.com` | package names are completed, hovered or resolved in a `package.json` | the name you have typed so far, in the search URL; for a hover or a version completion, the package name |
+
+An earlier build contacted these hosts without the setting being on in some
+paths (the registry search and `npm view`); that was a defect, and every online
+path now checks the setting. `test/onyx/run-egress-audit.mts` records both
+features with the defaults and with the settings on, and the second recording is
+what shows the first one is not blind. It sees the host of each connection, not
+the content, so the "what leaves" column comes from the extensions' code, not
+from a capture. With the JSON setting on, opening a `package.json` also asks
+`www.schemastore.org`, so the npm phase of that audit allows it.
+
 **Extensions are code you install.** They come from Open VSX over HTTPS. This
 build cannot verify an extension's signature (the verifier is not
 redistributable), there is no malicious-extension blocklist, and an extension
