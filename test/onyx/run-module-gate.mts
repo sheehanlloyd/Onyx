@@ -21,14 +21,27 @@
  * expected failure and is never counted as a pass. If it passes, the gate
  * fails too: the exception no longer applies and must be removed. A unit-test
  * check (`scripts/test.sh --grep …`) that ran no test fails: a `--grep` that
- * matches nothing, such as one naming a suite that was renamed, exits 0.
+ * matches nothing, such as one naming a suite that was renamed, exits 0. A
+ * `--grep` alternation (`A|B`) covers several requirements, so each branch
+ * needs a passing test of its own; one passing branch does not stand in for
+ * a renamed one.
+ *
+ * Only a complete run can produce the gate's record. `--only` must name ids
+ * the gate files declare (an unknown id is refused before anything runs), and
+ * a filtered run writes `gate-module-<n>.partial.json` with its filter, never
+ * the canonical file, and never prints or records a gate pass. A run with no
+ * result fails. The canonical record lists the manifest of every declared
+ * check id and passes only when each has exactly one result. It also records
+ * a digest of the harness inputs (`test/onyx`, `build`, `extensions`,
+ * `product.json`) as they were when the gate ran, beside the build stamp's
+ * digest of `src`.
  */
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isFresh, repoRoot, sourceState } from './run-fresh.mts';
+import { harnessState, isFresh, repoRoot, sourceState } from './run-fresh.mts';
 
 type Expectation = 'pass' | 'fail';
 type Outcome = 'pass' | 'fail' | 'expected-failure' | 'unexpected-pass' | 'missing' | 'skipped' | 'unexpected-skip';
@@ -96,6 +109,8 @@ const moduleNumber = Number(moduleArg);
 const gatesDir = path.resolve(argValue('--gates') ?? path.join(path.dirname(fileURLToPath(import.meta.url)), 'gates'));
 const outDir = path.resolve(argValue('--out') ?? path.join(repoRoot, 'docs', 'progress'));
 const only = argValue('--only')?.split(',').map(id => id.trim()).filter(Boolean);
+/** A filtered run is never the gate: it writes its own record and cannot claim a pass. */
+const resultsFile = path.join(outDir, only ? `gate-module-${moduleNumber}.partial.json` : `gate-module-${moduleNumber}.json`);
 
 /**
  * Scope states recorded in docs/SUPPORT.md as table rows whose first cell begins with the item's id
@@ -173,8 +188,14 @@ function runCheck(moduleIndex: number, check: IGateCheck, scopeStates: Map<strin
 		return done('fail', { exitCode, detail: `${result.error.message}; ${tail}` });
 	}
 	// A check that ran no test proved nothing, whatever it expected.
-	if (exitCode === 0 && unitTestsRun(argv, `${result.stdout ?? ''}${result.stderr ?? ''}`) === 0) {
+	const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+	if (exitCode === 0 && unitTestsRun(argv, output) === 0) {
 		return done('fail', { exitCode, detail: `no test matched ${argv.slice(argv.indexOf('--grep'), argv.indexOf('--grep') + 2).join(' ')}; ${tail}` });
+	}
+	// Each branch of an alternation is a requirement of its own and needs a passing test of its own.
+	const unmatched = exitCode === 0 ? unmatchedGrepBranches(argv, output) : [];
+	if (unmatched.length) {
+		return done('fail', { exitCode, detail: `no passing test matched ${unmatched.map(branch => `"${branch}"`).join(', ')} of the --grep alternation; ${tail}` });
 	}
 	if (expect === 'fail') {
 		return exitCode === 0 ? done('unexpected-pass', { exitCode, detail: tail }) : done('expected-failure', { exitCode, detail: tail });
@@ -194,6 +215,86 @@ function unitTestsRun(argv: readonly string[], output: string): number | undefin
 	}
 	const count = (word: string) => [...output.matchAll(new RegExp(`(?<count>\\d+) ${word}\\b`, 'g'))].reduce((sum, match) => sum + Number(match.groups?.count ?? 0), 0);
 	return count('passing') + count('failing');
+}
+
+/**
+ * The top-level branches of a regular expression's alternation: `A|B(C|D)`
+ * gives `A` and `B(C|D)`. Bars inside groups, classes or escapes do not split.
+ */
+function grepBranches(pattern: string): string[] {
+	const branches: string[] = [];
+	let depth = 0;
+	let inClass = false;
+	let current = '';
+	for (let index = 0; index < pattern.length; index++) {
+		const character = pattern[index];
+		if (character === '\\') {
+			current += character + (pattern[index + 1] ?? '');
+			index++;
+			continue;
+		}
+		if (inClass) {
+			inClass = character !== ']';
+		} else if (character === '[') {
+			inClass = true;
+		} else if (character === '(') {
+			depth++;
+		} else if (character === ')') {
+			depth--;
+		} else if (character === '|' && depth === 0) {
+			branches.push(current);
+			current = '';
+			continue;
+		}
+		current += character;
+	}
+	branches.push(current);
+	return branches;
+}
+
+/**
+ * The full titles of the tests mocha's spec reporter printed as passing:
+ * each `✔ title` (or `✓`) line joined to the suites above it by indentation,
+ * with a space, as mocha joins them for `--grep`.
+ */
+function passingTestTitles(output: string): string[] {
+	const titles: string[] = [];
+	const suites: { indent: number; title: string }[] = [];
+	for (const raw of output.replace(/\x1b\[[0-9;]*m/g, '').split('\n')) {
+		const match = /^(?<indent> *)(?<text>\S.*?)\s*$/.exec(raw);
+		if (!match?.groups) {
+			continue;
+		}
+		const indent = match.groups.indent.length;
+		const text = match.groups.text;
+		while (suites.length && suites[suites.length - 1].indent >= indent) {
+			suites.pop();
+		}
+		const passing = /^[✔✓]\s+(?<title>.*?)(?:\s+\(\d+ms\))?$/u.exec(text);
+		if (passing?.groups) {
+			titles.push([...suites.map(suite => suite.title), passing.groups.title].join(' '));
+		} else if (!/^\d+\)\s|^-\s|^\d+ (?:passing|failing|pending)\b/.test(text) && indent > 0) {
+			suites.push({ indent, title: text });
+		}
+	}
+	return titles;
+}
+
+/**
+ * For a unit-test run whose `--grep` is an alternation, the branches no
+ * passing test matched. A single pattern returns nothing here; the count of
+ * tests run covers it.
+ */
+function unmatchedGrepBranches(argv: readonly string[], output: string): string[] {
+	if (path.basename(argv[0] ?? '') !== 'test.sh' || !argv.includes('--grep')) {
+		return [];
+	}
+	const branches = grepBranches(argv[argv.indexOf('--grep') + 1] ?? '');
+	if (branches.length < 2) {
+		return [];
+	}
+	const titles = passingTestTitles(output);
+	return branches.filter(branch => !titles.some(title => new RegExp(branch).test(title)));
 }
 
 function label(result: IGateResult): string {
@@ -225,28 +326,53 @@ function packageManagerOnPath(): string {
 	return result.status === 0 ? `pnpm ${result.stdout.trim()}` : 'pnpm is not on PATH (enable it with `corepack enable pnpm`)';
 }
 
+function writeRecord(record: object): void {
+	fs.mkdirSync(outDir, { recursive: true });
+	fs.writeFileSync(resultsFile, JSON.stringify(record, undefined, '\t'));
+}
+
 function main(): number {
+	const gates: IGateFile[] = [];
+	for (let moduleIndex = 1; moduleIndex <= moduleNumber; moduleIndex++) {
+		gates.push(loadGate(moduleIndex));
+	}
+	// The manifest: every check id the gate files of modules 1..n declare, as `<module>:<id>`.
+	const manifest = gates.flatMap(gate => gate.checks.map(check => `${gate.module}:${check.id}`));
+	const repeated = manifest.filter((key, index) => manifest.indexOf(key) !== index);
+	if (repeated.length) {
+		console.error(`refusing to run: a gate file declares the same check id more than once: ${[...new Set(repeated)].join(', ')}`);
+		return 2;
+	}
+	const declared = new Set(gates.flatMap(gate => gate.checks.map(check => check.id)));
+	const unknown = (only ?? []).filter(id => !declared.has(id));
+	if (unknown.length) {
+		console.error(`refusing to run: --only names ${unknown.length === 1 ? 'an id' : 'ids'} no gate file of modules 1 to ${moduleNumber} declares: ${unknown.join(', ')}`);
+		return 2;
+	}
 	const freshness = isFresh();
 	const state = sourceState();
+	const harness = harnessState();
 	const packageManager = packageManagerOnPath();
-	console.log(`module gate ${moduleNumber} · ${state.revision.slice(0, 11)}${state.dirtyEntries ? ` with ${state.dirtyEntries} dirty source entries` : ' (clean source tree)'} · node ${process.version} · ${packageManager}`);
+	const filter = only ? { partial: true, filter: only } : {};
+	console.log(`module gate ${moduleNumber} · ${state.revision.slice(0, 11)}${state.dirtyEntries ? ` with ${state.dirtyEntries} dirty source entries` : ' (clean source tree)'}${harness.dirtyEntries ? ` and ${harness.dirtyEntries} dirty harness entries` : ''} · node ${process.version} · ${packageManager}`);
+	if (only) {
+		console.log(`filtered run (--only ${only.join(',')}): writes ${path.relative(repoRoot, resultsFile)} and is not a gate result`);
+	}
 	if (!freshness.fresh) {
 		console.error(`refusing to run on stale output: ${freshness.reason}`);
-		fs.mkdirSync(outDir, { recursive: true });
-		fs.writeFileSync(path.join(outDir, `gate-module-${moduleNumber}.json`), JSON.stringify({ module: moduleNumber, revision: state.revision, dirtyDigest: state.dirtyDigest, dirtyEntries: state.dirtyEntries, ranAt: new Date().toISOString(), refused: freshness.reason, build: freshness.stamp?.build, results: [], passed: false }, undefined, '\t'));
+		writeRecord({ module: moduleNumber, ...filter, revision: state.revision, dirtyDigest: state.dirtyDigest, dirtyEntries: state.dirtyEntries, harness, ranAt: new Date().toISOString(), refused: freshness.reason, build: freshness.stamp?.build, results: [], passed: false });
 		return 3;
 	}
 	console.log(`fresh output: ${freshness.reason}`);
 	const scopeStates = readScopeStates();
 	const results: IGateResult[] = [];
-	for (let moduleIndex = 1; moduleIndex <= moduleNumber; moduleIndex++) {
-		const gate = loadGate(moduleIndex);
-		console.log(`\n${gate.title ?? `module ${moduleIndex}`}`);
+	for (const gate of gates) {
+		console.log(`\n${gate.title ?? `module ${gate.module}`}`);
 		for (const check of gate.checks) {
 			if (only && !only.includes(check.id)) {
 				continue;
 			}
-			const result = runCheck(moduleIndex, check, scopeStates);
+			const result = runCheck(gate.module, check, scopeStates);
 			results.push(result);
 			const owner = result.outcome === 'expected-failure' || result.outcome === 'unexpected-pass' ? ` (owner ${result.owner ?? 'UNOWNED'}${result.reason ? `: ${result.reason}` : ''})` : '';
 			const detail = result.outcome === 'pass' || result.outcome === 'expected-failure' ? '' : result.detail ? ` — ${result.detail}` : '';
@@ -256,32 +382,46 @@ function main(): number {
 	const blocking = results.filter(blocks);
 	const exceptions = results.filter(result => result.outcome === 'expected-failure');
 	const unowned = exceptions.filter(result => !result.owner);
-	const passed = blocking.length === 0 && unowned.length === 0;
-	fs.mkdirSync(outDir, { recursive: true });
-	const resultsFile = path.join(outDir, `gate-module-${moduleNumber}.json`);
-	fs.writeFileSync(resultsFile, JSON.stringify({
+	const ran = results.map(result => `${result.module}:${result.id}`);
+	const notRun = only ? [] : manifest.filter(key => ran.filter(id => id === key).length !== 1);
+	const checksPassed = results.length > 0 && blocking.length === 0 && unowned.length === 0 && notRun.length === 0;
+	writeRecord({
 		module: moduleNumber,
+		...filter,
 		revision: state.revision,
 		dirtyDigest: state.dirtyDigest,
 		dirtyEntries: state.dirtyEntries,
+		harness,
 		ranAt: new Date().toISOString(),
 		platform: `${process.platform}-${process.arch}`,
 		node: process.version,
 		packageManager,
 		build: freshness.stamp?.build,
+		manifest: { ids: manifest },
 		results,
-		passed,
-	}, undefined, '\t'));
+		...(only ? { subsetPassed: checksPassed } : {}),
+		passed: only ? false : checksPassed,
+	});
 	console.log(`\n${results.length} checks: ${results.filter(result => result.outcome === 'pass').length} passed, ${exceptions.length} expected failure(s), ${results.filter(result => result.outcome === 'skipped').length} skipped, ${blocking.length} blocking`);
+	if (results.length === 0) {
+		console.log('  blocking: no check ran; a gate with no result proves nothing');
+	}
 	for (const result of blocking) {
 		console.log(`  blocking: ${result.id} (${result.outcome})${result.detail ? ` — ${result.detail}` : ''}`);
 	}
 	for (const result of unowned) {
 		console.log(`  blocking: ${result.id} is an expected failure without an owner item`);
 	}
+	for (const key of notRun) {
+		console.log(`  blocking: ${key} is in the manifest but has no single result`);
+	}
 	console.log(`results: ${path.relative(repoRoot, resultsFile)}`);
-	console.log(passed ? `module ${moduleNumber} gate: PASSED` : `module ${moduleNumber} gate: FAILED`);
-	return passed ? 0 : 1;
+	if (only) {
+		console.log(`module ${moduleNumber} gate: PARTIAL (${results.length} of ${manifest.length} checks; the subset ${checksPassed ? 'passed' : 'failed'}; not a gate result)`);
+	} else {
+		console.log(checksPassed ? `module ${moduleNumber} gate: PASSED` : `module ${moduleNumber} gate: FAILED`);
+	}
+	return checksPassed ? 0 : 1;
 }
 
 process.exit(main());

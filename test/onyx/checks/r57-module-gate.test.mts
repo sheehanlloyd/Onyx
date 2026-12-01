@@ -29,13 +29,29 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const gateRunner = path.join(repoRoot, 'test', 'onyx', 'run-module-gate.mts');
 const stampPath = path.join(repoRoot, 'out', '.onyx-fresh.json');
 
-interface IGateRun {
-	readonly status: number | null;
-	readonly stdout: string;
-	readonly results?: { revision: string; build?: { command: string; exitCode: number; completedAt: string }; passed: boolean; refused?: string; results: { id: string; outcome: string; owner?: string }[] };
+interface IGateRecord {
+	revision: string;
+	build?: { command: string; exitCode: number; completedAt: string };
+	passed: boolean;
+	refused?: string;
+	partial?: boolean;
+	filter?: string[];
+	subsetPassed?: boolean;
+	manifest?: { ids: string[] };
+	harness?: { digest: string; dirtyEntries: number; scope: string[] };
+	results: { id: string; outcome: string; owner?: string; detail?: string }[];
 }
 
-function runGate(gates: Record<string, unknown>, extraArgs: string[] = []): IGateRun {
+interface IGateRunWithFiles {
+	readonly status: number | null;
+	readonly stdout: string;
+	/** The canonical record, `gate-module-1.json`. */
+	readonly results?: IGateRecord;
+	/** The record of a filtered run, `gate-module-1.partial.json`. */
+	readonly partial?: IGateRecord;
+}
+
+function runGate(gates: Record<string, unknown>, extraArgs: string[] = []): IGateRunWithFiles {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-r57-'));
 	try {
 		const gatesDir = path.join(dir, 'gates');
@@ -45,8 +61,11 @@ function runGate(gates: Record<string, unknown>, extraArgs: string[] = []): IGat
 			fs.writeFileSync(path.join(gatesDir, name), JSON.stringify(content));
 		}
 		const result = spawnSync(process.execPath, [gateRunner, '--module', '1', '--gates', gatesDir, '--out', outDir, ...extraArgs], { cwd: repoRoot, encoding: 'utf8' });
-		const resultsFile = path.join(outDir, 'gate-module-1.json');
-		return { status: result.status, stdout: result.stdout + result.stderr, results: fs.existsSync(resultsFile) ? JSON.parse(fs.readFileSync(resultsFile, 'utf8')) : undefined };
+		const read = (name: string) => {
+			const file = path.join(outDir, name);
+			return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) as IGateRecord : undefined;
+		};
+		return { status: result.status, stdout: result.stdout + result.stderr, results: read('gate-module-1.json'), partial: read('gate-module-1.partial.json') };
 	} finally {
 		fs.rmSync(dir, { recursive: true, force: true });
 	}
@@ -184,4 +203,93 @@ test('R-57: the gate of module n runs the checks of every earlier module too', (
 		'module-1.json': { module: 1, checks: [{ id: 'earlier', layer: 'node', command: ['true'] }] },
 	}, []);
 	assert.equal(run.results?.results.some(result => result.id === 'earlier'), true, run.stdout);
+});
+
+test('R-57: --only with an id no gate file declares is refused, and nothing is recorded', () => {
+	const run = runGate({ 'module-1.json': { module: 1, checks: [{ id: 'real', layer: 'node', command: ['true'] }] } }, ['--only', 'real,no-such-check']);
+	assert.deepStrictEqual({ status: run.status, canonical: run.results, partial: run.partial, namesIt: run.stdout.includes('no-such-check') }, { status: 2, canonical: undefined, partial: undefined, namesIt: true }, run.stdout);
+});
+
+test('R-57: a gate that ran no check fails: zero results prove nothing', () => {
+	const run = runGate({ 'module-1.json': { module: 1, checks: [] } });
+	assert.deepStrictEqual({ status: run.status, passed: run.results?.passed, says: /no check ran/.test(run.stdout) }, { status: 1, passed: false, says: true }, run.stdout);
+});
+
+test('R-57: a filtered run writes a separate partial record that names its filter and never claims the gate', () => {
+	const run = runGate({ 'module-1.json': { module: 1, checks: [{ id: 'picked', layer: 'node', command: ['true'] }, { id: 'left-out', layer: 'node', command: ['false'] }] } }, ['--only', 'picked']);
+	assert.deepStrictEqual({
+		status: run.status,
+		canonicalWritten: run.results !== undefined,
+		partial: run.partial?.partial,
+		filter: run.partial?.filter,
+		subsetPassed: run.partial?.subsetPassed,
+		passed: run.partial?.passed,
+		ids: run.partial?.results.map(result => result.id),
+		neverPrintsPassed: !/gate: PASSED/.test(run.stdout),
+	}, { status: 0, canonicalWritten: false, partial: true, filter: ['picked'], subsetPassed: true, passed: false, ids: ['picked'], neverPrintsPassed: true }, run.stdout);
+});
+
+test('R-57: a canonical record lists the complete manifest of check ids, and a gate file that repeats an id is refused', () => {
+	const complete = runGate({ 'module-1.json': { module: 1, checks: [{ id: 'one', layer: 'node', command: ['true'] }, { id: 'two', layer: 'node', command: ['true'] }] } });
+	const repeated = runGate({ 'module-1.json': { module: 1, checks: [{ id: 'twice', layer: 'node', command: ['true'] }, { id: 'twice', layer: 'node', command: ['true'] }] } });
+	assert.deepStrictEqual({
+		completeStatus: complete.status,
+		manifest: complete.results?.manifest?.ids,
+		resultIds: complete.results?.results.map(result => result.id),
+		repeatedStatus: repeated.status,
+		repeatedRecorded: repeated.results !== undefined,
+		repeatedNamed: repeated.stdout.includes('twice'),
+	}, { completeStatus: 0, manifest: ['1:one', '1:two'], resultIds: ['one', 'two'], repeatedStatus: 2, repeatedRecorded: false, repeatedNamed: true }, complete.stdout + repeated.stdout);
+});
+
+test('R-57: a --grep alternation passes only when every branch matched a passing test', () => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-r57-branches-'));
+	try {
+		// Stand-ins for scripts/test.sh printing what mocha's spec reporter prints.
+		const standIn = (name: string, lines: string[]) => {
+			const file = path.join(dir, name, 'test.sh');
+			fs.mkdirSync(path.dirname(file));
+			fs.writeFileSync(file, `#!/bin/sh\nprintf '%s\\n' ${lines.map(line => JSON.stringify(line)).join(' ')}\n`, { mode: 0o755 });
+			return file;
+		};
+		const both = ['', '  OnyxAlpha', '    ✔ does one thing (2ms)', '  OnyxBeta', '    nested', '      ✔ does another', '', '  2 passing (5ms)'];
+		const oneBranch = ['', '  OnyxAlpha', '    ✔ does one thing', '    ✔ does two things', '', '  2 passing (5ms)'];
+		const run = runGate({
+			'module-1.json': {
+				module: 1,
+				checks: [
+					{ id: 'every-branch', layer: 'unit', command: [standIn('both', both), '--grep', 'OnyxAlpha|OnyxBeta nested'] },
+					{ id: 'one-branch-missing', layer: 'unit', command: [standIn('one', oneBranch), '--grep', 'OnyxAlpha|OnyxRenamed'] },
+					{ id: 'count-only', layer: 'unit', command: [standIn('count', ['  3 passing (5ms)']), '--grep', 'OnyxAlpha|OnyxBeta'] },
+				],
+			},
+		});
+		const outcomes = Object.fromEntries((run.results?.results ?? []).map(result => [result.id, result.outcome]));
+		assert.deepStrictEqual({ status: run.status, outcomes, namesBranch: run.stdout.includes('OnyxRenamed') }, {
+			status: 1,
+			outcomes: { 'every-branch': 'pass', 'one-branch-missing': 'fail', 'count-only': 'fail' },
+			namesBranch: true,
+		}, run.stdout);
+	} finally {
+		fs.rmSync(dir, { recursive: true, force: true });
+	}
+});
+
+test('R-57: the record attests the harness that ran: a change under test/onyx changes the harness digest, not the build freshness', () => {
+	const gates = { 'module-1.json': { module: 1, checks: [{ id: 'true', layer: 'node', command: ['true'] }] } };
+	const before = runGate(gates);
+	const probe = path.join(repoRoot, 'test', 'onyx', `.r57-harness-probe-${process.pid}.tmp`);
+	fs.writeFileSync(probe, 'probe');
+	try {
+		const after = runGate(gates);
+		assert.deepStrictEqual({
+			beforeStatus: before.status,
+			afterStatus: after.status,
+			scope: after.results?.harness?.scope,
+			digestChanged: typeof before.results?.harness?.digest === 'string' && before.results.harness.digest !== after.results?.harness?.digest,
+			dirtyEntriesGrew: (after.results?.harness?.dirtyEntries ?? 0) === (before.results?.harness?.dirtyEntries ?? -2) + 1,
+		}, { beforeStatus: 0, afterStatus: 0, scope: ['test/onyx', 'build', 'extensions', 'product.json'], digestChanged: true, dirtyEntriesGrew: true }, after.stdout);
+	} finally {
+		fs.rmSync(probe, { force: true });
+	}
 });
