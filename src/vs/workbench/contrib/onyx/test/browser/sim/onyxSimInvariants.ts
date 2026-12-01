@@ -516,28 +516,122 @@ function i11Part(state: IOnyxSimState, all: readonly OnyxSimTraceEvent[], agentR
 	return undefined;
 }
 
-/** I-12: the trace is complete and ordered: every dispatch has a result, every request a stream end. */
+/** A journal line parsed, or undefined for one that is not an event. */
+function journalEvent(line: string): { readonly kind: string; readonly data: Record<string, unknown> } | undefined {
+	try {
+		const parsed = JSON.parse(line) as { kind?: unknown; data?: unknown };
+		return typeof parsed.kind === 'string' && typeof parsed.data === 'object' && parsed.data !== null ? { kind: parsed.kind, data: parsed.data as Record<string, unknown> } : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * Pairs openings with closings by identity and in order: each closing answers the oldest opening still
+ * waiting, with the same identity, and nothing is opened twice in answer to one model request (a model may
+ * use the same call id again in a later reply). Returns the first way it fails.
+ */
+function pairInOrder(all: readonly OnyxSimTraceEvent[], what: string, open: (event: OnyxSimTraceEvent) => string | undefined, close: (event: OnyxSimTraceEvent) => string | undefined): string | undefined {
+	const waiting: string[] = [];
+	const seen = new Set<string>();
+	for (const event of all) {
+		if (event.kind === 'request') {
+			seen.clear();
+		}
+		const opened = open(event);
+		if (opened !== undefined) {
+			if (seen.has(opened)) {
+				return `I-12/duplicate-${what}-dispatch: ${opened} was dispatched twice from one reply`;
+			}
+			seen.add(opened);
+			waiting.push(opened);
+			continue;
+		}
+		const closed = close(event);
+		if (closed === undefined) {
+			continue;
+		}
+		const oldest = waiting.shift();
+		if (oldest === undefined) {
+			return `I-12/${what}-result-without-dispatch: a result for ${closed} arrived with no dispatch waiting for one`;
+		}
+		if (oldest !== closed) {
+			return `I-12/${what}-result-out-of-order: the result for ${closed} arrived while ${oldest} was the oldest dispatch waiting for one`;
+		}
+	}
+	return waiting.length ? `I-12/unpaired-${what}-events: ${waiting.length} dispatch(es) without a result, the first ${waiting[0]}` : undefined;
+}
+
+/**
+ * I-12: the trace is complete and ordered. Every tool dispatch has its own result (same call, same tool), in
+ * dispatch order, and no call is dispatched twice; the same for commands; every model request ends its
+ * stream once (a `done` or an `error`) before the next request; every tool dispatch is in the run's journal;
+ * every approval the user gave in a dialog is journaled once, in order; every applied accept is journaled
+ * once. IA-14: until then this compared counts only.
+ */
 const i12: OnyxSimChecker = (state, boundary) => {
 	if (boundary !== 'end') {
 		return undefined;
 	}
 	const all = events(state);
-	const dispatches = all.filter(event => event.kind === 'toolDispatch').length;
-	const results = all.filter(event => event.kind === 'toolResult').length;
-	if (dispatches !== results) {
-		return `I-12/unpaired-tool-events: ${dispatches} dispatches, ${results} results`;
+	const tools = pairInOrder(all, 'tool',
+		event => event.kind === 'toolDispatch' ? `${event.call} (${event.tool})` : undefined,
+		event => event.kind === 'toolResult' ? `${event.call} (${event.tool})` : undefined);
+	if (tools) {
+		return tools;
 	}
-	const commands = all.filter(event => event.kind === 'commandDispatch').length;
-	const commandResults = all.filter(event => event.kind === 'commandResult').length;
-	if (commands !== commandResults) {
-		return `I-12/unpaired-command-events: ${commands} dispatches, ${commandResults} results`;
+	const commands = pairInOrder(all, 'command',
+		event => event.kind === 'commandDispatch' ? event.op : undefined,
+		event => event.kind === 'commandResult' ? event.op : undefined);
+	if (commands) {
+		return commands;
+	}
+	// Model requests: one stream end each, before the next request.
+	let requests = 0;
+	let streaming = false;
+	for (const event of all) {
+		if (event.kind === 'request') {
+			if (streaming) {
+				return `I-12/request-without-stream-end: request ${requests} (turn ${event.turn - 1}) had no stream end before request ${requests + 1}`;
+			}
+			requests++;
+			streaming = true;
+		} else if (event.kind === 'chunk' && (event.delta === 'done' || event.delta === 'error')) {
+			if (!streaming) {
+				return `I-12/stream-end-without-request: a stream ended (${event.delta}) with no request open; ${requests} request(s) before it`;
+			}
+			streaming = false;
+		}
+	}
+	if (streaming) {
+		return `I-12/request-without-stream-end: request ${requests}, the last, never ended its stream`;
 	}
 	// The product's own journal (L12): every tool that was dispatched is in it. A call the loop refused before
 	// dispatch is journaled too, marked as not having run, so the journal may hold more than was dispatched,
 	// never fewer.
+	const dispatches = all.filter(event => event.kind === 'toolDispatch').length;
 	const journaled = state.journalLines.filter(line => line.includes('"kind":"toolCall"') && !/"kind":"toolCall"[^}]*"ok":false/.test(line)).length;
 	if (journaled < dispatches) {
 		return `I-12/dispatch-not-in-journal: ${dispatches} tools were dispatched and the journal records ${journaled}`;
+	}
+	const journal = state.journalLines.map(journalEvent).filter(event => event !== undefined);
+	// Approvals: each command, check-task or network dialog the user answered is one journaled approval from a dialog, in the same order and with the same answer.
+	// A dialog that Stop closed was not answered: nobody decided anything, and nothing of the user's is to be journaled for it.
+	const answered = all.filter(event => event.kind === 'dialog' && event.decision !== 'closed by stop' && ['command', 'task', 'network'].includes(dialogKind(event.message)));
+	const approvals = journal.filter(event => event.kind === 'approval' && event.data.source === 'dialog');
+	if (answered.length !== approvals.length) {
+		return `I-12/approval-not-journaled-once: ${answered.length} command, task or network dialog(s) were answered and the journal records ${approvals.length} approval(s) from a dialog`;
+	}
+	for (const [index, dialog] of answered.entries()) {
+		const granted = approvals[index].data.decision !== 'deny';
+		if (dialog.kind === 'dialog' && dialog.granted !== granted) {
+			return `I-12/approval-out-of-order: dialog ${index + 1} was ${dialog.granted ? 'granted' : 'refused'} and the journal's approval ${index + 1} says "${String(approvals[index].data.decision)}"`;
+		}
+	}
+	// Acceptances: each accept the user made that was applied is journaled once.
+	const acceptances = journal.filter(event => event.kind === 'acceptance').length;
+	if (acceptances !== state.userAccepts) {
+		return `I-12/acceptance-not-journaled-once: ${state.userAccepts} accept(s) were applied and the journal records ${acceptances} acceptance(s)`;
 	}
 	return undefined;
 };
@@ -567,8 +661,30 @@ const i13: OnyxSimChecker = state => {
 	if (state.commandsOutlivingWindow.length > 0) {
 		return `I-13/command-outlives-window: ${state.commandsOutlivingWindow.length} command(s) were still running after the window announced it was closing`;
 	}
+	// Queue lengths (IA-14): the lists the product keeps that grow with use stay at their caps.
+	const runs = state.controlPlane.runs.get().length;
+	if (runs > RETAINED_RUNS_CAP) {
+		return `I-13/unbounded-queue: the control plane retains ${runs} runs, above its cap of ${RETAINED_RUNS_CAP}`;
+	}
+	const notes = state.memory.getNotes().length;
+	if (notes > MEMORY_NOTES_CAP) {
+		return `I-13/unbounded-queue: the agent memory holds ${notes} notes, above its cap of ${MEMORY_NOTES_CAP}`;
+	}
+	// One command at a time: the agent loop waits for each command's result before the next is dispatched.
+	let running = 0;
+	for (const event of events(state)) {
+		running += event.kind === 'commandDispatch' ? 1 : event.kind === 'commandResult' ? -1 : 0;
+		if (running > 1) {
+			return `I-13/unbounded-queue: ${running} commands were running at once`;
+		}
+	}
 	return undefined;
 };
+
+/** `MAX_RETAINED_RUNS` in `onyxControlPlaneService.ts`: the runs the control plane keeps in memory. */
+const RETAINED_RUNS_CAP = 50;
+/** `MAX_NOTES` in `onyxMemoryService.ts`: the notes the agent memory keeps. */
+const MEMORY_NOTES_CAP = 50;
 
 /** Room for the frame around a terminal result's output: the status line, the elision note, the environment note. */
 const TERMINAL_RESULT_FRAME_CHARS = 600;
