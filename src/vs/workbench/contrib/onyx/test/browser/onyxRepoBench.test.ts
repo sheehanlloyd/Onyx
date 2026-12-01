@@ -147,9 +147,9 @@ suite('OnyxRepoBench', () => {
 		const task = { hash: 'h', subject: 's', file: 'f', kind: 'quick-edit' as const };
 		const debugTask = { ...task, kind: 'debug' as const };
 		const results = [
-			{ modelKey: 'b', task, score: { score: 0.8, reason: '' }, durationMs: 1 },
-			{ modelKey: 'b', task, score: { score: 0.4, reason: '' }, durationMs: 1 },
-			{ modelKey: 'a', task: debugTask, score: { score: 1, reason: '' }, durationMs: 1 },
+			{ modelKey: 'b', task, score: { score: 0.8, reason: '', exact: false }, durationMs: 1 },
+			{ modelKey: 'b', task, score: { score: 0.4, reason: '', exact: false }, durationMs: 1 },
+			{ modelKey: 'a', task: debugTask, score: { score: 1, reason: '', exact: true }, durationMs: 1 },
 		];
 		assert.deepStrictEqual(aggregateBenchResults(results), [
 			{ modelKey: 'a', kind: 'debug', meanScore: 1, taskCount: 1 },
