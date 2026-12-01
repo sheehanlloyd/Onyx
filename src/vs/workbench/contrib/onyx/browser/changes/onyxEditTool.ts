@@ -88,7 +88,7 @@ export class OnyxEditToolContribution extends Disposable {
 			if (!anchored || !anchored.path) {
 				return { content: [{ kind: 'text', value: 'Error: an anchored edit needs "path", "startAnchor", "endAnchor" and "replace", all text. Nothing was staged.' }], toolResultError: true };
 			}
-			const staged = await this._changeSetService.stageAnchored(anchored.path, anchored.startAnchor, anchored.endAnchor, anchored.replace, runId, { call: invocation.callId });
+			const staged = await this._changeSetService.stageAnchored(anchored.path, anchored.startAnchor, anchored.endAnchor, anchored.replace, runId, { call: invocation.callId }, token);
 			return staged.ok ? { content: [{ kind: 'text', value: staged.summary }] } : { content: [{ kind: 'text', value: `Error: ${staged.error}` }], toolResultError: true };
 		}
 		const parsed = readEditArguments(invocation.parameters);
@@ -96,7 +96,8 @@ export class OnyxEditToolContribution extends Disposable {
 			return { content: [{ kind: 'text', value: `Error: ${parsed.error}` }], toolResultError: true };
 		}
 		const { path, blocks } = parsed;
-		const outcome = await this._changeSetService.stage(path, blocks, runId, { call: invocation.callId });
+		// The token goes along: a Stop while the file is being read still stages nothing (IA-10).
+		const outcome = await this._changeSetService.stage(path, blocks, runId, { call: invocation.callId }, token);
 		if (!outcome.ok) {
 			return { content: [{ kind: 'text', value: `Error: ${outcome.error}` }], toolResultError: true };
 		}

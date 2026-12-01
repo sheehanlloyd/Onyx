@@ -4,8 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
+import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { stageRefactorEdits } from '../../browser/refactor/onyxRefactorEngine.js';
 import { applyTextEdits, buildNameSuggestionPrompt, parseNameSuggestions, renamePlaceholder } from '../../common/onyxRefactor.js';
+import { OnyxSimRig } from './sim/onyxSimRig.js';
 
 const CONTENT = ['function old(a) {', '\treturn old2(a) + old(a - 1);', '}'].join('\n');
 
@@ -79,4 +82,43 @@ suite('OnyxRefactor', () => {
 			'function computeSum() {}\nconst x = computeSum(); // newFunctionOther stays');
 		assert.strictEqual(renamePlaceholder(extracted, 'newFunction', 'not valid!'), extracted);
 	});
+
+	test('IA-15: a refactoring counts only the files the change set kept and says why each other one was not staged; a file with CRLF line endings is staged as the lines that changed, not as every line', () => runWithFakedTimers({ useFakeTimers: true, maxTaskCount: 200_000 }, async () => {
+		const files = {
+			'src/crlf.ts': ['function old(a) {', '\treturn old(a - 1);', '}', ''].join('\r\n'),
+			'src/same.ts': 'const same = 1;\n',
+			'src/big.ts': 'const big = 1;\n',
+		};
+		const rig = new OnyxSimRig({ name: 'refactor-staging', seed: 0, persona: 'well-behaved', prompt: 'not run', files, target: 'src/crlf.ts', turns: [], dialogDefault: 'allow-once', userSteps: [], faults: [] });
+		try {
+			await rig.prepare();
+			const model = async (path: string) => {
+				// Opens the file in the editor without changing it.
+				await rig.typeInto(path, 1, '');
+				return rig.textModel(path)!;
+			};
+			const staging = await stageRefactorEdits([
+				// A rename in a CRLF file: two words on two lines.
+				{ path: 'src/crlf.ts', model: await model('src/crlf.ts'), edits: [{ startLineNumber: 1, startColumn: 10, endLineNumber: 1, endColumn: 13, text: 'renamed' }, { startLineNumber: 2, startColumn: 9, endLineNumber: 2, endColumn: 12, text: 'renamed' }] },
+				// A rename to the same name: the change set keeps nothing.
+				{ path: 'src/same.ts', model: await model('src/same.ts'), edits: [{ startLineNumber: 1, startColumn: 7, endLineNumber: 1, endColumn: 11, text: 'same' }] },
+				// An edit too large to review: the change set refuses it.
+				{ path: 'src/big.ts', model: await model('src/big.ts'), edits: [{ startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1, text: 'x\n'.repeat(20_001) }] },
+			], undefined, rig.changeSet);
+			const kept = rig.changeSet.files.get().map(file => `${file.proposal.path}: ${file.hunks.map(hunk => `line ${hunk.originalStart + 1} -${hunk.originalLength} +${hunk.newLines.join('|')}`).join(', ')}`);
+			assert.deepStrictEqual({ staging, kept }, {
+				staging: {
+					kind: 'done',
+					staged: ['src/crlf.ts'],
+					notStaged: [
+						{ path: 'src/same.ts', reason: 'No change for src/same.ts.' },
+						{ path: 'src/big.ts', reason: 'Proposal refused for src/big.ts: the file has 2 lines and the proposed content 20003; a proposal is reviewed up to 20000 lines a side. Nothing was staged, and anything already staged for the file is unchanged.' },
+					],
+				},
+				kept: ['src/crlf.ts: line 1 -2 +function renamed(a) {|\treturn renamed(a - 1);'],
+			});
+		} finally {
+			await rig.dispose();
+		}
+	}));
 });

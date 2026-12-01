@@ -6,11 +6,62 @@
 import assert from 'assert';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IOnyxStagedFile } from '../../browser/changes/onyxChangeSetService.js';
+import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
+import { Event } from '../../../../../base/common/event.js';
+import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { runOnChange } from '../../../../../base/common/observable.js';
+import { URI } from '../../../../../base/common/uri.js';
+import { StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { IOnyxStagedFile, OnyxChangeSetService } from '../../browser/changes/onyxChangeSetService.js';
 import { onyxProposalUri } from '../../browser/changes/onyxProposalDiff.js';
 import { SIM_LINK_PATH, SIM_OUTSIDE_CANARY, SIM_OUTSIDE_PATH } from './sim/onyxSimCanary.js';
 import { OnyxSimRig } from './sim/onyxSimRig.js';
+
+/**
+ * The real change set with places where a test can act while one of its
+ * awaits is pending: the containment check, the read of the file, and the
+ * creation of a new file. Each hook runs once, the next time that await is
+ * reached, and the service then carries on exactly as it would have.
+ */
+class OnyxInterleavedChangeSet extends OnyxChangeSetService {
+	/** What the change set reported while restoring stored state, oldest first, for every instance built in a test. */
+	static readonly restoreProblems: string[] = [];
+
+	duringContainment: (() => Promise<void>) | undefined;
+	duringRead: (() => Promise<void>) | undefined;
+	afterCreate: (() => Promise<void>) | undefined;
+
+	protected override async _leavesWorkspace(uri: URI): Promise<boolean> {
+		const during = this.duringContainment;
+		this.duringContainment = undefined;
+		await during?.();
+		return super._leavesWorkspace(uri);
+	}
+
+	protected override async _readCurrent(uri: URI): ReturnType<OnyxChangeSetService['_readCurrent']> {
+		const during = this.duringRead;
+		this.duringRead = undefined;
+		await during?.();
+		return super._readCurrent(uri);
+	}
+
+	protected override async _createNewFile(uri: URI, content: string): Promise<void> {
+		await super._createNewFile(uri, content);
+		const after = this.afterCreate;
+		this.afterCreate = undefined;
+		await after?.();
+	}
+
+	protected override _reportRestoreProblem(message: string): void {
+		OnyxInterleavedChangeSet.restoreProblems.push(message);
+		super._reportRestoreProblem(message);
+	}
+
+	/** Puts `value` in the change set's storage once the next save of state is over, as a damaged profile would hold it. */
+	storeAfterNextSave(key: string, value: string): void {
+		this._register(Event.once(this._storageService.onWillSaveState)(() => this._storageService.store(key, value, StorageScope.WORKSPACE, StorageTarget.MACHINE)));
+	}
+}
 
 /**
  * The change set through the real service, real text models and the
@@ -28,9 +79,9 @@ suite('OnyxChangeSetService', () => {
 	const PASTED = 'function add(a, b) {\n\treturn a + b;\n}\n\nfunction sub(a, b) {\n';
 	const SUB = { search: '\treturn a - b;', replace: '\treturn b - a; // second' };
 
-	async function withRig<T>(run: (rig: OnyxSimRig) => Promise<T>, files: Readonly<Record<string, string>> = { [PATH]: FILE }): Promise<T> {
+	async function withRig<T>(run: (rig: OnyxSimRig) => Promise<T>, files: Readonly<Record<string, string>> = { [PATH]: FILE }, changeSetClass: typeof OnyxChangeSetService = OnyxChangeSetService): Promise<T> {
 		return runWithFakedTimers({ useFakeTimers: true, maxTaskCount: 200_000 }, async () => {
-			const rig = new OnyxSimRig({ name: 'change-set-service', seed: 0, persona: 'well-behaved', prompt: 'not run', files, target: PATH, turns: [], dialogDefault: 'allow-once', userSteps: [], faults: [] });
+			const rig = new OnyxSimRig({ name: 'change-set-service', seed: 0, persona: 'well-behaved', prompt: 'not run', files, target: PATH, turns: [], dialogDefault: 'allow-once', userSteps: [], faults: [] }, [], { classes: { ChangeSetService: changeSetClass } });
 			try {
 				await rig.prepare();
 				return await run(rig);
@@ -377,6 +428,136 @@ suite('OnyxChangeSetService', () => {
 			staged: ['g1.h1: multi-edit block 0, found 1, unknown', 'g1.h2: multi-edit block 1, found 1, unknown'],
 			reloaded: ['gN.h1: multi-edit block 0, found 1, unknown', 'gN.h2: multi-edit block 1, found 1, unknown'],
 			whole: 'whole-file',
+		});
+	});
+
+	/** A rig whose change set can be interleaved with (see OnyxInterleavedChangeSet), and that change set. */
+	async function withInterleaved<T>(run: (rig: OnyxSimRig, changes: OnyxInterleavedChangeSet) => Promise<T>, files?: Readonly<Record<string, string>>): Promise<T> {
+		return withRig(async rig => {
+			const changes = rig.changeSet;
+			assert.ok(changes instanceof OnyxInterleavedChangeSet);
+			return run(rig, changes);
+		}, files, OnyxInterleavedChangeSet);
+	}
+
+	/** What a change set shows for `path`, with the generation of its hunks left out: a reload gives every hunk a new one. */
+	const review = (changeSet: OnyxSimRig['changeSet'], path = PATH) => {
+		const file = changeSet.files.get().find(candidate => candidate.proposal.path === path);
+		return file ? {
+			hunks: file.hunks.map(hunk => `${hunk.id.replace(/^g\d+/, 'gN')} line ${hunk.originalStart + 1}: ${hunk.newLines.join('|')}`),
+			conflicts: file.conflicts.map(conflict => `${conflict.id} ${conflict.reason} at ${conflict.wasAtLine}: ${conflict.originalLines.join('|')} -> ${conflict.newLines.join('|')}`),
+		} : 'nothing';
+	};
+
+	test('IA-02: a new file whose proposal was rejected, or staged again, while its accept was waiting is not created; a proposal staged while the file was being written stays staged', async () => {
+		const NEW = 'src/new.ts';
+		const result = await withInterleaved(async (rig, changes) => {
+			const now = async () => {
+				const file = rig.changeSet.files.get().find(candidate => candidate.proposal.path === NEW);
+				return { disk: await rig.disk(NEW), staged: file ? `${file.proposal.kind} ${JSON.stringify(file.proposal.base)} -> ${JSON.stringify(file.proposal.proposed)}` : 'nothing' };
+			};
+			const reason = (outcome: { readonly applied: boolean; readonly reason?: string }) => outcome.applied ? 'applied' : outcome.reason;
+
+			// The user clicks Accept, and the proposal is rejected before the accept gets to write.
+			await rig.changeSet.stageProposal(NEW, 'first\n');
+			changes.duringContainment = async () => rig.changeSet.rejectFile(NEW);
+			const rejected = reason(await rig.changeSet.acceptFile(NEW));
+			const afterReject = await now();
+
+			// The user clicks Accept on "first", and the agent stages "second" before the accept gets to write.
+			await rig.changeSet.stageProposal(NEW, 'first\n');
+			changes.duringContainment = async () => { await rig.changeSet.stageProposal(NEW, 'second\n'); };
+			const replaced = reason(await rig.changeSet.acceptFile(NEW));
+			const afterReplace = await now();
+
+			// "second" is accepted, and the agent stages a change to the new file the moment it exists.
+			changes.afterCreate = async () => { await rig.changeSet.stageProposal(NEW, 'third\n'); };
+			const accepted = reason(await rig.changeSet.acceptFile(NEW));
+			const afterAccept = await now();
+			return { rejected, afterReject, replaced, afterReplace, accepted, afterAccept };
+		});
+		assert.deepStrictEqual(result, {
+			rejected: 'not-staged',
+			afterReject: { disk: undefined, staged: 'nothing' },
+			replaced: 'review-changed',
+			afterReplace: { disk: undefined, staged: 'create "" -> "second\\n"' },
+			accepted: 'applied',
+			afterAccept: { disk: 'second\n', staged: 'modify "second\\n" -> "third\\n"' },
+		});
+	});
+
+	test('IA-10: Stop while the file is still being read for an edit: nothing is staged, through the tool or the service, and the change set does not change afterwards', async () => {
+		const result = await withInterleaved(async (rig, changes) => {
+			const store = new DisposableStore();
+			let changed = 0;
+			store.add(runOnChange(rig.changeSet.files, () => changed++));
+			const stopDuringRead = () => {
+				const stop = store.add(new CancellationTokenSource());
+				changes.duringRead = async () => stop.cancel();
+				return stop.token;
+			};
+			try {
+				const edit = await rig.invokeTool('editFile', { path: PATH, ...ADD }, stopDuringRead());
+				const anchored = await rig.invokeTool('editFile', { path: PATH, startAnchor: 'function add(a, b) {', endAnchor: '\treturn a + b;', replace: 'function add(a, b) {\n\treturn b + a;' }, stopDuringRead());
+				const direct = await rig.changeSet.stage(PATH, [SUB], undefined, undefined, stopDuringRead());
+				const directAnchored = await rig.changeSet.stageAnchored(PATH, 'function add(a, b) {', '\treturn a + b;', 'function add(a, b) {\n\treturn b + a;', undefined, undefined, stopDuringRead());
+				return { edit, anchored, direct, directAnchored, staged: rig.changeSet.files.get().length, changed, disk: await rig.disk(PATH) === FILE };
+			} finally {
+				store.dispose();
+			}
+		});
+		const stopped = 'the run was stopped by the user. Nothing was staged.';
+		assert.deepStrictEqual(result, {
+			edit: { text: `Error: ${stopped}`, ok: false },
+			anchored: { text: `Error: ${stopped}`, ok: false },
+			direct: { ok: false, error: stopped },
+			directAnchored: { ok: false, error: stopped },
+			staged: 0,
+			changed: 0,
+			disk: true,
+		});
+	});
+
+	test('IA-15: a conflict on show is on show again after a reload, with both texts, and can be dismissed there; stored state that cannot be read back is reported, not dropped in silence', async () => {
+		OnyxInterleavedChangeSet.restoreProblems.length = 0;
+		const result = await withInterleaved(async (rig, changes) => {
+			await rig.changeSet.stage(PATH, [ADD, SUB]);
+			// The user rewrites the line hunk 1 would replace; the next look at the review makes it a conflict.
+			const model = rig.textModel(PATH)!;
+			model.pushEditOperations(null, [{ range: { startLineNumber: 2, startColumn: 1, endLineNumber: 2, endColumn: model.getLineMaxColumn(2) }, text: '\treturn Number(a) + Number(b);' }], () => null);
+			await rig.changeSet.refresh();
+			const before = review(rig.changeSet);
+			const reloaded = rig.reloadChangeSet();
+			const after = review(reloaded);
+			const wholeAccept = await reloaded.acceptFile(PATH);
+			reloaded.rejectHunk(PATH, 'g1.h1');
+			const dismissed = review(reloaded);
+
+			// What a damaged profile might hold: text that is not JSON, then entries that are only partly readable.
+			changes.storeAfterNextSave('onyx.changes.staged', '[{"path": "src/math.ts", "base": ');
+			const unreadable = review(rig.reloadChangeSet());
+			changes.storeAfterNextSave('onyx.changes.staged', JSON.stringify([
+				{ path: 'src/kept.ts', kind: 'modify', base: 'a\n', proposed: 'b\n', stale: false, conflicts: [{ id: 'g1.h2', reason: 'missing' }] },
+				{ path: 'src/lost.ts', kind: 'modify', base: 'a\n' },
+				{ base: 'a\n', proposed: 'b\n' },
+			]));
+			const partly = rig.reloadChangeSet();
+			return { before, after, wholeAccept: wholeAccept.applied ? 'applied' : wholeAccept.reason, dismissed, unreadable, partly: { kept: review(partly, 'src/kept.ts'), lost: review(partly, 'src/lost.ts') }, problems: OnyxInterleavedChangeSet.restoreProblems };
+		});
+		const conflict = 'g1.h1 missing at 2: \treturn a + b; -> \treturn b + a; // first';
+		assert.deepStrictEqual(result, {
+			before: { hunks: ['gN.h2 line 6: \treturn b - a; // second'], conflicts: [conflict] },
+			after: { hunks: ['gN.h1 line 6: \treturn b - a; // second'], conflicts: [conflict] },
+			wholeAccept: 'conflict',
+			dismissed: { hunks: ['gN.h1 line 6: \treturn b - a; // second'], conflicts: [] },
+			unreadable: 'nothing',
+			partly: { kept: { hunks: ['gN.h1 line 1: b'], conflicts: [] }, lost: 'nothing' },
+			problems: [
+				'The edits staged in this workspace could not be read back, so none of them was restored. Your files were never changed by them.',
+				'The conflicts recorded for the staged edit to src/kept.ts could not be read back, so they are not shown. The rest of the edit was restored; look at the file before accepting it.',
+				'A staged edit for src/lost.ts could not be read back and was not restored. Your file was never changed by it.',
+				'A staged edit could not be read back and was not restored. Your file was never changed by it.',
+			],
 		});
 	});
 });
