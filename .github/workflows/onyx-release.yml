@@ -41,11 +41,36 @@ jobs:
     name: Check the version and the signing secrets
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           lfs: false
+
+      # A draft can only be built from the tip of main, and only for a commit that passed CI and the packaged
+      # smoke. Both are looked up for the exact commit this run was dispatched on, with this workflow's token.
+      - name: This is main, and CI and the packaged smoke passed for this exact commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::The release is built from refs/heads/main only; this run is on $GITHUB_REF."
+            exit 1
+          fi
+          missing=""
+          for workflow in onyx-ci.yml onyx-packaged.yml; do
+            passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=${GITHUB_SHA}&status=completed&per_page=100" --jq '[.workflow_runs[] | select(.head_sha == "'"$GITHUB_SHA"'" and .conclusion == "success")] | length')
+            echo "$workflow: $passed successful run(s) for $GITHUB_SHA"
+            [ "$passed" -gt 0 ] || missing="$missing $workflow"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::No successful run for $GITHUB_SHA of:$missing. Let CI pass on this commit (dispatch \"Onyx packaged smoke\" on main for it if it only runs on pull requests) and dispatch the release again."
+            exit 1
+          fi
 
       - name: The requested version is the one the source builds
         env:
@@ -97,12 +122,13 @@ jobs:
       VERSION: ${{ inputs.version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ github.sha }}
           lfs: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
 
@@ -193,14 +219,25 @@ jobs:
       - name: Release notes from the template
         run: node test/onyx/release/make-release-notes.mts --version "$VERSION" --evidence release-out/gatekeeper-evidence.json --smoke release-out/packaged-smoke-release.json --extensions release-out/extension-smoke.json --out release-out/RELEASE-NOTES.md
 
-      - name: Upload the artifact set (kept whether or not the draft is created)
-        if: always()
-        uses: actions/upload-artifact@v4
+      # Only a run in which every step before this one passed uploads under the release's name.
+      - name: Upload the artifact set
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: onyx-release-${{ inputs.version }}
           path: release-out/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
+
+      # A failed run leaves its evidence for diagnosis under a name that cannot be mistaken for a release.
+      - name: Upload failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: onyx-release-FAILED-diagnostics-${{ inputs.version }}-${{ github.run_id }}
+          path: release-out/
+          if-no-files-found: warn
+          retention-days: 7
 
       # Draft, and a pre-release while the version carries a pre-release part.
       # `--target` records the commit; the tag is created when the owner publishes.

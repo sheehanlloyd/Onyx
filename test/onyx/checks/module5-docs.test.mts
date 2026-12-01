@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { openClaimDecisions, recordProblem, tagProblem } from './owner-evidence.mts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const read = (relative: string) => fs.readFileSync(path.join(repoRoot, relative), 'utf8');
@@ -207,6 +208,55 @@ test('D2: the release workflow checks the secrets before building, is dispatched
 		draftsOnly: /gh release create[^\n]*\\\n\s+--draft/.test(workflow) && !/gh release (?:edit|publish)|--draft=false/.test(workflow),
 		createsNoTag: !/git tag|git push[^\n]*--tags/.test(workflow),
 	}, { preflightNamesEverySecret: true, buildNeedsPreflight: true, onlyManualDispatch: true, draftsOnly: true, createsNoTag: true });
+});
+
+test('IA-07: the release job needs main with passing CI and packaged smoke for the exact commit, pins its actions, and uploads artifacts only on success', () => {
+	const workflow = read('.github/workflows/onyx-release.yml');
+	const uses = [...workflow.matchAll(/^\s+uses: (?<action>\S+)/gm)].map(match => match.groups!.action);
+	const uploadSteps = workflow.split(/^ {6}- name: /m).filter(step => step.includes('actions/upload-artifact@'));
+	const preflight = /^ {2}preflight:\n(?<body>[\s\S]*?)^ {2}release:/m.exec(workflow)?.groups?.body ?? '';
+	assert.deepStrictEqual({
+		unpinned: uses.filter(action => !/@[0-9a-f]{40}$/.test(action)),
+		requiresMain: preflight.includes('refs/heads/main'),
+		queriesWorkflows: /for workflow in onyx-ci\.yml onyx-packaged\.yml; do/.test(preflight) && /actions\/workflows\/\$workflow\/runs\?head_sha=\$\{GITHUB_SHA\}/.test(preflight),
+		preflightPermissions: /permissions:\n\s+actions: read\n\s+contents: read/.test(preflight),
+		uploads: uploadSteps.map(step => ({ condition: /^\s+if: (?<condition>.+)$/m.exec(step)?.groups?.condition, name: /^\s+name: (?<name>.+)$/m.exec(step.split('with:')[1] ?? '')?.groups?.name })),
+	}, {
+		unpinned: [],
+		requiresMain: true,
+		queriesWorkflows: true,
+		preflightPermissions: true,
+		uploads: [
+			{ condition: 'success()', name: 'onyx-release-${{ inputs.version }}' },
+			{ condition: 'failure()', name: 'onyx-release-FAILED-diagnostics-${{ inputs.version }}-${{ github.run_id }}' },
+		],
+	});
+});
+
+test('IA-07: owner evidence is judged by what a record says: the commit and the digest, the tag\'s commit, and the edit-protocol decision', () => {
+	const commit = 'a'.repeat(40);
+	const digest = 'b'.repeat(64);
+	const evidence = { commit, sha256: digest };
+	const record = (extra: string) => `# Clean install\n${extra}\n`;
+	assert.deepStrictEqual({
+		fileNameAlone: recordProblem(record(''), evidence),
+		wrongCommit: recordProblem(record(`Candidate commit: ${'c'.repeat(40)}\nCandidate SHA-256: ${digest}`), evidence),
+		wrongDigest: recordProblem(record(`Candidate commit: ${commit}\nCandidate SHA-256: ${'d'.repeat(64)}`), evidence),
+		matching: recordProblem(record(`Candidate commit: ${commit}\nCandidate SHA-256: ${digest}`), evidence),
+		tagElsewhere: tagProblem('v1', 'c'.repeat(40), commit),
+		tagOnTheBuild: tagProblem('v1', commit, commit),
+		editProtocolOpen: openClaimDecisions({ publicClaimsApprovedOn: 'x', pinnedModelRecommendation: 'x', repositoryDescriptionAndTopicsSetOn: 'x' }),
+		editProtocolRecorded: (JSON.parse(read('docs/progress/owner-decisions.json')) as Record<string, unknown>)['defaultEditProtocol'],
+	}, {
+		fileNameAlone: 'it has no "Candidate commit:" line with the full 40-digit commit',
+		wrongCommit: `it is for commit ${'c'.repeat(11)}, the Gatekeeper evidence is for ${'a'.repeat(11)}`,
+		wrongDigest: `it names disk image ${'d'.repeat(12)}, the Gatekeeper evidence is for ${'b'.repeat(12)}`,
+		matching: undefined,
+		tagElsewhere: `the tag v1 points at ${'c'.repeat(11)} but the notarized build is ${'a'.repeat(11)}`,
+		tagOnTheBuild: undefined,
+		editProtocolOpen: ['decide the default edit protocol the product ships with (defaultEditProtocol)'],
+		editProtocolRecorded: null,
+	});
 });
 
 test('D4: release notes are refused for a rehearsal and for a placeholder left unfilled', () => {

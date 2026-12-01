@@ -16,6 +16,9 @@
  *
  * Evidence for a build must be for this candidate: the commit it names is an
  * ancestor of HEAD and nothing that goes into the application changed since.
+ * A clean-install record and a pilot report are read, not just found: each must
+ * name the candidate's commit and disk-image digest, and they must be the ones
+ * the Gatekeeper evidence names. The tag must point at that same commit.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -50,6 +53,67 @@ export function staleReason(commit: string | undefined): string | undefined {
 	return changed.length ? `the application's inputs changed since ${commit.slice(0, 11)} (${changed.length} files, for example ${changed[0]})` : undefined;
 }
 
+/** The 40-digit commit a record names on a `Candidate commit:` line, or undefined. */
+export function recordCommit(text: string): string | undefined {
+	return /^[\s>*_-]*Candidate commit\b[^:\n]*:[\s*`_]*(?<commit>[0-9a-f]{40})\b/im.exec(text)?.groups?.commit.toLowerCase();
+}
+
+/** The 64-digit SHA-256 a record names on a `Candidate SHA-256:` line, or undefined. */
+export function recordDigest(text: string): string | undefined {
+	return /^[\s>*_-]*Candidate SHA-256\b[^:\n]*:[\s*`_]*(?<digest>[0-9a-f]{64})\b/im.exec(text)?.groups?.digest.toLowerCase();
+}
+
+/**
+ * Why a filled record (a clean-install record or a pilot report) is not about the candidate whose Gatekeeper evidence
+ * is `evidence`, or undefined when it is. A record counts by what it says, not by what its file is called.
+ */
+export function recordProblem(text: string, evidence: { commit?: string; sha256?: string }): string | undefined {
+	const commit = recordCommit(text);
+	const digest = recordDigest(text);
+	if (!commit) {
+		return 'it has no "Candidate commit:" line with the full 40-digit commit';
+	}
+	if (!digest) {
+		return 'it has no "Candidate SHA-256:" line with the disk image\'s 64-digit digest';
+	}
+	if (!evidence.commit || !evidence.sha256) {
+		return 'the Gatekeeper evidence names no commit or digest to compare it with';
+	}
+	if (commit !== evidence.commit.toLowerCase()) {
+		return `it is for commit ${commit.slice(0, 11)}, the Gatekeeper evidence is for ${evidence.commit.slice(0, 11)}`;
+	}
+	if (digest !== evidence.sha256.toLowerCase()) {
+		return `it names disk image ${digest.slice(0, 12)}, the Gatekeeper evidence is for ${evidence.sha256.slice(0, 12)}`;
+	}
+	return undefined;
+}
+
+/** Why a tag does not mark the evidenced build, or undefined when its commit is the evidence's. */
+export function tagProblem(tag: string, tagCommit: string | undefined, evidenceCommit: string | undefined): string | undefined {
+	if (!tagCommit) {
+		return `the tag ${tag} does not exist`;
+	}
+	if (!evidenceCommit) {
+		return 'there is no Gatekeeper evidence naming the built commit to compare the tag with';
+	}
+	return tagCommit.toLowerCase() === evidenceCommit.toLowerCase() ? undefined : `the tag ${tag} points at ${tagCommit.slice(0, 11)} but the notarized build is ${evidenceCommit.slice(0, 11)}`;
+}
+
+/** The owner decisions behind the public claims that are still open. */
+export function openClaimDecisions(decided: Record<string, string | null>): string[] {
+	const { publicClaimsApprovedOn, pinnedModelRecommendation, repositoryDescriptionAndTopicsSetOn, defaultEditProtocol } = decided;
+	return [
+		publicClaimsApprovedOn ? undefined : 'approve the public claims in README.md, docs/research/REPORT.md and docs/launch/ (publicClaimsApprovedOn)',
+		pinnedModelRecommendation ? undefined : 'decide whether the product keeps recommending the two pinned models for agent work (pinnedModelRecommendation)',
+		repositoryDescriptionAndTopicsSetOn ? undefined : 'set the repository description and topics (repositoryDescriptionAndTopicsSetOn)',
+		defaultEditProtocol ? undefined : 'decide the default edit protocol the product ships with (defaultEditProtocol)',
+	].filter((item): item is string => item !== undefined);
+}
+
+function gatekeeperEvidence() {
+	return read<{ commit?: string; sha256?: string }>('docs/progress/gatekeeper-evidence.json') ?? {};
+}
+
 function blocked(ask: string): never {
 	console.log(`BLOCKED ON THE OWNER: ${ask}`);
 	process.exit(1);
@@ -81,12 +145,20 @@ function main() {
 			if (records.length === 0) {
 				blocked('D5: carry out docs/RUNBOOK-clean-install.md on the signed candidate with a fresh macOS user account, and commit the filled record as docs/progress/clean-install-<date>.md with the recording linked.');
 			}
+			const problems = records.map(file => ({ file, problem: recordProblem(fs.readFileSync(path.join(repoRoot, 'docs', 'progress', file), 'utf8'), gatekeeperEvidence()) }));
+			if (!problems.some(entry => !entry.problem)) {
+				blocked(`D5: no clean-install record is for the notarized candidate (${problems.map(entry => `${entry.file}: ${entry.problem}`).join('; ')}). Add "Candidate commit:" and "Candidate SHA-256:" lines to the record, copied from docs/progress/gatekeeper-evidence.json.`);
+			}
 			break;
 		}
 		case 'pilot': {
 			const reports = fs.readdirSync(path.join(repoRoot, 'docs', 'pilot')).filter(file => /^\d{4}-\d{2}-\d{2}\.md$/.test(file));
 			if (reports.length === 0) {
 				blocked('E1: run the pilot (docs/pilot/README.md) and commit its report as docs/pilot/<date>.md with the raw sheets. E2 then closes every P0 and P1 it found.');
+			}
+			const problems = reports.map(file => ({ file, problem: recordProblem(fs.readFileSync(path.join(repoRoot, 'docs', 'pilot', file), 'utf8'), gatekeeperEvidence()) }));
+			if (!problems.some(entry => !entry.problem)) {
+				blocked(`E1: no pilot report is for the notarized candidate (${problems.map(entry => `${entry.file}: ${entry.problem}`).join('; ')}). Add "Candidate commit:" and "Candidate SHA-256:" lines to the report, copied from docs/progress/gatekeeper-evidence.json.`);
 			}
 			const scorecards = path.join(repoRoot, 'docs', 'scorecards');
 			const machines = fs.existsSync(scorecards) ? fs.readdirSync(scorecards, { withFileTypes: true }).filter(entry => entry.isDirectory()).length : 0;
@@ -103,12 +175,7 @@ function main() {
 			break;
 		}
 		case 'claims': {
-			const { publicClaimsApprovedOn, pinnedModelRecommendation, repositoryDescriptionAndTopicsSetOn } = decisions();
-			const open = [
-				publicClaimsApprovedOn ? undefined : 'approve the public claims in README.md, docs/research/REPORT.md and docs/launch/ (publicClaimsApprovedOn)',
-				pinnedModelRecommendation ? undefined : 'decide whether the product keeps recommending the two pinned models for agent work (pinnedModelRecommendation)',
-				repositoryDescriptionAndTopicsSetOn ? undefined : 'set the repository description and topics (repositoryDescriptionAndTopicsSetOn)',
-			].filter(Boolean);
+			const open = openClaimDecisions(decisions());
 			if (open.length) {
 				blocked(`${open.join('; ')}. Record each in docs/progress/owner-decisions.json.`);
 			}
@@ -116,8 +183,10 @@ function main() {
 		}
 		case 'tag': {
 			const version = /export const ONYX_VERSION = '(?<version>[^']+)'/.exec(fs.readFileSync(path.join(repoRoot, 'src', 'vs', 'workbench', 'contrib', 'onyx', 'common', 'onyxUpdateCheck.ts'), 'utf8'))?.groups?.version;
-			if (git('rev-parse', '-q', '--verify', `refs/tags/v${version}`).status !== 0) {
-				blocked(`E4: the tag v${version} does not exist. It is created by publishing the draft release, and only when every other box of Section 12 is checked.`);
+			const resolved = git('rev-parse', '-q', '--verify', `refs/tags/v${version}^{commit}`);
+			const problem = tagProblem(`v${version}`, resolved.status === 0 ? resolved.stdout.trim() : undefined, gatekeeperEvidence().commit);
+			if (problem) {
+				blocked(`E4: ${problem}. The tag is created by publishing the draft release, and only when every other box of Section 12 is checked.`);
 			}
 			break;
 		}
