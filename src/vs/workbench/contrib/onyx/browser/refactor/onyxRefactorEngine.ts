@@ -6,6 +6,7 @@
 import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
 import { HierarchicalKind } from '../../../../../base/common/hierarchicalKind.js';
 import { Schemas } from '../../../../../base/common/network.js';
+import { dispose, IReference } from '../../../../../base/common/lifecycle.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
 import { Progress } from '../../../../../platform/progress/common/progress.js';
@@ -13,10 +14,10 @@ import { ICodeEditor, isCodeEditor } from '../../../../../editor/browser/editorB
 import { Position } from '../../../../../editor/common/core/position.js';
 import { Range } from '../../../../../editor/common/core/range.js';
 import { Selection } from '../../../../../editor/common/core/selection.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
+import { EndOfLinePreference, ITextModel } from '../../../../../editor/common/model.js';
 import { CodeActionProvider, CodeActionTriggerType, IWorkspaceTextEdit, WorkspaceEdit } from '../../../../../editor/common/languages.js';
 import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
+import { IResolvedTextEditorModel, ITextModelService } from '../../../../../editor/common/services/resolverService.js';
 import { getCodeActions } from '../../../../../editor/contrib/codeAction/browser/codeAction.js';
 import { CodeActionKind } from '../../../../../editor/contrib/codeAction/common/types.js';
 import { rename } from '../../../../../editor/contrib/rename/browser/rename.js';
@@ -38,6 +39,57 @@ const SNIPPET_LINES = 24;
 const NAME_SUGGESTION_CAP = 3;
 /** Placeholders TS extraction inserts; renamed in the staged text before review. */
 const EXTRACTION_PLACEHOLDERS = ['newFunction', 'newMethod', 'newLocal'];
+
+/** One file's share of a language service's edit: where it goes in the change set, its text model, and the edits to it. */
+export interface IOnyxRefactorFileEdits {
+	readonly path: string;
+	readonly model: ITextModel;
+	readonly edits: readonly IOnyxTextEdit[];
+}
+
+/** What staging a refactoring came to. */
+export type OnyxRefactorStaging =
+	| { readonly kind: 'aborted'; readonly error: string }
+	| { readonly kind: 'done'; readonly staged: readonly string[]; readonly notStaged: readonly { readonly path: string; readonly reason: string }[] };
+
+/**
+ * Stages a refactoring's edits, one whole-file proposal a file. Nothing is
+ * staged when the edits of any file cannot be applied to it. A file counts
+ * as staged only when the change set kept a proposal for it; every other
+ * one is listed with the change set's reason (IA-15).
+ *
+ * The change set compares a proposal with the file's lines joined by `\n`,
+ * so the proposal is built in that form too, whatever the file's own line
+ * endings: otherwise every line of a CRLF file would differ.
+ */
+export async function stageRefactorEdits(files: readonly IOnyxRefactorFileEdits[], renameExtractionTo: string | undefined, changeSet: Pick<IOnyxChangeSetService, 'stageProposal'>): Promise<OnyxRefactorStaging> {
+	const proposals: { readonly path: string; readonly proposed: string }[] = [];
+	for (const file of files) {
+		const content = file.model.getValue(EndOfLinePreference.LF);
+		const applied = applyTextEdits(content, file.edits.map(edit => ({ ...edit, text: edit.text.replace(/\r\n/g, '\n') })));
+		if (applied.kind === 'error') {
+			return { kind: 'aborted', error: applied.error };
+		}
+		let proposed = applied.content;
+		if (renameExtractionTo) {
+			for (const placeholder of EXTRACTION_PLACEHOLDERS) {
+				proposed = renamePlaceholder(proposed, placeholder, renameExtractionTo);
+			}
+		}
+		proposals.push({ path: file.path, proposed });
+	}
+	const staged: string[] = [];
+	const notStaged: { path: string; reason: string }[] = [];
+	for (const { path, proposed } of proposals) {
+		const outcome = await changeSet.stageProposal(path, proposed);
+		if (outcome.ok && outcome.retained) {
+			staged.push(path);
+		} else {
+			notStaged.push({ path, reason: outcome.ok ? outcome.summary : outcome.error });
+		}
+	}
+	return { kind: 'done', staged, notStaged };
+}
 
 /**
  * The multi-file refactor engine. The language services do every mechanical
@@ -233,36 +285,36 @@ export class OnyxRefactorEngine {
 			byResource.set(key, group);
 		}
 
-		const stagedPaths: string[] = [];
-		for (const group of byResource.values()) {
-			const folder = this._workspaceService.getWorkspaceFolder(group.uri);
-			if (!folder || group.uri.scheme !== Schemas.file) {
-				continue;
-			}
-			const reference = await this._textModelService.createModelReference(group.uri);
-			try {
-				const content = reference.object.textEditorModel.getValue();
-				const applied = applyTextEdits(content, group.edits);
-				if (applied.kind === 'error') {
-					this._notificationService.notify({ severity: Severity.Error, message: localize('onyx.refactor.badEdit', "Refactoring aborted: {0}. No file was changed.", applied.error) });
-					return;
+		const files: IOnyxRefactorFileEdits[] = [];
+		const references: IReference<IResolvedTextEditorModel>[] = [];
+		let staging: OnyxRefactorStaging;
+		try {
+			for (const group of byResource.values()) {
+				const folder = this._workspaceService.getWorkspaceFolder(group.uri);
+				if (!folder || group.uri.scheme !== Schemas.file) {
+					continue;
 				}
-				let proposed = applied.content;
-				if (renameExtractionTo) {
-					for (const placeholder of EXTRACTION_PLACEHOLDERS) {
-						proposed = renamePlaceholder(proposed, placeholder, renameExtractionTo);
-					}
-				}
+				const reference = await this._textModelService.createModelReference(group.uri);
+				references.push(reference);
 				const relative = group.uri.path.slice(folder.uri.path.length + 1);
-				const qualified = qualifyWorkspacePath(folders, folder.index, relative);
-				await this._changeSetService.stageProposal(qualified, proposed);
-				stagedPaths.push(qualified);
-			} finally {
-				reference.dispose();
+				files.push({ path: qualifyWorkspacePath(folders, folder.index, relative), model: reference.object.textEditorModel, edits: group.edits });
 			}
+			staging = await stageRefactorEdits(files, renameExtractionTo, this._changeSetService);
+		} finally {
+			dispose(references);
 		}
+		if (staging.kind === 'aborted') {
+			this._notificationService.notify({ severity: Severity.Error, message: localize('onyx.refactor.badEdit', "Refactoring aborted: {0}. No file was changed.", staging.error) });
+			return;
+		}
+		for (const { path, reason } of staging.notStaged) {
+			this._notificationService.notify({ severity: Severity.Warning, message: localize('onyx.refactor.notStaged', "{0}: {1} was not staged. {2}", title, path, reason) });
+		}
+		const stagedPaths = staging.staged;
 		if (stagedPaths.length === 0) {
-			this._notificationService.notify({ severity: Severity.Info, message: localize('onyx.refactor.nothingStaged', "The refactoring produced no stageable change.") });
+			if (staging.notStaged.length === 0) {
+				this._notificationService.notify({ severity: Severity.Info, message: localize('onyx.refactor.nothingStaged', "The refactoring produced no stageable change.") });
+			}
 			return;
 		}
 
