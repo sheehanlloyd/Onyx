@@ -257,7 +257,7 @@ async function main(): Promise<void> {
 	fs.writeFileSync(path.join(out, 'gatekeeper-evidence.json'), JSON.stringify({
 		regression: 'R-39',
 		ranAt: new Date().toISOString(),
-		macOS: spawnSync('sw_vers', ['-productVersion'], { encoding: 'utf8' }).stdout.trim(),
+		macOS: (spawnSync('sw_vers', ['-productVersion'], { encoding: 'utf8' }).stdout ?? '').trim(),
 		adHocRehearsal: adHoc,
 		product: product.nameLong,
 		version,
