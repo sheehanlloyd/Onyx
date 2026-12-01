@@ -2,7 +2,7 @@
 
 For the rename session. This branch added new files only. It replaced no product icon, renamed nothing, and changed no default theme. Every row below is a swap still to do. Paths are from the repository root. Markup changes are specified in [SURFACES.md](SURFACES.md); the design is in [IDENTITY.md](IDENTITY.md).
 
-Order: pick the name first (wordmark), then do sections 1 to 6, then rebuild and look at a packaged build on light and dark (Dock, Finder, app switcher, menu bar, first-run dialog). Nothing below has been tested in a packaged build.
+Order: pick the name first (wordmark), then do sections 1 to 7, then rebuild and look at a packaged build on light and dark (Dock, Finder, app switcher, menu bar, first-run dialog). Nothing below has been tested in a packaged build.
 
 ## 1. Application icons
 
