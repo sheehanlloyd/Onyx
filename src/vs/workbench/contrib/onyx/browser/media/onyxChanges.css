@@ -4,8 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 /* Onyx Changes — the staged-edit review surface. Calm by default: quiet rows,
-   one accent for actions, and the diff colors the editor already taught the
-   user. Density comes from the spacing ramp, not from shrinking type. */
+   and the diff colors the editor already taught the user. Density comes from
+   the spacing ramp, not from shrinking type.
+
+   Everything in this view is a proposal, so it is drawn in "pencil": a dashed
+   accent rule beside each hunk. The accent appears nowhere else here except on
+   the controls that settle a proposal (Accept All, accept a file, accept a
+   hunk). See docs/brand/IDENTITY.md. */
 
 .onyx-changes .onyx-changes-summary {
 	display: flex;
@@ -22,7 +27,7 @@
 
 .onyx-changes .onyx-text-button {
 	padding: var(--vscode-spacing-size20) var(--vscode-spacing-size80);
-	border: 1px solid var(--vscode-widget-border, transparent);
+	border: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
 	border-radius: var(--vscode-cornerRadius-small);
 	background: transparent;
 	color: var(--vscode-foreground);
@@ -34,9 +39,39 @@
 	background: var(--vscode-list-hoverBackground);
 }
 
+.onyx-changes .onyx-text-button:focus-visible {
+	outline: var(--vscode-strokeThickness) solid var(--vscode-focusBorder);
+	outline-offset: 2px;
+}
+
+/* Accept All is the view's one primary decision: the only filled control.
+   (Selected by position until the markup gives it a class; docs/brand/SURFACES.md.) */
+.onyx-changes .onyx-changes-summary .onyx-run-actions .onyx-text-button:first-child {
+	border-color: transparent;
+	background: var(--vscode-button-background);
+	color: var(--vscode-button-foreground);
+}
+
+.onyx-changes .onyx-changes-summary .onyx-run-actions .onyx-text-button:first-child:hover {
+	background: var(--vscode-button-hoverBackground);
+}
+
+/* Accepting a file or a hunk is a decision too: its icon takes the accent on intent. */
+.onyx-change-file-header .onyx-icon-button.codicon-check:hover,
+.onyx-change-file-header .onyx-icon-button.codicon-check:focus-visible,
+.onyx-change-hunk-header .onyx-icon-button.codicon-check:hover,
+.onyx-change-hunk-header .onyx-icon-button.codicon-check:focus-visible {
+	color: var(--vscode-onyx-accent);
+}
+
+.onyx-change-file-header .onyx-icon-button.codicon-close:hover,
+.onyx-change-hunk-header .onyx-icon-button.codicon-close:hover {
+	color: var(--vscode-onyx-error);
+}
+
 .onyx-change-file {
 	margin: 0 var(--vscode-spacing-size60) var(--vscode-spacing-size60);
-	border: 1px solid var(--vscode-widget-border, transparent);
+	border: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
 	border-radius: var(--vscode-cornerRadius-medium);
 	overflow: hidden;
 }
@@ -62,7 +97,7 @@
 }
 
 .onyx-change-file-header:focus-visible {
-	box-shadow: inset 0 0 0 1px var(--vscode-focusBorder);
+	box-shadow: inset 0 0 0 var(--vscode-strokeThickness) var(--vscode-focusBorder);
 }
 
 .onyx-change-file-path {
@@ -97,16 +132,36 @@
 }
 
 .onyx-change-file-body {
-	border-top: 1px solid var(--vscode-widget-border, transparent);
+	border-top: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
 }
 
 .onyx-change-hunk + .onyx-change-hunk {
-	border-top: 1px solid var(--vscode-widget-border, transparent);
+	border-top: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
+}
+
+/* Proposed: pencil. A dashed accent rule down the hunk's edge. */
+.onyx-change-hunk {
+	border-left: 2px dashed var(--vscode-onyx-accent);
+}
+
+/* Refused by the file itself (a conflict, not applied): a solid error rule, lines struck. */
+.onyx-change-hunk.onyx-change-conflict {
+	border-left: 2px solid var(--vscode-onyx-error);
+}
+
+.onyx-change-hunk.onyx-change-conflict .onyx-change-hunk-header {
+	color: var(--vscode-onyx-error);
+}
+
+.onyx-change-hunk.onyx-change-conflict .onyx-change-line {
+	text-decoration: line-through;
+	opacity: 0.7;
 }
 
 .onyx-change-hunk-header {
 	display: flex;
 	align-items: center;
+	gap: var(--vscode-spacing-size60);
 	padding: var(--vscode-spacing-size20) var(--vscode-spacing-size80);
 	color: var(--vscode-descriptionForeground);
 	font-size: var(--vscode-fontSize-label3);
@@ -119,7 +174,7 @@
 /* What was checked when the hunk was staged (L6): one quiet line, louder only when the hunk wants closer reading. */
 .onyx-change-hunk-certificate {
 	padding: 0 var(--vscode-spacing-size80) var(--vscode-spacing-size20);
-	font-size: var(--vscode-fontSize-caption1);
+	font-size: var(--vscode-fontSize-label2);
 	color: var(--vscode-descriptionForeground);
 }
 
@@ -152,14 +207,49 @@
 /* Where verification stands for each file: a plain sentence a line, never a badge that says more than was checked. */
 .onyx-changes-verification {
 	padding: var(--vscode-spacing-size40) var(--vscode-spacing-size80);
-	font-size: var(--vscode-fontSize-caption1);
+	font-size: var(--vscode-fontSize-label2);
 	color: var(--vscode-descriptionForeground);
+}
+
+/* Each verification line leads with a state mark: shape first, colour second.
+   Not checked, timed out, not applied: a dotted ring, muted (no claim is made).
+   Running: a solid progress dot. Verified: a solid ok disc. New problems: a solid error disc. */
+.onyx-changes-verification-line {
+	display: flex;
+	align-items: baseline;
+	gap: var(--vscode-spacing-size60);
+}
+
+.onyx-changes-verification-line::before {
+	content: '';
+	flex-shrink: 0;
+	width: 8px;
+	height: 8px;
+	border-radius: var(--vscode-cornerRadius-circle);
+	border: var(--vscode-strokeThickness) dotted var(--vscode-descriptionForeground);
+	box-sizing: border-box;
+	align-self: center;
+}
+
+.onyx-changes-verification-line.running::before {
+	border: none;
+	background: var(--vscode-progressBar-background);
 }
 
 .onyx-changes-verification-line.new-problems {
 	color: var(--vscode-onyx-error);
 }
 
+.onyx-changes-verification-line.new-problems::before {
+	border: none;
+	background: var(--vscode-onyx-error);
+}
+
 .onyx-changes-verification-line.verified {
 	color: var(--vscode-onyx-ok);
+}
+
+.onyx-changes-verification-line.verified::before {
+	border: none;
+	background: var(--vscode-onyx-ok);
 }

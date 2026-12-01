@@ -3,8 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-/* The inline edit surface: one calm input row under the selection, and hunk
-   tints that read as "proposed", never as an alarm. */
+/* The inline edit surface: one calm input row under the selection, and hunks
+   drawn in "pencil" (a dashed accent rule) because they are proposals until the
+   user keeps them. Never an alarm, never a glow. See docs/brand/IDENTITY.md. */
 
 .onyx-inline-edit {
 	display: flex;
@@ -17,19 +18,18 @@
 	display: flex;
 	align-items: center;
 	gap: var(--vscode-spacing-size60);
-	border: 1px solid color-mix(in srgb, var(--vscode-onyx-accent) 45%, transparent);
+	border: var(--vscode-strokeThickness) solid var(--vscode-input-border, var(--vscode-widget-border));
 	border-radius: var(--vscode-cornerRadius-medium);
 	background: var(--vscode-editorWidget-background);
 	padding: var(--vscode-spacing-size40) var(--vscode-spacing-size80);
 }
 
 .onyx-inline-edit-row:focus-within {
-	border-color: var(--vscode-onyx-accent);
-	box-shadow: 0 0 8px var(--vscode-onyx-glow);
+	border-color: var(--vscode-focusBorder);
 }
 
 .onyx-inline-edit-gem {
-	color: var(--vscode-onyx-accent);
+	color: var(--vscode-descriptionForeground);
 	font-size: var(--vscode-codiconFontSize-compact);
 }
 
@@ -48,26 +48,27 @@
 }
 
 .onyx-inline-edit-status {
-	font-size: var(--vscode-fontSize-caption1);
+	font-size: var(--vscode-fontSize-label2);
 	color: var(--vscode-descriptionForeground);
 	padding-left: var(--vscode-spacing-size80);
 	min-height: 1.4em;
 }
 
-/* Proposed hunks: a quiet accent wash; deletions carry a warning-tinted edge. */
+/* Proposed hunks: pencil. A dashed accent rule and the faintest wash, so the
+   code underneath stays the thing you read. */
 .monaco-editor .onyx-inline-hunk {
-	background: color-mix(in srgb, var(--vscode-onyx-accent) 12%, transparent);
-	border-left: 2px solid var(--vscode-onyx-accent);
+	background: var(--vscode-onyx-accentSoft);
+	border-left: 2px dashed var(--vscode-onyx-accent);
 }
 
 .monaco-editor .onyx-inline-hunk-deletion {
-	border-top: 1px dashed var(--vscode-onyx-warn);
+	border-top: var(--vscode-strokeThickness) dashed var(--vscode-onyx-warn);
 }
 
 /* The proposed lines, shown under the lines they would replace. They are a
    read-only preview in a view zone: not part of the file until a hunk is kept. */
 .monaco-editor .onyx-inline-proposal {
-	background: color-mix(in srgb, var(--vscode-onyx-accent) 8%, transparent);
+	background: var(--vscode-onyx-accentSoft);
 	border-left: 2px dashed var(--vscode-onyx-accent);
 	font-family: var(--monaco-monospace-font);
 	color: var(--vscode-editor-foreground);
