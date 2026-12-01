@@ -1,0 +1,7 @@
+<svg width="260" height="260" viewBox="0 0 260 260" opacity="0.6" xmlns="http://www.w3.org/2000/svg">
+	<!-- Empty-editor watermark: the Streak glyph, one colour. Replaces letterpress-hcDark.svg at swap time. -->
+	<g transform="translate(130 130) rotate(-36) translate(-130 -130)" fill="#FFFFFF">
+		<rect x="2" y="96" width="52" height="68" rx="13"/>
+		<rect x="83" y="96" width="175" height="68" rx="13"/>
+	</g>
+</svg>

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 300" width="950" height="300">
+	<!-- lodvane wordmark: monoline lowercase drawn as strokes (no font), weight 20 on a 100-unit x-height. One colour (currentColor). -->
+	<path transform="translate(40 0)" d="M10.0 46 V200 M110.0 100 A50 50 0 1 1 109.99000000000001 100 Z M252.0 100 A50 50 0 1 0 252.0 200 A50 50 0 1 0 252.0 100 Z M302.0 46 V200 M338.0 100 L384.0 200 L430.0 100 M516.0 100 A50 50 0 1 0 516.0 200 A50 50 0 1 0 516.0 100 Z M566.0 100 V200 M614.0 100 V200 M614.0 144 A44 44 0 0 1 702.0 144 V200 M751.0 150 H850.0 A50 50 0 1 0 839.40 180.78" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
