@@ -49,6 +49,11 @@ test('D8: the open-source files and Module 5\'s documents exist', () => {
 	assert.deepStrictEqual(required.filter(file => !exists(file)), []);
 });
 
+test('IA-23: the fork notice ships in the packaged licence files', () => {
+	const licenceSources = /const license = gulp\.src\((?<list>\[[^\]]*\])/.exec(read('build/gulpfile.vscode.ts'))?.groups?.list ?? '';
+	assert.deepStrictEqual({ listsNotice: licenceSources.includes("'NOTICE.md'"), noticeExists: exists('NOTICE.md') }, { listsNotice: true, noticeExists: true });
+});
+
 test('D6: the first screen of the README has the download, the supported matrix, the tool list and the research report within reach', () => {
 	const firstScreen = read('README.md').split('\n').slice(0, 45).join('\n');
 	assert.deepStrictEqual({
