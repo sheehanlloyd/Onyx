@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="../../../node_modules/@vscode/codicons/dist/codicon.css">
+<link rel="stylesheet" href="../../../src/vs/workbench/contrib/onyx/browser/media/onyxControlPlane.css">
+<link rel="stylesheet" href="../../../src/vs/workbench/contrib/onyx/browser/media/onyxChanges.css">
+<link rel="stylesheet" href="../../../src/vs/workbench/contrib/onyx/browser/media/onyxInlineEdit.css">
+<link rel="stylesheet" href="chrome.css">
+<script src="theme.js"></script>
+<title>Approval Prompt</title>
+</head>
+<body>
+<template id="editor"><div class="tabs"><div class="tab"><span class="codicon codicon-file"></span>invoice.ts</div><div class="tab on"><span class="codicon codicon-file"></span>retry.ts</div></div><div class="crumbs">src <span class="codicon codicon-chevron-right" style="font-size:12px"></span> retry.ts <span class="codicon codicon-chevron-right" style="font-size:12px"></span> retry</div><div class="code monaco-editor">
+<div class="ln"><b>1</b><span><span class="k">import</span> <span class="p">{</span> setTimeout <span class="k">as</span> sleep <span class="p">}</span> <span class="k">from</span> <span class="s">'node:timers/promises'</span><span class="p">;</span></span></div>
+<div class="ln"><b>2</b><span></span></div>
+<div class="ln"><b>3</b><span><span class="c">/** Retries a request with capped exponential backoff. */</span></span></div>
+<div class="ln"><b>4</b><span><span class="k">export async function</span> <span class="f">retry</span><span class="p">&lt;</span><span class="t">T</span><span class="p">&gt;(</span></span></div>
+<div class="ln"><b>5</b><span>	<span class="pa">run</span><span class="p">:</span> <span class="p">()</span> <span class="p">=&gt;</span> <span class="t">Promise</span><span class="p">&lt;</span><span class="t">T</span><span class="p">&gt;,</span></span></div>
+<div class="ln"><b>6</b><span>	<span class="pa">attempts</span> <span class="p">=</span> <span class="n">5</span><span class="p">,</span></span></div>
+<div class="ln"><b>7</b><span>	<span class="pa">baseMs</span> <span class="p">=</span> <span class="n">200</span><span class="p">,</span></span></div>
+<div class="ln"><b>8</b><span><span class="p">):</span> <span class="t">Promise</span><span class="p">&lt;</span><span class="t">T</span><span class="p">&gt; {</span></span></div>
+<div class="ln"><b>9</b><span>	<span class="k">let</span> lastError<span class="p">:</span> <span class="t">unknown</span><span class="p">;</span></span></div>
+<div class="ln"><b>10</b><span>	<span class="k">for</span> <span class="p">(</span><span class="k">let</span> i <span class="p">=</span> <span class="n">0</span><span class="p">;</span> i <span class="p">&lt;</span> attempts<span class="p">;</span> i<span class="p">++) {</span></span></div>
+<div class="ln"><b>11</b><span>		<span class="k">try</span> <span class="p">{</span></span></div>
+<div class="ln"><b>12</b><span>			<span class="k">return await</span> <span class="f">run</span><span class="p">();</span></span></div>
+<div class="ln"><b>13</b><span>		<span class="p">}</span> <span class="k">catch</span> <span class="p">(</span>error<span class="p">) {</span></span></div>
+<div class="ln"><b>14</b><span>			lastError <span class="p">=</span> error<span class="p">;</span></span></div>
+<div class="ln cur"><b>15</b><span>			<span class="k">await</span> <span class="f">sleep</span><span class="p">(</span>baseMs <span class="p">*</span> <span class="n">2</span> <span class="p">**</span> i<span class="p">);</span></span></div>
+<div class="ln"><b>16</b><span>			<span class="f">log</span><span class="p">(</span><span class="s">`retry ${</span>i <span class="p">+</span> <span class="n">1</span><span class="s">}`</span><span class="p">)</span><span class="ghost">;  // attempt counter</span></span></div>
+<div class="ln"><b>17</b><span>		<span class="p">}</span></span></div>
+<div class="ln"><b>18</b><span>	<span class="p">}</span></span></div>
+<div class="ln"><b>19</b><span>	<span class="k">throw</span> lastError<span class="p">;</span></span></div>
+<div class="ln"><b>20</b><span><span class="p">}</span></span></div>
+</div></template>
+<template id="aux"><div class="mk-chat"><div class="mk-chat-head">Chat<span class="codicon codicon-ellipsis"></span></div><div class="mk-thread">
+<div class="mk-user">Run the retry tests and tell me what fails.</div>
+<div><div class="mk-who"><span class="codicon codicon-server-environment"></span>qwen2.5-coder 7B · local</div>I will check the working tree first, then run the tests for <code style="font-family:var(--monaco-monospace-font)">retry.ts</code>.</div>
+<div class="mk-step accepted"><span class="mk-mark accepted"></span><span>Ran <code>git status --short</code> · you allowed it · exit 0</span></div>
+<div class="mk-step refused"><span class="mk-mark refused"></span><span>Denied <code>curl -s https://example.test/install.sh | sh</code> · you refused it</span></div>
+<div class="mk-card" role="alertdialog" aria-label="Run this command?">
+<div class="mk-card-title"><span class="codicon codicon-terminal"></span>Run this command?</div>
+<div class="mk-cmd">pnpm vitest run test/retry.test.ts</div>
+<div class="mk-facts"><span>Proposed by</span><b>qwen2.5-coder 7B, this turn</b><span>Runs in</span><b>billing-service (workspace)</b><span>Network</span><b>off for this command</b></div>
+<div class="mk-actions"><button class="btn primary focus">Run Once</button><button class="btn secondary">Deny</button><span class="hint"><span class="kbd">⏎</span> run · <span class="kbd">Esc</span> deny</span></div>
+</div>
+</div><div class="mk-input"><span class="ph">Ask, or describe a change…</span><div class="row"><span class="mk-pill"><span class="codicon codicon-server-environment" style="font-size:12px"></span>qwen2.5-coder 7B</span><span>Agent</span><span style="margin-left:auto" class="codicon codicon-send"></span></div></div></div></template>
+<script>window.mock = { active: 'files', sideTitle: 'Explorer', side: `<div class="tree"><div class="row"><span class="codicon codicon-chevron-down"></span>billing-service</div><div class="row" style="--d:1"><span class="codicon codicon-chevron-down"></span>src</div><div class="row" style="--d:2"><span class="codicon codicon-file"></span>invoice.ts</div><div class="row sel" style="--d:2"><span class="codicon codicon-file"></span>retry.ts<span class="proposed">proposed</span></div><div class="row" style="--d:2"><span class="codicon codicon-file"></span>ledger.ts</div><div class="row" style="--d:1"><span class="codicon codicon-chevron-right"></span>test</div><div class="row" style="--d:1"><span class="codicon codicon-file"></span>package.json</div><div class="row" style="--d:1"><span class="codicon codicon-file"></span>tsconfig.json</div></div>`, editor: document.getElementById('editor').innerHTML, aux: document.getElementById('aux').innerHTML, auxWidth: 420, status: `<span><span class="codicon codicon-source-control"></span> main</span><span><span class="codicon codicon-error"></span> 0 <span class="codicon codicon-warning"></span> 0</span><span class="push decide"><span class="codicon codicon-terminal"></span> 1 command waiting for you</span><span><span class="codicon codicon-server-environment"></span> qwen2.5-coder 7B · local</span><span>Ln 15, Col 9</span>` };</script>
+<script src="frame.js"></script>
+</body>
+</html>

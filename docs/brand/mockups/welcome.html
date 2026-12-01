@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="../../../node_modules/@vscode/codicons/dist/codicon.css">
+<link rel="stylesheet" href="../../../src/vs/workbench/contrib/onyx/browser/media/onyxControlPlane.css">
+<link rel="stylesheet" href="../../../src/vs/workbench/contrib/onyx/browser/media/onyxChanges.css">
+<link rel="stylesheet" href="../../../src/vs/workbench/contrib/onyx/browser/media/onyxInlineEdit.css">
+<link rel="stylesheet" href="chrome.css">
+<script src="theme.js"></script>
+<title>First-Run Welcome</title>
+</head>
+<body>
+<template id="editor"><div class="tabs"><div class="tab on"><span class="codicon codicon-home"></span>Welcome</div></div><div class="crumbs"></div><div class="mk-welcome">
+<div><h1><svg width="40" height="40" viewBox="0 0 16 16" class="mk-glyph"><g transform="rotate(-36 8 8)" fill="currentColor"><rect x="0.3" y="5.9" width="3.2" height="4.2" rx="0.8"/><rect x="6.1" y="5.9" width="9.6" height="4.2" rx="0.8"/></g></svg> Welcome</h1><p class="lede">An editor for small models on this Mac. The model proposes; you decide. Everything it suggests stays dashed until you accept it, and every model is measured before you trust it.</p></div>
+<div class="mk-legend"><div><b><span class="mk-mark proposed"></span>Proposed</b>Dashed. The model suggested it; nothing has changed yet.</div><div><b><span class="mk-mark accepted"></span>Accepted</b>Solid. You kept it, and it is in your files.</div><div><b><span class="mk-mark refused"></span>Refused</b>Struck out. You or the file said no.</div><div><b><span class="mk-mark unchecked"></span>Not checked</b>Dotted. No claim either way.</div></div>
+<div><h2>Get ready</h2><div class="mk-steps" style="margin-top:10px">
+<div><span class="mk-mark accepted"></span><div><div class="st">Local model runtime</div><div class="sd">Found Ollama at 127.0.0.1:11434 with 3 models</div></div><span class="btn quiet">Change</span></div>
+<div><span class="mk-mark unchecked"></span><div><div class="st">Measure qwen2.5-coder 7B</div><div class="sd">About 2 minutes. Writes a datasheet: tool-call success, edit accuracy, tokens per second.</div></div><button class="btn primary">Measure</button></div>
+<div><span class="mk-mark unchecked"></span><div><div class="st">Open a folder</div><div class="sd">The model can read inside it. Writes and commands always ask.</div></div><span class="btn quiet">Open Folder</span></div>
+</div></div></div></template>
+<script>window.mock = { active: 'files', sideTitle: 'Explorer', side: '<div style="padding:12px 20px;color:var(--vscode-descriptionForeground);font-size:var(--vscode-fontSize-body1)">You have not opened a folder yet.</div>', editor: document.getElementById('editor').innerHTML, status: `<span class="push"><span class="codicon codicon-server-environment"></span> qwen2.5-coder 7B · not measured</span>` };</script>
+<script src="frame.js"></script>
+</body>
+</html>
