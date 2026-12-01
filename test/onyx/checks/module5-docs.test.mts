@@ -51,7 +51,7 @@ test('D8: the open-source files and Module 5\'s documents exist', () => {
 
 test('IA-23: the fork notice ships in the packaged licence files', () => {
 	const licenceSources = /const license = gulp\.src\((?<list>\[[^\]]*\])/.exec(read('build/gulpfile.vscode.ts'))?.groups?.list ?? '';
-	assert.deepStrictEqual({ listsNotice: licenceSources.includes("'NOTICE.md'"), noticeExists: exists('NOTICE.md') }, { listsNotice: true, noticeExists: true });
+	assert.deepStrictEqual({ listsNotice: licenceSources.includes('\'NOTICE.md\''), noticeExists: exists('NOTICE.md') }, { listsNotice: true, noticeExists: true });
 });
 
 test('IA-22: the clean-install runbook lists what its fixture needs, with a check for each, and UPDATING.md says rollback evidence is same-build only', () => {
@@ -262,7 +262,7 @@ test('IA-07: owner evidence is judged by what a record says: the commit and the 
 		tagElsewhere: tagProblem('v1', 'c'.repeat(40), commit),
 		tagOnTheBuild: tagProblem('v1', commit, commit),
 		editProtocolOpen: openClaimDecisions({ publicClaimsApprovedOn: 'x', pinnedModelRecommendation: 'x', repositoryDescriptionAndTopicsSetOn: 'x' }),
-		editProtocolRecorded: (JSON.parse(read('docs/progress/owner-decisions.json')) as Record<string, unknown>)['defaultEditProtocol'],
+		editProtocolRecorded: (JSON.parse(read('docs/progress/owner-decisions.json')) as { defaultEditProtocol?: string | null }).defaultEditProtocol,
 	}, {
 		fileNameAlone: 'it has no "Candidate commit:" line with the full 40-digit commit',
 		wrongCommit: `it is for commit ${'c'.repeat(11)}, the Gatekeeper evidence is for ${'a'.repeat(11)}`,

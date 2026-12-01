@@ -51,9 +51,9 @@ test('IA-14: the probe extension reports the host\'s view of each extension and 
 		Uri: { file: (file: string) => file },
 	};
 	const env = { ONYX_SMOKE_TARGETS: JSON.stringify([eslint, prettier]), ONYX_SMOKE_PROBE_OUT: out, ONYX_SMOKE_PROBE_MS: '300', ONYX_SMOKE_FORMAT_FILE: '/x.js' };
-	const module = { exports: {} as { activate(): Promise<void> } };
+	const module: { exports: { activate?(): Promise<void> } } = { exports: {} };
 	new Function('require', 'module', 'process', 'setTimeout', PROBE_SOURCE)((name: string) => name === 'vscode' ? vscode : name === 'fs' ? fs : undefined, module, { env }, (callback: () => void) => callback());
-	await module.exports.activate();
+	await module.exports.activate?.();
 	const report = JSON.parse(fs.readFileSync(out, 'utf8')) as { entries: IProbeEntry[] };
 	fs.rmSync(path.dirname(out), { recursive: true, force: true });
 	assert.deepStrictEqual(report.entries, [
