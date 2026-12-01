@@ -112,8 +112,12 @@ function sha256(file: string): string {
 	return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 }
 
-function notarize(what: string, file: string, key: string, keyId: string, issuer: string): void {
-	const submission = run(`Notarize the ${what}`, 'xcrun', ['notarytool', 'submit', file, '--key', key, '--key-id', keyId, '--issuer', issuer, '--wait', '--output-format', 'json'], { allowFailure: true, secret: true });
+/**
+ * Submit `submitted` to Apple and, once accepted, staple the ticket onto `stapleTarget`. They differ for the
+ * application: Apple takes an archive, and `stapler` cannot staple an archive, only the bundle (or a disk image).
+ */
+function notarize(what: string, submitted: string, stapleTarget: string, key: string, keyId: string, issuer: string): void {
+	const submission = run(`Notarize the ${what}`, 'xcrun', ['notarytool', 'submit', submitted, '--key', key, '--key-id', keyId, '--issuer', issuer, '--wait', '--output-format', 'json'], { allowFailure: true, secret: true });
 	let status: string | undefined;
 	let id: string | undefined;
 	try {
@@ -129,7 +133,7 @@ function notarize(what: string, file: string, key: string, keyId: string, issuer
 		}
 		throw new Error(`Apple did not accept the ${what}: status ${status ?? 'unknown'}`);
 	}
-	run(`Staple the ${what}`, 'xcrun', ['stapler', 'staple', file]);
+	run(`Staple the ${what}`, 'xcrun', ['stapler', 'staple', stapleTarget]);
 }
 
 async function main(): Promise<void> {
@@ -161,7 +165,15 @@ async function main(): Promise<void> {
 			throw new Error(`cannot sign or notarize: ${missing.join(', ')} not set (or the key file does not exist). Nothing was changed. Use --ad-hoc only to rehearse the mechanics; its output is not a release.`);
 		}
 	}
-	if (process.platform !== 'darwin') {
+	// The command-sequence test runs this script against stand-in tools that only record their arguments. Signing is
+	// skipped there; the flag is refused unless the stand-ins are what `xcrun` resolves to, so it cannot skip signing
+	// on a real release.
+	const standIns = process.env['ONYX_RELEASE_STAND_IN_TOOLS'];
+	const skipSign = process.argv.includes('--skip-sign');
+	if (skipSign && !(standIns && fs.existsSync(path.join(standIns, 'xcrun')) && process.env['PATH']?.split(path.delimiter)[0] === standIns)) {
+		throw new Error('--skip-sign is only for the command-sequence test (ONYX_RELEASE_STAND_IN_TOOLS first on PATH)');
+	}
+	if (process.platform !== 'darwin' && !skipSign) {
 		throw new Error('the release artifact is built on macOS');
 	}
 
@@ -180,11 +192,13 @@ async function main(): Promise<void> {
 		optionsForFile: filePath => ({ entitlements: entitlementsFor(filePath), hardenedRuntime: true }),
 		preAutoEntitlements: false,
 		preEmbedProvisioningProfile: false,
-		version: getElectronVersion(root).electronVersion,
+		version: skipSign ? '' : getElectronVersion(root).electronVersion,
 		identity,
 		identityValidation: !adHoc,
 	};
-	await sign(options);
+	if (!skipSign) {
+		await sign(options);
+	}
 
 	run('Verify the application signature', 'codesign', ['--verify', '--deep', '--strict', '--verbose=2', app], { requirement: 'codesign --verify --deep --strict passes for the app' });
 	run('Signature details', 'codesign', ['--display', '--verbose=4', app], { requirement: 'the hardened runtime flag is set', expect: /flags=0x1[0-9a-f]*\(.*runtime.*\)/ });
@@ -194,12 +208,10 @@ async function main(): Promise<void> {
 		const zip = path.join(os.tmpdir(), `${baseName}-${process.pid}.zip`);
 		try {
 			run('Archive the application for notarization', 'ditto', ['-c', '-k', '--keepParent', app, zip]);
-			notarize('application', zip, key!, keyId!, issuer!);
+			notarize('application', zip, app, key!, keyId!, issuer!);
 		} finally {
 			fs.rmSync(zip, { force: true });
 		}
-		// `stapler staple` on the archive staples nothing: the ticket goes on the bundle.
-		run('Staple the application', 'xcrun', ['stapler', 'staple', app]);
 	}
 
 	// 3. The disk image: the stapled application and a link to /Applications.
@@ -214,16 +226,26 @@ async function main(): Promise<void> {
 	}
 	run('Sign the disk image', 'codesign', ['--force', '--sign', identity!, ...(adHoc ? [] : ['--timestamp']), dmg]);
 	if (!adHoc) {
-		notarize('disk image', dmg, key!, keyId!, issuer!);
+		notarize('disk image', dmg, dmg, key!, keyId!, issuer!);
 	}
 
-	// 4. Gatekeeper evidence (R-39). In a rehearsal these are expected to be rejected, and are recorded as not met.
-	const evidence = [
-		run('Gatekeeper: the application', 'spctl', ['-a', '-vvv', '-t', 'exec', app], { allowFailure: true, requirement: 'spctl reports source=Notarized Developer ID for the app', expect: /source=Notarized Developer ID/ }),
-		run('Gatekeeper: the disk image', 'spctl', ['-a', '-vvv', '-t', 'open', '--context', 'context:primary-signature', dmg], { allowFailure: true, requirement: 'spctl accepts the disk image', expect: /accepted/ }),
-		run('Stapled ticket: the application', 'xcrun', ['stapler', 'validate', app], { allowFailure: true, requirement: 'stapler validate succeeds for the app' }),
-		run('Stapled ticket: the disk image', 'xcrun', ['stapler', 'validate', dmg], { allowFailure: true, requirement: 'stapler validate succeeds for the disk image' }),
-	];
+	// 4. Gatekeeper evidence (R-39), taken on what is distributed: the application as it sits inside the disk image.
+	// In a rehearsal these are expected to be rejected, and are recorded as not met.
+	const mountPoint = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-dmg-mount-'));
+	run('Mount the disk image read-only', 'hdiutil', ['attach', '-readonly', '-nobrowse', '-noverify', '-mountpoint', mountPoint, dmg]);
+	let evidence: IStep[];
+	try {
+		const shipped = path.join(mountPoint, path.basename(app));
+		evidence = [
+			run('Stapled ticket: the application', 'xcrun', ['stapler', 'validate', shipped], { allowFailure: true, requirement: 'stapler validate succeeds for the app', expect: /worked/i }),
+			run('Stapled ticket: the disk image', 'xcrun', ['stapler', 'validate', dmg], { allowFailure: true, requirement: 'stapler validate succeeds for the disk image', expect: /worked/i }),
+			run('Gatekeeper: the application', 'spctl', ['--assess', '--type', 'execute', '-vvv', shipped], { allowFailure: true, requirement: 'spctl reports source=Notarized Developer ID for the app', expect: /source=Notarized Developer ID/ }),
+			run('Gatekeeper: the disk image', 'spctl', ['-a', '-vvv', '-t', 'open', '--context', 'context:primary-signature', dmg], { allowFailure: true, requirement: 'spctl accepts the disk image', expect: /accepted/ }),
+		];
+	} finally {
+		run('Unmount the disk image', 'hdiutil', ['detach', mountPoint], { allowFailure: true });
+		fs.rmSync(mountPoint, { recursive: true, force: true });
+	}
 
 	// 5. Checksum, in the format `shasum -a 256 -c` reads.
 	const digest = sha256(dmg);

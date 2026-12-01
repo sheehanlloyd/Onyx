@@ -142,6 +142,60 @@ test('D2: the release script refuses to run without credentials and changes noth
 	}, { exit: 1, namesWhatIsMissing: true, after: { files: ['Info.plist'], outCreated: false } });
 });
 
+test('IA-01: notarization submits the archive, staples the bundle and the disk image, then validates and assesses what ships', () => {
+	// Stand-in tools record their arguments and, like the real `stapler`, refuse an archive. The notarized branch
+	// is the one an ad-hoc rehearsal never reaches, so it is run here with credentials that are placeholders.
+	const scratch = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR ?? '/tmp'), 'onyx-release-seq-'));
+	const tools = path.join(scratch, 'tools');
+	const log = path.join(scratch, 'commands.log');
+	fs.mkdirSync(tools);
+	const script = [
+		'#!/bin/sh',
+		'echo "$(basename "$0") $*" >> "$ONYX_STAND_IN_LOG"',
+		'case "$(basename "$0") $1" in',
+		'\t"xcrun stapler") case "$3" in *.zip) echo "Could not staple an archive" >&2; exit 73;; esac; echo "The $2 action worked!";;',
+		'\t"xcrun notarytool") echo \'{"status":"Accepted","id":"stand-in"}\';;',
+		'\t"hdiutil create") for last; do :; done; : > "$last";;',
+		'\t"codesign --display") echo "flags=0x10000(runtime)" >&2;;',
+		'\t"spctl --assess") echo "accepted source=Notarized Developer ID";;',
+		'\t"spctl -a") echo "accepted";;',
+		'esac',
+		'',
+	].join('\n');
+	for (const name of ['xcrun', 'ditto', 'hdiutil', 'codesign', 'spctl']) {
+		fs.writeFileSync(path.join(tools, name), script, { mode: 0o755 });
+	}
+	const app = path.join(scratch, 'Onyx.app');
+	fs.mkdirSync(path.join(app, 'Contents', 'Resources', 'app'), { recursive: true });
+	fs.writeFileSync(path.join(app, 'Contents', 'Info.plist'), '<plist/>');
+	fs.writeFileSync(path.join(app, 'Contents', 'Resources', 'app', 'product.json'), JSON.stringify({ nameLong: 'Onyx', commit: 'abc' }));
+	const keyFile = path.join(scratch, 'key.p8');
+	fs.writeFileSync(keyFile, 'stand-in');
+	const env = { ...process.env, PATH: `${tools}${path.delimiter}${process.env.PATH}`, ONYX_RELEASE_STAND_IN_TOOLS: tools, ONYX_STAND_IN_LOG: log, CODESIGN_IDENTITY: 'Developer ID Application: Stand-in', ONYX_NOTARY_KEY: keyFile, ONYX_NOTARY_KEY_ID: 'KEYID', ONYX_NOTARY_ISSUER: 'ISSUER' };
+	const result = spawnSync(process.execPath, [path.join(repoRoot, 'build', 'darwin', 'onyx-release.ts'), '--app', app, '--out', path.join(scratch, 'out'), '--skip-sign'], { encoding: 'utf8', env });
+	const commands = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean) : [];
+	fs.rmSync(scratch, { recursive: true, force: true });
+	const normalised = commands
+		.map(line => line.split(scratch).join('<scratch>').replace(/\/[^ ]*\/onyx-dmg-mount-\w+/g, '<mount>').replace(/\/[^ ]*\/onyx-dmg-\w+/g, '<staging>').replace(/\S*Onyx-[\w.-]+-darwin-arm64\.dmg/g, '<dmg>').replace(/\S*Onyx-[\w.-]+-darwin-arm64-\d+\.zip/g, '<zip>'))
+		.filter(line => !line.startsWith('codesign') && !line.startsWith('ditto') && !line.startsWith('hdiutil create'));
+	assert.deepStrictEqual({ exit: result.status, stderr: result.status === 0 ? '' : result.stderr, commands: normalised }, {
+		exit: 0,
+		stderr: '',
+		commands: [
+			'xcrun notarytool submit <zip> --key <scratch>/key.p8 --key-id KEYID --issuer ISSUER --wait --output-format json',
+			'xcrun stapler staple <scratch>/Onyx.app',
+			'xcrun notarytool submit <dmg> --key <scratch>/key.p8 --key-id KEYID --issuer ISSUER --wait --output-format json',
+			'xcrun stapler staple <dmg>',
+			'hdiutil attach -readonly -nobrowse -noverify -mountpoint <mount> <dmg>',
+			'xcrun stapler validate <mount>/Onyx.app',
+			'xcrun stapler validate <dmg>',
+			'spctl --assess --type execute -vvv <mount>/Onyx.app',
+			'spctl -a -vvv -t open --context context:primary-signature <dmg>',
+			'hdiutil detach <mount>',
+		],
+	});
+});
+
 test('D2: the release workflow checks the secrets before building, is dispatched by hand, and only ever drafts', () => {
 	const workflow = read('.github/workflows/onyx-release.yml');
 	const secrets = ['APPLE_DEVELOPER_ID_P12_BASE64', 'APPLE_DEVELOPER_ID_P12_PASSWORD', 'APPLE_NOTARY_KEY_P8_BASE64', 'APPLE_NOTARY_KEY_ID', 'APPLE_NOTARY_ISSUER_ID'];
