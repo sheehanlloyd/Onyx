@@ -5,9 +5,12 @@
 
 import { Emitter, Event } from '../../../../../base/common/event.js';
 import { Disposable } from '../../../../../base/common/lifecycle.js';
+import { localize } from '../../../../../nls.js';
+import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { ConfigurationTarget, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
+import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
 import { ISecretStorageService } from '../../../../../platform/secrets/common/secrets.js';
 import { getOnyxEndpointSettings, IOnyxEndpointSetting, normalizeEndpointBaseUrl, OnyxSettingId } from '../../common/onyxConfiguration.js';
 
@@ -17,7 +20,10 @@ export const IOnyxEndpointSecretService = createDecorator<IOnyxEndpointSecretSer
  * Where an endpoint's API key lives (B11): the system's secret storage,
  * under the endpoint's base URL, and not `settings.json`. A key that an
  * earlier version let the user write into `onyx.endpoints` is moved here the
- * first time it is seen, and removed from the setting.
+ * first time it is seen, and removed from the setting. When that move
+ * fails (a read-only settings file, an unavailable secret storage), the key
+ * stays in the setting in plain text and keeps working, and the user is
+ * told so once a session, with a way to the file (IA-16).
  *
  * Nothing here is touched unless an endpoint is configured: a user with only
  * auto-discovered local runtimes never causes a read of the secret storage.
@@ -43,10 +49,15 @@ export class OnyxEndpointSecretService extends Disposable implements IOnyxEndpoi
 	private readonly _onDidChange = this._register(new Emitter<void>());
 	readonly onDidChange = this._onDidChange.event;
 
+	/** Whether the user was already told this session that a key could not be moved out of the settings. */
+	private _toldMigrationFailed = false;
+
 	constructor(
 		@ISecretStorageService private readonly _secretStorageService: ISecretStorageService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@ILogService private readonly _logService: ILogService,
+		@INotificationService private readonly _notificationService: INotificationService,
+		@ICommandService private readonly _commandService: ICommandService,
 	) {
 		super();
 		this._register(this._secretStorageService.onDidChangeSecret(key => {
@@ -108,7 +119,31 @@ export class OnyxEndpointSecretService extends Disposable implements IOnyxEndpoi
 			await this._configurationService.updateValue(OnyxSettingId.Endpoints, withoutKeys, ConfigurationTarget.USER_LOCAL);
 			this._logService.info(`[onyx] moved ${legacy.length} endpoint API key(s) from settings into the secret storage`);
 		} catch (error) {
-			this._logService.warn('[onyx] could not move endpoint API keys out of settings; they stay there and are still used', error instanceof Error ? error.message : String(error));
+			// The reason is shown to the user; it must not carry a key that was being moved.
+			let reason = error instanceof Error ? error.message : String(error);
+			for (const endpoint of legacy) {
+				reason = reason.split(endpoint.apiKey!).join('…');
+			}
+			this._logService.warn('[onyx] could not move endpoint API keys out of settings; they stay there and are still used', reason);
+			this._tellMigrationFailed(legacy.length, reason);
 		}
+	}
+
+	/** A key left in plain text is the user's to know about, not only the log's. Once a session. */
+	private _tellMigrationFailed(count: number, reason: string): void {
+		if (this._toldMigrationFailed) {
+			return;
+		}
+		this._toldMigrationFailed = true;
+		this._notificationService.prompt(
+			Severity.Warning,
+			count === 1
+				? localize('onyx.endpointSecrets.migrationFailedOne', "Onyx could not move 1 endpoint API key out of your settings into the system's secret storage ({0}). The key is still written in plain text in \"onyx.endpoints\", and Onyx still uses it. Remove \"apiKey\" from that setting and run \"Onyx: Set Endpoint API Key\" to store it securely.", reason)
+				: localize('onyx.endpointSecrets.migrationFailedMany', "Onyx could not move {0} endpoint API keys out of your settings into the system's secret storage ({1}). The keys are still written in plain text in \"onyx.endpoints\", and Onyx still uses them. Remove \"apiKey\" from that setting and run \"Onyx: Set Endpoint API Key\" to store them securely.", count, reason),
+			[{
+				label: localize('onyx.endpointSecrets.openSettings', "Open User Settings (JSON)"),
+				run: () => this._commandService.executeCommand('workbench.action.openSettingsJson'),
+			}],
+		);
 	}
 }
