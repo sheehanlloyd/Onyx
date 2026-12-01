@@ -5,12 +5,38 @@
 
 import { stripReasoning } from './onyxReasoning.js';
 
-/** A tool invocation a model wrote into its prose instead of the tool-call channel. */
+/**
+ * Where in a reply a tool call written as text sits. The position, not the
+ * words of the request, decides whether it is a call to run or JSON to display
+ * (IA-11), so the rule is the same in every language.
+ *
+ * - `whole`: the reply is nothing but the call, bare, in a `json` (or
+ *   unlabelled) fence, or in a chat template's tool-call wrapper. Run: there is
+ *   no answer around it for it to be an example in, and it is what small local
+ *   models write instead of using the tool channel.
+ * - `trailing`: prose, then the call as unfenced JSON that ends the reply. Run:
+ *   "Let me read the file. {…}" is the 7B's shape (2026-11-26).
+ * - `trailing-fenced`: prose, then the call in a code fence that ends the reply.
+ *   Shown, not run: it is exactly how an answer quotes an example, and nothing
+ *   short of reading the request's words tells the two apart.
+ * - `inline`: anywhere else, inside a sentence or followed by more text. Shown,
+ *   not run.
+ */
+export type OnyxTextCallShape = 'whole' | 'trailing' | 'trailing-fenced' | 'inline';
+
+/**
+ * A tool invocation a model wrote into its prose instead of the tool-call channel, in a position where it is
+ * run (`whole` or `trailing`). Only the parsers that accept those positions produce one.
+ */
 export interface IOnyxTextToolCall {
 	readonly name: string;
 	readonly parameters: object;
-	/** It was written in a code fence after prose: the shape an example takes too, so the caller may decline it. */
-	readonly fenced?: boolean;
+}
+
+/** A tool call written as text in a position where it is shown as the JSON it is, and not run. */
+export interface IOnyxDisplayedToolCall {
+	readonly name: string;
+	readonly shape: Extract<OnyxTextCallShape, 'trailing-fenced' | 'inline'>;
 }
 
 /**
@@ -72,11 +98,12 @@ const TRAILING_CALL_KEYS = new Set([...NAME_KEYS, ...CALL_KEYS, 'type', 'id']);
 
 /**
  * A tool call a model wrote as JSON at the end of a reply, after some prose:
- * "Let me read the file. {"name": "readFile", "arguments": {...}}", with or
- * without a `json` fence around the object. Stricter than a whole-message call,
- * because prose may quote JSON: the object must be the last thing in the reply,
- * must parse, must name a tool on offer, must carry nothing but the keys a call
- * has, and its arguments must be an object. Returns the prose before it too.
+ * "Let me read the file. {"name": "readFile", "arguments": {...}}". Stricter
+ * than a whole-message call, because prose may quote JSON: the object must be
+ * the last thing in the reply, unfenced, must parse, must name a tool on offer,
+ * must carry nothing but the keys a call has, and its arguments must be an
+ * object. Returns the prose before it too. The same object in a code fence is
+ * not one: that is the shape of a quoted example (`trailing-fenced`, IA-11).
  */
 export function parseTrailingToolCall(modelReply: string, offeredToolNames: readonly string[]): { readonly prose: string; readonly call: IOnyxTextToolCall } | undefined {
 	const thought = stripReasoning(modelReply);
@@ -84,12 +111,11 @@ export function parseTrailingToolCall(modelReply: string, offeredToolNames: read
 		return undefined;
 	}
 	const text = thought.text.trimEnd();
-	const fenced = /```(?:json)?[ \t]*\n(?<body>\{[\s\S]*\})\s*```$/.exec(text);
-	const start = fenced ? fenced.index : lastObjectStart(text);
-	if (start === undefined || start < 0) {
+	const start = lastObjectStart(text);
+	if (start === undefined || insideFence(text.slice(0, start))) {
 		return undefined;
 	}
-	const body = fenced?.groups?.body ?? text.slice(start);
+	const body = text.slice(start);
 	let parsed: unknown;
 	try {
 		parsed = JSON.parse(body);
@@ -110,17 +136,18 @@ export function parseTrailingToolCall(modelReply: string, offeredToolNames: read
 	if (!name || !offeredToolNames.includes(name) || !argumentsOk) {
 		return undefined;
 	}
-	return { prose: text.slice(0, start).trimEnd(), call: { name, parameters: extractParameters(record), ...(fenced ? { fenced: true } : {}) } };
+	return { prose: text.slice(0, start).trimEnd(), call: { name, parameters: extractParameters(record) } };
 }
 
 /**
- * Whether a reply's text holds a tool call that is still only text: a JSON object naming a tool on offer
- * as a call does, or the envelope's tool action. A run must not end "completed" on one (it was not run).
+ * A tool call that a reply's text still holds after the repair took what it runs: a JSON object naming a tool
+ * on offer as a call does, or the envelope's tool action, in a code fence or not. It was shown and not run
+ * (IA-11); the caller says so, and does not fail the answer for it.
  */
-export function findUnexecutedToolCall(reply: string, offeredToolNames: readonly string[]): string | undefined {
-	// A call inside the model's thinking is a thought, not a call (C4), here as in the text repair. One inside a code
-	// fence is shown as code: an answer may quote a call as an example, and the user may have asked for one.
-	const text = stripReasoning(reply).text.replace(/```[\s\S]*?(```|$)/g, '');
+export function findUnexecutedToolCall(reply: string, offeredToolNames: readonly string[]): IOnyxDisplayedToolCall | undefined {
+	// A call inside the model's thinking is a thought, not a call (C4), here as in the text repair.
+	const text = stripReasoning(reply).text;
+	const trailingEnd = text.trimEnd().length;
 	for (let index = text.indexOf('{'); index !== -1 && index < text.length; index = text.indexOf('{', index + 1)) {
 		const end = matchingBrace(text, index);
 		if (end === undefined) {
@@ -139,7 +166,9 @@ export function findUnexecutedToolCall(reply: string, offeredToolNames: readonly
 		const name = record.action === 'tool' ? firstString(record, ['tool']) : firstString(record, ['name', 'tool', 'tool_name', 'function_name']) ?? nestedFunctionName(record);
 		const callShaped = record.action === 'tool' || ['arguments', 'parameters', 'args', 'input', 'function'].some(key => record[key] !== undefined);
 		if (name && callShaped && offeredToolNames.includes(name)) {
-			return name;
+			// Ending the reply in a fence, it is the quoted example's shape; anywhere else it is inline.
+			const after = text.slice(end + 1, trailingEnd);
+			return { name, shape: insideFence(text.slice(0, index)) && /^\s*```$/.test(after) ? 'trailing-fenced' : 'inline' };
 		}
 	}
 	return undefined;
@@ -397,9 +426,10 @@ export class OnyxAssistantTextStream implements IOnyxAssistantTextStream {
 	}
 
 	/**
-	 * Prose streams, except from a line that can still open a tool call written as JSON after it (a `{`, or a
-	 * fence that can be `json`): that much is held until it is known, and if the reply ends on a call there,
-	 * the call runs and is not shown as text.
+	 * Prose streams, except from a line that can still open a tool call written as unfenced JSON after it (a
+	 * `{` outside a code block): that much is held until it is known, and if the reply ends on a call there,
+	 * the call runs and is not shown as text. A fence after prose streams as it arrives: what it holds is shown,
+	 * never run (IA-11).
 	 */
 	private _appendProse(chunk: string): void {
 		const pending = this._tail + chunk;
@@ -411,10 +441,10 @@ export class OnyxAssistantTextStream implements IOnyxAssistantTextStream {
 		}
 		const hold = lineStarts.find(start => {
 			const line = pending.slice(start);
-			if (/^[ \t]*`/.test(line) && insideFence(this._text + pending.slice(0, start))) {
-				return false; // the fence that closes a code block, not one that opens a call
+			if (insideFence(this._text + pending.slice(0, start))) {
+				return false; // inside a code block: shown as code
 			}
-			return /^[ \t]*[{`]/.test(line) || line.trim() === '' ? this._withhold(line) : false;
+			return /^[ \t]*\{/.test(line) || line.trim() === '' ? this._withhold(line) : false;
 		});
 		const shown = hold === undefined ? pending : pending.slice(0, hold);
 		this._tail = hold === undefined ? '' : pending.slice(hold);

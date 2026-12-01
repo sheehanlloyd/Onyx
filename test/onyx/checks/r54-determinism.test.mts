@@ -110,8 +110,8 @@ test('R-54: after a campaign checks out its next task, the first request names t
 		const manifest = writeCampaign(path.join(dir, 'results'), '2026-11-22-r54-context', { tier: 'A', baseUrl: mock.baseUrl, models: ['mock-coder:7b'], tasks, seeds: [7], configurations, unitTimeoutMs: 120_000 });
 		const run = spawnSync(process.execPath, [launcher, manifest, '--repo', repository], { encoding: 'utf8', timeout: 15 * 60_000 });
 		const chats = await mock.debug('/debug/recent-chats') as { messages: { role: string; content: string }[] }[];
-		// One request a unit: the mock answers a plain instruction in one turn. The background message is the second.
-		const background = chats.map(chat => chat.messages.find(message => message.role === 'system' && message.content.includes('Workspace context'))?.content ?? '');
+		// One request a unit: the mock answers a plain instruction in one turn. The workspace context is in the request message, ahead of its text (IA-06).
+		const background = chats.map(chat => chat.messages.find(message => message.role === 'user' && message.content.startsWith('[Workspace context'))?.content ?? '');
 		assert.deepStrictEqual({
 			exit: run.status,
 			requests: chats.length,
