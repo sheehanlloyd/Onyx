@@ -10,6 +10,8 @@
  * for another; an identity does not.
  */
 
+import { localize } from '../../../../nls.js';
+
 /** A diagnostic as the comparison sees it. */
 export interface IOnyxProblem {
 	/** The file, as the change set names it. */
@@ -90,17 +92,19 @@ export type OnyxVerificationState =
 	/** A hunk was accepted; fresh diagnostics for that content are awaited. */
 	| 'running'
 	/**
-	 * Fresh diagnostics arrived for the accepted content, and none of them is a
-	 * new problem; or the file had no problems before, has none after, no
-	 * report came in the wait (`unreported`), and a language service answers
-	 * for the file (`languageService`): one that finds a clean file still clean
-	 * reports nothing, because nothing changed.
+	 * A diagnostics report for the file arrived after the acceptance, while
+	 * the buffer held the accepted content, and none of its problems is new
+	 * (IA-03). Nothing else earns it: a language service that is merely
+	 * attached to the file has not shown that it examined the accepted
+	 * content.
 	 */
 	| 'verified'
 	/**
-	 * No problem before, none after, no report in the wait, and no language
-	 * service answers for the file's language (C2): nothing looked at the
-	 * accepted content, so the absence of a report says nothing about it.
+	 * No problem before, none after, and no diagnostics report in the wait
+	 * (C2, IA-03). The marker service sends nothing when an empty set stays
+	 * empty, so silence cannot tell a clean result from no examination at all:
+	 * nothing shows the accepted content was looked at. `languageService` says
+	 * whether one is attached to the file all the same.
 	 */
 	| 'not checked'
 	/** Fresh diagnostics arrived, and some are problems that were not there before the acceptance. */
@@ -109,6 +113,9 @@ export type OnyxVerificationState =
 	| 'timed out'
 	/** The file changed after the acceptance, so the result is about content that is no longer there. */
 	| 'stale';
+
+/** What the diagnostics source did after an acceptance. */
+export type OnyxDiagnosticsObservation = 'problems reported' | 'no problems reported' | 'no response';
 
 /** What is known about the verification of one file's accepted content. */
 export interface IOnyxVerificationResult {
@@ -121,9 +128,14 @@ export interface IOnyxVerificationResult {
 	/** Hunks of the file's proposal that are still staged. Above zero after an acceptance, the result is partial: it covers what was accepted and not these. */
 	readonly stagedHunksLeft: number;
 	readonly diff: IOnyxProblemDiff | null;
-	/** For `verified`: no diagnostics report arrived; the verdict rests on no problem before, none after, and none reported. */
-	readonly unreported?: boolean;
-	/** For an unreported `verified`: what the language service attached to the file answers for it (`symbols`, `definitions`, `hovers`, `references`). */
+	/**
+	 * What the diagnostics source did after the acceptance, once that is known:
+	 * it reported problems, it reported none (a report that cleared the file),
+	 * or it sent no response in the wait. "No problems reported" and "no
+	 * response" are different observations, and only a report verifies.
+	 */
+	readonly diagnostics?: OnyxDiagnosticsObservation;
+	/** For `not checked`: what a language service attached to the file answers for it (`symbols`, `definitions`, `hovers`, `references`), when one is. Attached is not examined. */
 	readonly languageService?: readonly string[];
 	/** What a project check found for this content, when one ran, and what it ran on. */
 	readonly check: IOnyxCheckOutcome | null;
@@ -142,24 +154,39 @@ export function describeVerification(result: IOnyxVerificationResult): string {
 	if (result.state === 'not applied' || result.stagedHunksLeft === 0) {
 		return line;
 	}
-	return `${line}. Partial: ${result.stagedHunksLeft === 1 ? '1 hunk is' : `${result.stagedHunksLeft} hunks are`} still staged and not part of this`;
+	return result.stagedHunksLeft === 1
+		? localize('onyx.verification.partialOne', "{0}. Partial: 1 hunk is still staged and not part of this", line)
+		: localize('onyx.verification.partialMany', "{0}. Partial: {1} hunks are still staged and not part of this", line, result.stagedHunksLeft);
 }
 
 function describeVerificationState(result: IOnyxVerificationResult): string {
 	const file = result.path;
 	switch (result.state) {
-		case 'not applied': return `Verification: not applied — ${file} has staged changes and none was accepted, so nothing was checked`;
-		case 'running': return `Verification: running — waiting for diagnostics of the accepted content of ${file}`;
-		case 'timed out': return `Verification: timed out — no fresh diagnostics for ${file} arrived, so nothing is known about what was accepted`;
-		case 'stale': return `Verification: stale — ${file} changed after the acceptance; the result was for content that is no longer there`;
-		case 'not checked': return `Verification: not checked — no problems were reported for ${file}, but no language service answers for its language, so nothing looked at the accepted content`;
-		case 'verified': return result.unreported
-			? `Verification: verified — no problems in ${file} before or after the acceptance, and none reported while waiting; a language service answers for the file (${(result.languageService ?? []).join(', ')}), and a clean file that stays clean gets no new report`
-			: `Verification: verified — no new problems in ${file} after the acceptance (${result.diff?.after ?? 0} in all${result.diff?.resolved.length ? `, ${result.diff.resolved.length} resolved` : ''})`;
+		case 'not applied': return localize('onyx.verification.notApplied', "Verification: not applied — {0} has staged changes and none was accepted, so nothing was checked", file);
+		case 'running': return localize('onyx.verification.running', "Verification: running — waiting for diagnostics of the accepted content of {0}", file);
+		case 'timed out': return localize('onyx.verification.timedOut', "Verification: timed out — no fresh diagnostics for {0} arrived, so nothing is known about what was accepted", file);
+		case 'stale': return localize('onyx.verification.stale', "Verification: stale — {0} changed after the acceptance; the result was for content that is no longer there", file);
+		case 'not checked': return result.languageService?.length
+			? localize('onyx.verification.notCheckedAttached', "Verification: not checked — no diagnostics for {0} arrived after the acceptance; a language service is attached to the file ({1}), but nothing shows it examined the accepted content", file, result.languageService.join(', '))
+			: localize('onyx.verification.notChecked', "Verification: not checked — no diagnostics for {0} arrived after the acceptance, and no language service answers for its language, so nothing looked at the accepted content", file);
+		case 'verified': {
+			const after = result.diff?.after ?? 0;
+			const resolved = result.diff?.resolved.length ?? 0;
+			if (after === 0) {
+				return resolved
+					? localize('onyx.verification.verifiedCleanResolved', "Verification: verified — diagnostics for {0} arrived after the acceptance and report no problems ({1} resolved)", file, resolved)
+					: localize('onyx.verification.verifiedClean', "Verification: verified — diagnostics for {0} arrived after the acceptance and report no problems", file);
+			}
+			return resolved
+				? localize('onyx.verification.verifiedResolved', "Verification: verified — no new problems in {0} after the acceptance ({1} in all, {2} resolved)", file, after, resolved)
+				: localize('onyx.verification.verified', "Verification: verified — no new problems in {0} after the acceptance ({1} in all)", file, after);
+		}
 		case 'new problems': {
 			const introduced = result.diff?.introduced ?? [];
 			const first = introduced[0];
-			return `Verification: new problems — ${introduced.length} in ${file} after the acceptance${first ? `, first at line ${first.line}: ${first.message}` : ''}`;
+			return first
+				? localize('onyx.verification.newProblemsFirst', "Verification: new problems — {0} in {1} after the acceptance, first at line {2}: {3}", introduced.length, file, first.line, first.message)
+				: localize('onyx.verification.newProblems', "Verification: new problems — {0} in {1} after the acceptance", introduced.length, file);
 		}
 	}
 }

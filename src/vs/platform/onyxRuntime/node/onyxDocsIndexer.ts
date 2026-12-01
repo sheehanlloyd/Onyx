@@ -4,7 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as fs from 'fs';
+import { isEqualOrParent } from '../../../base/common/extpath.js';
 import { basename, dirname, extname, join, relative } from '../../../base/common/path.js';
+import { isLinux } from '../../../base/common/platform.js';
 import { Promises } from '../../../base/node/pfs.js';
 import { OnyxBm25Index } from '../common/onyxBm25.js';
 import { extractDocSnippet, extractJsDocSections, jsDocSectionsToIndexText } from '../common/onyxDocsExtract.js';
@@ -16,6 +18,12 @@ import { IOnyxDocsHit, IOnyxDocsIndexStats } from '../common/onyxRuntime.js';
  * this machine — the workspace's own markdown, package READMEs under
  * node_modules, and the JSDoc inside type declarations. No network, explicit
  * caps, and a freshness stamp so a stale mirror rebuilds itself.
+ *
+ * Every read is of a file whose real location, symbolic links followed, is
+ * inside the real location of the workspace root (IA-05). A dependency's
+ * manifest picks its own declaration file and a README can be a link, so
+ * neither is trusted to stay inside; a path that cannot be resolved is not
+ * read either.
  */
 
 const MAX_DOC_FILES = 3000;
@@ -44,6 +52,7 @@ export class OnyxDocsIndexer {
 	private _building: Promise<IOnyxDocsIndexStats> | undefined;
 	private _stats: IOnyxDocsIndexStats = { files: 0, buildMs: 0, truncated: false, builtAt: 0 };
 	private _persistTimer: ReturnType<typeof setTimeout> | undefined;
+	private _realRoot: string | undefined;
 
 	constructor(
 		private readonly _rootPath: string,
@@ -69,7 +78,11 @@ export class OnyxDocsIndexer {
 		const results: IOnyxDocsHit[] = [];
 		for (const hit of hits) {
 			try {
-				const content = await fs.promises.readFile(join(this._rootPath, hit.path), 'utf8');
+				const real = await this._containedRealPath(join(this._rootPath, hit.path));
+				if (!real) {
+					throw new Error('outside the workspace');
+				}
+				const content = await fs.promises.readFile(real, 'utf8');
 				const snippet = extractDocSnippet(content, query, 24);
 				results.push({ path: hit.path, score: hit.score, line: snippet.startLine, snippet: snippet.text });
 			} catch {
@@ -89,14 +102,14 @@ export class OnyxDocsIndexer {
 			if (extname(relativePath).toLowerCase() !== '.md') {
 				continue;
 			}
-			const absolute = join(this._rootPath, relativePath);
 			try {
-				const stat = await fs.promises.stat(absolute);
-				if (!stat.isFile() || stat.size > MAX_MD_FILE_BYTES) {
+				const real = await this._containedRealPath(join(this._rootPath, relativePath));
+				const stat = real ? await fs.promises.stat(real) : undefined;
+				if (!real || !stat || !stat.isFile() || stat.size > MAX_MD_FILE_BYTES) {
 					index.removeDocument(relativePath);
 					continue;
 				}
-				index.addDocument(relativePath, await fs.promises.readFile(absolute, 'utf8'));
+				index.addDocument(relativePath, await fs.promises.readFile(real, 'utf8'));
 			} catch {
 				index.removeDocument(relativePath);
 			}
@@ -216,11 +229,16 @@ export class OnyxDocsIndexer {
 		}
 		const dtsPath = join(packageRoot, typesEntry.endsWith('.d.ts') ? typesEntry : `${typesEntry.replace(/\.js$/, '')}.d.ts`);
 		try {
-			const stat = await fs.promises.stat(dtsPath);
+			// `types` is the package's to choose: `../../..` or a link must not take the read outside the workspace.
+			const real = await this._containedRealPath(dtsPath);
+			if (!real) {
+				return 0;
+			}
+			const stat = await fs.promises.stat(real);
 			if (!stat.isFile() || stat.size > MAX_DTS_FILE_BYTES) {
 				return 0;
 			}
-			const source = await fs.promises.readFile(dtsPath, 'utf8');
+			const source = await fs.promises.readFile(real, 'utf8');
 			const sections = extractJsDocSections(source, MAX_JSDOC_SECTIONS_PER_FILE);
 			if (sections.length === 0) {
 				return 0;
@@ -234,14 +252,35 @@ export class OnyxDocsIndexer {
 
 	private async _addFile(index: OnyxBm25Index, absolute: string, maxBytes: number): Promise<number> {
 		try {
-			const stat = await fs.promises.stat(absolute);
+			const real = await this._containedRealPath(absolute);
+			if (!real) {
+				return 0;
+			}
+			const stat = await fs.promises.stat(real);
 			if (!stat.isFile() || stat.size > maxBytes) {
 				return 0;
 			}
-			index.addDocument(relative(this._rootPath, absolute), await fs.promises.readFile(absolute, 'utf8'));
+			index.addDocument(relative(this._rootPath, absolute), await fs.promises.readFile(real, 'utf8'));
 			return stat.size;
 		} catch {
 			return 0;
+		}
+	}
+
+	/**
+	 * The real location of `absolute`, symbolic links followed, when that is
+	 * inside the real location of the workspace root; `undefined` when it is
+	 * outside, or when either cannot be resolved (a missing file, a broken
+	 * link, a loop). Resolution is strict: there is no fallback to the
+	 * unresolved path.
+	 */
+	private async _containedRealPath(absolute: string): Promise<string | undefined> {
+		try {
+			this._realRoot ??= await Promises.realpath(this._rootPath, { strict: true });
+			const real = await Promises.realpath(absolute, { strict: true });
+			return isEqualOrParent(real, this._realRoot, !isLinux) ? real : undefined;
+		} catch {
+			return undefined;
 		}
 	}
 

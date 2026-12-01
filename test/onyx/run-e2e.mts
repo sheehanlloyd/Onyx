@@ -1055,7 +1055,8 @@ async function main() {
 	// the accepted content arrives, and it is never the old "no new problems" said of an unapplied edit.
 	// The notes are read run by run: the inline edit above has verification notes of its own.
 	const verificationNotesByRun = () => readRuns().map(run => run.events.filter(event => event.kind === 'note' && /^Verification/.test(event.data?.label ?? '')).map(event => String(event.data?.label)));
-	const settled = /^Verification: (verified|new problems|timed out)/;
+	// "not checked" is final too (IA-03): a clean file that stays clean gets no diagnostics report, and only a report verifies.
+	const settled = /^Verification: (verified|new problems|timed out|not checked)/;
 	const agentRunNotes = () => verificationNotesByRun().find(labels => labels.some(label => label.startsWith('Verification: not applied'))) ?? [];
 	await waitUntil(() => agentRunNotes().some(label => settled.test(label)), 30_000);
 	const verificationSeen = agentRunNotes();
