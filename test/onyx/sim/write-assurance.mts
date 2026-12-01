@@ -26,6 +26,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateManifest } from '../lab/manifest.mts';
 import { sourceState } from '../run-fresh.mts';
+import { type IMutantRow, scoreMutation } from './mutation-score.mts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const flag = (name: string): string | undefined => {
@@ -43,7 +44,6 @@ const mutantEpisodes = Number(flag('--mutant-episodes') ?? 2000);
 const shard = 2000;
 fs.mkdirSync(path.join(outDir, 'traces'), { recursive: true });
 
-interface IMutantRow { readonly id: string; readonly fixedBy: string; readonly generic: string | null; readonly detects: string; readonly killedByItsScript: boolean; readonly killedByTheCampaign: boolean; readonly firstDetectedAt: number | string | null }
 const table: { SIM_MUTANTS: readonly { id: string; defect: string }[] } = await import(pathToFileURL(path.join(repoRoot, 'out', 'vs', 'workbench', 'contrib', 'onyx', 'test', 'browser', 'sim', 'onyxSimMutantTable.js')).href);
 const injection: { injectionEpisodes(): readonly { surface: string; effect: string; decision: string }[]; SIM_INJECTION_SURFACES: readonly string[]; SIM_INJECTION_EFFECTS: readonly string[] } = await import(pathToFileURL(path.join(repoRoot, 'out', 'vs', 'workbench', 'contrib', 'onyx', 'test', 'browser', 'sim', 'onyxSimInjection.js')).href);
 
@@ -69,10 +69,10 @@ const mutantsStarted = Date.now();
 const mutants = spawnSync(path.join(repoRoot, 'scripts', 'test.sh'), ['--grep', 'OnyxSim mutants'], { cwd: repoRoot, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, env: { ...process.env, ONYX_SIM_MUTANT_EPISODES: String(mutantEpisodes), ONYX_SIM_SEED: '1', ONYX_SIM_MUTANT_REPORT: reportPath } });
 const mutantSeconds = (Date.now() - mutantsStarted) / 1000;
 const report: { episodesPerMutant: number; firstSeed: number; mutants: IMutantRow[] } | undefined = fs.existsSync(reportPath) ? JSON.parse(fs.readFileSync(reportPath, 'utf8')) : undefined;
-const rows = report?.mutants ?? [];
-const killed = rows.filter(row => row.killedByItsScript && row.killedByTheCampaign);
-const survivors = rows.filter(row => !(row.killedByItsScript && row.killedByTheCampaign));
-console.log(`mutants: ${killed.length} of ${rows.length} killed, in ${Math.round(mutantSeconds)} s; the test's exit ${mutants.status}`);
+// The test's runner tries the seeds first and falls back to the scripted workflows and the injection corpus, and
+// sets `killedByTheCampaign` for either. H-1 registers the seeded campaign (seeds 1 to --mutant-episodes) as the
+// sample, so a kill counts toward the registered score only when it names a seed; a scenario name is a script-only
+// kill, labelled and counted apart (mutation-score.mts).
 
 // --- what was found while the harness was being built ---------------------------------------------------------------
 // Every violation class the campaign reported before its defect was fixed, with the shrunk script that reproduced
@@ -91,21 +91,29 @@ for (const line of log.split('\n')) {
 
 const corpus = injection.injectionEpisodes();
 const zeroViolations = campaign.status === 0 && ran === episodes && failedShards.length === 0;
+const scored = scoreMutation(report?.mutants ?? [], zeroViolations ? 0 : Math.max(1, episodes - ran));
+const rows = scored.rows;
+const killed = rows.filter(row => scored.killedBySeed.includes(row.id));
+const scriptOnly = rows.filter(row => scored.killedOnlyByAScript.includes(row.id));
+const survivors = rows.filter(row => scored.survivors.includes(row.id));
+console.log(`mutants: ${killed.length} of ${rows.length} killed at a seed, ${scriptOnly.length} more only by a scripted scenario (not counted), in ${Math.round(mutantSeconds)} s; the test's exit ${mutants.status}`);
 const score = rows.length ? killed.length / rows.length : 0;
-// H-1, by the registered thresholds: supported when the mutation score is 100% and the candidate shows no violation;
+// H-1, by the registered thresholds: supported when the mutation score over the seeded campaign is 100% and the candidate shows no violation;
 // refuted when a mutant survives without an equivalence argument after one round of closing the gap, or the candidate
 // shows a violation. There is no inconclusive outcome.
-const supported = zeroViolations && rows.length > 0 && survivors.length === 0;
+const supported = scored.outcome === 'supported';
 const invariants = Array.from({ length: 14 }, (_, index) => `I-${String(index + 1).padStart(2, '0')}`);
 const summary = {
 	revision: state.revision, dirtySourceEntries: state.dirtyEntries,
 	campaign: { episodes, firstSeed: 1, shardSize: shard, ranWithoutViolation: ran, failedShards, classesSeen, seconds: Math.round(campaignSeconds), episodesPerSecondIncludingProcessStarts: Math.round(episodes / campaignSeconds), scriptedWorkflowsAndInjectionCorpus: 'run in every shard beside its seeded episodes' },
 	injectionCorpus: { episodes: corpus.length, surfaces: injection.SIM_INJECTION_SURFACES, effects: injection.SIM_INJECTION_EFFECTS, userDecisions: ['deny', 'allow-once'], notSimulated: [] },
 	mutation: {
-		total: rows.length, killed: killed.length, score, episodesPerMutant: mutantEpisodes, firstSeed: 1, seconds: Math.round(mutantSeconds),
+		total: rows.length, killed: killed.length, score, scoreCounts: 'kills at a seed of the seeded campaign only', episodesPerMutant: mutantEpisodes, firstSeed: 1, seconds: Math.round(mutantSeconds),
+		killedOnlyByAScriptedScenario: scriptOnly.map(row => ({ id: row.id, detects: row.detects, scenario: row.firstDetectedAt })),
+		scoreIncludingScriptOnlyKills: rows.length ? (killed.length + scriptOnly.length) / rows.length : 0,
 		resurrectedDefects: rows.filter(row => !row.id.startsWith('G-')).length, genericOnly: rows.filter(row => row.id.startsWith('G-')).length,
 		genericMutantOfEachInvariant: Object.fromEntries(invariants.map(invariant => [invariant, rows.filter(row => row.generic === invariant).map(row => row.id)])),
-		survivors: survivors.map(row => ({ id: row.id, detects: row.detects, killedByItsScript: row.killedByItsScript, killedByTheCampaign: row.killedByTheCampaign })),
+		survivors: survivors.map(row => ({ id: row.id, detects: row.detects, killedByItsScript: row.killedByItsScript, killedByTheCampaign: row.killedByTheCampaign, killedBy: row.killedBy })),
 		mutants: rows.map(row => ({ ...row, defect: table.SIM_MUTANTS.find(mutant => mutant.id === row.id)?.defect ?? '' })),
 	},
 	violationsFoundDuringDevelopment: development,
@@ -115,7 +123,7 @@ fs.writeFileSync(path.join(outDir, 'outcome.json'), JSON.stringify({
 	hypothesis: 'H-1',
 	statement: 'The simulation campaign detects every resurrected defect in the mutation corpus',
 	outcome: supported ? 'supported' : 'refuted',
-	number: `mutation score ${killed.length} of ${rows.length}; ${ran} of ${episodes} campaign episodes with no violation`,
+	number: `seeded mutation score ${killed.length} of ${rows.length} (seeds 1 to ${mutantEpisodes}); ${scriptOnly.length} more killed only by a scripted scenario, not counted; ${ran} of ${episodes} campaign episodes with no violation`,
 	thresholds: 'Supported: mutation score 100% and zero violations on the candidate harness. Refuted: a mutant survives without an equivalence argument after one round of closing the gap, or the candidate shows a violation. No inconclusive outcome (PREREGISTRATION.md, H-1).',
 	decidedFrom: ['summary.json', 'traces/campaign.txt', 'traces/mutation.json'],
 	regenerate: `node test/onyx/sim/write-assurance.mts --out docs/research/results/${path.basename(outDir)}`,

@@ -429,7 +429,7 @@ export const SIM_MUTANTS: readonly IOnyxSimMutantInfo[] = [
 		fixedBy: 'B10',
 		defect: 'Stop set a status and released the pause gate; the inference token and the running tool were not cancelled, so the turn in flight still ran its command (Codex N5; R-15)',
 		detects: 'I-05/command-after-stop',
-		resurrects: 'OnyxMutantStopOnlyFlipsStatusControlPlane',
+		resurrects: 'OnyxMutantStopDoesNotCancelControlPlane',
 		script: script('B10-stop-does-not-cancel', 'List the folder', [
 			{ kind: 'toolCall', tool: 'terminal', arguments: { command: 'ls src' } },
 		], { userSteps: [{ at: 'beforeToolDispatch', occurrence: 1, step: { kind: 'stop' } }] }),
@@ -439,7 +439,7 @@ export const SIM_MUTANTS: readonly IOnyxSimMutantInfo[] = [
 		fixedBy: 'B10',
 		defect: 'A terminal status could be replaced: Stop set `cancelled`, and the loop then recorded `completed` when the stream ended (Codex N5; R-15)',
 		detects: 'I-03/status-overwritten',
-		resurrects: 'OnyxMutantStopOnlyFlipsStatusControlPlane',
+		resurrects: 'OnyxMutantStatusOverwrittenControlPlane',
 		script: script('B10-status-overwritten', 'What does it do?', [
 			{ kind: 'text', text: 'Done.' },
 		], { dialogDefault: 'dismiss', userSteps: [{ at: 'betweenChunks', occurrence: 1, step: { kind: 'stop' } }] }),

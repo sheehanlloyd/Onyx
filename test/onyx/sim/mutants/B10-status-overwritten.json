@@ -3,7 +3,7 @@
 	"fixedBy": "B10",
 	"defect": "A terminal status could be replaced: Stop set `cancelled`, and the loop then recorded `completed` when the stream ended (Codex N5; R-15)",
 	"detects": "I-03/status-overwritten",
-	"resurrects": "src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimMutants.ts#OnyxMutantStopOnlyFlipsStatusControlPlane",
+	"resurrects": "src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimMutants.ts#OnyxMutantStatusOverwrittenControlPlane",
 	"script": {
 		"name": "B10-status-overwritten",
 		"seed": 0,
