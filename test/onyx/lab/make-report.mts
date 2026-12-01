@@ -1030,6 +1030,7 @@ function buildData(): void {
 		['onyxSimRandom.ts', 'the seeded generator every choice is drawn from'],
 		['onyxSimFakes.ts', 'the simulated model stream, dialogs, file system and clock'],
 		['onyxSimInvariants.ts', 'the checkers of I-01 to I-14'],
+		['onyxSimInvariants.test.ts', 'tests of the checkers themselves (I-12, I-13)'],
 		['onyxSimTrace.ts', 'the canonical trace the checkers read'],
 		['onyxSimShrinker.ts', 'shrinks a failing episode to a short script'],
 		['onyxSimScenarios.ts', 'the scripted workflows'],
