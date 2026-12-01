@@ -28,7 +28,8 @@ suite('PackageJSONContribution online lookups', () => {
 		const requests: string[] = [];
 		const xhr: XHRRequest = async options => {
 			requests.push(options.url);
-			return { responseText: '{"objects":[],"dist-tags":{"latest":"1.0.0"},"versions":{}}', status: 200, headers: {} };
+			const responseText = '{"objects":[],"dist-tags":{"latest":"1.0.0"},"versions":{}}';
+			return { responseText, body: new Uint8Array(), status: 200, headers: {} };
 		};
 		// A command path that cannot run: `npm view` must not even be attempted when the setting is off, and
 		// where it is attempted it fails harmlessly here, so the count of xhr calls is what is compared.
