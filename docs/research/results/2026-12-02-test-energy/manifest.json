@@ -1,0 +1,123 @@
+{
+	"version": 1,
+	"name": "2026-12-02-test-energy",
+	"createdAt": "2026-12-02T06:32:09.218Z",
+	"models": [
+		{
+			"identifier": "ollama:qwen2.5-coder:7b",
+			"digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+			"runtime": {
+				"name": "ollama",
+				"version": "0.33.0"
+			},
+			"context": {
+				"requestedTokens": null,
+				"reportedTokens": 16384,
+				"verifiedTokens": 16384,
+				"mechanism": null
+			}
+		},
+		{
+			"identifier": "ollama:qwen2.5-coder:1.5b",
+			"digest": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
+			"runtime": {
+				"name": "ollama",
+				"version": "0.33.0"
+			},
+			"context": {
+				"requestedTokens": null,
+				"reportedTokens": 16384,
+				"verifiedTokens": 16384,
+				"mechanism": null
+			}
+		},
+		{
+			"identifier": "ollama:llama3.2:3b",
+			"digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+			"runtime": {
+				"name": "ollama",
+				"version": "0.33.0"
+			},
+			"context": {
+				"requestedTokens": null,
+				"reportedTokens": 16384,
+				"verifiedTokens": 16384,
+				"mechanism": null
+			}
+		},
+		{
+			"identifier": "ollama:qwen2.5-coder:14b",
+			"digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+			"runtime": {
+				"name": "ollama",
+				"version": "0.33.0"
+			},
+			"context": {
+				"requestedTokens": null,
+				"reportedTokens": 16384,
+				"verifiedTokens": 16384,
+				"mechanism": null
+			}
+		}
+	],
+	"seeds": [
+		1
+	],
+	"sampling": {
+		"temperature": 0,
+		"maxTokens": 4096,
+		"responseFormat": false
+	},
+	"harnessConfigurations": [
+		{
+			"name": "none-single-turn",
+			"hash": "00000000",
+			"configuration": {}
+		}
+	],
+	"taskSet": {
+		"name": "H-10's subset of the easy tier: in each band, the 21 tasks sorted by id, indices floor(i*21/8) for i = 0..7 (Amendment 6, A6.5 (f))",
+		"hash": "4e72fd8221547827",
+		"count": 24
+	},
+	"repetitions": 3,
+	"machine": {
+		"platform": "darwin",
+		"arch": "arm64",
+		"cpu": "Apple M4 Pro",
+		"memoryGiB": 24,
+		"osVersion": "macOS 26.5.1",
+		"nodeVersion": "24.22.3",
+		"loadAverage": [
+			3.87,
+			10.09,
+			12.18
+		],
+		"power": "AC Power, 74%, adapter 82 W"
+	},
+	"regenerate": [
+		{
+			"output": "traces/records.jsonl, campaign.json",
+			"command": "node test/onyx/lab/run-lab.mts docs/research/results/2026-12-02-test-energy/manifest.json"
+		},
+		{
+			"output": "results.jsonl, summary.json",
+			"command": "node test/onyx/lab/run-lab.mts docs/research/results/2026-12-02-test-energy/manifest.json --rescore"
+		}
+	],
+	"campaign": {
+		"tier": "S",
+		"baseUrl": "http://127.0.0.1:11500/v1",
+		"tasks": "tasks.json",
+		"datasheets": "docs/research/results/2026-12-01-datasheet-14b/with-earlier-models.json",
+		"estimatedSeconds": 4711,
+		"oracle": {
+			"maxRunsPerCommand": 26,
+			"consent": "PREREGISTRATION.md, Amendment 6, A6.1: the lab runs each task's own test commands in the sandboxed oracle"
+		}
+	},
+	"hypotheses": [
+		"H-10"
+	],
+	"notes": "Amendment 6, A6.5 (f): H-10 again, the four models of (d) x 24 easy-tier tasks (in each band, the 21 tasks sorted by id, indices floor(i*21/8) for i = 0..7: 12 held-out, 12 development) x 3 repetitions, one request a task, seed 1, temperature 0, the battery controller's power telemetry logged beside it and three minutes of idle logged first (Amendments 2 and 3). No other session's job was running (the coordinator held them). Frozen build of 9e0be2bcb1f. Repository: the easy tier rebuilt by make-easy-tier.mts --seed 1 (--repo). The battery was not full: 74% at the start and 83% at the end, charging throughout. The controller's system load includes the power that charges the battery: three minutes of idle logged before the first unit read 94.6 W (2 W on a full battery in 2026-11-22-energy), so the net-of-idle column is taken with --idle-watts 94.6 and, like every energy figure here, carries the charging power, which falls as the battery fills. Idle window and power log: traces/power.jsonl. At the end (2026-12-02T06:58Z): load average 1.12, 4.37, 10.51; AC Power, 83%, charging."
+}

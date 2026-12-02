@@ -1,0 +1,39 @@
+{
+	"model": "qwen2.5-coder:14b",
+	"context": 16384,
+	"measuredAt": "2026-12-02T07:02:59.873Z",
+	"runtime": "http://127.0.0.1:11500",
+	"machine": {
+		"memoryGiB": 24,
+		"cpu": "Apple M4 Pro"
+	},
+	"promptTokens": 10684,
+	"promptSeconds": 55.28,
+	"promptTokensPerSecond": 193.3,
+	"generatedTokens": 92,
+	"generationTokensPerSecond": 21.6,
+	"loadSeconds": 1.04,
+	"wallSeconds": 60.7,
+	"doneReason": "stop",
+	"residentGB": 12.01,
+	"onGpuShare": 1,
+	"reportedContext": 16384,
+	"memoryBefore": {
+		"pressure": "normal",
+		"swapUsedMb": 1617.75,
+		"loadAverage": [
+			1.53,
+			2.82,
+			8.63
+		]
+	},
+	"memoryAfter": {
+		"pressure": "normal",
+		"swapUsedMb": 1617.75,
+		"loadAverage": [
+			0.6,
+			2.32,
+			8.05
+		]
+	}
+}
