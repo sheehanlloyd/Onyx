@@ -1,8 +1,8 @@
 {
-	"ranAt": "2026-11-24T17:12:09.410Z",
+	"ranAt": "2026-12-02T20:25:53.863Z",
 	"product": {
-		"nameShort": "Onyx",
-		"commit": "4eb52add73f4178dd2994f3a8b719095b5956287"
+		"nameShort": "Lodvane",
+		"commit": "6d13cc12584594aad50a3a72eee72684fb4acffe"
 	},
 	"runtime": "Ollama 0.33.0",
 	"model": "qwen2.5-coder:7b",
@@ -25,13 +25,8 @@
 		},
 		{
 			"file": "onyx-inline-edit.png",
-			"taken": false,
-			"note": "qwen2.5-coder:7b produced no applicable proposal within 120 s"
-		},
-		{
-			"file": "onyx-demo.gif",
 			"taken": true,
-			"note": "inline edit with qwen2.5-coder:7b, one frame a second of real time played at two frames a second (labelled as sped up twice); 95 frames",
+			"note": "Cmd+I with qwen2.5-coder:7b: the proposal shown as hunks under the lines it would replace; the file unchanged. 5 s to the proposal",
 			"model": "qwen2.5-coder:7b"
 		},
 		{
@@ -44,6 +39,13 @@
 			"taken": true,
 			"note": "an agent request to qwen2.5-coder:7b: it ended without proposing an edit, as the project's measurements say is usual (10 s)",
 			"model": "qwen2.5-coder:7b"
+		},
+		{
+			"file": "onyx-light.png",
+			"taken": true,
+			"note": "the window after the first run in Lodvane Light, with the demo repository open",
+			"model": "qwen2.5-coder:7b"
 		}
-	]
+	],
+	"lightRanAt": "2026-12-02T20:26:21.812Z"
 }

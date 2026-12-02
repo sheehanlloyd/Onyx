@@ -306,9 +306,9 @@ runtime reported, not that the location was verified.
 
 ### The editor you already know
 
-<img src="docs/images/onyx-inline-edit.png" alt="Inline edit: a local model's change streaming in as four reviewable hunks" width="900" />
+<img src="docs/images/onyx-inline-edit.png" alt="Inline edit on the packaged build: qwen2.5-coder:7b's proposal shown as a dashed hunk under the line it would replace, the file unchanged" width="900" />
 
-<sub>Captured in August 2026 from a development build, before the alpha's review and approval changes; to be re-captured from the release candidate (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build with qwen2.5-coder:7b, 2026-12-02. The proposal is shown, not applied; whether it is right is yours to judge (`docs/images/MANIFEST.md`).</sub>
 
 - **Inline edit (`⌘I`).** Select code, say what to
   change, and the edit comes back as a proposal: its hunks are shown under the
@@ -391,14 +391,14 @@ runtime reported, not that the location was verified.
 
 <img src="docs/images/onyx-onboarding.png" alt="Lodvane first run: Connect a Local Runtime, with live runtime detection" width="720" />
 
-*First run, from an August 2026 development build: Connect a Local Runtime, with
-live runtime detection. This screen has no account step.*
+*First run on the packaged build: Connect a Local Runtime, with live runtime
+detection. This screen has no account step.*
 
-<img src="docs/images/onyx-workbench.png" alt="The workbench before the rename, in the earlier violet dark theme: local agent chat and the control plane" width="900" />
+<img src="docs/images/onyx-workbench.png" alt="The packaged build in Lodvane Dark after the first run: the editor and the empty chat" width="900" />
 
-<img src="docs/images/onyx-light.png" alt="The earlier light theme, before the rename" width="900" />
+<img src="docs/images/onyx-light.png" alt="The same window in Lodvane Light" width="900" />
 
-<sub>Captured in August 2026 from a development build, before the alpha's review and approval changes; to be re-captured from the release candidate (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build, 2026-12-02 (`docs/images/MANIFEST.md`).</sub>
 
 *These two screenshots predate the rename and show the earlier violet themes. Lodvane Dark and
 Lodvane Light now use graphite and one gold accent that marks what waits for your decision
@@ -583,11 +583,12 @@ transcripts of the first three are not in the repository, so they give no failur
   ever calling the terminal tool. Nothing ran. The gate held and the control
   plane showed zero tool calls, but the transcript said otherwise.
 
-The same, on the packaged build, on 2026-11-24: asked to make one function skip invalid items and add a
-test, the pinned 7B model ended its run in ten seconds with no edit proposed; the inline edit just before it
-failed too. The screenshot is from that run ([MANIFEST.md](./docs/images/MANIFEST.md)).
+The same, on the packaged build, on 2026-11-24 and again on 2026-12-02: asked to make one function skip
+invalid items and add a test, the pinned 7B model ended its run in ten seconds with no edit proposed. On
+2026-11-24 the inline edit just before it failed too; on 2026-12-02 it proposed one. The screenshot is from the
+later run ([MANIFEST.md](./docs/images/MANIFEST.md)).
 
-<img src="docs/images/onyx-agent-attempt.png" alt="The packaged build after an agent request to qwen2.5-coder:7b: the Lodvane Changes view says No proposed changes, and Agent Activity shows the inline edit failed" width="900" />
+<img src="docs/images/onyx-agent-attempt.png" alt="The packaged build after an agent request to qwen2.5-coder:7b: the Lodvane Changes view says No proposed changes" width="900" />
 
 Staging, tool-call repair or constraint, command approval and the control plane
 are aimed at these failure modes. This section does not measure whether they
