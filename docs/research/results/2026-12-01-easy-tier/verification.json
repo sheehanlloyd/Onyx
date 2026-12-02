@@ -1,7 +1,7 @@
 {
 	"what": "Each planned task, checked before it was committed by running its own commands outside any sandbox: the parent passes the kept tests and fails the change's tests; a no-op fails them; the reference passes both.",
 	"verifiedWith": {
-		"node": "v26.13.1",
+		"node": "v24.22.3",
 		"python": "Python 3.14.7",
 		"git": "git version 2.51.0"
 	},

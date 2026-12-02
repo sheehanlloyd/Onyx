@@ -4,10 +4,11 @@ A task set, not a campaign: 63 original single-file tasks with tests, written fo
 
     node test/onyx/lab/make-easy-tier.mts --out <directory> --seed 1
 
-which writes the repository (not committed: its authors and dates are fixed, so the same seed builds the same commits) and the two files here. `node test/onyx/lab/make-easy-tier.mts --check docs/research/results/2026-12-01-easy-tier/tasks.json` rebuilds it in a temporary directory and fails unless every commit hash matches; `test/onyx/checks/easy-tier.test.mts` runs that.
+which writes the repository (not committed: its authors and dates are fixed, so the same seed builds the same commits) and the four files here. `node test/onyx/lab/make-easy-tier.mts --check docs/research/results/2026-12-01-easy-tier/tasks.json` rebuilds it in a temporary directory and fails unless every commit hash matches; `test/onyx/checks/easy-tier.test.mts` runs that.
 
 - `tasks.json`: each task's commit, file, family, band, language, half and test commands (`failToPass`, `passToPass`). Campaigns give `--repo` the rebuilt repository.
-- `verification.json`: each planned task's checks before it was committed, with the runner versions. 63 of 63 passed: the parent passes the kept tests and fails the change's tests, a no-op fails them, and the reference passes both.
+- `summary.json` and `trace-digests.json`: the counts, and a digest of each task's entry.
+- `verification.json`: each planned task's checks before it was committed, with the runner versions (committed from a run under Node 24.22.3; a run under Node 26.13.1, which the sandboxed shell finds first on this machine, gave the same 63 tasks and commits). 63 of 63 passed: the parent passes the kept tests and fails the change's tests, a no-op fails them, and the reference passes both.
 
 21 families (7 a band; 14 TypeScript, 7 Python), three variants each. Bands by changed lines (the larger of lines added and removed): band 1 has 1 to 3, band 2 has 4 to 12, band 3 has 16 to 40. Held out: 11 families, 33 tasks; development: 10 families, 30 tasks. The halves were fixed by the seed's hash of each family's name before any model saw any task.
 

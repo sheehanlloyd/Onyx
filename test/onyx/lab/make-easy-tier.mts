@@ -10,8 +10,8 @@
  *
  *   node test/onyx/lab/make-easy-tier.mts --out <directory> [--seed 1]
  *
- * Writes `<directory>/repository` (a git repository) and, beside it, `tasks.json` and
- * `verification.json`. The repository is not committed: authors and dates are fixed, so the same
+ * Writes `<directory>/repository` (a git repository) and, beside it, `tasks.json`,
+ * `verification.json`, `summary.json` and `trace-digests.json`. The repository is not committed: authors and dates are fixed, so the same
  * seed builds the same commits, and `tasks.json` names them by hash; `--check <tasks.json>` rebuilds
  * it in a temporary directory and exits non-zero unless every hash matches.
  *
@@ -252,6 +252,9 @@ if (checkFile) {
 }
 fs.writeFileSync(path.join(outDir, 'tasks.json'), JSON.stringify(taskSet, undefined, '\t') + '\n');
 fs.writeFileSync(path.join(outDir, 'verification.json'), JSON.stringify(verification, undefined, '\t') + '\n');
+// The results directory's summary and per-task digests, as every directory under docs/research/results/ has.
+fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify({ taskSet: taskSet.name, hash: taskSet.hash, seed, head: taskSet.head, counts: taskSet.counts, verified: { planned: verification.planned, kept: verification.kept, with: versions } }, undefined, '\t') + '\n');
+fs.writeFileSync(path.join(outDir, 'trace-digests.json'), JSON.stringify(Object.fromEntries(tasks.map(task => [task.id, sha256(JSON.stringify(task))])), undefined, '\t') + '\n');
 console.log(`make-easy-tier: ${kept.length} of ${verified.length} tasks verified and committed (${taskSet.counts.byHalf['held-out']} held out); ${path.relative(process.cwd(), outDir)}`);
 for (const entry of verified.filter(item => !item.ok)) {
 	console.log(`  left out: ${entry.task.id} ${JSON.stringify(entry.checks)}`);
