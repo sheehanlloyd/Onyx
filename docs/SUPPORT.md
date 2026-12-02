@@ -39,7 +39,7 @@ recommending these two models for agent work is an open question for the owner (
 ## Extensions from Open VSX (D1)
 
 The gallery is open-vsx.org. These four were installed through the packaged application and reported
-active on 2026-11-22 (`node test/onyx/run-extension-smoke.mts`, R-32; result in
+active on 2026-12-02, on the packaged Lodvane build (`node test/onyx/run-extension-smoke.mts`, R-32; result in
 `docs/progress/extension-smoke.json`, screenshot `docs/images/onyx-extensions.png`):
 
 | Extension | Open VSX id | Version served that day | Installed | Reported active |
@@ -47,7 +47,7 @@ active on 2026-11-22 (`node test/onyx/run-extension-smoke.mts`, R-32; result in
 | Python | `ms-python.python` | 2026.10.0 | yes | yes |
 | ESLint | `dbaeumer.vscode-eslint` | 3.0.34 | yes | yes |
 | Prettier | `esbenp.prettier-vscode` | 12.4.0 | yes | yes |
-| GitLens | `eamodio.gitlens` | 19.6.1 | yes | yes |
+| GitLens | `eamodio.gitlens` | 19.7.0 | yes | yes |
 
 Python brings two dependencies with it, `ms-python.debugpy` 2026.6.0 and
 `ms-python.vscode-python-envs` 1.44.0. Versions are whatever the gallery serves; nothing is pinned.

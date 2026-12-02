@@ -183,12 +183,11 @@ runtime reported, not that the location was verified.
 
 ### Edits and commands go through review
 
-<img src="docs/images/onyx-changes.png" alt="Lodvane Changes: agent edits staged for per-hunk review" width="420" />
+<img src="docs/images/onyx-changes.png" alt="Lodvane Changes: two staged hunks of one file, each with its dashed rule, what was checked for it, and accept and reject" width="900" />
 
-<sub>Captured in August 2026 from a development build, before the alpha's review and approval changes; to be re-captured from the release candidate (`docs/images/MANIFEST.md`).</sub>
-<img src="docs/images/onyx-terminal-approval.png" alt="The agent proposing a shell command in an approval dialog. Screenshot from August 2026: it still shows the Run for This Session and Always Run buttons, which the alpha removed" width="900" />
+<img src="docs/images/onyx-terminal-approval.png" alt="The approval for one command: Run this command?, the exact command, its folder and time limit, and Run Once or Deny" width="900" />
 
-*The screenshot predates the alpha's approval contract: the dialog now offers Run Once and Deny only.*
+<sub>The packaged build, 2026-12-02, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
 - **Agent edits stage before they land.** The agent's `editFile` tool stages its
   edits in Lodvane Changes: a diff per file, per-hunk accept and reject,
@@ -266,9 +265,9 @@ runtime reported, not that the location was verified.
 
 ### It adapts to your repository
 
-<img src="docs/images/onyx-architecture.png" alt="The Lodvane architecture map: modules, dependencies, churn and fan-in hot spots with local-model summaries" width="420" />
+<img src="docs/images/onyx-architecture.png" alt="The Lodvane architecture map: a module with its files, lines, fan-in, commits and a model summary" width="900" />
 
-<sub>Captured in August 2026 from a development build, before the alpha's review and approval changes; to be re-captured from the release candidate (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build, 2026-12-02, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
 - **An architecture map of the workspace.** Modules with dependency edges, hot
   spots by churn and fan-in, and a one-line local-model summary for each. The map shows
@@ -359,9 +358,9 @@ runtime reported, not that the location was verified.
 
 ### Everything is observable
 
-<img src="docs/images/onyx-control-plane.png" alt="The Lodvane control plane: an adversarial review run with file:line findings" width="900" />
+<img src="docs/images/onyx-control-plane.png" alt="The Lodvane control plane: a run's route and turns, what the model was sent by category, and the runs to inspect" width="900" />
 
-<sub>Captured in August 2026 from a development build, before the alpha's review and approval changes; to be re-captured from the release candidate (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build, 2026-12-02, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
 - **The Lodvane Control Plane (`⌘⌃O`)** shows routing decisions, model turns and
   tool calls as they happen, with controls to pause and stop a run, plus an
@@ -380,9 +379,9 @@ runtime reported, not that the location was verified.
   ready, runs today, which model is resident, playbooks checked in, files
   awaiting review.
 
-<img src="docs/images/onyx-compute.png" alt="The Lodvane compute dashboard: per-model tokens, throughput and B·s" width="900" />
+<img src="docs/images/onyx-compute.png" alt="The Lodvane compute view: the model in use, throughput, first token, prompt-cache reuse and compute spent" width="900" />
 
-<sub>Captured in August 2026 from a development build, before the alpha's review and approval changes; to be re-captured from the release candidate (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build, 2026-12-02, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
 <details>
 <summary><b>The rest of the workbench</b> — first run, themes, and what a fresh install does <i>not</i> ask you</summary>
