@@ -11,8 +11,15 @@
  * Installs each extension of the supported set (Section 2 of the release
  * definition: Python, ESLint, Prettier, GitLens) through the packaged app's
  * own command line into a throwaway profile, opens a small workspace with a
- * Python and a JavaScript file, and reads the extension host's log for each
- * extension's activation. It passes when every one installed and activated.
+ * Python and a JavaScript file, and asks the extension host which of them are
+ * active. It passes when every one installed and completed its activation.
+ *
+ * "Activation started" in the log, followed by quiet, is not activation (IA-14):
+ * a small probe extension loaded into the window reports `isActive` for each,
+ * which is true only after `activate()` has returned, whether a command of the
+ * extension's own is registered, and, for Prettier, the result of formatting a
+ * file. A start with no completion fails. ESLint, Python and GitLens are checked
+ * by activation and registered commands only; the report says so for each.
  *
  * This is the one Onyx check that needs the internet: the gallery is
  * open-vsx.org. It records the versions it was given, which are whatever the
@@ -25,6 +32,7 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PROBE_MANIFEST, PROBE_SOURCE, PROBE_TARGETS, verdict, type IProbeEntry } from './extension-smoke-probe.mts';
 
 function argValue(flag: string): string | undefined {
 	const index = process.argv.indexOf(flag);
@@ -65,6 +73,8 @@ interface IExtensionResult {
 	version: string | undefined;
 	activated: boolean;
 	detail: string | undefined;
+	/** The probe's report for it, when there was one. */
+	probe: IProbeEntry | undefined;
 }
 
 function sleep(ms: number) {
@@ -82,7 +92,8 @@ function cli(...args: string[]): string {
 function seedWorkspace() {
 	fs.mkdirSync(workspace, { recursive: true });
 	fs.writeFileSync(path.join(workspace, 'app.py'), 'def add(a, b):\n    return a + b\n\n\nprint(add(1, 2))\n');
-	fs.writeFileSync(path.join(workspace, 'index.js'), 'export function add(a, b) {\n\treturn a + b;\n}\n');
+	// Deliberately not Prettier's style, so that formatting it returns edits.
+	fs.writeFileSync(path.join(workspace, 'index.js'), 'export function add(a,b){return a+b}\n');
 	fs.writeFileSync(path.join(workspace, 'eslint.config.js'), 'export default [{ rules: { semi: "error" } }];\n');
 	fs.writeFileSync(path.join(workspace, 'package.json'), JSON.stringify({ name: 'extension-smoke', private: true, type: 'module' }, undefined, '\t'));
 	const git = (...args: string[]) => execFileSync('git', ['-C', workspace, '-c', 'user.name=Extension Smoke', '-c', 'user.email=smoke@example.invalid', ...args], { stdio: 'ignore' });
@@ -109,6 +120,7 @@ function extensionHostLog(): string {
 	return found.join('\n');
 }
 
+/** The line written when an extension's activation starts. It is not evidence that it finished. */
 function activationLine(log: string, id: string): string | undefined {
 	return log.split('\n').find(line => line.toLowerCase().includes(`_doactivateextension ${id.toLowerCase()},`));
 }
@@ -120,7 +132,7 @@ function activationFailure(log: string, id: string): string | undefined {
 async function main(): Promise<number> {
 	const product = JSON.parse(fs.readFileSync(appFile('Resources', 'app', 'product.json'), 'utf8')) as { nameShort?: string; commit?: string; extensionsGallery?: { serviceUrl?: string } };
 	console.log(`extension smoke · ${product.nameShort} ${product.commit?.slice(0, 11)} · gallery ${product.extensionsGallery?.serviceUrl ?? 'NONE'}`);
-	const results: IExtensionResult[] = EXTENSIONS.map(extension => ({ ...extension, installed: false, version: undefined, activated: false, detail: undefined }));
+	const results: IExtensionResult[] = EXTENSIONS.map(extension => ({ ...extension, installed: false, version: undefined, activated: false, detail: undefined, probe: undefined }));
 	seedWorkspace();
 
 	for (const result of results) {
@@ -143,7 +155,13 @@ async function main(): Promise<number> {
 		throw new Error(`something is already debugging on :${cdpPort}; close it, or set ONYX_CDP_PORT`);
 	}
 	const executable = appFile('MacOS', fs.readdirSync(appFile('MacOS'))[0]);
+	const probeDir = path.join(runDir, 'probe');
+	const probeOut = path.join(runDir, 'probe-report.json');
+	fs.mkdirSync(probeDir, { recursive: true });
+	fs.writeFileSync(path.join(probeDir, 'package.json'), JSON.stringify(PROBE_MANIFEST));
+	fs.writeFileSync(path.join(probeDir, 'extension.js'), PROBE_SOURCE);
 	children.push(spawn(executable, [
+		`--extensionDevelopmentPath=${probeDir}`,
 		`--user-data-dir=${userDataDir}`,
 		`--extensions-dir=${extensionsDir}`,
 		`--remote-debugging-port=${cdpPort}`,
@@ -154,24 +172,37 @@ async function main(): Promise<number> {
 		workspace,
 		path.join(workspace, 'index.js'),
 		path.join(workspace, 'app.py'),
-	], { cwd: runDir, stdio: 'ignore', detached: true }));
+	], {
+		cwd: runDir,
+		stdio: 'ignore',
+		detached: true,
+		env: {
+			...process.env,
+			ONYX_SMOKE_PROBE_OUT: probeOut,
+			ONYX_SMOKE_PROBE_MS: '150000',
+			ONYX_SMOKE_FORMAT_FILE: path.join(workspace, 'index.js'),
+			ONYX_SMOKE_TARGETS: JSON.stringify(PROBE_TARGETS.filter(target => results.some(result => result.installed && result.id === target.id))),
+		},
+	}));
 
-	const deadline = Date.now() + 180_000;
-	let log = '';
-	while (Date.now() < deadline) {
+	// The probe writes its report when every installed extension is active or its time is up.
+	const deadline = Date.now() + 240_000;
+	while (Date.now() < deadline && !fs.existsSync(probeOut)) {
 		await sleep(3000);
-		log = extensionHostLog();
-		if (results.every(result => !result.installed || activationLine(log, result.id))) {
-			break;
+	}
+	const reported = new Map<string, IProbeEntry>();
+	if (fs.existsSync(probeOut)) {
+		for (const entry of (JSON.parse(fs.readFileSync(probeOut, 'utf8')) as { entries: IProbeEntry[] }).entries) {
+			reported.set(entry.id, entry);
 		}
 	}
-	// A failed activation is logged after the attempt is: give the slowest one time to finish or fail.
-	await sleep(10_000);
-	log = extensionHostLog();
+	const log = extensionHostLog();
 	for (const result of results) {
-		const failure = activationFailure(log, result.id);
-		result.activated = !!activationLine(log, result.id) && !failure;
-		result.detail = result.detail ?? failure ?? (result.activated ? activationLine(log, result.id)?.replace(/^.*_doActivateExtension /, '') : 'no activation in the extension host log');
+		const target = PROBE_TARGETS.find(candidate => candidate.id === result.id)!;
+		result.probe = reported.get(result.id);
+		const outcome = verdict(target, result.probe, !!activationLine(log, result.id), activationFailure(log, result.id));
+		result.activated = result.installed && outcome.activated;
+		result.detail = result.detail ?? outcome.detail;
 	}
 
 	if (screenshot) {
@@ -204,7 +235,7 @@ async function main(): Promise<number> {
 			passed,
 		}, undefined, '\t'));
 	}
-	console.log(passed ? `extension smoke: all ${results.length} installed and activated` : 'extension smoke: FAILED');
+	console.log(passed ? `extension smoke: all ${results.length} installed, active and showing their own code ran` : 'extension smoke: FAILED');
 	return passed ? 0 : 1;
 }
 

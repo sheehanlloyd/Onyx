@@ -8,12 +8,18 @@
  *
  *   node test/onyx/run-egress-audit.mts --app <path/to/Onyx.app> --json-out <file> [--idle-minutes 10]
  *
- * Three phases, each on a profile of its own:
+ * Seven phases (the first three are on a profile of their own, the rest run in the window of the third):
  *   workflow   the whole end-to-end suite on the packaged application: first launch, the first-run
  *              dialog, agent tasks, inline edits, a measurement run and the rest (run-e2e.mts)
  *   idle       a fresh first launch, the first-run dialog stepped through, then the window left alone
  *   asked      in that same window: the Extensions view is opened and searched, then
  *              `Onyx: Check for Updates` is run
+ *   schema     a JSON file whose $schema names a remote URL is opened, with the shipped defaults: nothing may be contacted
+ *   packages   a package name is typed in the dependencies of a package.json, with the shipped defaults: nothing may be contacted
+ *   schemaOptIn, packagesOptIn   the same two operations after `json.schemaDownload.enable` and
+ *              `npm.fetchOnlinePackageInfo` are turned on in the user's settings. The control: it shows the audit can see
+ *              the request, and records the host, the trigger and whether typed text leaves (IA-04). TLS hides the content,
+ *              so "whether typed text leaves" is what the extension's source says, stated beside the host.
  *
  * Allowed, and nothing else (the plan's rule): the configured runtime, which in this audit is the
  * mock on this machine; open-vsx.org and its content host openvsx.eclipsecontent.org during `asked`;
@@ -44,6 +50,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isAllowedHost, optInRecord, PACKAGE_PROBE, PHASES, SCHEMA_HOST, type Phase } from './egress-phases.mts';
 
 function argValue(flag: string): string | undefined {
 	const index = process.argv.indexOf(flag);
@@ -64,7 +71,6 @@ const cdpPort = Number(process.env.ONYX_CDP_PORT ?? 9333);
 const mockPort = Number(process.env.ONYX_MOCK_PORT ?? 11434);
 const session = `eg-${process.pid}`;
 
-type Phase = 'workflow' | 'idle' | 'asked';
 let phase: Phase = 'workflow';
 
 interface IProxyRecord { readonly phase: Phase; readonly at: string; readonly method: string; readonly host: string; readonly port: number }
@@ -182,6 +188,28 @@ async function waitForCdp(timeoutMs: number): Promise<boolean> {
 	return false;
 }
 
+async function openFile(name: string) {
+	pw('press', 'Meta+p');
+	await sleep(800);
+	pw('run-code', `async (page) => { await page.fill('.quick-input-box input', ${JSON.stringify(name)}); }`);
+	await sleep(1000);
+	pw('press', 'Enter');
+	await sleep(2000);
+}
+
+/** Opens the JSON file whose $schema is remote and gives the language server time to ask for it. */
+async function openSchemaFile() {
+	await openFile('schema.json');
+	await sleep(10_000);
+}
+
+/** Types a package name inside the dependencies object of package.json and asks for completions. */
+async function typePackageName() {
+	await openFile('package.json');
+	pw('run-code', `async (page) => { await page.keyboard.press('Meta+ArrowUp'); for (let line = 0; line < 3; line++) { await page.keyboard.press('ArrowDown'); } await page.keyboard.press('End'); await page.keyboard.type('"${PACKAGE_PROBE}'); await page.keyboard.press('Control+Space'); await page.waitForTimeout(8000); }`);
+	pw('run-code', `async (page) => { await page.keyboard.press('Escape'); await page.keyboard.press('Meta+z'); await page.keyboard.press('Meta+z'); }`);
+}
+
 async function runCommand(label: string) {
 	pw('press', 'F1');
 	await sleep(800);
@@ -198,6 +226,10 @@ async function main(): Promise<number> {
 	const product = JSON.parse(fs.readFileSync(path.join(app, 'Contents', 'Resources', 'app', 'product.json'), 'utf8')) as { nameShort?: string; commit?: string };
 	console.log(`egress audit · ${product.nameShort} ${product.commit?.slice(0, 11)} · recording proxy on 127.0.0.1:${proxyPort}`);
 	const phases: Record<Phase, { startedAt: string; endedAt?: string; note: string }> = {
+		schema: { startedAt: '', note: 'schema.json, whose $schema is https://' + SCHEMA_HOST + '/schema.json, opened with the shipped defaults' },
+		packages: { startedAt: '', note: `"${PACKAGE_PROBE}" typed in the dependencies of package.json, with the shipped defaults` },
+		schemaOptIn: { startedAt: '', note: 'the same file, after json.schemaDownload.enable is turned on' },
+		packagesOptIn: { startedAt: '', note: 'the same typing, after npm.fetchOnlinePackageInfo is turned on' },
 		workflow: { startedAt: new Date().toISOString(), note: 'run-e2e.mts on the packaged application, against the mock runtime' },
 		idle: { startedAt: '', note: `a fresh first launch, the first-run dialog stepped through, then ${idleMinutes} minutes untouched` },
 		asked: { startedAt: '', note: 'the Extensions view opened and searched, then Onyx: Check for Updates' },
@@ -221,6 +253,8 @@ async function main(): Promise<number> {
 	const workspace = path.join(runDir, 'ws');
 	fs.mkdirSync(workspace, { recursive: true });
 	fs.writeFileSync(path.join(workspace, 'notes.md'), '# notes\n');
+	fs.writeFileSync(path.join(workspace, 'schema.json'), JSON.stringify({ $schema: `https://${SCHEMA_HOST}/schema.json`, name: 'x' }, undefined, '\t'));
+	fs.writeFileSync(path.join(workspace, 'package.json'), '{\n\t"name": "probe",\n\t"dependencies": {\n\t\t\n\t}\n}\n');
 	const mock = spawn(process.execPath, [path.join(repoRoot, 'test', 'onyx', 'mock-ollama.mts')], { cwd: repoRoot, env: { ...process.env, ONYX_MOCK_PORT: String(mockPort) }, stdio: 'ignore', detached: true });
 	const executable = path.join(app, 'Contents', 'MacOS', fs.readdirSync(path.join(app, 'Contents', 'MacOS'))[0]);
 	phase = 'idle';
@@ -260,6 +294,21 @@ async function main(): Promise<number> {
 		console.log(`  extension rows shown: ${asked.extensionRowsShown}; update dialog: ${JSON.stringify(asked.updateDialog)}`);
 		await sleep(3000);
 		phases.asked.endedAt = new Date().toISOString();
+
+		// IA-04: the defaults first, then the same two operations with the settings on.
+		const userSettings = path.join(runDir, 'user-data', 'User', 'settings.json');
+		for (const [name, operation, optIn] of [['schema', openSchemaFile, false], ['packages', typePackageName, false], ['schemaOptIn', openSchemaFile, true], ['packagesOptIn', typePackageName, true]] as const) {
+			if (optIn && name === 'schemaOptIn') {
+				fs.mkdirSync(path.dirname(userSettings), { recursive: true });
+				fs.writeFileSync(userSettings, JSON.stringify({ 'json.schemaDownload.enable': true, 'npm.fetchOnlinePackageInfo': true }));
+				await sleep(3000);
+			}
+			phase = name;
+			phases[name].startedAt = new Date().toISOString();
+			console.log(`\nphase ${name}: ${phases[name].note}`);
+			await operation();
+			phases[name].endedAt = new Date().toISOString();
+		}
 	} finally {
 		try {
 			pw('close');
@@ -284,8 +333,7 @@ async function main(): Promise<number> {
 	// --- the verdict -----------------------------------------------------------------------------------------
 	// Open VSX serves extension files and icons from the Eclipse Foundation's content host; seen on
 	// 2026-11-24 during the Extensions search and nowhere else. It is part of "Open VSX when asked".
-	const allowedWhenAsked = (host: string) => host === 'open-vsx.org' || host.endsWith('.open-vsx.org') || host === 'openvsx.eclipsecontent.org' || host === 'api.github.com';
-	const summary = (['workflow', 'idle', 'asked'] as const).map(name => {
+	const summary = PHASES.map(name => {
 		const viaProxy = new Map<string, number>();
 		for (const record of proxied.filter(record => record.phase === name)) {
 			viaProxy.set(`${record.host}:${record.port}`, (viaProxy.get(`${record.host}:${record.port}`) ?? 0) + 1);
@@ -295,19 +343,26 @@ async function main(): Promise<number> {
 		const loopbackPorts = [...new Set(direct.filter(record => isLoopback(record.remote.slice(0, record.remote.lastIndexOf(':')))).map(record => record.remote.slice(record.remote.lastIndexOf(':') + 1)))].sort();
 		const proxiedRemote = [...viaProxy.keys()].filter(target => !isLoopback(target.slice(0, target.lastIndexOf(':'))));
 		const violations = [
-			...proxiedRemote.filter(target => name !== 'asked' || !allowedWhenAsked(target.slice(0, target.lastIndexOf(':')))).map(target => `${target} through the proxy`),
+			...proxiedRemote.filter(target => !isAllowedHost(name, target.slice(0, target.lastIndexOf(':')))).map(target => `${target} through the proxy`),
 			...directRemote.map(record => `${record.remote} directly, from ${record.process}`),
 		];
 		return { phase: name, ...phases[name], throughProxy: Object.fromEntries(viaProxy), directNonLoopback: directRemote, loopbackPortsSeen: loopbackPorts, violations };
 	});
+	const directHosts = (name: Phase) => summary.find(entry => entry.phase === name)!.directNonLoopback.map(record => record.remote);
 	const violations = summary.flatMap(entry => entry.violations.map(violation => `${entry.phase}: ${violation}`));
-	const askedHosts = Object.keys(summary[2].throughProxy).map(target => target.slice(0, target.lastIndexOf(':')));
+	const hostsIn = (name: Phase) => Object.keys(summary.find(entry => entry.phase === name)!.throughProxy).map(target => target.slice(0, target.lastIndexOf(':'))).filter(host => !isLoopback(host));
+	const askedHosts = hostsIn('asked');
+	const optIns = [
+		optInRecord('json schema download', [...hostsIn('schema'), ...directHosts('schema')], hostsIn('schemaOptIn')),
+		optInRecord('npm package lookups', [...hostsIn('packages'), ...directHosts('packages')], hostsIn('packagesOptIn')),
+	];
 	const expectations = {
 		suitePassed: suite.status === 0,
 		galleryWasAsked: askedHosts.some(host => host === 'open-vsx.org'),
 		releaseListWasAsked: askedHosts.includes('api.github.com'),
+		optInsBehave: optIns.every(record => record.ok),
 	};
-	const passed = violations.length === 0 && expectations.suitePassed && expectations.galleryWasAsked && expectations.releaseListWasAsked;
+	const passed = violations.length === 0 && expectations.suitePassed && expectations.galleryWasAsked && expectations.releaseListWasAsked && expectations.optInsBehave;
 	fs.mkdirSync(path.dirname(path.resolve(jsonOut!)), { recursive: true });
 	fs.writeFileSync(path.resolve(jsonOut!), JSON.stringify({
 		regression: 'R-60',
@@ -322,6 +377,7 @@ async function main(): Promise<number> {
 		suite: suiteLine,
 		asked,
 		expectations,
+		optInFeatures: optIns,
 		phases: summary,
 		violations,
 		passed,
@@ -329,7 +385,7 @@ async function main(): Promise<number> {
 	for (const entry of summary) {
 		console.log(`\n${entry.phase}: through the proxy ${JSON.stringify(entry.throughProxy)}; direct non-loopback ${entry.directNonLoopback.length}; loopback ports ${entry.loopbackPortsSeen.join(', ') || 'none'}`);
 	}
-	console.log(`\nexpected requests seen: gallery ${expectations.galleryWasAsked}, release list ${expectations.releaseListWasAsked}; suite passed ${expectations.suitePassed}`);
+	console.log(`\nexpected requests seen: gallery ${expectations.galleryWasAsked}, release list ${expectations.releaseListWasAsked}; opt-in features quiet by default and seen when on ${expectations.optInsBehave}; suite passed ${expectations.suitePassed}`);
 	console.log(passed ? 'egress audit: PASSED, no connection outside the allowed set' : `egress audit: FAILED${violations.length ? `\n  ${violations.join('\n  ')}` : ''}`);
 	return passed ? 0 : 1;
 }

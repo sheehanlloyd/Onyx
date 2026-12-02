@@ -1,4 +1,19 @@
-# Brand: three app-icon directions
+# Brand
+
+**Current direction: the Streak and the "pencil, then ink" identity.** Start with [IDENTITY.md](IDENTITY.md) (foundations, colour ramps, states, the mark), then [SURFACES.md](SURFACES.md) (what changed in the Onyx CSS, the markup still wanted, welcome and empty states, mockups) and [REBRAND-CHECKLIST.md](REBRAND-CHECKLIST.md) (every file the rename session swaps). Contrast for both themes: [CONTRAST.md](CONTRAST.md).
+
+| Path | What it is |
+| --- | --- |
+| `mark/` | The Streak: app icon, small-size drawing, full-bleed variant, one-colour glyph, watermarks, theme-picker tiles; `mark/png/` renders |
+| `wordmarks/` | Wordmark, lockup and monogram for the two leading names (lodvane, lydstone) |
+| `mockups/` | Static HTML mockups that load the real Onyx CSS and Touchstone colours; `mockups/png/` renders in both themes |
+| `tools/` | `render-identity.mts` (all PNGs), `package-icons.py` (.icns, .ico, .xpm, platform PNGs), `themes.py` (theme JSON), `contrast.mts` (contrast table), `mockup-tokens.py`, `wordmarks.py` |
+| `../../extensions/theme-touchstone/` | Touchstone Dark and Touchstone Light, the themes of this identity |
+| `../../resources/*/streak*` | Platform icon files under new names, not yet wired into the build |
+
+The rest of this file is the earlier proposal: three icon directions, kept as a record. The Streak supersedes them (IDENTITY.md says what it kept from each).
+
+## Earlier proposal: three app-icon directions
 
 Three original icon directions for the editor, for the owner to choose from. **Nothing here is wired into the product. The owner picks a direction first; only then is any file under `resources/` or `src/` replaced.**
 

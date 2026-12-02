@@ -3,7 +3,7 @@
 	"fixedBy": "B10",
 	"defect": "Stop set a status and released the pause gate; the inference token and the running tool were not cancelled, so the turn in flight still ran its command (Codex N5; R-15)",
 	"detects": "I-05/command-after-stop",
-	"resurrects": "src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimMutants.ts#OnyxMutantStopOnlyFlipsStatusControlPlane",
+	"resurrects": "src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimMutants.ts#OnyxMutantStopDoesNotCancelControlPlane",
 	"script": {
 		"name": "B10-stop-does-not-cancel",
 		"seed": 0,

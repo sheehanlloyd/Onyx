@@ -103,6 +103,14 @@
 			]
 		},
 		{
+			"name": "exact",
+			"command": "node test/onyx/lab/analyze-exact.mts --out docs/research/data",
+			"run": "on every run without --skip-analyses",
+			"outputsComparedByteForByte": [
+				"docs/research/data/exact.json"
+			]
+		},
+		{
 			"name": "edits",
 			"command": "node test/onyx/lab/analyze-edits.mts --out docs/research/results/2026-11-22-edit-mechanisms --campaign docs/research/results/2026-11-22-single-turn --campaign docs/research/results/2026-11-22-confidence --campaign docs/research/results/2026-11-22-attribution --anchors docs/research/results/2026-11-22-anchors-2",
 			"run": "only by `node test/onyx/lab/make-report.mts --slow`",
@@ -125,11 +133,23 @@
 		"the three models' names",
 		"model size labels such as 7B",
 		"references to a numbered section, such as section 5.3",
+		"references to a numbered amendment, erratum, module, condition or defect, such as Amendments 2 to 4",
 		"a number that begins a heading",
-		"integers of one digit",
+		"the number of an ordered list item",
+		"the ordinals \"first\" and \"second\"",
+		"number words other than ordinals, such as \"four\"",
 		"anything in a code span, a code block or a link target"
 	],
+	"bindings": "A single-digit numeral or an ordinal in the prose is followed by <!-- n:<id> --> naming its number here; an \"N of M\" must match one number's value and denominator.",
 	"numbers": [
+		{
+			"id": "bench.inexactCeiling",
+			"value": 0.99,
+			"source": "src/vs/workbench/contrib/onyx/common/onyxRepoBench.ts",
+			"path": "ONYX_BENCH_INEXACT_CEILING",
+			"derivation": "committed",
+			"note": "the highest score an inexact proposal can have since IA-19; the committed campaign results were scored before it"
+		},
 		{
 			"id": "registered.intervalLevel",
 			"value": 95,
@@ -137,6 +157,35 @@
 			"source": "docs/research/PREREGISTRATION.md",
 			"path": "\"95% intervals\"",
 			"derivation": "registered"
+		},
+		{
+			"id": "registered.temperature",
+			"value": 0,
+			"source": "docs/research/PREREGISTRATION.md",
+			"path": "\"Campaigns run at temperature 0 with one seed (1)\"",
+			"derivation": "registered"
+		},
+		{
+			"id": "registered.seed",
+			"value": 1,
+			"source": "docs/research/PREREGISTRATION.md",
+			"path": "\"Campaigns run at temperature 0 with one seed (1)\"",
+			"derivation": "registered"
+		},
+		{
+			"id": "registered.h7.repositories",
+			"value": 3,
+			"source": "docs/research/PREREGISTRATION.md",
+			"path": "\"At least three repositories\"",
+			"derivation": "registered"
+		},
+		{
+			"id": "models.count",
+			"value": 3,
+			"source": "docs/research/results/2026-11-22-energy/manifest.json",
+			"path": "models, counted",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
 			"id": "registered.resamples",
@@ -865,7 +914,8 @@
 			"denominator": 41,
 			"source": "docs/research/results/2026-11-22-assurance/summary.json",
 			"path": "mutation / killed",
-			"derivation": "committed"
+			"derivation": "committed",
+			"note": "the committed summary's count: killed at a seed or, failing that, by a scripted scenario. Not the registered metric; see h1.mutantsKilledAtASeed"
 		},
 		{
 			"id": "h1.resurrectedDefects",
@@ -964,6 +1014,33 @@
 			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
+			"id": "h1.mutantsKilledAtASeed",
+			"value": 37,
+			"denominator": 41,
+			"source": "docs/research/results/2026-11-22-assurance/traces/mutation.json",
+			"path": "mutants killed by their own script and at a numeric seed (firstDetectedAt is a number), seeds 1 to 2,000: the registered metric",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "h1.mutantsKilledOnlyByAScript",
+			"value": 4,
+			"denominator": 41,
+			"source": "docs/research/results/2026-11-22-assurance/traces/mutation.json",
+			"path": "mutants killed by their own script whose campaign kill names a scripted scenario, not a seed: not in the registered score",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "h1.seededScore",
+			"value": 90.2,
+			"unit": "percent",
+			"source": "docs/research/results/2026-11-22-assurance/traces/mutation.json",
+			"path": "h1.mutantsKilledAtASeed over h1.mutants, times 100, rounded to one decimal",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
 			"id": "h2.qwen2.5-coder:7b.native.runs",
 			"value": 160,
 			"source": "docs/research/results/2026-11-22-attribution/results.jsonl",
@@ -990,11 +1067,29 @@
 			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
+			"id": "h2.qwen2.5-coder:7b.native.runsWithAnEditCall",
+			"value": 0,
+			"denominator": 160,
+			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
+			"path": "records with an editFile call in a turn",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
 			"id": "h2.qwen2.5-coder:7b.native.runsWithAnEdit",
 			"value": 0,
 			"denominator": 160,
 			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
-			"path": "records with a non-empty `edits` list",
+			"path": "records with a non-empty `edits` list: an edit entry, staged or not",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "h2.qwen2.5-coder:7b.native.runsWithAStagedEdit",
+			"value": 0,
+			"denominator": 160,
+			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
+			"path": "records with an `edits` entry whose ok is true",
 			"derivation": "recount",
 			"command": "node test/onyx/lab/make-report.mts"
 		},
@@ -1034,11 +1129,29 @@
 			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
+			"id": "h2.qwen2.5-coder:7b.repaired.runsWithAnEditCall",
+			"value": 79,
+			"denominator": 160,
+			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
+			"path": "records with an editFile call in a turn",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
 			"id": "h2.qwen2.5-coder:7b.repaired.runsWithAnEdit",
 			"value": 79,
 			"denominator": 160,
 			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
-			"path": "records with a non-empty `edits` list",
+			"path": "records with a non-empty `edits` list: an edit entry, staged or not",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "h2.qwen2.5-coder:7b.repaired.runsWithAStagedEdit",
+			"value": 25,
+			"denominator": 160,
+			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
+			"path": "records with an `edits` entry whose ok is true",
 			"derivation": "recount",
 			"command": "node test/onyx/lab/make-report.mts"
 		},
@@ -1078,11 +1191,29 @@
 			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
+			"id": "h2.qwen2.5-coder:7b.constrained.runsWithAnEditCall",
+			"value": 0,
+			"denominator": 160,
+			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
+			"path": "records with an editFile call in a turn",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
 			"id": "h2.qwen2.5-coder:7b.constrained.runsWithAnEdit",
 			"value": 0,
 			"denominator": 160,
 			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
-			"path": "records with a non-empty `edits` list",
+			"path": "records with a non-empty `edits` list: an edit entry, staged or not",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "h2.qwen2.5-coder:7b.constrained.runsWithAStagedEdit",
+			"value": 0,
+			"denominator": 160,
+			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
+			"path": "records with an `edits` entry whose ok is true",
 			"derivation": "recount",
 			"command": "node test/onyx/lab/make-report.mts"
 		},
@@ -1122,11 +1253,29 @@
 			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
+			"id": "h2.qwen2.5-coder:1.5b.native.runsWithAnEditCall",
+			"value": 0,
+			"denominator": 160,
+			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
+			"path": "records with an editFile call in a turn",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
 			"id": "h2.qwen2.5-coder:1.5b.native.runsWithAnEdit",
 			"value": 0,
 			"denominator": 160,
 			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
-			"path": "records with a non-empty `edits` list",
+			"path": "records with a non-empty `edits` list: an edit entry, staged or not",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "h2.qwen2.5-coder:1.5b.native.runsWithAStagedEdit",
+			"value": 0,
+			"denominator": 160,
+			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
+			"path": "records with an `edits` entry whose ok is true",
 			"derivation": "recount",
 			"command": "node test/onyx/lab/make-report.mts"
 		},
@@ -1166,11 +1315,29 @@
 			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
+			"id": "h2.qwen2.5-coder:1.5b.repaired.runsWithAnEditCall",
+			"value": 139,
+			"denominator": 160,
+			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
+			"path": "records with an editFile call in a turn",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
 			"id": "h2.qwen2.5-coder:1.5b.repaired.runsWithAnEdit",
 			"value": 53,
 			"denominator": 160,
 			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
-			"path": "records with a non-empty `edits` list",
+			"path": "records with a non-empty `edits` list: an edit entry, staged or not",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "h2.qwen2.5-coder:1.5b.repaired.runsWithAStagedEdit",
+			"value": 2,
+			"denominator": 160,
+			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
+			"path": "records with an `edits` entry whose ok is true",
 			"derivation": "recount",
 			"command": "node test/onyx/lab/make-report.mts"
 		},
@@ -1210,11 +1377,29 @@
 			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
+			"id": "h2.qwen2.5-coder:1.5b.constrained.runsWithAnEditCall",
+			"value": 18,
+			"denominator": 160,
+			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
+			"path": "records with an editFile call in a turn",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
 			"id": "h2.qwen2.5-coder:1.5b.constrained.runsWithAnEdit",
 			"value": 0,
 			"denominator": 160,
 			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
-			"path": "records with a non-empty `edits` list",
+			"path": "records with a non-empty `edits` list: an edit entry, staged or not",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "h2.qwen2.5-coder:1.5b.constrained.runsWithAStagedEdit",
+			"value": 0,
+			"denominator": 160,
+			"source": "docs/research/results/2026-11-22-attribution/traces/records.jsonl",
+			"path": "records with an `edits` entry whose ok is true",
 			"derivation": "recount",
 			"command": "node test/onyx/lab/make-report.mts"
 		},
@@ -2331,6 +2516,15 @@
 			"note": "times 1, rounded to 3 decimals"
 		},
 		{
+			"id": "h7.solvedAll",
+			"value": 0,
+			"denominator": 240,
+			"source": "docs/research/results/2026-11-22-rankings-onyx/rankings.json",
+			"path": "tasks solved, summed over both repositories and three models",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
 			"id": "h8.runs",
 			"value": 600,
 			"source": "docs/research/results/2026-11-22-confidence/confidence.json",
@@ -3032,7 +3226,7 @@
 		},
 		{
 			"id": "outcomes.supported",
-			"value": 4,
+			"value": 3,
 			"denominator": 10,
 			"source": "docs/research/results/*/outcome*.json",
 			"path": "outcome files that say \"supported\"",
@@ -3041,7 +3235,7 @@
 		},
 		{
 			"id": "outcomes.refuted",
-			"value": 1,
+			"value": 2,
 			"denominator": 10,
 			"source": "docs/research/results/*/outcome*.json",
 			"path": "outcome files that say \"refuted\"",
@@ -3255,6 +3449,15 @@
 			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
+			"id": "totals.exactReproductionsOutsideSupersededCampaigns",
+			"value": 0,
+			"denominator": 3379,
+			"source": "docs/research/results/*/results.jsonl",
+			"path": "successes over attempts on real tasks, less the superseded campaigns",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
 			"id": "totals.realTaskCampaigns",
 			"value": 17,
 			"source": "docs/research/results/*/results.jsonl",
@@ -3280,6 +3483,116 @@
 			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
+			"id": "totals.exactByteForByte",
+			"value": 0,
+			"denominator": 3739,
+			"source": "docs/research/data/exact.json",
+			"path": "units whose proposed file is the author's byte for byte after normalising line endings, summed over every campaign on real tasks",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "exact.committedScoresOfOne",
+			"value": 3,
+			"denominator": 3831,
+			"source": "docs/research/data/exact.json",
+			"path": "totals / committedScoreOfOne",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-exact.mts --out docs/research/data",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "exact.exactOfThose",
+			"value": 3,
+			"denominator": 3,
+			"source": "docs/research/data/exact.json",
+			"path": "totals / exact",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-exact.mts --out docs/research/data",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "exact.changed",
+			"value": 0,
+			"denominator": 3,
+			"source": "docs/research/data/exact.json",
+			"path": "totals / changed: committed scores of 1 that are not exact",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-exact.mts --out docs/research/data",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "product.attribution.runs",
+			"value": 320,
+			"source": "docs/research/results/*/traces/records.jsonl",
+			"path": "records of the four constrained-envelope configurations of H-2's campaign",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts",
+			"note": "four configurations pooled: 2026-11-22-attribution/constrained-elide-numbered (9801945d) 80, 2026-11-22-attribution/constrained-elide-plain (330ff956) 80, 2026-11-22-attribution/constrained-whole-numbered (2af92e74) 80, 2026-11-22-attribution/constrained-whole-plain (f58785a5) 80. One of them has the product's hash 9801945d"
+		},
+		{
+			"id": "product.attribution.configurations",
+			"value": 4,
+			"source": "docs/research/results/*/traces/records.jsonl",
+			"path": "constrained-envelope configurations of H-2's campaign",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "product.attribution.configurationsWithTheProductHash",
+			"value": 1,
+			"denominator": 4,
+			"source": "docs/research/results/*/traces/records.jsonl",
+			"path": "of those, configurations whose hash is 9801945d",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "product.attribution.constrained-elide-numbered.runs",
+			"value": 80,
+			"denominator": 320,
+			"source": "docs/research/results/*/traces/records.jsonl",
+			"path": "records of constrained-elide-numbered (hash 9801945d) in H-2's campaign",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "product.attribution.constrained-elide-plain.runs",
+			"value": 80,
+			"denominator": 320,
+			"source": "docs/research/results/*/traces/records.jsonl",
+			"path": "records of constrained-elide-plain (hash 330ff956) in H-2's campaign",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "product.attribution.constrained-whole-numbered.runs",
+			"value": 80,
+			"denominator": 320,
+			"source": "docs/research/results/*/traces/records.jsonl",
+			"path": "records of constrained-whole-numbered (hash 2af92e74) in H-2's campaign",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "product.attribution.constrained-whole-plain.runs",
+			"value": 80,
+			"denominator": 320,
+			"source": "docs/research/results/*/traces/records.jsonl",
+			"path": "records of constrained-whole-plain (hash f58785a5) in H-2's campaign",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "product.attribution.runsWithAnEditCall",
+			"value": 18,
+			"denominator": 320,
+			"source": "docs/research/results/*/traces/records.jsonl",
+			"path": "records with an editFile call in a turn, over the records of the constrained-envelope configurations of H-2's campaign",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
 			"id": "product.attribution.runsWithAnEdit",
 			"value": 0,
 			"denominator": 320,
@@ -3287,7 +3600,16 @@
 			"path": "records whose `edits` list is not empty, over the records of the constrained-envelope configurations of H-2's campaign",
 			"derivation": "recount",
 			"command": "node test/onyx/lab/make-report.mts",
-			"note": "this is the count docs/progress/STATE.md states as 0 of 320. Sums 2026-11-22-attribution/constrained-elide-numbered 80, 2026-11-22-attribution/constrained-elide-plain 80, 2026-11-22-attribution/constrained-whole-numbered 80, 2026-11-22-attribution/constrained-whole-plain 80. Three of the four configurations differ from the product's in elision or line numbering; the campaign ran with the engine defect"
+			"note": "this is the count docs/progress/STATE.md states as 0 of 320. Sums 2026-11-22-attribution/constrained-elide-numbered (9801945d) 80, 2026-11-22-attribution/constrained-elide-plain (330ff956) 80, 2026-11-22-attribution/constrained-whole-numbered (2af92e74) 80, 2026-11-22-attribution/constrained-whole-plain (f58785a5) 80. Three of the four configurations differ from the product's in elision or line numbering; the campaign ran with the engine defect"
+		},
+		{
+			"id": "product.attribution.runsWithAStagedEdit",
+			"value": 0,
+			"denominator": 320,
+			"source": "docs/research/results/*/traces/records.jsonl",
+			"path": "as above, records with an `edits` entry whose ok is true",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
 			"id": "product.attribution.runsWithARejectedEditCall",
@@ -3306,7 +3628,16 @@
 			"path": "records with an edit, over the records of every configuration whose hash is 9801945d, the one H-6's manifest names \"product\"",
 			"derivation": "recount",
 			"command": "node test/onyx/lab/make-report.mts",
-			"note": "sums 2026-11-22-anchors/search-replace 80, 2026-11-22-anchors-2/search-replace 80, 2026-11-22-attribution/constrained-elide-numbered 80, 2026-11-22-determinism/product 200, 2026-11-22-determinism-2/product 200, 2026-11-22-engine-tier-a/shipping 8, 2026-11-26-protocol/constrained-envelope 80"
+			"note": "sums 2026-11-22-anchors/search-replace (9801945d) 80, 2026-11-22-anchors-2/search-replace (9801945d) 80, 2026-11-22-attribution/constrained-elide-numbered (9801945d) 80, 2026-11-22-determinism/product (9801945d) 200, 2026-11-22-determinism-2/product (9801945d) 200, 2026-11-22-engine-tier-a/shipping (9801945d) 8, 2026-11-26-protocol/constrained-envelope (9801945d) 80"
+		},
+		{
+			"id": "product.exactConfiguration.runsWithAStagedEdit",
+			"value": 0,
+			"denominator": 728,
+			"source": "docs/research/results/*/traces/records.jsonl",
+			"path": "as above, records with a staged edit",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
 			"id": "product.exactConfiguration.runsWithARejectedEditCall",
@@ -3318,6 +3649,14 @@
 			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
+			"id": "product.exactConfiguration.campaigns",
+			"value": 7,
+			"source": "docs/research/results/*/traces/records.jsonl",
+			"path": "campaigns with a configuration whose hash is 9801945d",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
 			"id": "product.constrainedSearchReplace.runsWithAnEdit",
 			"value": 0,
 			"denominator": 1088,
@@ -3325,7 +3664,16 @@
 			"path": "records with an edit, over every constrained-envelope, search-and-replace configuration on real tasks",
 			"derivation": "recount",
 			"command": "node test/onyx/lab/make-report.mts",
-			"note": "sums 2026-11-22-anchors/search-replace 80, 2026-11-22-anchors-2/search-replace 80, 2026-11-22-attribution/constrained-elide-numbered 80, 2026-11-22-attribution/constrained-elide-plain 80, 2026-11-22-attribution/constrained-whole-numbered 80, 2026-11-22-attribution/constrained-whole-plain 80, 2026-11-22-determinism/product 200, 2026-11-22-determinism-2/product 200, 2026-11-22-engine-tier-a/shipping 8, 2026-11-22-eviction-agentic/oldest-results-first 40, 2026-11-22-eviction-agentic/block-to-low-watermark 40, 2026-11-22-eviction-agentic/placeholder-results 40, 2026-11-26-protocol/constrained-envelope 80. H-9's arms run at half the product's context and two of them under another eviction policy"
+			"note": "sums 2026-11-22-anchors/search-replace (9801945d) 80, 2026-11-22-anchors-2/search-replace (9801945d) 80, 2026-11-22-attribution/constrained-elide-numbered (9801945d) 80, 2026-11-22-attribution/constrained-elide-plain (330ff956) 80, 2026-11-22-attribution/constrained-whole-numbered (2af92e74) 80, 2026-11-22-attribution/constrained-whole-plain (f58785a5) 80, 2026-11-22-determinism/product (9801945d) 200, 2026-11-22-determinism-2/product (9801945d) 200, 2026-11-22-engine-tier-a/shipping (9801945d) 8, 2026-11-22-eviction-agentic/oldest-results-first (f121739b) 40, 2026-11-22-eviction-agentic/block-to-low-watermark (18ce3159) 40, 2026-11-22-eviction-agentic/placeholder-results (6da865b6) 40, 2026-11-26-protocol/constrained-envelope (9801945d) 80. H-9's arms run at half the product's context and two of them under another eviction policy"
+		},
+		{
+			"id": "product.constrainedSearchReplace.runsWithAStagedEdit",
+			"value": 0,
+			"denominator": 1088,
+			"source": "docs/research/results/*/traces/records.jsonl",
+			"path": "as above, records with a staged edit",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
 			"id": "product.constrainedSearchReplace.runsWithARejectedEditCall",
@@ -3333,6 +3681,14 @@
 			"denominator": 1088,
 			"source": "docs/research/results/*/traces/records.jsonl",
 			"path": "as above, records with a rejected editFile call",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "product.constrainedSearchReplace.campaigns",
+			"value": 8,
+			"source": "docs/research/results/*/traces/records.jsonl",
+			"path": "campaigns with a constrained-envelope, search-and-replace configuration",
 			"derivation": "recount",
 			"command": "node test/onyx/lab/make-report.mts"
 		},
@@ -3426,6 +3782,15 @@
 			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
+			"id": "a5.protocol.small.envelope.runs",
+			"value": 40,
+			"source": "docs/research/results/2026-11-26-protocol/protocol.json",
+			"path": "perModel / 0 / arms / 0 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
 			"id": "a5.protocol.small.envelope.editOnRecord",
 			"value": 0,
 			"denominator": 40,
@@ -3433,7 +3798,8 @@
 			"path": "perModel / 0 / arms / 0 / editOnRecord / count",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
-			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "a staged edit: an entry of the record's edits with ok true"
 		},
 		{
 			"id": "a5.protocol.small.envelope.editCalls",
@@ -3443,7 +3809,8 @@
 			"path": "perModel / 0 / arms / 0 / editCall / count",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
-			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "any entry of the record's edits, staged or not: the analysis names it editCall"
 		},
 		{
 			"id": "a5.protocol.small.envelope.succeeded",
@@ -3466,6 +3833,15 @@
 			"note": "times 1, rounded to 2 decimals"
 		},
 		{
+			"id": "a5.protocol.small.repaired.runs",
+			"value": 40,
+			"source": "docs/research/results/2026-11-26-protocol/protocol.json",
+			"path": "perModel / 0 / arms / 1 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
 			"id": "a5.protocol.small.repaired.editOnRecord",
 			"value": 1,
 			"denominator": 40,
@@ -3473,7 +3849,8 @@
 			"path": "perModel / 0 / arms / 1 / editOnRecord / count",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
-			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "a staged edit: an entry of the record's edits with ok true"
 		},
 		{
 			"id": "a5.protocol.small.repaired.editCalls",
@@ -3483,7 +3860,8 @@
 			"path": "perModel / 0 / arms / 1 / editCall / count",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
-			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "any entry of the record's edits, staged or not: the analysis names it editCall"
 		},
 		{
 			"id": "a5.protocol.small.repaired.succeeded",
@@ -3506,6 +3884,15 @@
 			"note": "times 1, rounded to 2 decimals"
 		},
 		{
+			"id": "a5.protocol.small.editFirst.runs",
+			"value": 40,
+			"source": "docs/research/results/2026-11-26-protocol/protocol.json",
+			"path": "perModel / 0 / arms / 2 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
 			"id": "a5.protocol.small.editFirst.editOnRecord",
 			"value": 0,
 			"denominator": 40,
@@ -3513,7 +3900,8 @@
 			"path": "perModel / 0 / arms / 2 / editOnRecord / count",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
-			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "a staged edit: an entry of the record's edits with ok true"
 		},
 		{
 			"id": "a5.protocol.small.editFirst.editCalls",
@@ -3523,7 +3911,8 @@
 			"path": "perModel / 0 / arms / 2 / editCall / count",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
-			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "any entry of the record's edits, staged or not: the analysis names it editCall"
 		},
 		{
 			"id": "a5.protocol.small.editFirst.succeeded",
@@ -3588,6 +3977,15 @@
 			"note": "times 1, rounded to 3 decimals"
 		},
 		{
+			"id": "a5.protocol.large.envelope.runs",
+			"value": 40,
+			"source": "docs/research/results/2026-11-26-protocol/protocol.json",
+			"path": "perModel / 1 / arms / 0 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
 			"id": "a5.protocol.large.envelope.editOnRecord",
 			"value": 0,
 			"denominator": 40,
@@ -3595,7 +3993,8 @@
 			"path": "perModel / 1 / arms / 0 / editOnRecord / count",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
-			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "a staged edit: an entry of the record's edits with ok true"
 		},
 		{
 			"id": "a5.protocol.large.envelope.editCalls",
@@ -3605,7 +4004,8 @@
 			"path": "perModel / 1 / arms / 0 / editCall / count",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
-			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "any entry of the record's edits, staged or not: the analysis names it editCall"
 		},
 		{
 			"id": "a5.protocol.large.envelope.succeeded",
@@ -3628,6 +4028,15 @@
 			"note": "times 1, rounded to 2 decimals"
 		},
 		{
+			"id": "a5.protocol.large.repaired.runs",
+			"value": 40,
+			"source": "docs/research/results/2026-11-26-protocol/protocol.json",
+			"path": "perModel / 1 / arms / 1 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
 			"id": "a5.protocol.large.repaired.editOnRecord",
 			"value": 9,
 			"denominator": 40,
@@ -3635,7 +4044,8 @@
 			"path": "perModel / 1 / arms / 1 / editOnRecord / count",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
-			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "a staged edit: an entry of the record's edits with ok true"
 		},
 		{
 			"id": "a5.protocol.large.repaired.editCalls",
@@ -3645,7 +4055,8 @@
 			"path": "perModel / 1 / arms / 1 / editCall / count",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
-			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "any entry of the record's edits, staged or not: the analysis names it editCall"
 		},
 		{
 			"id": "a5.protocol.large.repaired.succeeded",
@@ -3668,6 +4079,15 @@
 			"note": "times 1, rounded to 2 decimals"
 		},
 		{
+			"id": "a5.protocol.large.editFirst.runs",
+			"value": 40,
+			"source": "docs/research/results/2026-11-26-protocol/protocol.json",
+			"path": "perModel / 1 / arms / 2 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
 			"id": "a5.protocol.large.editFirst.editOnRecord",
 			"value": 15,
 			"denominator": 40,
@@ -3675,7 +4095,8 @@
 			"path": "perModel / 1 / arms / 2 / editOnRecord / count",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
-			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "a staged edit: an entry of the record's edits with ok true"
 		},
 		{
 			"id": "a5.protocol.large.editFirst.editCalls",
@@ -3685,7 +4106,8 @@
 			"path": "perModel / 1 / arms / 2 / editCall / count",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol",
-			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "any entry of the record's edits, staged or not: the analysis names it editCall"
 		},
 		{
 			"id": "a5.protocol.large.editFirst.succeeded",
@@ -3759,13 +4181,47 @@
 			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
 		},
 		{
+			"id": "a5.protocol.succeeded",
+			"value": 0,
+			"denominator": 240,
+			"source": "docs/research/results/2026-11-26-protocol/protocol.json",
+			"path": "success counts of every arm and model, summed",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "a5.determinism.runs",
+			"value": 200,
+			"source": "docs/research/results/2026-11-26-determinism-edits/determinism.json",
+			"path": "runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-determinism.mts docs/research/results/2026-11-26-determinism-edits --editing-units",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a5.determinism.repetitions",
+			"value": 5,
+			"source": "docs/research/results/2026-11-26-determinism-edits/manifest.json",
+			"path": "repetitions",
+			"derivation": "committed"
+		},
+		{
+			"id": "a5.determinism.tasks",
+			"value": 20,
+			"source": "docs/research/results/2026-11-26-determinism-edits/results.jsonl",
+			"path": "distinct tasks",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
 			"id": "a5.determinism.editingUnits",
 			"value": 27,
 			"source": "docs/research/results/2026-11-26-determinism-edits/outcome-H-6-editing.json",
 			"path": "editingUnits / units",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-determinism.mts docs/research/results/2026-11-26-determinism-edits --editing-units",
-			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "units whose first repetition made an edit call: an entry in edits, or an editFile call in a turn"
 		},
 		{
 			"id": "a5.determinism.editingComparisons",
@@ -3779,6 +4235,7 @@
 		{
 			"id": "a5.determinism.editingIdentical",
 			"value": 104,
+			"denominator": 108,
 			"source": "docs/research/results/2026-11-26-determinism-edits/outcome-H-6-editing.json",
 			"path": "editingUnits / identical",
 			"derivation": "analysis",
@@ -3812,11 +4269,67 @@
 		{
 			"id": "a5.determinism.allIdentical",
 			"value": 156,
+			"denominator": 160,
 			"source": "docs/research/results/2026-11-26-determinism-edits/outcome-H-6-editing.json",
 			"path": "allComparisons / identical",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-determinism.mts docs/research/results/2026-11-26-determinism-edits --editing-units",
 			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a5.determinism.divergences",
+			"value": 4,
+			"denominator": 108,
+			"source": "docs/research/results/2026-11-26-determinism-edits/outcome-H-6-editing.json",
+			"path": "comparisons less identical, summed over byModel",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "a5.determinism.runtimeDivergences",
+			"value": 4,
+			"denominator": 4,
+			"source": "docs/research/results/2026-11-26-determinism-edits/outcome-H-6-editing.json",
+			"path": "byModel / bySource / runtime, summed",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "a5.determinism.harnessDivergences",
+			"value": 0,
+			"denominator": 4,
+			"source": "docs/research/results/2026-11-26-determinism-edits/outcome-H-6-editing.json",
+			"path": "byModel / bySource / harness, summed",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "a5.determinism.divergencesThatChangedTheOutcome",
+			"value": 0,
+			"denominator": 4,
+			"source": "docs/research/results/2026-11-26-determinism-edits/outcome-H-6-editing.json",
+			"path": "byModel / divergedWithADifferentOutcome, summed",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "a5.determinism.divergencesFirstAtTurn6",
+			"value": 4,
+			"denominator": 4,
+			"unit": "comparisons first differing at turn 6",
+			"source": "docs/research/results/2026-11-26-determinism-edits/outcome-H-6-editing.json",
+			"path": "byModel / firstDivergingTurn at index 5, which is turn 6, summed",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "a5.determinism.firstDivergingTurn",
+			"value": 6,
+			"unit": "turn",
+			"source": "docs/research/results/2026-11-26-determinism-edits/outcome-H-6-editing.json",
+			"path": "the one turn at which every divergence first differed: byModel / firstDivergingTurn is non-zero only at index 5, and index 0 is turn 1",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
 			"id": "a5.eviction.oldest.runs",
@@ -3830,6 +4343,7 @@
 		{
 			"id": "a5.eviction.oldest.evicted",
 			"value": 20,
+			"denominator": 40,
 			"source": "docs/research/results/2026-11-26-eviction-forced/forced-eviction.json",
 			"path": "policies / 0 / runsThatEvicted",
 			"derivation": "analysis",
@@ -3839,6 +4353,7 @@
 		{
 			"id": "a5.eviction.oldest.succeeded",
 			"value": 0,
+			"denominator": 40,
 			"source": "docs/research/results/2026-11-26-eviction-forced/forced-eviction.json",
 			"path": "policies / 0 / succeeded",
 			"derivation": "analysis",
@@ -3848,11 +4363,13 @@
 		{
 			"id": "a5.eviction.oldest.editOnRecord",
 			"value": 7,
+			"denominator": 40,
 			"source": "docs/research/results/2026-11-26-eviction-forced/forced-eviction.json",
 			"path": "policies / 0 / editOnRecord",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-forced-eviction.mts docs/research/results/2026-11-26-eviction-forced",
-			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "a staged edit: an entry of edits with ok true"
 		},
 		{
 			"id": "a5.eviction.block.runs",
@@ -3866,6 +4383,7 @@
 		{
 			"id": "a5.eviction.block.evicted",
 			"value": 20,
+			"denominator": 40,
 			"source": "docs/research/results/2026-11-26-eviction-forced/forced-eviction.json",
 			"path": "policies / 1 / runsThatEvicted",
 			"derivation": "analysis",
@@ -3875,6 +4393,7 @@
 		{
 			"id": "a5.eviction.block.succeeded",
 			"value": 0,
+			"denominator": 40,
 			"source": "docs/research/results/2026-11-26-eviction-forced/forced-eviction.json",
 			"path": "policies / 1 / succeeded",
 			"derivation": "analysis",
@@ -3884,11 +4403,13 @@
 		{
 			"id": "a5.eviction.block.editOnRecord",
 			"value": 7,
+			"denominator": 40,
 			"source": "docs/research/results/2026-11-26-eviction-forced/forced-eviction.json",
 			"path": "policies / 1 / editOnRecord",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-forced-eviction.mts docs/research/results/2026-11-26-eviction-forced",
-			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "a staged edit: an entry of edits with ok true"
 		},
 		{
 			"id": "a5.eviction.placeholder.runs",
@@ -3902,6 +4423,7 @@
 		{
 			"id": "a5.eviction.placeholder.evicted",
 			"value": 20,
+			"denominator": 40,
 			"source": "docs/research/results/2026-11-26-eviction-forced/forced-eviction.json",
 			"path": "policies / 2 / runsThatEvicted",
 			"derivation": "analysis",
@@ -3911,6 +4433,7 @@
 		{
 			"id": "a5.eviction.placeholder.succeeded",
 			"value": 0,
+			"denominator": 40,
 			"source": "docs/research/results/2026-11-26-eviction-forced/forced-eviction.json",
 			"path": "policies / 2 / succeeded",
 			"derivation": "analysis",
@@ -3920,11 +4443,13 @@
 		{
 			"id": "a5.eviction.placeholder.editOnRecord",
 			"value": 7,
+			"denominator": 40,
 			"source": "docs/research/results/2026-11-26-eviction-forced/forced-eviction.json",
 			"path": "policies / 2 / editOnRecord",
 			"derivation": "analysis",
 			"command": "node test/onyx/lab/analyze-forced-eviction.mts docs/research/results/2026-11-26-eviction-forced",
-			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "a staged edit: an entry of edits with ok true"
 		},
 		{
 			"id": "a5.eviction.block.pairedUnits",
@@ -3951,6 +4476,49 @@
 			"source": "docs/research/PREREGISTRATION.md",
 			"path": "\"a context of 3,584 tokens\"",
 			"derivation": "registered"
+		},
+		{
+			"id": "a5.eviction.records",
+			"value": 120,
+			"source": "docs/research/results/2026-11-26-eviction-forced/forced-eviction.json",
+			"path": "records",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-forced-eviction.mts docs/research/results/2026-11-26-eviction-forced",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a5.eviction.tasks",
+			"value": 20,
+			"source": "docs/research/results/2026-11-26-eviction-forced/results.jsonl",
+			"path": "distinct tasks",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "h1.descriptorsNow",
+			"value": 48,
+			"source": "test/onyx/sim/mutants/*.json",
+			"path": "mutant descriptors in the repository now",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "h1.descriptorsAddedAfterTheCampaign",
+			"value": 7,
+			"denominator": 48,
+			"source": "test/onyx/sim/mutants/*.json",
+			"path": "descriptors not in the committed assurance run",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "h1.distinctImplementations",
+			"value": 48,
+			"denominator": 48,
+			"source": "test/onyx/sim/mutants/*.json",
+			"path": "distinct `resurrects` references among the descriptors",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
 		}
 	]
 }

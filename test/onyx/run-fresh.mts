@@ -15,8 +15,11 @@
  *
  * The module gate reads the stamp and refuses to run when it does not match
  * the current tree (`isFresh`). Harness scripts under test/onyx run from
- * source and need no build, so the digest covers `src/` only, which is what
- * the transpiler reads.
+ * source and need no build, so the freshness digest covers `src/` only, which
+ * is what the transpiler reads. The other inputs a gate result depends on
+ * (the harness under `test/onyx`, `build`, `extensions` and `product.json`)
+ * get a second digest, `harnessState()`, which the stamp and every gate
+ * record carry, so a record says which harness produced it.
  */
 
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -29,12 +32,16 @@ export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)
 export const stampPath = path.join(repoRoot, 'out', '.onyx-fresh.json');
 /** What the transpiler reads; a change anywhere under it changes the digest. */
 const DIGEST_SCOPE = ['src'];
+/** The inputs outside `src` that a gate or campaign result depends on: the harness, build scripts, built-in extensions and product configuration. */
+export const HARNESS_SCOPE: readonly string[] = ['test/onyx', 'build', 'extensions', 'product.json'];
 const BUILD_COMMAND = ['pnpm', 'run', 'transpile-client'];
 
 export interface IFreshStamp {
 	readonly revision: string;
 	readonly dirtyDigest: string;
 	readonly dirtyEntries: number;
+	/** The harness inputs when `out/` was built; see `harnessState`. */
+	readonly harness?: IHarnessState;
 	readonly build: { readonly command: string; readonly startedAt: string; readonly completedAt: string; readonly durationMs: number; readonly exitCode: number };
 	run?: { readonly command: string; readonly startedAt: string; readonly completedAt: string; readonly exitCode: number };
 }
@@ -43,10 +50,17 @@ function git(args: string[]): string {
 	return execFileSync('git', ['-C', repoRoot, '--no-optional-locks', ...args], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
 }
 
-/** The current source state: HEAD plus a content digest of every modified or untracked file in scope. */
-export function sourceState(): { revision: string; dirtyDigest: string; dirtyEntries: number } {
+export interface IHarnessState {
+	/** sha256 over HEAD and the content of every modified or untracked file under `scope`. */
+	readonly digest: string;
+	readonly dirtyEntries: number;
+	readonly scope: readonly string[];
+}
+
+/** HEAD plus a content digest of every modified or untracked file under `scope`. */
+function digestOf(scope: readonly string[]): { revision: string; digest: string; entries: number } {
 	const revision = git(['rev-parse', 'HEAD']).trim();
-	const entries = git(['status', '--porcelain=v1', '-z', '--untracked-files=all', '--', ...DIGEST_SCOPE])
+	const entries = git(['status', '--porcelain=v1', '-z', '--untracked-files=all', '--', ...scope])
 		.split('\0')
 		.filter(entry => entry.length > 0)
 		.sort();
@@ -61,7 +75,19 @@ export function sourceState(): { revision: string; dirtyDigest: string; dirtyEnt
 			hash.update(fs.readFileSync(full));
 		}
 	}
-	return { revision, dirtyDigest: hash.digest('hex'), dirtyEntries: entries.length };
+	return { revision, digest: hash.digest('hex'), entries: entries.length };
+}
+
+/** The current source state: HEAD plus a content digest of every modified or untracked file under `src`. */
+export function sourceState(): { revision: string; dirtyDigest: string; dirtyEntries: number } {
+	const { revision, digest, entries } = digestOf(DIGEST_SCOPE);
+	return { revision, dirtyDigest: digest, dirtyEntries: entries };
+}
+
+/** The current harness state: the same digest over `HARNESS_SCOPE`. */
+export function harnessState(): IHarnessState {
+	const { digest, entries } = digestOf(HARNESS_SCOPE);
+	return { digest, dirtyEntries: entries, scope: HARNESS_SCOPE };
 }
 
 export function readStamp(): IFreshStamp | undefined {
@@ -94,6 +120,7 @@ export function isFresh(): { fresh: boolean; reason: string; stamp?: IFreshStamp
 /** Refreshes `out/` and writes the stamp. Returns the stamp; the build's exit code is inside it. */
 export function refresh(): IFreshStamp {
 	const state = sourceState();
+	const harness = harnessState();
 	const startedAt = new Date();
 	const build = spawnSync(BUILD_COMMAND[0], BUILD_COMMAND.slice(1), { cwd: repoRoot, stdio: 'inherit', env: process.env });
 	if ((build.error as NodeJS.ErrnoException | undefined)?.code === 'ENOENT') {
@@ -103,6 +130,7 @@ export function refresh(): IFreshStamp {
 	const completedAt = new Date();
 	const stamp: IFreshStamp = {
 		...state,
+		harness,
 		build: { command: BUILD_COMMAND.join(' '), startedAt: startedAt.toISOString(), completedAt: completedAt.toISOString(), durationMs: completedAt.getTime() - startedAt.getTime(), exitCode: build.status ?? 1 },
 	};
 	fs.mkdirSync(path.dirname(stampPath), { recursive: true });

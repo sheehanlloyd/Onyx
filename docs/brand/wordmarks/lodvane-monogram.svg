@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+	<!-- lodvane monogram "lv": the wordmark's own letters, in ink on the graphite stone of the Streak icon. -->
+	<defs>
+		<linearGradient id="mono-body" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#2B2F36"/>
+			<stop offset="1" stop-color="#111316"/>
+		</linearGradient>
+	</defs>
+	<rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#mono-body)"/>
+	<rect x="1.5" y="1.5" width="1021" height="1021" rx="222.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="3"/>
+	<path transform="translate(188.6 -4.6) scale(4.2)" d="M0 46 V200 M62 100 L108 200 L154 100" fill="none" stroke="#EDB850" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -86,4 +86,14 @@ suite('OnyxChatDefaults', () => {
 			newChatInOnyxWithUpstreamHarnessDefaults: localChatSessionType,
 		});
 	});
+
+	// IA-04: built-in extensions that contact a host nobody chose are off until the user turns them on.
+	test('JSON schema download and the npm registry lookups are off by default', () => {
+		const overrides = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationDefaultsOverrides();
+		const shipped = (key: string) => overrides.get(key)?.value;
+		assert.deepStrictEqual({
+			schemaDownload: shipped('json.schemaDownload.enable'),
+			npmOnlinePackageInfo: shipped('npm.fetchOnlinePackageInfo'),
+		}, { schemaDownload: false, npmOnlinePackageInfo: false });
+	});
 });

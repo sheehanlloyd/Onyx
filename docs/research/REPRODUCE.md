@@ -12,7 +12,7 @@ REPORT.md has tables and no figures. `results/2026-11-22-reference-measure/score
 
 ## (a) One command per table
 
-`node test/onyx/lab/make-report.mts` writes every table of REPORT.md, `data/numbers.json` and the indexes under `data/`. `node test/onyx/lab/make-report.mts --check` writes nothing and exits 1 on any difference or any number with no source. By default it runs eight of the nine analyses below on a temporary copy and fails if an output is not byte for byte the committed file; `--slow` adds the ninth, `analyze-edits.mts`, which took 651 seconds on the reference machine. `--skip-analyses` runs none and reads the committed outputs.
+`node test/onyx/lab/make-report.mts` writes every table of REPORT.md, `data/numbers.json` and the indexes under `data/`. `node test/onyx/lab/make-report.mts --check` writes nothing and exits 1 on any difference or any number with no source. By default it runs every analysis below except `analyze-edits.mts` on a temporary copy (or, for `analyze-exact.mts`, on the committed records directly) and fails if an output is not byte for byte the committed file; `--slow` adds `analyze-edits.mts`, which took 651 seconds on the reference machine. It also binds the prose to the numbers: an "N of M" has to be one number with that value and that denominator, and a single-digit number or an ordinal has to name its number with `<!-- n:<id> -->`. `--skip-analyses` runs none and reads the committed outputs.
 
 The table for each block, and the command that recomputes what it reads from the raw records:
 
@@ -23,7 +23,7 @@ The table for each block, and the command that recomputes what it reads from the
 | section 5, `machine`, `models` | `results/2026-11-22-energy/manifest.json` | `node test/onyx/lab/make-report.mts` |
 | section 5, `campaigns` | each `results.jsonl`, `summary.json`, `campaign.json` | `node test/onyx/lab/run-lab.mts docs/research/results/<dir>/manifest.json --rescore` for `results.jsonl` and `summary.json`; `campaign.json` is a record of the run and cannot be recomputed |
 | section 5, `amendments` | `PREREGISTRATION.md` | `node test/onyx/lab/make-report.mts` |
-| H-1, `h1` | `results/2026-11-22-assurance/summary.json`, `traces/` | none from committed data: `node test/onyx/sim/write-assurance.mts --out <dir>` runs the campaign again, see (b) |
+| H-1, `h1`, `h1-verdict`, `h1-later` | `results/2026-11-22-assurance/summary.json`, `traces/mutation.json`, `NOTES.md`, `test/onyx/sim/mutants/` | `node test/onyx/lab/make-report.mts` scores `traces/mutation.json` with `test/onyx/sim/mutation-score.mts` (a kill counts only at a seed); the campaign itself has no command from committed data: `node test/onyx/sim/write-assurance.mts --out <dir>` runs it again, see (b) |
 | H-2, `h2` | `results/2026-11-22-attribution/results.jsonl`, `traces/records.jsonl`, `analysis.json` | `node test/onyx/lab/analyze-attribution.mts docs/research/results/2026-11-22-attribution` |
 | H-3, H-4, H-5: `h3`, `h4`, `h5` | `results/2026-11-22-edit-mechanisms/analysis.json`, `attempts.jsonl` | `node test/onyx/lab/analyze-edits.mts --out docs/research/results/2026-11-22-edit-mechanisms --campaign docs/research/results/2026-11-22-single-turn --campaign docs/research/results/2026-11-22-confidence --campaign docs/research/results/2026-11-22-attribution --anchors docs/research/results/2026-11-22-anchors-2` |
 | H-6, `h6` | `results/2026-11-22-determinism/determinism.json`, `results/2026-11-22-determinism-2/determinism.json` | `node test/onyx/lab/analyze-determinism.mts docs/research/results/2026-11-22-determinism-2`; the same on `2026-11-22-determinism`, which exits 1 because it finds the harness's divergences and writes its verdict as `outcome-H-6.json` (the committed copy of that file is `first-run-verdict.json`) |
@@ -31,7 +31,9 @@ The table for each block, and the command that recomputes what it reads from the
 | H-8, `h8` | `results/2026-11-22-confidence/confidence.json` | `node test/onyx/lab/analyze-confidence.mts docs/research/results/2026-11-22-confidence` |
 | H-9, `h9` | `results/2026-11-22-eviction-scripted/eviction.json`, `probe.jsonl` | `node test/onyx/lab/analyze-eviction.mts docs/research/results/2026-11-22-eviction-scripted docs/research/results/2026-11-22-eviction-agentic` |
 | H-10, `h10` | `results/2026-11-22-energy/energy.json` | `node test/onyx/lab/analyze-energy.mts docs/research/results/2026-11-22-energy --idle-watts 2` |
-| section 8, `totals` | each `results.jsonl` and `traces/records.jsonl` | `node test/onyx/lab/make-report.mts` counts them itself |
+| section 8, `totals` | each `results.jsonl`, `traces/records.jsonl`, `campaign.json` and `manifest.json`; `data/exact.json` | `node test/onyx/lab/make-report.mts` counts them itself; `node test/onyx/lab/analyze-exact.mts --out docs/research/data` writes `exact.json` |
+| section 6.11, `a5-protocol`, `a5-determinism`, `a5-eviction` | `results/2026-11-26-protocol/protocol.json`, `results/2026-11-26-determinism-edits/outcome-H-6-editing.json` and `determinism.json`, `results/2026-11-26-eviction-forced/forced-eviction.json` | `node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol`; `node test/onyx/lab/analyze-determinism.mts docs/research/results/2026-11-26-determinism-edits --editing-units`; `node test/onyx/lab/analyze-forced-eviction.mts docs/research/results/2026-11-26-eviction-forced` |
+| section 1 and the README's Research section, `outcome-tally` | every outcome file, and H-1's verdict as above | `node test/onyx/lab/make-report.mts` |
 | section 10, the injection numbers | `results/2026-11-22-injection/injection.json` | `node test/onyx/lab/analyze-injection.mts docs/research/results/2026-11-22-injection` |
 
 Other checks that need no model:
@@ -101,5 +103,17 @@ State of `out/` when the analyses ran: it had no fresh-output stamp (`out/.onyx-
 | the `make-task-set.mts` command of the task set's manifest | | **no** | | not run: it scans about 40,000 commits. `describe-task-set.mts` checked the committed set against the repository instead |
 | every `run-lab.mts` command without `--rescore`, `eviction-script.mts`, `measure-models.mts`, `measure-anchor-enum.mts`, `power-sampler.mts` | | **no** | | not run: each needs a model runtime, and none was to be started. No campaign was repeated for this document |
 | `node test/onyx/run-module-gate.mts` and the end-to-end suite | | **no** | | not run: they start the application |
+
+Run again on 2026-12-01 in a worktree of branch `w1e-integrity`, on battery, with other sessions working on the machine; `out/` built by `node test/onyx/run-fresh.mts --stamp-only` and again by `pnpm run transpile-client` after each source change.
+
+| Command | Date | Ran | Exit | Result |
+|---|---|---|---|---|
+| `node test/onyx/lab/analyze-exact.mts --out docs/research/data` | 2026-12-01 | yes | 0 | wrote `exact.json`: every attempted unit with a committed score of 1 or a success (three, all on the injection fixture) is the author's file exactly; none changes |
+| `node test/onyx/lab/make-report.mts` | 2026-12-01 | yes | 0 | wrote the tables, the generated paragraphs, `numbers.json` and the indexes; twelve of thirteen analyses run and matched |
+| `node test/onyx/lab/make-report.mts --check` | 2026-12-01 | yes | 0 | twelve of thirteen analyses run and matched; every table, paragraph, number and index matched |
+| `node test/onyx/lab/make-report.mts --slow` | | **no** | | not run: `analyze-edits.mts` and its committed outputs were not changed |
+| `ONYX_SIM_MUTANT_EPISODES=2000 ONYX_SIM_SEED=1 ./scripts/test.sh --grep "OnyxSim mutants"` | 2026-12-01 | yes | 0 | all 48 mutants killed by their scripts; 42 at a seed of 1 to 2,000, six only by a scripted scenario (`B2-unasked-check-task`, `B8-deletion-leaves-line` and the four `D11-*`). Not committed as a results directory: it is not a campaign record, and the machine was not quiet |
+| `node test/onyx/sim/export-episodes.mts --check` | 2026-12-01 | yes | 0 | "mutants: 48 descriptors in sync" |
+| `node test/onyx/sim/write-assurance.mts --out <dir>` | | **no** | | not run: it is left for the integration step, on a quiet machine |
 
 What this table does and does not establish. Every outcome file of H-2 to H-10 was recomputed from the committed raw records and matched. H-1 was not recomputed. The raw records themselves were not regenerated: no campaign was run again, so nothing here tests whether a second run of a campaign would give the same records.

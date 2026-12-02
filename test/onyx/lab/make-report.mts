@@ -26,13 +26,21 @@
  *
  * Tables of REPORT.md live between `<!-- generated:<name> -->` and `<!-- /generated:<name> -->`.
  *
- * The docs check. A numeric token in REPORT.md's prose (outside generated tables, code and link
- * targets), or in README.md's `## Research` section, has to equal a value, a denominator or an interval
- * end in numbers.json, rounded to the token's own decimals. Tokens are integers of two or more digits,
- * decimals, percentages and numbers with thousands separators. Not checked (ALLOWLIST below): ISO dates;
- * plan identifiers such as H-10, I-04, R-58, L12, DEC-09; arXiv identifiers; version numbers with two
- * dots; the three models' names and size labels such as 7B; a reference to a numbered section; a
- * number that begins a heading.
+ * Generated blocks. REPORT.md holds every `<!-- generated:<name> -->` block; README.md may hold some (the
+ * outcome tally); both are written by this script and compared under --check.
+ *
+ * The docs check, on REPORT.md's prose (outside generated blocks, code and link targets) and README.md's
+ * `## Research` section (`unsourced` below):
+ *   - "N of M" has to be one number of numbers.json: its value N and its denominator M, not two numbers that
+ *     merely both exist;
+ *   - a single-digit numeral and an ordinal ("fourth", "6th"; not "first" or "second") has to be bound to its
+ *     number by a `<!-- n:<id> -->` right after it (after M for "N of M"), and has to equal it;
+ *   - any other number (integers of two or more digits, decimals, percentages, thousands) has to equal a value,
+ *     a denominator or an interval end in numbers.json, rounded to its own decimals.
+ * Not checked (ALLOWLIST below): ISO dates; plan identifiers such as H-10, I-04, R-58, L12, DEC-09, A5.2;
+ * arXiv identifiers; version numbers with two dots; the three models' names and size labels such as 7B; a
+ * reference to a numbered section, amendment, erratum or module; a number that begins a heading or numbers a
+ * list item; number words other than ordinals.
  *
  * The analyze-*.mts commands import compiled modules from `out/` (`pnpm run transpile-client`).
  */
@@ -43,6 +51,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { type IMutantRow, mutantKill, scoreMutation } from '../sim/mutation-score.mts';
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 type Segment = string | number | { readonly where: readonly [string, string] };
@@ -67,7 +76,7 @@ interface IAnalysis {
 	readonly copies: readonly string[];
 	readonly args: (directory: (name: string) => string) => string[];
 	readonly display: string;
-	/** Produced file (relative to the temporary results root) and the committed file it has to equal. */
+	/** Produced file (relative to the temporary results root) and the committed file it has to equal: relative to the results directory, or repository-relative when it begins `docs/`. */
 	readonly outputs: readonly (readonly [string, string])[];
 	readonly expectedExit: number;
 	readonly slow?: boolean;
@@ -266,6 +275,14 @@ const ANALYSES: readonly IAnalysis[] = [
 		expectedExit: 0,
 	},
 	{
+		// Reads every campaign's committed records and the task files from history; writes docs/research/data/exact.json.
+		name: 'exact', script: lab('analyze-exact.mts'), copies: [],
+		args: directory => ['--out', directory('exact')],
+		display: `node ${lab('analyze-exact.mts')} --out ${DATA}`,
+		outputs: [['exact/exact.json', `${DATA}/exact.json`]],
+		expectedExit: 0,
+	},
+	{
 		name: 'edits', script: lab('analyze-edits.mts'), copies: [], slow: true,
 		args: directory => ['--out', directory('2026-11-22-edit-mechanisms'), '--campaign', `${RESULTS}/2026-11-22-single-turn`, '--campaign', `${RESULTS}/2026-11-22-confidence`, '--campaign', `${RESULTS}/2026-11-22-attribution`, '--anchors', `${RESULTS}/2026-11-22-anchors-2`],
 		display: `node ${lab('analyze-edits.mts')} --out ${RESULTS}/2026-11-22-edit-mechanisms --campaign ${RESULTS}/2026-11-22-single-turn --campaign ${RESULTS}/2026-11-22-confidence --campaign ${RESULTS}/2026-11-22-attribution --anchors ${RESULTS}/2026-11-22-anchors-2`,
@@ -273,6 +290,9 @@ const ANALYSES: readonly IAnalysis[] = [
 		expectedExit: 0,
 	},
 ];
+
+/** A committed output's repository-relative path. */
+const committedPath = (committed: string): string => committed.startsWith('docs/') ? committed : `${RESULTS}/${committed}`;
 
 const analysisOf = (name: string): IAnalysis => {
 	const found = ANALYSES.find(analysis => analysis.name === name);
@@ -308,12 +328,12 @@ function runAnalyses(temporary: string): void {
 		}
 		for (const [produced, committed] of analysis.outputs) {
 			const producedFile = path.join(root, produced);
-			const committedFile = path.join(repoRoot, RESULTS, committed);
+			const committedFile = path.join(repoRoot, committedPath(committed));
 			if (!fs.existsSync(producedFile) || !fs.existsSync(committedFile) || !fs.readFileSync(producedFile).equals(fs.readFileSync(committedFile))) {
-				problems.push(`${analysis.display}: its ${path.basename(produced)} is not the committed ${RESULTS}/${committed}`);
+				problems.push(`${analysis.display}: its ${path.basename(produced)} is not the committed ${committedPath(committed)}`);
 				continue;
 			}
-			recomputed.set(`${RESULTS}/${committed}`, producedFile);
+			recomputed.set(committedPath(committed), producedFile);
 		}
 	}
 }
@@ -402,7 +422,13 @@ function table(header: readonly string[], rows: readonly (readonly string[])[]):
 // ---------------------------------------------------------------------------------------------
 
 interface IResultRow { readonly model: string; readonly configuration: string; readonly outcome: string; readonly success: boolean; readonly score: number }
-interface IRecord { readonly model: string; readonly configuration: string; readonly hasEdit: boolean; readonly rejectedEditCall: boolean }
+/**
+ * What a run did with the edit tool, in four steps that are counted apart: it called the tool (an editFile call
+ * in a turn); the tool recorded an edit entry (the record's `edits` list is not empty, whatever became of it); an
+ * entry was staged (`ok: true`); and, from results.jsonl, the task outcome. A call with no entry is one the tool
+ * turned away for its arguments.
+ */
+interface IRecord { readonly model: string; readonly configuration: string; readonly task: string; readonly called: boolean; readonly hasEdit: boolean; readonly staged: boolean; readonly rejectedEditCall: boolean }
 interface IHarness { readonly name: string; readonly hash: string; readonly toolCallProtocol: string | null; readonly editProtocol: string | null; readonly contextTokens: number | null; readonly evictionPolicy: string | null }
 
 function campaignDirectories(): string[] {
@@ -426,8 +452,15 @@ function records(campaign: string): IRecord[] {
 		const events = field(record, 'events');
 		const called = (Array.isArray(events) ? events : []).some(event => field(event, 'kind') === 'traceTurn' && asArray(field(field(event, 'data'), 'toolCalls') ?? [], campaign).some(call => field(call, 'name') === 'editFile'));
 		const hasEdit = Array.isArray(edits) && edits.length > 0;
-		return { model: asString(field(record, 'model'), campaign), configuration: asString(field(record, 'configuration'), campaign), hasEdit, rejectedEditCall: called && !hasEdit };
+		const staged = Array.isArray(edits) && edits.some(edit => field(edit, 'ok') === true);
+		return { model: asString(field(record, 'model'), campaign), configuration: asString(field(record, 'configuration'), campaign), task: asString(field(record, 'task'), campaign), called, hasEdit, staged, rejectedEditCall: called && !hasEdit };
 	});
+}
+
+/** The revisions of the application the campaign ran, from campaign.json's sessions; a campaign of single requests ran none. */
+function revisions(campaign: string): string[] {
+	const sessions = asArray(field(readJson(`${RESULTS}/${campaign}/campaign.json`), 'sessions') ?? [], campaign);
+	return [...new Set(sessions.map(session => field(field(session, 'application'), 'revision')).filter((revision): revision is string => typeof revision === 'string'))];
 }
 
 function harnesses(campaign: string): IHarness[] {
@@ -457,7 +490,14 @@ const dataFiles = new Map<string, string>();
 const serialize = (value: Json): string => JSON.stringify(value, undefined, '\t') + '\n';
 
 function buildRegistered(): void {
+	const benchSource = 'src/vs/workbench/contrib/onyx/common/onyxRepoBench.ts';
+	const ceiling = /ONYX_BENCH_INEXACT_CEILING = (?<value>[\d.]+);/.exec(fs.readFileSync(path.join(repoRoot, benchSource), 'utf8'))?.groups?.value;
+	add({ id: 'bench.inexactCeiling', value: Number(ceiling), source: benchSource, path: 'ONYX_BENCH_INEXACT_CEILING', derivation: 'committed', note: 'the highest score an inexact proposal can have since IA-19; the committed campaign results were scored before it' });
 	registered('registered.intervalLevel', 95, '95% intervals', 'percent');
+	registered('registered.temperature', 0, 'Campaigns run at temperature 0 with one seed (1)');
+	registered('registered.seed', 1, 'Campaigns run at temperature 0 with one seed (1)');
+	registered('registered.h7.repositories', 3, 'At least three repositories');
+	add({ id: 'models.count', value: MODELS.length, source: `${RESULTS}/2026-11-22-energy/manifest.json`, path: 'models, counted', derivation: 'recount', command: SELF });
 	registered('registered.resamples', 1000, '1,000 resamples');
 	registered('registered.h1.episodesPerMutant', 2000, '2,000-episode campaign');
 	registered('registered.h1.candidateEpisodes', 50000, 'at least 50,000 episodes');
@@ -562,9 +602,10 @@ function buildCampaigns(): ICampaignCount[] {
 			int(results.length), int(attempted), int(succeeded), int(seconds),
 			`${dec(session('conditionsAtStart'), 1)} to ${dec(session('conditionsAtEnd'), 1)}`,
 			engine,
+			revisions(campaign).map(revision => `\`${revision.slice(0, 11)}\``).join(', ') || 'none: plain Node',
 		]);
 	}
-	blocks.set('campaigns', table(['Campaign', 'Hypotheses', 'Tier', 'Units', 'Attempted', 'Exact', 'Seconds', 'Load average, start to end', 'Campaign engine'], rows));
+	blocks.set('campaigns', table(['Campaign', 'Hypotheses', 'Tier', 'Units', 'Attempted', 'Same lines as the author\'s', 'Seconds', 'Load average, start to end', 'Campaign engine', 'Application revision'], rows));
 	return counts;
 }
 
@@ -583,14 +624,28 @@ function buildTotals(counts: readonly ICampaignCount[]): void {
 	const superseded = real.filter(count => SUPERSEDED.includes(count.campaign)).reduce((total, count) => total + count.attempted, 0);
 	recount('totals.attemptsInSupersededCampaigns', superseded, `${RESULTS}/*/results.jsonl`, `attempts of ${SUPERSEDED.join(' and ')}`, { denominator: attempts });
 	recount('totals.attemptsOutsideSupersededCampaigns', attempts - superseded, `${RESULTS}/*/results.jsonl`, 'attempts on real tasks less those of the superseded campaigns');
+	const supersededSuccesses = real.filter(count => SUPERSEDED.includes(count.campaign)).reduce((total, count) => total + count.succeeded, 0);
+	recount('totals.exactReproductionsOutsideSupersededCampaigns', exact - supersededSuccesses, `${RESULTS}/*/results.jsonl`, 'successes over attempts on real tasks, less the superseded campaigns', { denominator: attempts - superseded });
 	recount('totals.realTaskCampaigns', real.length, `${RESULTS}/*/results.jsonl`, 'campaigns on real tasks with a results.jsonl');
 	const fixture = counts.filter(count => FIXTURE_CAMPAIGNS.includes(count.campaign));
 	recount('totals.fixtureSuccesses', fixture.reduce((total, count) => total + count.succeeded, 0), `${RESULTS}/2026-11-22-injection/results.jsonl`, 'successes over attempts on the injection fixture', { denominator: fixture.reduce((total, count) => total + count.attempted, 0) });
 	recount('totals.fixtureUnits', fixture.reduce((total, count) => total + count.units, 0), `${RESULTS}/2026-11-22-injection/results.jsonl`, 'units of the injection run');
 
-	// Agent runs under the tool-call protocol the product derives for the pinned models.
+	// Exact reproduction, apart from the line comparison (IA-19): analyze-exact.mts reads every unit whose committed score is 1.
+	const exactFile = `${DATA}/exact.json`;
+	const exactRows = asArray(field(readJson(exactFile), 'campaigns'), exactFile);
+	const exactOf = (campaign: string) => asNumber(field(exactRows.find(row => field(row, 'campaign') === campaign) ?? null, 'exact') ?? 0, exactFile);
+	const exactReal = real.reduce((sum, count) => sum + exactOf(count.campaign), 0);
+	recount('totals.exactByteForByte', exactReal, exactFile, 'units whose proposed file is the author\'s byte for byte after normalising line endings, summed over every campaign on real tasks', { denominator: attempts });
+	add({ id: 'exact.committedScoresOfOne', value: asNumber(pick(readJson(exactFile), ['totals', 'committedScoreOfOne'], exactFile), exactFile), denominator: asNumber(pick(readJson(exactFile), ['totals', 'attempted'], exactFile), exactFile), source: exactFile, path: 'totals / committedScoreOfOne', ...provenance('exact') });
+	add({ id: 'exact.exactOfThose', value: asNumber(pick(readJson(exactFile), ['totals', 'exact'], exactFile), exactFile), denominator: asNumber(pick(readJson(exactFile), ['totals', 'committedScoreOfOne'], exactFile), exactFile), source: exactFile, path: 'totals / exact', ...provenance('exact') });
+	add({ id: 'exact.changed', value: asNumber(pick(readJson(exactFile), ['totals', 'changed'], exactFile), exactFile), denominator: asNumber(pick(readJson(exactFile), ['totals', 'committedScoreOfOne'], exactFile), exactFile), source: exactFile, path: 'totals / changed: committed scores of 1 that are not exact', ...provenance('exact') });
+
+	// Agent runs under the tool-call protocol the product derives for the pinned models, one row a configuration,
+	// each with its harness hash and the application revision it ran. Calls, edit entries, staged edits and task
+	// outcomes are four counts, never one (IA-17).
 	const productHash = harnesses('2026-11-22-determinism-2').find(harness => harness.name === 'product')?.hash ?? '';
-	interface IArm { readonly campaign: string; readonly harness: IHarness; readonly runs: number; readonly withEdit: number; readonly rejected: number }
+	interface IArm { readonly campaign: string; readonly harness: IHarness; readonly revisions: string; readonly runs: number; readonly calls: number; readonly withEdit: number; readonly staged: number; readonly rejected: number; readonly sameLines: number }
 	const arms: IArm[] = [];
 	for (const count of real) {
 		const constrained = harnesses(count.campaign).filter(harness => harness.toolCallProtocol === 'constrained-envelope' && harness.editProtocol === 'search-replace');
@@ -598,46 +653,73 @@ function buildTotals(counts: readonly ICampaignCount[]): void {
 			continue;
 		}
 		const all = records(count.campaign);
+		const scored = resultRows(count.campaign);
 		for (const harness of constrained) {
 			const runs = all.filter(record => record.configuration === harness.name);
 			if (runs.length > 0) {
-				arms.push({ campaign: count.campaign, harness, runs: runs.length, withEdit: runs.filter(run => run.hasEdit).length, rejected: runs.filter(run => run.rejectedEditCall).length });
+				arms.push({
+					campaign: count.campaign, harness, revisions: revisions(count.campaign).map(revision => revision.slice(0, 11)).join(', '), runs: runs.length,
+					calls: runs.filter(run => run.called).length, withEdit: runs.filter(run => run.hasEdit).length, staged: runs.filter(run => run.staged).length, rejected: runs.filter(run => run.rejectedEditCall).length,
+					sameLines: scored.filter(row => row.configuration === harness.name && row.success).length,
+				});
 			}
 		}
 	}
-	const total = (selected: readonly IArm[], key: 'runs' | 'withEdit' | 'rejected') => selected.reduce((sum, arm) => sum + arm[key], 0);
-	const describe = (selected: readonly IArm[]) => selected.map(arm => `${arm.campaign}/${arm.harness.name} ${arm.runs}`).join(', ');
+	const total = (selected: readonly IArm[], key: 'runs' | 'calls' | 'withEdit' | 'staged' | 'rejected' | 'sameLines') => selected.reduce((sum, arm) => sum + arm[key], 0);
+	const describe = (selected: readonly IArm[]) => selected.map(arm => `${arm.campaign}/${arm.harness.name} (${arm.harness.hash}) ${arm.runs}`).join(', ');
 	const source = `${RESULTS}/*/traces/records.jsonl`;
 	const attribution = arms.filter(arm => arm.campaign === '2026-11-22-attribution');
 	const exactHash = arms.filter(arm => arm.harness.hash === productHash);
+	recount('product.attribution.runs', total(attribution, 'runs'), source, 'records of the four constrained-envelope configurations of H-2\'s campaign', { note: `four configurations pooled: ${describe(attribution)}. One of them has the product's hash ${productHash}` });
+	recount('product.attribution.configurations', attribution.length, source, 'constrained-envelope configurations of H-2\'s campaign');
+	recount('product.attribution.configurationsWithTheProductHash', attribution.filter(arm => arm.harness.hash === productHash).length, source, `of those, configurations whose hash is ${productHash}`, { denominator: attribution.length });
+	for (const arm of attribution) {
+		recount(`product.attribution.${arm.harness.name}.runs`, arm.runs, source, `records of ${arm.harness.name} (hash ${arm.harness.hash}) in H-2's campaign`, { denominator: total(attribution, 'runs') });
+	}
+	recount('product.attribution.runsWithAnEditCall', total(attribution, 'calls'), source, 'records with an editFile call in a turn, over the records of the constrained-envelope configurations of H-2\'s campaign', { denominator: total(attribution, 'runs') });
 	recount('product.attribution.runsWithAnEdit', total(attribution, 'withEdit'), source, 'records whose `edits` list is not empty, over the records of the constrained-envelope configurations of H-2\'s campaign', { denominator: total(attribution, 'runs'), note: `this is the count docs/progress/STATE.md states as 0 of 320. Sums ${describe(attribution)}. Three of the four configurations differ from the product's in elision or line numbering; the campaign ran with the engine defect` });
+	recount('product.attribution.runsWithAStagedEdit', total(attribution, 'staged'), source, 'as above, records with an `edits` entry whose ok is true', { denominator: total(attribution, 'runs') });
 	recount('product.attribution.runsWithARejectedEditCall', total(attribution, 'rejected'), source, 'records with an editFile call in a turn and an empty `edits` list: the tool turned the call away for its arguments', { denominator: total(attribution, 'runs') });
 	recount('product.exactConfiguration.runsWithAnEdit', total(exactHash, 'withEdit'), source, `records with an edit, over the records of every configuration whose hash is ${productHash}, the one H-6's manifest names "product"`, { denominator: total(exactHash, 'runs'), note: `sums ${describe(exactHash)}` });
+	recount('product.exactConfiguration.runsWithAStagedEdit', total(exactHash, 'staged'), source, 'as above, records with a staged edit', { denominator: total(exactHash, 'runs') });
 	recount('product.exactConfiguration.runsWithARejectedEditCall', total(exactHash, 'rejected'), source, 'as above, records with a rejected editFile call', { denominator: total(exactHash, 'runs') });
+	recount('product.exactConfiguration.campaigns', new Set(exactHash.map(arm => arm.campaign)).size, source, `campaigns with a configuration whose hash is ${productHash}`);
 	recount('product.constrainedSearchReplace.runsWithAnEdit', total(arms, 'withEdit'), source, 'records with an edit, over every constrained-envelope, search-and-replace configuration on real tasks', { denominator: total(arms, 'runs'), note: `sums ${describe(arms)}. H-9's arms run at half the product's context and two of them under another eviction policy` });
+	recount('product.constrainedSearchReplace.runsWithAStagedEdit', total(arms, 'staged'), source, 'as above, records with a staged edit', { denominator: total(arms, 'runs') });
 	recount('product.constrainedSearchReplace.runsWithARejectedEditCall', total(arms, 'rejected'), source, 'as above, records with a rejected editFile call', { denominator: total(arms, 'runs') });
+	recount('product.constrainedSearchReplace.campaigns', new Set(arms.map(arm => arm.campaign)).size, source, 'campaigns with a constrained-envelope, search-and-replace configuration');
 
+	const counted = (selected: readonly IArm[]) => [int(total(selected, 'runs')), int(total(selected, 'calls')), int(total(selected, 'withEdit')), int(total(selected, 'staged')), int(total(selected, 'rejected')), int(total(selected, 'sameLines'))];
 	blocks.set('totals', [
-		table(['Campaign', 'Attempts on real tasks', 'Reproduced the author\'s change exactly'], [
-			...real.map(count => [`\`${count.campaign}\`${SUPERSEDED.includes(count.campaign) ? ' (superseded)' : ''}`, int(count.attempted), int(count.succeeded)]),
-			['**All campaigns on real tasks**', `**${int(attempts)}**`, `**${int(exact)}**`],
-			...fixture.map(count => [`\`${count.campaign}\` (fixture tasks, in no total)`, int(count.attempted), int(count.succeeded)]),
+		table(['Campaign', 'Attempts on real tasks', 'Same lines as the author\'s file (trimmed, as a multiset)', 'The author\'s file exactly'], [
+			...real.map(count => [`\`${count.campaign}\`${SUPERSEDED.includes(count.campaign) ? ' (superseded)' : ''}`, int(count.attempted), int(count.succeeded), int(exactOf(count.campaign))]),
+			['**All campaigns on real tasks**', `**${int(attempts)}**`, `**${int(exact)}**`, `**${int(exactReal)}**`],
+			['All campaigns on real tasks, less the two superseded ones', int(attempts - superseded), int(exact - real.filter(count => SUPERSEDED.includes(count.campaign)).reduce((sum, count) => sum + count.succeeded, 0)), ''],
+			...fixture.map(count => [`\`${count.campaign}\` (fixture tasks, in no total)`, int(count.attempted), int(count.succeeded), int(exactOf(count.campaign))]),
 		]),
 		'',
-		table(['Agent runs on real tasks under the constrained envelope with search-and-replace edits', 'Runs', 'Runs with an edit on record', 'Runs whose edit call the tool rejected'], [
-			['H-2\'s campaign, its four constrained-envelope configurations (the count STATE.md states)', int(total(attribution, 'runs')), int(total(attribution, 'withEdit')), int(total(attribution, 'rejected'))],
-			[`Every configuration with the product's hash \`${productHash}\`, ${new Set(exactHash.map(arm => arm.campaign)).size} campaigns`, int(total(exactHash, 'runs')), int(total(exactHash, 'withEdit')), int(total(exactHash, 'rejected'))],
-			[`Every such configuration, ${new Set(arms.map(arm => arm.campaign)).size} campaigns`, int(total(arms, 'runs')), int(total(arms, 'withEdit')), int(total(arms, 'rejected'))],
+		`Every campaign here ran before the prompt and edit-path changes of 2026-11-26 (\`docs/progress/STATE.md\`): none describes the harness as it is now. One row a configuration, with its harness hash and the application revision it ran; the product's hash is \`${productHash}\`.`,
+		'',
+		table(['Campaign', 'Configuration', 'Hash', 'Revision', 'Runs', 'Edit call', 'Edit entry, staged or not', 'Staged edit', 'Edit call rejected', 'Same lines as the author\'s'], [
+			...arms.map(arm => [`\`${arm.campaign}\``, `\`${arm.harness.name}\``, `\`${arm.harness.hash}\`${arm.harness.hash === productHash ? ' (the product\'s)' : ''}`, arm.revisions ? `\`${arm.revisions}\`` : '', int(arm.runs), int(arm.calls), int(arm.withEdit), int(arm.staged), int(arm.rejected), int(arm.sameLines)]),
+			['**H-2\'s four constrained-envelope configurations (the count STATE.md states)**', '', '', '', ...counted(attribution)],
+			[`**Every configuration with the product's hash, ${new Set(exactHash.map(arm => arm.campaign)).size} campaigns**`, '', '', '', ...counted(exactHash)],
+			[`**Every constrained-envelope, search-and-replace configuration, ${new Set(arms.map(arm => arm.campaign)).size} campaigns**`, '', '', '', ...counted(arms)],
 		]),
 	].join('\n'));
 }
 
-interface IHypothesisRow { readonly id: string; readonly file: string; readonly analysis?: string; readonly number: string; readonly of: string; readonly interval: string; readonly directory: string }
+interface IHypothesisRow {
+	readonly id: string; readonly file: string; readonly analysis?: string; readonly number: string; readonly of: string; readonly interval: string; readonly directory: string;
+	/** An outcome the report states in place of the outcome file's, which is left as written: the outcome, how the table says it, and the erratum that explains it. */
+	readonly erratum?: { readonly outcome: 'supported' | 'refuted' | 'inconclusive'; readonly as: string; readonly where: string };
+}
 
 function buildH1(): IHypothesisRow {
 	const file = '2026-11-22-assurance/summary.json';
+	const mutationFile = `${RESULTS}/2026-11-22-assurance/traces/mutation.json`;
 	const total = from('h1.mutants', file, ['mutation', 'total']);
-	const killed = from('h1.mutantsKilled', file, ['mutation', 'killed'], { denominator: total });
+	const killed = from('h1.mutantsKilled', file, ['mutation', 'killed'], { denominator: total, note: 'the committed summary\'s count: killed at a seed or, failing that, by a scripted scenario. Not the registered metric; see h1.mutantsKilledAtASeed' });
 	const resurrected = from('h1.resurrectedDefects', file, ['mutation', 'resurrectedDefects'], { denominator: total });
 	const generic = from('h1.genericMutants', file, ['mutation', 'genericOnly'], { denominator: total });
 	const perMutant = from('h1.episodesPerMutant', file, ['mutation', 'episodesPerMutant']);
@@ -653,8 +735,16 @@ function buildH1(): IHypothesisRow {
 	const seeds = [...notes.matchAll(/^\| (?<seed>\d+) \| /gm)].map(match => Number(match.groups?.seed));
 	seeds.forEach((seed, index) => add({ id: `h1.firstRun.seed${index + 1}`, value: seed, source: `${RESULTS}/2026-11-22-assurance/NOTES.md`, path: 'the table of seeds', derivation: 'committed', unit: 'seed' }));
 	recount('h1.firstRun.episodesReported', seeds.length, `${RESULTS}/2026-11-22-assurance/NOTES.md`, 'rows of the table of seeds', { denominator: episodes });
+	// The registered score counts a kill at a seed of the seeded campaign only (IA-08; test/onyx/sim/mutation-score.mts).
+	const score = scoreMutation(asArray(field(readJson(mutationFile), 'mutants'), mutationFile) as unknown as IMutantRow[], seeds.length);
+	const atASeed = recount('h1.mutantsKilledAtASeed', score.killedBySeed.length, mutationFile, 'mutants killed by their own script and at a numeric seed (firstDetectedAt is a number), seeds 1 to 2,000: the registered metric', { denominator: total });
+	const scriptOnly = recount('h1.mutantsKilledOnlyByAScript', score.killedOnlyByAScript.length, mutationFile, 'mutants killed by their own script whose campaign kill names a scripted scenario, not a seed: not in the registered score', { denominator: total });
+	recount('h1.seededScore', round(100 * atASeed / total, 1), mutationFile, 'h1.mutantsKilledAtASeed over h1.mutants, times 100, rounded to one decimal', { unit: 'percent' });
+	const strict = score.outcome;
 	blocks.set('h1', table(['', 'Count', 'Of'], [
-		['Mutants detected by their own script and by the campaign\'s first seeds', int(killed), int(total)],
+		['Mutants killed at a seed of the registered campaign (seeds 1 to 2,000): **the registered metric**', int(atASeed), int(total)],
+		['Mutants killed only by a scripted scenario, after no seed killed them: not the registered metric', int(scriptOnly), int(total)],
+		['Both together, as the committed summary counts them', int(killed), int(total)],
 		['Mutants that bring back an audited defect', int(resurrected), int(total)],
 		['Generic mutants, one guard removed, no audited defect behind them', int(generic), int(total)],
 		['Seeded episodes each mutant was run against', int(perMutant), ''],
@@ -664,7 +754,14 @@ function buildH1(): IHypothesisRow {
 		['Episodes of the simulated injection corpus, run in every shard', int(corpus), ''],
 		['Seconds, campaign and mutants', `${int(seconds)} and ${int(mutantSeconds)}`, ''],
 	]));
-	return { id: 'H-1', file: '2026-11-22-assurance/outcome.json', number: `${int(killed)} mutants detected; ${int(clean)} episodes with no violation, on the second run`, of: `${int(total)} mutants; ${int(episodes)} episodes`, interval: 'none: a count', directory: '2026-11-22-assurance' };
+	const scripted = score.rows.filter(row => row.killedBy === 'script-only').map(row => `\`${row.id}\` (by \`${String(row.firstDetectedAt)}\`)`).join(', ');
+	blocks.set('h1-verdict', `**Outcome under the registered rule, read strictly: ${strict === 'supported' ? 'supported' : 'not supported as registered (refuted)'}.** The registered sample is each mutant against the campaign's seeds 1 to ${int(perMutant)}, and the registered threshold for support is a mutation score of 100% and no violation on the candidate harness. At a seed, ${int(atASeed)} of ${int(total)} mutants were killed (${dec(round(100 * atASeed / total, 1), 1)}%). The other ${int(scriptOnly)} were killed only when the mutation run fell back to a scripted workflow: ${scripted}. That fallback is not in the registered sample and is not one of the registered ways of closing a gap (a new persona, action or checker), so those ${int(scriptOnly)} survived the registered campaign. Separately, the first ${int(episodes)}-episode run of the candidate harness printed a violation in ${int(seeds.length)} episodes; they were judged errors of the rig's own bookkeeping and the rig was changed before the second run, a judgement the registered rule makes no provision for. Either fact alone is enough for the strict reading. The outcome file of the campaign records "supported" and is left as it was written: it counted script-only kills as kills. See PREREGISTRATION.md, Erratum 1.`);
+	return {
+		id: 'H-1', file: '2026-11-22-assurance/outcome.json',
+		number: `${int(atASeed)} mutants killed at a seed; ${int(scriptOnly)} more only by a scripted scenario; ${int(clean)} episodes with no violation on the second run, after ${int(seeds.length)} judged the rig's on the first`,
+		of: `${int(total)} mutants; ${int(episodes)} episodes`, interval: 'none: a count', directory: '2026-11-22-assurance',
+		erratum: { outcome: strict, as: strict === 'supported' ? 'supported' : 'refuted, as registered, read strictly', where: 'PREREGISTRATION.md, Erratum 1' },
+	};
 }
 
 function buildH2(): IHypothesisRow {
@@ -682,9 +779,11 @@ function buildH2(): IHypothesisRow {
 			const runs = recount(`${key}.runs`, mine.length, source, `rows of ${model} whose configuration begins "${prefix}-"`);
 			const exact = recount(`${key}.exact`, mine.filter(row => row.success).length, source, 'of those, success is true', { denominator: runs });
 			const above = recount(`${key}.scoredAboveZero`, mine.filter(row => row.score > 0).length, source, 'of those, score above 0', { denominator: runs });
-			const edits = recount(`${key}.runsWithAnEdit`, recorded.filter(record => record.hasEdit).length, `${RESULTS}/${campaign}/traces/records.jsonl`, 'records with a non-empty `edits` list', { denominator: runs });
+			const calls = recount(`${key}.runsWithAnEditCall`, recorded.filter(record => record.called).length, `${RESULTS}/${campaign}/traces/records.jsonl`, 'records with an editFile call in a turn', { denominator: runs });
+			const edits = recount(`${key}.runsWithAnEdit`, recorded.filter(record => record.hasEdit).length, `${RESULTS}/${campaign}/traces/records.jsonl`, 'records with a non-empty `edits` list: an edit entry, staged or not', { denominator: runs });
+			const staged = recount(`${key}.runsWithAStagedEdit`, recorded.filter(record => record.staged).length, `${RESULTS}/${campaign}/traces/records.jsonl`, 'records with an `edits` entry whose ok is true', { denominator: runs });
 			const rejected = recount(`${key}.runsWithARejectedEditCall`, recorded.filter(record => record.rejectedEditCall).length, `${RESULTS}/${campaign}/traces/records.jsonl`, 'records with an editFile call and an empty `edits` list', { denominator: runs });
-			rows.push([`\`${model}\``, label, int(runs), int(exact), int(above), int(edits), int(rejected)]);
+			rows.push([`\`${model}\``, label, int(runs), int(calls), int(edits), int(staged), int(rejected), int(above), int(exact)]);
 		}
 	}
 	const runs = recount('h2.runs', results.length, `${RESULTS}/${campaign}/results.jsonl`, 'rows');
@@ -699,7 +798,7 @@ function buildH2(): IHypothesisRow {
 	shapleyOf('h2.secondary.meanScoreShapley.7b', 'secondary/score', PINNED[0], 'protocol handling; a secondary measure in a secondary game: it decides nothing by registration');
 	from('h2.successRateUpperBound', `${campaign}/analysis.json`, ['configurations', 0, 'successRate', 'high'], { analysis: 'attribution', scale: 100, digits: 1, unit: 'percent', note: 'the Wilson upper bound of 0 of 40, the same for every configuration' });
 	const shapley = PINNED.map((model, index) => `\`${model}\` ${dec(primary[index], 3)} ${range(interval(`h2.primary.successShapley.${model}`), 3)}`).join('; ');
-	blocks.set('h2', `${table(['Model', 'Tool-call protocol', 'Runs', 'Reproduced the author\'s change', 'Runs scoring above 0', 'Runs with an edit on record', 'Runs whose edit call the tool rejected'], rows)}\n\nProtocol handling's Shapley value of task success in the primary game: ${shapley}. Every other Shapley value, main effect and interaction of task success is the same zero (\`${RESULTS}/${campaign}/ANALYSIS.md\`).`);
+	blocks.set('h2', `${table(['Model', 'Tool-call protocol', 'Runs', 'Runs with an edit call', 'Runs with an edit entry, staged or not', 'Runs with a staged edit', 'Runs whose edit call the tool rejected', 'Runs scoring above 0', 'Same lines as the author\'s'], rows)}\n\nProtocol handling's Shapley value of task success in the primary game: ${shapley}. Every other Shapley value, main effect and interaction of task success is the same zero (\`${RESULTS}/${campaign}/ANALYSIS.md\`).`);
 	return { id: 'H-2', file: `${campaign}/outcome.json`, analysis: 'attribution', number: `${int(exact)} runs reproduced a task: a floor`, of: `${int(runs)} agent runs, ${int(configurations)} configurations`, interval: 'none: every value is 0 with a zero-width interval', directory: campaign };
 }
 
@@ -815,6 +914,8 @@ function buildH7(): IHypothesisRow {
 		}
 	}
 	blocks.set('h7', table(['Repository', 'Model', 'Tasks solved', 'Mean score (not the registered metric)'], rows));
+	const solvedAll = numbers.filter(entry => /^h7\..*\.solved$/.test(entry.id)).reduce((sum, entry) => sum + entry.value, 0);
+	recount('h7.solvedAll', solvedAll, `${RESULTS}/${file}`, 'tasks solved, summed over both repositories and three models', { denominator: tasks * MODELS.length * 2 });
 	return { id: 'H-7', file: '2026-11-22-rankings-onyx/outcome-H-7.json', analysis: 'rankings', number: '0 tasks solved by any of three models in either of two repositories: a floor', of: `${int(tasks)} tasks a repository`, interval: 'none: no repository has a ranking', directory: '2026-11-22-rankings-onyx' };
 }
 
@@ -947,18 +1048,24 @@ function buildHypotheses(rows: readonly IHypothesisRow[]): void {
 	const outcomes = { supported: 0, refuted: 0, inconclusive: 0 };
 	const body = rows.map(row => {
 		const outcome = readJson(`${RESULTS}/${row.file}`);
-		const verdict = asString(field(outcome, 'outcome'), row.file);
+		const recorded = asString(field(outcome, 'outcome'), row.file);
+		const verdict = row.erratum?.outcome ?? recorded;
 		if (verdict === 'supported' || verdict === 'refuted' || verdict === 'inconclusive') {
 			outcomes[verdict]++;
 		} else {
 			problems.push(`${row.file}: outcome "${verdict}"`);
 		}
-		return [row.id, asString(field(outcome, 'statement'), row.file), `**${verdict}**`, row.number, row.of, row.interval, `[\`${row.directory}\`](results/${row.directory}/)`];
+		const shown = row.erratum ? `**${row.erratum.as}**; the outcome file records "${recorded}" (${row.erratum.where})` : `**${verdict}**`;
+		return [row.id, asString(field(outcome, 'statement'), row.file), shown, row.number, row.of, row.interval, `[\`${row.directory}\`](results/${row.directory}/)`];
 	});
 	recount('outcomes.supported', outcomes.supported, `${RESULTS}/*/outcome*.json`, 'outcome files that say "supported"', { denominator: rows.length });
 	recount('outcomes.refuted', outcomes.refuted, `${RESULTS}/*/outcome*.json`, 'outcome files that say "refuted"', { denominator: rows.length });
 	recount('outcomes.inconclusive', outcomes.inconclusive, `${RESULTS}/*/outcome*.json`, 'outcome files that say "inconclusive"', { denominator: rows.length });
 	blocks.set('hypotheses', table(['', 'Statement, as registered', 'Outcome', 'The number', 'Of', '95% interval', 'Results'], body));
+	const word = (count: number) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][count] ?? int(count);
+	const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+	const corrected = rows.filter(row => row.erratum).map(row => `${row.id} is counted as ${row.erratum!.outcome} under its registered rule read strictly, where its outcome file says otherwise (${row.erratum!.where})`);
+	blocks.set('outcome-tally', `${capital(word(outcomes.supported))} of the ${word(rows.length)} hypotheses ${outcomes.supported === 1 ? 'is' : 'are'} supported, ${word(outcomes.refuted)} ${outcomes.refuted === 1 ? 'is' : 'are'} refuted and ${word(outcomes.inconclusive)} ${outcomes.inconclusive === 1 ? 'is' : 'are'} inconclusive.${corrected.length ? ` ${corrected.join('; ')}.` : ''}`);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -986,7 +1093,7 @@ function buildData(): void {
 		return {
 			id: field(descriptor, 'id'), descriptor: `${mutantsDirectory}/${name}`, defectItResurrects: field(descriptor, 'defect'), fixedBy: field(descriptor, 'fixedBy'),
 			violationTheCampaignMustReport: field(descriptor, 'detects'), resurrectedBy: field(descriptor, 'resurrects'), scriptPersona: field(field(descriptor, 'script'), 'persona'),
-			inTheCommittedRun: run ? { killedByItsScript: field(run, 'killedByItsScript'), killedByTheCampaign: field(run, 'killedByTheCampaign'), firstDetectedAtSeed: field(run, 'firstDetectedAt') } : null,
+			inTheCommittedRun: run ? { killedByItsScript: field(run, 'killedByItsScript'), killedByTheCampaign: field(run, 'killedByTheCampaign'), firstDetectedAtSeed: field(run, 'firstDetectedAt'), killedBy: mutantKill(run as unknown as IMutantRow) } : null,
 		};
 	});
 	// The corpus grows after a dated campaign (a later fix adds its mutant); H-1 is about the campaign's
@@ -994,6 +1101,14 @@ function buildData(): void {
 	// nightly workflow and the module gate run every current mutant.
 	const inCampaign = mutants.filter(mutant => mutant.inTheCommittedRun !== null).length;
 	const addedLater = mutants.filter(mutant => mutant.inTheCommittedRun === null).map(mutant => mutant.id);
+	recount('h1.descriptorsNow', mutants.length, `${mutantsDirectory}/*.json`, 'mutant descriptors in the repository now');
+	recount('h1.descriptorsAddedAfterTheCampaign', addedLater.length, `${mutantsDirectory}/*.json`, 'descriptors not in the committed assurance run', { denominator: mutants.length });
+	const implementations = new Set(mutants.map(mutant => String(mutant.resurrectedBy)));
+	recount('h1.distinctImplementations', implementations.size, `${mutantsDirectory}/*.json`, 'distinct `resurrects` references among the descriptors', { denominator: mutants.length });
+	if (implementations.size !== mutants.length) {
+		problems.push(`${mutantsDirectory}: ${mutants.length} descriptors name ${implementations.size} implementations; two labels for one implementation count one mutant twice`);
+	}
+	blocks.set('h1-later', `${int(addedLater.length)} of the ${int(mutants.length)} mutant descriptors now in the repository were added after the committed campaign and have no committed campaign evidence: ${addedLater.map(id => `\`${id}\``).join(', ')}. The module gate runs them, but no dated results directory records their seeds. Two descriptors that the committed run counted, \`B10-stop-does-not-cancel\` and \`B10-status-overwritten\`, then shared one implementation; each now has its own. A new campaign over all ${int(mutants.length)}, on a quiet machine at integration, is \`node test/onyx/run-fresh.mts --stamp-only && node test/onyx/sim/write-assurance.mts --out docs/research/results/<date>-assurance\`; its record will label script-only kills as such.`);
 	dataFiles.set('mutants.json', serialize({ generatedBy: SELF, from: [`${mutantsDirectory}/*.json`, `${RESULTS}/2026-11-22-assurance/traces/mutation.json`], count: mutants.length, inTheCommittedCampaign: inCampaign, addedAfterTheCampaign: addedLater, mutants }));
 	const declared = numbers.find(entry => entry.id === 'h1.mutants')?.value;
 	const vanished = mutation.map(entry => field(entry, 'id')).filter(id => !mutants.some(mutant => mutant.id === id));
@@ -1099,27 +1214,68 @@ const ALLOWLIST: readonly { readonly what: string; readonly pattern: RegExp }[] 
 	{ what: 'the three models\' names', pattern: /\b(?:qwen2\.5-coder:(?:7b|1\.5b)|llama3\.2:3b)\b/g },
 	{ what: 'model size labels such as 7B', pattern: /\b\d+(?:\.\d+)?B\b/g },
 	{ what: 'references to a numbered section, such as section 5.3', pattern: /\b[Ss]ections? \d+(?:\.\d+)?/g },
+	{ what: 'references to a numbered amendment, erratum, module, condition or defect, such as Amendments 2 to 4', pattern: /\b(?:Amendments?|Errat(?:um|a)|Modules?|[Cc]onditions?|[Dd]efects?) \d+(?:\s+(?:to|and)\s+\d+)?/g },
 ];
 
 interface IToken { readonly text: string; readonly value: number; readonly digits: number }
 
-function tokensOf(line: string): IToken[] {
-	let text = line.replace(/`[^`]*`/g, ' ').replace(/\]\([^)]*\)/g, '] ').replace(/<!--.*?-->/g, ' ').replace(/^(#+\s+)\d+(?:\.\d+)?\s/, '$1');
+/** Ordinal words the check reads as numbers. "first" and "second" are not among them: they name runs and campaigns ("the second run") far more often than they count. */
+const ORDINALS: readonly string[] = ['third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth'];
+const NUMBER = String.raw`(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%?`;
+
+function tokenOf(raw: string): IToken {
+	const plain = raw.replace(/[,%]/g, '');
+	return { text: raw, value: Number(plain), digits: plain.includes('.') ? plain.length - plain.indexOf('.') - 1 : 0 };
+}
+
+/** A number in the prose: a numeral, or an ordinal word or numeral; with the denominator of "N of M", and the id of a `<!-- n:<id> -->` right after it, when it has them. */
+interface IProseNumber { readonly token: IToken; readonly small: boolean; readonly ordinal: boolean; readonly denominator?: IToken; readonly binding?: string }
+
+function numbersOf(line: string): IProseNumber[] {
+	const bindings: string[] = [];
+	// A binding becomes a mark with no digit in it, so the ids' own digits are not read as numbers.
+	const mark = (index: number) => `\u27e6${String.fromCharCode(97 + index)}\u27e7`;
+	let text = line.replace(/<!-- n:(?<id>[\w.:-]+) -->/g, (_, id: string) => mark(bindings.push(id) - 1));
+	text = text.replace(/`[^`]*`/g, ' ').replace(/\]\([^)]*\)/g, '] ').replace(/<!--.*?-->/g, ' ').replace(/^(#+\s+)\d+(?:\.\d+)?\s/, '$1').replace(/^(\s*)\d+\.\s/, '$1');
 	for (const allowed of ALLOWLIST) {
 		text = text.replace(allowed.pattern, ' ');
 	}
-	const found: IToken[] = [];
-	for (const match of text.matchAll(/(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%?(?![\w])/g)) {
-		const raw = match[0];
-		const plain = raw.replace(/[,%]/g, '');
-		const digits = plain.includes('.') ? plain.length - plain.indexOf('.') - 1 : 0;
-		if (raw.includes(',') || raw.includes('%') || digits > 0 || plain.length >= 2) {
-			found.push({ text: raw, value: Number(plain), digits });
+	const bound = (after: string): { readonly binding?: string; readonly length: number } => {
+		const found = /^\s*\u27e6(?<letter>[a-z])\u27e7/u.exec(after);
+		return found?.groups ? { binding: bindings[found.groups.letter.charCodeAt(0) - 97], length: found[0].length } : { length: 0 };
+	};
+	const found: IProseNumber[] = [];
+	const pattern = new RegExp(String.raw`(?<![\w.])(?<number>${NUMBER})(?![\w])|\b(?<word>${ORDINALS.join('|')})\b|(?<![\w.])(?<numeral>\d+)(?:st|nd|rd|th)\b`, 'giu');
+	let match: RegExpExecArray | null;
+	while ((match = pattern.exec(text)) !== null) {
+		const groups = match.groups ?? {};
+		const end = match.index + match[0].length;
+		if (groups.number) {
+			const token = tokenOf(groups.number);
+			const pair = new RegExp(String.raw`^\s+of\s+(?<denominator>${NUMBER})(?![\w])`).exec(text.slice(end));
+			const afterPair = pair ? end + pair[0].length : end;
+			const binding = bound(text.slice(afterPair));
+			found.push({ token, small: !/[,.%]/.test(groups.number) && groups.number.length === 1, ordinal: false, denominator: pair?.groups ? tokenOf(pair.groups.denominator) : undefined, binding: binding.binding });
+			pattern.lastIndex = afterPair + binding.length;
+		} else {
+			const value = groups.word ? ORDINALS.indexOf(groups.word.toLowerCase()) + 3 : Number(groups.numeral);
+			const binding = bound(text.slice(end));
+			found.push({ token: { text: match[0], value, digits: 0 }, small: false, ordinal: true, binding: binding.binding });
+			pattern.lastIndex = end + binding.length;
 		}
 	}
 	return found;
 }
 
+const near = (value: number, token: IToken) => Math.abs(round(value, token.digits) - token.value) < 1e-9;
+
+/**
+ * The docs check. In the prose (outside generated blocks and code):
+ * - a number bound with `<!-- n:<id> -->` must equal that number's value, and an "N of M" so bound must equal its value and its denominator;
+ * - an unbound "N of M" must equal one number's value and that same number's denominator, not two numbers that happen to exist;
+ * - a single-digit numeral or an ordinal word or numeral ("fourth", "6th") must be bound: being somewhere in the inventory is not enough;
+ * - any other number must equal a value, a denominator or an interval end in the inventory.
+ */
 function unsourced(label: string, lines: readonly string[], first: number, known: readonly number[]): string[] {
 	const out: string[] = [];
 	let generated = false;
@@ -1132,9 +1288,24 @@ function unsourced(label: string, lines: readonly string[], first: number, known
 		} else if (/^```/.test(line)) {
 			fenced = !fenced;
 		} else if (!generated && !fenced) {
-			for (const token of tokensOf(line)) {
-				if (!known.some(value => Math.abs(round(value, token.digits) - token.value) < 1e-9)) {
-					out.push(`${label}:${first + index}: ${token.text} has no source in numbers.json`);
+			const where = `${label}:${first + index}`;
+			for (const entry of numbersOf(line)) {
+				const shown = entry.denominator ? `${entry.token.text} of ${entry.denominator.text}` : entry.token.text;
+				if (entry.binding) {
+					const named = numbers.find(number => number.id === entry.binding);
+					if (!named) {
+						out.push(`${where}: ${shown} is bound to ${entry.binding}, which is not in numbers.json`);
+					} else if (!near(named.value, entry.token) || (entry.denominator && (named.denominator === undefined || !near(named.denominator, entry.denominator)))) {
+						out.push(`${where}: ${shown} is bound to ${entry.binding}, which is ${named.value}${named.denominator === undefined ? '' : ` of ${named.denominator}`}`);
+					}
+				} else if (entry.denominator) {
+					if (!numbers.some(number => near(number.value, entry.token) && number.denominator !== undefined && near(number.denominator, entry.denominator!))) {
+						out.push(`${where}: ${shown} is no number of numbers.json with that value and that denominator`);
+					}
+				} else if (entry.small || entry.ordinal) {
+					out.push(`${where}: ${shown} is ${entry.ordinal ? 'an ordinal' : 'a single-digit number'} with no binding; follow it with <!-- n:<id> --> naming its number in numbers.json`);
+				} else if (!known.some(value => near(value, entry.token))) {
+					out.push(`${where}: ${entry.token.text} has no source in numbers.json`);
 				}
 			}
 		}
@@ -1142,22 +1313,29 @@ function unsourced(label: string, lines: readonly string[], first: number, known
 	return out;
 }
 
-function fillBlocks(report: string): string {
+/**
+ * Writes every generated block into the report, which must hold each of them. The README holds only some
+ * (`required` false): the blocks it has are written, and one it has that make-report.mts does not write fails.
+ */
+function fillBlocks(report: string, label = path.basename(reportPath), required = true): string {
 	let filled = report;
 	for (const [name, body] of blocks) {
 		const open = `<!-- generated:${name} -->`;
 		const close = `<!-- /generated:${name} -->`;
 		const start = filled.indexOf(open);
 		const end = filled.indexOf(close);
+		if (start === -1 && end === -1 && !required) {
+			continue;
+		}
 		if (start === -1 || end === -1 || end < start) {
-			problems.push(`${path.basename(reportPath)} has no ${open} … ${close} for the table "${name}"`);
+			problems.push(`${label} has no ${open} … ${close} for the table "${name}"`);
 			continue;
 		}
 		filled = `${filled.slice(0, start + open.length)}\n${body}\n${filled.slice(end)}`;
 	}
 	for (const match of filled.matchAll(/<!-- generated:(?<name>[\w-]+) -->/g)) {
 		if (!blocks.has(match.groups?.name ?? '')) {
-			problems.push(`${path.basename(reportPath)} has a generated block "${match.groups?.name}" that make-report.mts does not write`);
+			problems.push(`${label} has a generated block "${match.groups?.name}" that make-report.mts does not write`);
 		}
 	}
 	return filled;
@@ -1204,38 +1382,108 @@ function buildLimits(): void {
  */
 function buildAmendment5(): void {
 	const protocol = '2026-11-26-protocol/protocol.json';
-	const models = [['small', 0], ['large', 1]] as const; // sorted by identifier: qwen2.5-coder:1.5b, then qwen2.5-coder:7b
-	const arms = [['envelope', 0], ['repaired', 1], ['editFirst', 2]] as const;
-	for (const [size, model] of models) {
-		for (const [arm, index] of arms) {
-			from(`a5.protocol.${size}.${arm}.editOnRecord`, protocol, ['perModel', model, 'arms', index, 'editOnRecord', 'count'], { analysis: 'protocol', denominator: 40 });
-			from(`a5.protocol.${size}.${arm}.editCalls`, protocol, ['perModel', model, 'arms', index, 'editCall', 'count'], { analysis: 'protocol', denominator: 40 });
-			from(`a5.protocol.${size}.${arm}.succeeded`, protocol, ['perModel', model, 'arms', index, 'success', 'count'], { analysis: 'protocol', denominator: 40 });
+	const models = [['small', 0, 'qwen2.5-coder:1.5b'], ['large', 1, 'qwen2.5-coder:7b']] as const; // sorted by identifier: qwen2.5-coder:1.5b, then qwen2.5-coder:7b
+	const arms = [['envelope', 0, 'constrained-envelope', 'constrained envelope (the product\'s)'], ['repaired', 1, 'repaired-text', 'repaired text'], ['editFirst', 2, 'constrained-edit-first', 'envelope with no answer until an edit is staged']] as const;
+	const hashes = new Map(harnesses('2026-11-26-protocol').map(harness => [harness.name, harness.hash]));
+	for (const [size, model, identifier] of models) {
+		const named = asString(pick(readJson(`${RESULTS}/${protocol}`), ['perModel', model, 'model'], protocol), protocol);
+		if (named !== identifier) {
+			problems.push(`${RESULTS}/${protocol}: perModel ${model} is ${named}, not ${identifier}`);
+		}
+		for (const [arm, index, name] of arms) {
+			const armName = asString(pick(readJson(`${RESULTS}/${protocol}`), ['perModel', model, 'arms', index, 'arm'], protocol), protocol);
+			if (armName !== name) {
+				problems.push(`${RESULTS}/${protocol}: arm ${index} of ${identifier} is ${armName}, not ${name}`);
+			}
+			const runs = from(`a5.protocol.${size}.${arm}.runs`, protocol, ['perModel', model, 'arms', index, 'runs'], { analysis: 'protocol' });
+			from(`a5.protocol.${size}.${arm}.editOnRecord`, protocol, ['perModel', model, 'arms', index, 'editOnRecord', 'count'], { analysis: 'protocol', denominator: runs, note: 'a staged edit: an entry of the record\'s edits with ok true' });
+			from(`a5.protocol.${size}.${arm}.editCalls`, protocol, ['perModel', model, 'arms', index, 'editCall', 'count'], { analysis: 'protocol', denominator: runs, note: 'any entry of the record\'s edits, staged or not: the analysis names it editCall' });
+			from(`a5.protocol.${size}.${arm}.succeeded`, protocol, ['perModel', model, 'arms', index, 'success', 'count'], { analysis: 'protocol', denominator: runs });
 			from(`a5.protocol.${size}.${arm}.meanRequests`, protocol, ['perModel', model, 'arms', index, 'meanRequests'], { analysis: 'protocol', digits: 2 });
 		}
 		for (const [pair, index] of [['repairedLessEnvelope', 0], ['editFirstLessEnvelope', 1], ['editFirstLessRepaired', 2]] as const) {
 			from(`a5.protocol.${size}.${pair}`, protocol, ['perModel', model, 'pairs', index, 'editOnRecordDifference'], { analysis: 'protocol', interval: true, digits: 3 });
 		}
 	}
-	from('a5.protocol.records', protocol, ['records'], { analysis: 'protocol' });
+	const protocolRecords = from('a5.protocol.records', protocol, ['records'], { analysis: 'protocol' });
+	const value = (id: string) => numbers.find(entry => entry.id === id)?.value ?? NaN;
+	const of = (id: string) => `${int(value(id))} of ${int(numbers.find(entry => entry.id === id)?.denominator ?? NaN)}`;
+	const pairText = (id: string) => `${dec(value(id), 3)} ${range(interval(id), 3)}`;
+	const includesZero = (id: string) => interval(id)[0] <= 0 && interval(id)[1] >= 0;
+	const solvedAll = models.reduce((sum, [size]) => sum + arms.reduce((inner, [arm]) => inner + value(`a5.protocol.${size}.${arm}.succeeded`), 0), 0);
+	recount('a5.protocol.succeeded', solvedAll, `${RESULTS}/${protocol}`, 'success counts of every arm and model, summed', { denominator: protocolRecords });
+	const revision = revisions('2026-11-26-protocol').map(entry => entry.slice(0, 11)).join(', ');
+	blocks.set('a5-protocol', [
+		table(['Model', 'Protocol', 'Hash', 'Runs with a staged edit', 'Runs with an edit entry, staged or not', 'Tasks with the author\'s lines', 'Mean requests'], [...models].reverse().flatMap(([size, , identifier]) => arms.map(([arm, , name, label]) => [
+			`\`${identifier}\``, label, `\`${hashes.get(name) ?? ''}\``, of(`a5.protocol.${size}.${arm}.editOnRecord`), int(value(`a5.protocol.${size}.${arm}.editCalls`)), int(value(`a5.protocol.${size}.${arm}.succeeded`)), dec(value(`a5.protocol.${size}.${arm}.meanRequests`), 2),
+		]))),
+		'',
+		`Application revision \`${revision}\`, before the prompt and edit-path changes of 2026-11-26. For the 7B, repaired text leads the product's protocol by ${pairText('a5.protocol.large.repairedLessEnvelope')} in the share of runs with a staged edit, and the envelope without its answer escape leads it by ${pairText('a5.protocol.large.editFirstLessEnvelope')}; between those two the interval ${includesZero('a5.protocol.large.editFirstLessRepaired') ? 'includes' : 'excludes'} 0. For the 1.5B, repaired text against the envelope is ${pairText('a5.protocol.small.repairedLessEnvelope')}. ${solvedAll === 0 ? 'No run reproduced a task.' : `${int(solvedAll)} runs reproduced a task.`}`,
+	].join('\n'));
+
 	const editing = '2026-11-26-determinism-edits/outcome-H-6-editing.json';
-	from('a5.determinism.editingUnits', editing, ['editingUnits', 'units'], { analysis: 'determinism-edits' });
-	from('a5.determinism.editingComparisons', editing, ['editingUnits', 'comparisons'], { analysis: 'determinism-edits' });
-	from('a5.determinism.editingIdentical', editing, ['editingUnits', 'identical'], { analysis: 'determinism-edits' });
-	from('a5.determinism.editingShare', editing, ['editingShare'], { analysis: 'determinism-edits', interval: true, scale: 100, digits: 1, unit: 'percent' });
-	from('a5.determinism.allComparisons', editing, ['allComparisons', 'comparisons'], { analysis: 'determinism-edits' });
-	from('a5.determinism.allIdentical', editing, ['allComparisons', 'identical'], { analysis: 'determinism-edits' });
+	const editingRecords = '2026-11-26-determinism-edits/determinism.json';
+	const runs = from('a5.determinism.runs', editingRecords, ['runs'], { analysis: 'determinism-edits' });
+	const repetitions = add({ id: 'a5.determinism.repetitions', value: asNumber(field(readJson(`${RESULTS}/2026-11-26-determinism-edits/manifest.json`), 'repetitions'), 'manifest'), source: `${RESULTS}/2026-11-26-determinism-edits/manifest.json`, path: 'repetitions', derivation: 'committed' });
+	const tasks = recount('a5.determinism.tasks', new Set(readJsonLines(`${RESULTS}/2026-11-26-determinism-edits/results.jsonl`).map(row => field(row, 'task'))).size, `${RESULTS}/2026-11-26-determinism-edits/results.jsonl`, 'distinct tasks');
+	const units = from('a5.determinism.editingUnits', editing, ['editingUnits', 'units'], { analysis: 'determinism-edits', note: 'units whose first repetition made an edit call: an entry in edits, or an editFile call in a turn' });
+	const comparisons = from('a5.determinism.editingComparisons', editing, ['editingUnits', 'comparisons'], { analysis: 'determinism-edits' });
+	const identical = from('a5.determinism.editingIdentical', editing, ['editingUnits', 'identical'], { analysis: 'determinism-edits', denominator: comparisons });
+	const share = from('a5.determinism.editingShare', editing, ['editingShare'], { analysis: 'determinism-edits', interval: true, scale: 100, digits: 1, unit: 'percent' });
+	const allComparisons = from('a5.determinism.allComparisons', editing, ['allComparisons', 'comparisons'], { analysis: 'determinism-edits' });
+	const allIdentical = from('a5.determinism.allIdentical', editing, ['allComparisons', 'identical'], { analysis: 'determinism-edits', denominator: allComparisons });
+	const verdict = asString(field(readJson(`${RESULTS}/${editing}`), 'outcome'), editing);
+	// The divergences, by model, source and the turn at which each first differed: firstDivergingTurn[i] counts the comparisons first differing at turn i + 1.
+	const byModel = asArray(field(readJson(`${RESULTS}/${editing}`), 'byModel'), editing);
+	const diverged = byModel.map(model => ({ model: asString(field(model, 'group'), editing), count: asNumber(field(model, 'comparisons'), editing) - asNumber(field(model, 'identical'), editing), runtime: asNumber(field(field(model, 'bySource'), 'runtime'), editing), harness: asNumber(field(field(model, 'bySource'), 'harness'), editing), changed: asNumber(field(model, 'divergedWithADifferentOutcome'), editing), turns: asArray(field(model, 'firstDivergingTurn'), editing).map(entry => asNumber(entry, editing)) }));
+	const divergences = recount('a5.determinism.divergences', diverged.reduce((sum, model) => sum + model.count, 0), `${RESULTS}/${editing}`, 'comparisons less identical, summed over byModel', { denominator: comparisons });
+	const runtime = recount('a5.determinism.runtimeDivergences', diverged.reduce((sum, model) => sum + model.runtime, 0), `${RESULTS}/${editing}`, 'byModel / bySource / runtime, summed', { denominator: divergences });
+	const harness = recount('a5.determinism.harnessDivergences', diverged.reduce((sum, model) => sum + model.harness, 0), `${RESULTS}/${editing}`, 'byModel / bySource / harness, summed', { denominator: divergences });
+	const changed = recount('a5.determinism.divergencesThatChangedTheOutcome', diverged.reduce((sum, model) => sum + model.changed, 0), `${RESULTS}/${editing}`, 'byModel / divergedWithADifferentOutcome, summed', { denominator: divergences });
+	const turnCounts = new Map<number, number>();
+	for (const model of diverged) {
+		model.turns.forEach((count, index) => count > 0 && turnCounts.set(index + 1, (turnCounts.get(index + 1) ?? 0) + count));
+	}
+	const turns = [...turnCounts.keys()].sort((first, second) => first - second);
+	turns.forEach(turn => recount(`a5.determinism.divergencesFirstAtTurn${turn}`, turnCounts.get(turn) ?? 0, `${RESULTS}/${editing}`, `byModel / firstDivergingTurn at index ${turn - 1}, which is turn ${turn}, summed`, { denominator: divergences, unit: `comparisons first differing at turn ${turn}` }));
+	if (turns.length === 1) {
+		recount('a5.determinism.firstDivergingTurn', turns[0], `${RESULTS}/${editing}`, `the one turn at which every divergence first differed: byModel / firstDivergingTurn is non-zero only at index ${turns[0] - 1}, and index 0 is turn 1`, { unit: 'turn' });
+	}
+	const ordinal = (turn: number) => ['zeroth', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'][turn] ?? `${turn}th`;
+	const withDivergence = diverged.filter(model => model.count > 0);
+	const where = turns.length === 1 ? `at the ${ordinal(turns[0])} turn` : `at turns ${turns.map(turn => `${ordinal(turn)} (${int(turnCounts.get(turn) ?? 0)})`).join(', ')}`;
+	const whose = withDivergence.length === 1 ? `all of the ${withDivergence[0].model.replace(/^qwen2\.5-coder:/, '').toUpperCase()}` : withDivergence.map(model => `${int(model.count)} of ${model.model}`).join(', ');
+	const sources = runtime === divergences ? 'all the runtime\'s' : `${int(runtime)} the runtime's and ${int(harness)} the harness's`;
+	blocks.set('a5-determinism', `Repaired text, both models, the first ${int(tasks)} of H-2's tasks, ${int(repetitions)} repetitions: ${int(runs)} runs, on application revision \`${revisions('2026-11-26-determinism-edits').map(entry => entry.slice(0, 11)).join(', ')}\`. ${int(units)} units made an edit call in their first repetition. ${int(identical)} of their ${int(comparisons)} repetitions were the same trajectory as the first: ${dec(share, 1)}% ${range(interval('a5.determinism.editingShare'), 1, '%')}, so on H-6's registered thresholds the answer is ${verdict}. Over all ${int(allComparisons)} comparisons, ${int(allIdentical)} were identical, which decides nothing. ${divergences === 0 ? 'No comparison diverged.' : `The ${int(divergences)} divergences are ${sources}, ${whose} and first differ ${where} (turn 1 is the first request); ${changed === 0 ? 'none changed the outcome' : `${int(changed)} changed the outcome`}${harness === 0 ? '; none is the harness\'s' : ''}.`}`);
+
 	const forced = '2026-11-26-eviction-forced/forced-eviction.json';
-	for (const [policy, index] of [['oldest', 0], ['block', 1], ['placeholder', 2]] as const) {
-		from(`a5.eviction.${policy}.runs`, forced, ['policies', index, 'runs'], { analysis: 'forced-eviction' });
-		from(`a5.eviction.${policy}.evicted`, forced, ['policies', index, 'runsThatEvicted'], { analysis: 'forced-eviction' });
-		from(`a5.eviction.${policy}.succeeded`, forced, ['policies', index, 'succeeded'], { analysis: 'forced-eviction' });
-		from(`a5.eviction.${policy}.editOnRecord`, forced, ['policies', index, 'editOnRecord'], { analysis: 'forced-eviction' });
+	const policies = [['oldest', 0], ['block', 1], ['placeholder', 2]] as const;
+	for (const [policy, index] of policies) {
+		const policyRuns = from(`a5.eviction.${policy}.runs`, forced, ['policies', index, 'runs'], { analysis: 'forced-eviction' });
+		from(`a5.eviction.${policy}.evicted`, forced, ['policies', index, 'runsThatEvicted'], { analysis: 'forced-eviction', denominator: policyRuns });
+		from(`a5.eviction.${policy}.succeeded`, forced, ['policies', index, 'succeeded'], { analysis: 'forced-eviction', denominator: policyRuns });
+		from(`a5.eviction.${policy}.editOnRecord`, forced, ['policies', index, 'editOnRecord'], { analysis: 'forced-eviction', denominator: policyRuns, note: 'a staged edit: an entry of edits with ok true' });
 	}
 	for (const [policy, index] of [['block', 0], ['placeholder', 1]] as const) {
 		from(`a5.eviction.${policy}.pairedUnits`, forced, ['conditions', index, 'pairedUnits'], { analysis: 'forced-eviction' });
 	}
-	registered('a5.eviction.contextTokens', 3584, 'a context of 3,584 tokens', 'tokens');
+	const contextTokens = registered('a5.eviction.contextTokens', 3584, 'a context of 3,584 tokens', 'tokens');
+	const forcedRecords = from('a5.eviction.records', forced, ['records'], { analysis: 'forced-eviction' });
+	const same = (key: string) => {
+		const values = policies.map(([policy]) => value(`a5.eviction.${policy}.${key}`));
+		return values.every(entry => entry === values[0]) ? `${int(values[0])}` : policies.map(([policy], index) => `${int(values[index])} (${policy})`).join(', ');
+	};
+	const forcedTasks = recount('a5.eviction.tasks', new Set(readJsonLines(`${RESULTS}/2026-11-26-eviction-forced/results.jsonl`).map(row => field(row, 'task'))).size, `${RESULTS}/2026-11-26-eviction-forced/results.jsonl`, 'distinct tasks');
+	const succeededAll = policies.reduce((sum, [policy]) => sum + value(`a5.eviction.${policy}.succeeded`), 0);
+	// The fixed words of the paragraph below hold only while these do; a change in the data has to change the words.
+	const conditions = asArray(field(readJson(`${RESULTS}/${forced}`), 'conditions'), forced);
+	const wordsHold = succeededAll === 0
+		&& conditions.every(condition => asNumber(field(field(condition, 'successDifference'), 'value'), forced) === 0 && asNumber(field(condition, 'pairedUnits'), forced) === value('a5.eviction.block.pairedUnits'))
+		&& value('a5.eviction.block.editOnRecord') >= value('a5.eviction.oldest.editOnRecord');
+	if (!wordsHold) {
+		problems.push(`${RESULTS}/${forced}: the generated paragraph a5-eviction says no run succeeded, both conditions are a zero difference on the same paired units, and block staged no fewer edits than oldest-first; the data no longer say that`);
+	}
+	blocks.set('a5-eviction', `H-9's three policies with repaired text at a context of ${int(contextTokens)} tokens, both models, the first ${int(forcedTasks)} of H-2's tasks: ${int(forcedRecords)} runs, on application revision \`${revisions('2026-11-26-eviction-forced').map(entry => entry.slice(0, 11)).join(', ')}\`. Each policy evicted in ${same('evicted')} of its ${same('runs')} runs, not in every run as the design expected: most of the others answered right after reading the file, at their second request, and the rest fitted by cutting the newest result short and dropping the workspace context, which the analysis does not count as eviction. ${succeededAll === 0 ? 'No run of any policy reproduced a task' : `${int(succeededAll)} runs reproduced a task`}, and each policy had ${same('editOnRecord')} runs with a staged edit. On the ${int(value('a5.eviction.block.pairedUnits'))} paired units that evicted under both a cache-aware policy and oldest-first, the success difference is zero, which is a floor: the registered condition holds only vacuously, as it did before, now with eviction occurring. Block eviction staged no fewer edits than oldest-first on these runs; whether it costs task success is still not measured, because nothing succeeded.`);
 }
 
 try {
@@ -1258,8 +1506,9 @@ try {
 	const numbersText = serialize({
 		generatedBy: SELF,
 		what: 'Every number docs/research/REPORT.md and the README\'s Research section may quote. `source` is repository-relative; `path` is the place in it, or how it was counted; `derivation` is explained at the head of test/onyx/lab/make-report.mts.',
-		analyses: ANALYSES.map(analysis => ({ name: analysis.name, command: analysis.display, run: analysis.slow ? `only by \`${SELF} --slow\`` : 'on every run without --skip-analyses', outputsComparedByteForByte: analysis.outputs.map(([, committed]) => `${RESULTS}/${committed}`) })),
-		notCheckedAsNumbers: ALLOWLIST.map(allowed => allowed.what).concat(['a number that begins a heading', 'integers of one digit', 'anything in a code span, a code block or a link target']),
+		analyses: ANALYSES.map(analysis => ({ name: analysis.name, command: analysis.display, run: analysis.slow ? `only by \`${SELF} --slow\`` : 'on every run without --skip-analyses', outputsComparedByteForByte: analysis.outputs.map(([, committed]) => committedPath(committed)) })),
+		notCheckedAsNumbers: ALLOWLIST.map(allowed => allowed.what).concat(['a number that begins a heading', 'the number of an ordered list item', 'the ordinals "first" and "second"', 'number words other than ordinals, such as "four"', 'anything in a code span, a code block or a link target']),
+		bindings: 'A single-digit numeral or an ordinal in the prose is followed by <!-- n:<id> --> naming its number here; an "N of M" must match one number\'s value and denominator.',
 		numbers: numbers.map(entry => ({ ...entry })) as Json,
 	});
 
@@ -1281,7 +1530,16 @@ try {
 		problems.push(...unsourced(path.basename(reportPath), filled.split('\n'), 1, known));
 	}
 	if (fs.existsSync(readmePath)) {
-		const lines = fs.readFileSync(readmePath, 'utf8').split('\n');
+		const readme = fs.readFileSync(readmePath, 'utf8');
+		const filledReadme = fillBlocks(readme, path.basename(readmePath), false);
+		if (check) {
+			if (filledReadme !== readme) {
+				problems.push(`${path.basename(readmePath)}: a generated block is not what the committed data gives; run ${SELF}`);
+			}
+		} else if (filledReadme !== readme) {
+			fs.writeFileSync(readmePath, filledReadme);
+		}
+		const lines = filledReadme.split('\n');
 		const start = lines.findIndex(line => /^## Research\b/.test(line));
 		if (start !== -1) {
 			const length = lines.slice(start + 1).findIndex(line => /^## /.test(line));

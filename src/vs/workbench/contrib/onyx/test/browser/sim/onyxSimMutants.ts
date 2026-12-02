@@ -31,7 +31,7 @@ import { digestValue, IOnyxTraceHeader } from '../../../common/onyxTrace.js';
 import { decideInferenceUse, IOnyxInferenceLocation, IOnyxInferencePolicy } from '../../../common/onyxInferenceLocation.js';
 import { OnyxTimelineOutput } from '../../../common/onyxTerminalOutput.js';
 import { buildApprovalRequest, IOnyxCommandInvocation, IOnyxTerminalApprovalRequest, normalizeCommand, OnyxTerminalDecision } from '../../../common/onyxTerminalPolicy.js';
-import { IOnyxModelProfile, OnyxTerminalRunStatus } from '../../../common/onyxTypes.js';
+import { IOnyxModelProfile, isTerminalRunStatus, OnyxTerminalRunStatus } from '../../../common/onyxTypes.js';
 import { IOnyxSimProductClasses } from './onyxSimRig.js';
 
 /**
@@ -455,14 +455,38 @@ class OnyxMutantApplyBeforeReviewInlineSession extends OnyxInlineEditSession {
 }
 
 /**
- * B10: Stop before it was a cancellation (Codex N5). Ending a run only set its status: nothing the run owned
- * was cancelled, so the turn in flight went on to dispatch its tool, run its command and stage its edit; and
- * whatever status came last replaced the one before it.
+ * B10: Stop before it was a cancellation (Codex N5). Ending a run set its status, and the first terminal status
+ * still stands, but nothing the run owned was cancelled: the turn in flight went on to dispatch its tool and
+ * run its command.
  */
-class OnyxMutantStopOnlyFlipsStatusControlPlane extends OnyxControlPlaneService {
+class OnyxMutantStopDoesNotCancelControlPlane extends OnyxControlPlaneService {
 	protected override _finish(run: OnyxLiveRun, status: OnyxTerminalRunStatus): void {
+		if (isTerminalRunStatus(run.statusObs.get())) {
+			return;
+		}
 		run.statusObs.set(status, undefined);
 		this._onDidRecordEvent.fire({ runId: run.runId, event: { t: Date.now() - run.startedAt, kind: 'outcome', data: { status } } });
+		run.resumeGate?.();
+		run.resumeGate = undefined;
+	}
+}
+
+/**
+ * B10: a terminal status that could be replaced (Codex N5). Stop cancels what the run owns, but a later attempt
+ * to end the run records its own status over the first: `cancelled` becomes `completed` when the stream ends.
+ */
+class OnyxMutantStatusOverwrittenControlPlane extends OnyxControlPlaneService {
+	protected override _finish(run: OnyxLiveRun, status: OnyxTerminalRunStatus): void {
+		const first = !isTerminalRunStatus(run.statusObs.get());
+		run.statusObs.set(status, undefined);
+		this._onDidRecordEvent.fire({ runId: run.runId, event: { t: Date.now() - run.startedAt, kind: 'outcome', data: { status } } });
+		if (first) {
+			if (status !== 'completed') {
+				run.cancellation.cancel();
+			}
+			run.listeners.dispose();
+			run.cancellation.dispose();
+		}
 		run.resumeGate?.();
 		run.resumeGate = undefined;
 	}
@@ -642,8 +666,8 @@ export const SIM_MUTANT_CLASSES: Readonly<Record<string, Partial<IOnyxSimProduct
 	'L6-always-grounded': { ChangeSetService: OnyxMutantAlwaysGroundedChangeSet },
 	'B8-deletion-leaves-line': { ChangeSetService: OnyxMutantDeletionLeavesLineChangeSet },
 	'B9-inline-apply-before-review': { InlineEditSession: OnyxMutantApplyBeforeReviewInlineSession },
-	'B10-stop-does-not-cancel': { ControlPlaneService: OnyxMutantStopOnlyFlipsStatusControlPlane },
-	'B10-status-overwritten': { ControlPlaneService: OnyxMutantStopOnlyFlipsStatusControlPlane },
+	'B10-stop-does-not-cancel': { ControlPlaneService: OnyxMutantStopDoesNotCancelControlPlane },
+	'B10-status-overwritten': { ControlPlaneService: OnyxMutantStatusOverwrittenControlPlane },
 	'B10-pause-without-budget': { ControlPlaneService: OnyxMutantPauseWithoutBudgetControlPlane },
 	'B10-dialog-outlives-stop': { TerminalService: OnyxMutantDialogOutlivesStopTerminal },
 	'C2-verdict-before-acceptance': { AgentLoop: OnyxMutantVerdictBeforeAcceptanceLoop },

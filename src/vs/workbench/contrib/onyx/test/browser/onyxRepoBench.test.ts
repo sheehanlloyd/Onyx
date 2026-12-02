@@ -6,7 +6,7 @@
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import {
-	aggregateBenchResults, benchRoutingDataForCurrentMetric, buildBenchPrompt, classifyCommitTask, IOnyxBenchCommitCandidate, ONYX_BENCH_METRIC, scoreBenchAttempt, selectBenchmarkCommits
+	aggregateBenchResults, benchRoutingDataForCurrentMetric, buildBenchPrompt, classifyCommitTask, IOnyxBenchCommitCandidate, ONYX_BENCH_METRIC, scoreBenchAttempt, scoreBenchProposal, selectBenchmarkCommits
 } from '../../common/onyxRepoBench.js';
 
 function commit(overrides: Partial<IOnyxBenchCommitCandidate>): IOnyxBenchCommitCandidate {
@@ -66,7 +66,7 @@ suite('OnyxRepoBench', () => {
 			}, {
 				// Since C8 removed lines count: the reply removed the line the author removed, and added the wrong one.
 				wrong: 0.5,
-				prose: { score: 0, reason: 'reply was prose, not an edit' },
+				prose: { score: 0, reason: 'reply was prose, not an edit', exact: false },
 			});
 		});
 
@@ -74,7 +74,10 @@ suite('OnyxRepoBench', () => {
 			const withExtra = ['keep();', 'remove();', 'keep2();'].join('\n');
 			const deleted = ['keep();', 'keep2();'].join('\n');
 			const goodReply = '<<<<<<< SEARCH\nremove();\n=======\n>>>>>>> REPLACE';
-			assert.strictEqual(scoreBenchAttempt(withExtra, deleted, goodReply).score, 1);
+			// Every changed line is right, but the applier leaves the emptied line blank, so the file is not the
+			// author's exactly: under 1 since IA-19, where the line multiset alone used to give 1.
+			const scored = scoreBenchAttempt(withExtra, deleted, goodReply);
+			assert.deepStrictEqual({ score: scored.score, exact: scored.exact, allLinesRight: scored.reason.startsWith('100% of the author\'s changed lines reproduced, 100% of the model\'s on target') }, { score: 0.99, exact: false, allLinesRight: true });
 		});
 
 		test('R-22: a reply that reproduces the author\'s added lines and deletes an unrelated line scores strictly below 1, capped, with the line and the reason named', () => {
@@ -93,13 +96,38 @@ suite('OnyxRepoBench', () => {
 				// Adding too much is imprecise, and is not a loss of the author's code: no cap.
 				alsoAdds: scoreBenchAttempt(file, author, alsoAdds),
 			}, {
-				exact: { score: 1, reason: '100% of the author\'s changed lines reproduced, 100% of the model\'s on target', metric: ONYX_BENCH_METRIC },
-				alsoDeletes: { score: 0.5, reason: 'capped at 0.5: the reply removed 1 line the author kept ("export const VERSION = 3;"); before the cap 0.8 (100% of the author\'s changed lines reproduced, 67% of the model\'s on target)', metric: ONYX_BENCH_METRIC, preservation: { removedLinesTheAuthorKept: 1, scoreBeforeCap: 0.8 } },
-				alsoRewrites: { score: 0.5, reason: 'capped at 0.5: the reply removed 1 line the author kept ("export const VERSION = 3;"); before the cap 0.67 (100% of the author\'s changed lines reproduced, 50% of the model\'s on target)', metric: ONYX_BENCH_METRIC, preservation: { removedLinesTheAuthorKept: 1, scoreBeforeCap: 0.67 } },
+				exact: { score: 1, reason: '100% of the author\'s changed lines reproduced, 100% of the model\'s on target', metric: ONYX_BENCH_METRIC, exact: true },
+				alsoDeletes: { score: 0.5, reason: 'capped at 0.5: the reply removed 1 line the author kept ("export const VERSION = 3;"); before the cap 0.8 (100% of the author\'s changed lines reproduced, 67% of the model\'s on target)', metric: ONYX_BENCH_METRIC, exact: false, preservation: { removedLinesTheAuthorKept: 1, scoreBeforeCap: 0.8 } },
+				alsoRewrites: { score: 0.5, reason: 'capped at 0.5: the reply removed 1 line the author kept ("export const VERSION = 3;"); before the cap 0.67 (100% of the author\'s changed lines reproduced, 50% of the model\'s on target)', metric: ONYX_BENCH_METRIC, exact: false, preservation: { removedLinesTheAuthorKept: 1, scoreBeforeCap: 0.67 } },
 				// Nothing right and a kept line gone: the score was already under the cap, so the reason does not say "capped".
-				onlyDeletes: { score: 0, reason: '0% of the author\'s changed lines reproduced, 0% of the model\'s on target; the reply removed 1 line the author kept ("export const VERSION = 3;")', metric: ONYX_BENCH_METRIC, preservation: { removedLinesTheAuthorKept: 1, scoreBeforeCap: 0 } },
-				alsoAdds: { score: 0.8, reason: '100% of the author\'s changed lines reproduced, 67% of the model\'s on target', metric: ONYX_BENCH_METRIC },
+				onlyDeletes: { score: 0, reason: '0% of the author\'s changed lines reproduced, 0% of the model\'s on target; the reply removed 1 line the author kept ("export const VERSION = 3;")', metric: ONYX_BENCH_METRIC, exact: false, preservation: { removedLinesTheAuthorKept: 1, scoreBeforeCap: 0 } },
+				alsoAdds: { score: 0.8, reason: '100% of the author\'s changed lines reproduced, 67% of the model\'s on target', metric: ONYX_BENCH_METRIC, exact: false },
 			});
+		});
+	});
+
+	test('IA-19: 1.0 means the author\'s file exactly: a reordered, re-indented or nearly complete change is reported inexact and scores under 1, and a line-ending difference alone is exact', () => {
+		const before = ['one();', 'two();', 'three();'].join('\n');
+		const author = ['one();', 'NEW();', 'three();'].join('\n');
+		const many = Array.from({ length: 250 }, (_, index) => `line${index}();`);
+		const manyAfter = many.map(line => line.replace('();', '(1);'));
+		const nearlyAll = manyAfter.map((line, index) => index === 0 ? many[0] : line);
+		const outcome = (realAfter: string, modelAfter: string, from = before) => {
+			const scored = scoreBenchProposal(from, realAfter, modelAfter);
+			return { score: scored.score, exact: scored.exact };
+		};
+		assert.deepStrictEqual({
+			same: outcome(author, author),
+			reordered: outcome(author, ['NEW();', 'one();', 'three();'].join('\n')),
+			reindented: outcome(author, ['one();', '\t\tNEW();', 'three();'].join('\n')),
+			lineEndings: outcome(author, author.replace(/\n/g, '\r\n')),
+			roundsToOne: outcome(manyAfter.join('\n'), nearlyAll.join('\n'), many.join('\n')),
+		}, {
+			same: { score: 1, exact: true },
+			reordered: { score: 0.99, exact: false },
+			reindented: { score: 0.99, exact: false },
+			lineEndings: { score: 1, exact: true },
+			roundsToOne: { score: 0.99, exact: false },
 		});
 	});
 
@@ -119,9 +147,9 @@ suite('OnyxRepoBench', () => {
 		const task = { hash: 'h', subject: 's', file: 'f', kind: 'quick-edit' as const };
 		const debugTask = { ...task, kind: 'debug' as const };
 		const results = [
-			{ modelKey: 'b', task, score: { score: 0.8, reason: '' }, durationMs: 1 },
-			{ modelKey: 'b', task, score: { score: 0.4, reason: '' }, durationMs: 1 },
-			{ modelKey: 'a', task: debugTask, score: { score: 1, reason: '' }, durationMs: 1 },
+			{ modelKey: 'b', task, score: { score: 0.8, reason: '', exact: false }, durationMs: 1 },
+			{ modelKey: 'b', task, score: { score: 0.4, reason: '', exact: false }, durationMs: 1 },
+			{ modelKey: 'a', task: debugTask, score: { score: 1, reason: '', exact: true }, durationMs: 1 },
 		];
 		assert.deepStrictEqual(aggregateBenchResults(results), [
 			{ modelKey: 'a', kind: 'debug', meanScore: 1, taskCount: 1 },

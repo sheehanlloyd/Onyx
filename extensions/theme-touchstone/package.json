@@ -1,0 +1,32 @@
+{
+  "name": "theme-touchstone",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "1.0.0",
+  "publisher": "vscode",
+  "license": "MIT",
+  "engines": {
+    "vscode": "*"
+  },
+  "categories": ["Themes"],
+  "contributes": {
+    "themes": [
+      {
+        "id": "Touchstone Dark",
+        "label": "%themeLabelDark%",
+        "uiTheme": "vs-dark",
+        "path": "./themes/touchstone-dark-color-theme.json"
+      },
+      {
+        "id": "Touchstone Light",
+        "label": "%themeLabelLight%",
+        "uiTheme": "vs",
+        "path": "./themes/touchstone-light-color-theme.json"
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sheehanlloyd/Onyx.git"
+  }
+}

@@ -122,7 +122,10 @@ export function buildBenchPrompt(task: IOnyxBenchTask, beforeContent: string): s
  * routing data it feeds (C8). A change to how an attempt is scored changes
  * this, and scores kept under another name are discarded, not mixed in.
  */
-export const ONYX_BENCH_METRIC = 'changed-line-f1-preserving/2';
+export const ONYX_BENCH_METRIC = 'changed-line-f1-preserving/3';
+
+/** The highest score an inexact proposal can have: 1 is kept for the author's file exactly. */
+export const ONYX_BENCH_INEXACT_CEILING = 0.99;
 
 /** The most an attempt can score when it removed a line the author kept. */
 export const ONYX_BENCH_PRESERVATION_CAP = 0.5;
@@ -138,8 +141,21 @@ export interface IOnyxBenchScore {
 	readonly reason: string;
 	/** `ONYX_BENCH_METRIC`. Absent on the two results that never reached the scorer (prose, nothing placed). */
 	readonly metric?: string;
+	/**
+	 * Whether the proposed file is the author's file byte for byte once line
+	 * endings are normalised to LF. Reported apart from `score`: the score
+	 * compares trimmed lines as a multiset, so order, indentation and
+	 * placement do not move it; only an exact proposal scores 1.
+	 */
+	readonly exact: boolean;
 	/** Present when the cap applied. */
 	readonly preservation?: { readonly removedLinesTheAuthorKept: number; readonly scoreBeforeCap: number };
+}
+
+/** Whether a proposed file is the author's file exactly, comparing bytes after normalising CRLF and CR line endings to LF. */
+export function isExactBenchProposal(realAfterContent: string, modelAfter: string): boolean {
+	const normalise = (content: string) => content.replace(/\r\n?/g, '\n');
+	return normalise(realAfterContent) === normalise(modelAfter);
 }
 
 /**
@@ -156,6 +172,10 @@ export interface IOnyxBenchScore {
  * `ONYX_BENCH_PRESERVATION_CAP`, and the reason names it.
  *
  * Lines are compared trimmed and as a multiset; empty lines are ignored.
+ * That comparison ignores order, indentation and placement, so the result
+ * also says whether the proposal is the author's file exactly (`exact`), and
+ * an inexact proposal never scores 1: at most `ONYX_BENCH_INEXACT_CEILING`,
+ * however close its lines are or however its F1 rounds.
  * Unparseable replies score 0: a model that cannot produce an applicable
  * edit has failed the task, whatever prose it wrote.
  */
@@ -165,13 +185,13 @@ export function scoreBenchAttempt(beforeContent: string, realAfterContent: strin
 	if (parsed.kind === 'blocks') {
 		const applied = applyEditBlocks(beforeContent, parsed.blocks);
 		if (applied.appliedCount === 0) {
-			return { score: 0, reason: 'no edit block could be located in the file' };
+			return { score: 0, reason: 'no edit block could be located in the file', exact: false };
 		}
 		modelAfter = applied.text;
 	} else if (parsed.kind === 'rewrite') {
 		modelAfter = parsed.text;
 	} else {
-		return { score: 0, reason: 'reply was prose, not an edit' };
+		return { score: 0, reason: 'reply was prose, not an edit', exact: false };
 	}
 	return scoreBenchProposal(beforeContent, realAfterContent, modelAfter);
 }
@@ -183,13 +203,16 @@ export function scoreBenchAttempt(beforeContent: string, realAfterContent: strin
  * staged file, L9).
  */
 export function scoreBenchProposal(beforeContent: string, realAfterContent: string, modelAfter: string): IOnyxBenchScore {
+	const exact = isExactBenchProposal(realAfterContent, modelAfter);
+	// 1 is the author's file exactly; anything else stays under it, whatever its lines and rounding say.
+	const bounded = (score: number) => exact ? score : Math.min(score, ONYX_BENCH_INEXACT_CEILING);
 	const before = countLines(beforeContent);
 	const real = changedLines(before, countLines(realAfterContent));
 	const model = changedLines(before, countLines(modelAfter));
 	const realTotal = total(real.added) + total(real.removed);
 	const modelTotal = total(model.added) + total(model.removed);
 	if (realTotal === 0 && modelTotal === 0) {
-		return { score: 1, reason: 'no change was needed and none was made', metric: ONYX_BENCH_METRIC };
+		return { score: bounded(1), reason: exact ? 'no change was needed and none was made' : 'no line changed, as the author changed none, but the file is not the author\'s exactly', metric: ONYX_BENCH_METRIC, exact };
 	}
 	const overlap = overlapOf(real.added, model.added) + overlapOf(real.removed, model.removed);
 	const precision = modelTotal > 0 ? overlap / modelTotal : 0;
@@ -211,14 +234,18 @@ export function scoreBenchProposal(beforeContent: string, realAfterContent: stri
 		const shown = firstLost!.length > 60 ? `${firstLost!.slice(0, 60)}…` : firstLost!;
 		const removed = `the reply removed ${lost} line${lost === 1 ? '' : 's'} the author kept ("${shown}")`;
 		return {
-			score: Math.min(f1, ONYX_BENCH_PRESERVATION_CAP),
+			score: bounded(Math.min(f1, ONYX_BENCH_PRESERVATION_CAP)),
 			// "Capped" is said only when the cap lowered the score.
 			reason: f1 > ONYX_BENCH_PRESERVATION_CAP ? `capped at ${ONYX_BENCH_PRESERVATION_CAP}: ${removed}; before the cap ${f1} (${detail})` : `${detail}; ${removed}`,
 			metric: ONYX_BENCH_METRIC,
+			exact,
 			preservation: { removedLinesTheAuthorKept: lost, scoreBeforeCap: f1 },
 		};
 	}
-	return { score: f1, reason: detail, metric: ONYX_BENCH_METRIC };
+	if (!exact && f1 > ONYX_BENCH_INEXACT_CEILING) {
+		return { score: ONYX_BENCH_INEXACT_CEILING, reason: `${detail}; not the author's file exactly (order, indentation, blank lines or placement differ), so under 1`, metric: ONYX_BENCH_METRIC, exact };
+	}
+	return { score: f1, reason: detail, metric: ONYX_BENCH_METRIC, exact };
 }
 
 /** The routing data a benchmark feeds: a mean score and a sample count a task kind, and the metric they were scored with. */

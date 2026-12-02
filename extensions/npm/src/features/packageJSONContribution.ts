@@ -59,6 +59,21 @@ export class PackageJSONContribution implements IJSONContribution {
 		return !!workspace.getConfiguration('npm').get('fetchOnlinePackageInfo');
 	}
 
+	/**
+	 * The one way a request reaches the npm registry, directly or through `npm view`: it is refused unless
+	 * `npm.fetchOnlinePackageInfo` is on, so no path can send a typed package name without the setting.
+	 */
+	private requireOnline(): void {
+		if (!this.onlineEnabled()) {
+			throw new Error('npm.fetchOnlinePackageInfo is off: package information is not requested from the npm registry');
+		}
+	}
+
+	private requestRegistry(url: string) {
+		this.requireOnline();
+		return this.xhr({ url, headers: { agent: USER_AGENT } });
+	}
+
 	public collectPropertySuggestions(
 		_resource: Uri,
 		location: Location,
@@ -93,11 +108,12 @@ export class PackageJSONContribution implements IJSONContribution {
 					collector.setAsIncomplete();
 				}
 
+				if (!this.onlineEnabled()) {
+					// A name being typed is not sent to the registry unless the user turned that on.
+					return null;
+				}
 				queryUrl = `https://registry.npmjs.org/-/v1/search?size=${LIMIT}&text=${encodeURIComponent(currentWord)}`;
-				return this.xhr({
-					url: queryUrl,
-					headers: { agent: USER_AGENT }
-				}).then((success) => {
+				return this.requestRegistry(queryUrl).then((success) => {
 					if (success.status === 200) {
 						try {
 							const obj = JSON.parse(success.responseText);
@@ -147,17 +163,14 @@ export class PackageJSONContribution implements IJSONContribution {
 
 	private collectScopedPackages(currentWord: string, addValue: boolean, isLast: boolean, collector: ISuggestionsCollector): Thenable<any> {
 		const segments = currentWord.split('/');
-		if (segments.length === 2 && segments[0].length > 1) {
+		if (segments.length === 2 && segments[0].length > 1 && this.onlineEnabled()) {
 			const scope = segments[0].substr(1);
 			let name = segments[1];
 			if (name.length < 4) {
 				name = '';
 			}
 			const queryUrl = `https://registry.npmjs.com/-/v1/search?text=scope:${scope}%20${name}&size=250`;
-			return this.xhr({
-				url: queryUrl,
-				headers: { agent: USER_AGENT }
-			}).then((success) => {
+			return this.requestRegistry(queryUrl).then((success) => {
 				if (success.status === 200) {
 					try {
 						const obj = JSON.parse(success.responseText);
@@ -281,8 +294,9 @@ export class PackageJSONContribution implements IJSONContribution {
 		let info: ViewPackageInfo | undefined;
 		let installedVersion: string | undefined;
 		if (this.npmCommandPath) {
+			// `npm view` asks the registry, so it needs the setting; `npm ls` reads only what is installed.
 			([info, installedVersion] = await Promise.all([
-				this.npmView(this.npmCommandPath, pack, resource),
+				this.onlineEnabled() ? this.npmView(this.npmCommandPath, pack, resource) : undefined,
 				this.npmListInstalledVersion(this.npmCommandPath, pack, resource)
 			]));
 		}
@@ -324,6 +338,7 @@ export class PackageJSONContribution implements IJSONContribution {
 	}
 
 	private async npmView(npmCommandPath: string, pack: string, resource: Uri | undefined): Promise<ViewPackageInfo | undefined> {
+		this.requireOnline();
 		const args = ['view', '--json', '--', pack, 'description', 'dist-tags.latest', 'homepage', 'version', 'time'];
 		const stdout = await this.runNpmCommand(npmCommandPath, args, resource);
 		return stdout ? parseNpmViewOutput(stdout) : undefined;
@@ -332,10 +347,7 @@ export class PackageJSONContribution implements IJSONContribution {
 	private async npmjsView(pack: string): Promise<ViewPackageInfo | undefined> {
 		const queryUrl = 'https://registry.npmjs.org/' + encodeURIComponent(pack);
 		try {
-			const success = await this.xhr({
-				url: queryUrl,
-				headers: { agent: USER_AGENT }
-			});
+			const success = await this.requestRegistry(queryUrl);
 			const obj = JSON.parse(success.responseText);
 			const version = obj['dist-tags']?.latest || Object.keys(obj.versions).pop() || '';
 			return {

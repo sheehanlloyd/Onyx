@@ -4,5 +4,6 @@
 	"logoDirection": null,
 	"pinnedModelRecommendation": null,
 	"publicClaimsApprovedOn": null,
-	"repositoryDescriptionAndTopicsSetOn": null
+	"repositoryDescriptionAndTopicsSetOn": null,
+	"defaultEditProtocol": null
 }
