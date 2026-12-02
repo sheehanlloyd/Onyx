@@ -1,6 +1,6 @@
 # Brand
 
-**Current direction: the Streak and the "pencil, then ink" identity.** Start with [IDENTITY.md](IDENTITY.md) (foundations, colour ramps, states, the mark), then [SURFACES.md](SURFACES.md) (what changed in the Onyx CSS, the markup still wanted, welcome and empty states, mockups) and [REBRAND-CHECKLIST.md](REBRAND-CHECKLIST.md) (every file the rename session swaps). Contrast for both themes: [CONTRAST.md](CONTRAST.md).
+**Current direction: the Streak and the "pencil, then ink" identity, applied in the rename to Lodvane (2026-12-02).** Start with [IDENTITY.md](IDENTITY.md) (foundations, colour ramps, states, the mark), then [SURFACES.md](SURFACES.md) (what changed in the Onyx CSS, the markup still wanted, welcome and empty states, mockups) and [REBRAND-CHECKLIST.md](REBRAND-CHECKLIST.md) (every file the rename swapped, and what is still open). Contrast for both themes: [CONTRAST.md](CONTRAST.md).
 
 | Path | What it is |
 | --- | --- |

@@ -1,4 +1,4 @@
-# Onyx research
+# Lodvane research
 
 *The agenda in one page. L3, 2026-11-19. The rules are ActionPlan DEC-09; the guarantees are
 [HARNESS-CONTRACT.md](HARNESS-CONTRACT.md); the hypotheses and their thresholds are
@@ -9,7 +9,7 @@
 Local inference changes what a coding harness can be. Trials cost time and nothing else, so a harness can be
 measured rather than trusted. Weights are pinned by digest, so a measurement names the exact model. The decoder
 can be constrained, so a protocol can be enforced rather than requested. The code under test never leaves the
-machine, so the user's own repository is the benchmark. Onyx uses those four properties to treat the model as
+machine, so the user's own repository is the benchmark. Lodvane uses those four properties to treat the model as
 an untrusted, measurable component: every guarantee in the harness contract holds for any model output, and
 every published number regenerates from committed data.
 

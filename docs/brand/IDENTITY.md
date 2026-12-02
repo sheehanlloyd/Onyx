@@ -1,6 +1,6 @@
 # Identity: pencil, then ink
 
-The editor's signature identity. Nothing in it depends on the product's name except the wordmark and monogram files, which exist for the two leading names (lodvane, lydstone). The rename session swaps assets using [REBRAND-CHECKLIST.md](REBRAND-CHECKLIST.md); the markup changes this design needs are specified in [SURFACES.md](SURFACES.md).
+The editor's signature identity, applied in the rename to Lodvane on 2026-12-02. Nothing in it depends on the product's name except the wordmark and monogram files, which exist for the two leading names (lodvane, lydstone). The rename session swaps assets using [REBRAND-CHECKLIST.md](REBRAND-CHECKLIST.md); the markup changes this design needs are specified in [SURFACES.md](SURFACES.md).
 
 Everything below follows the repository's design philosophy (`.github/skills/design-philosophy/SKILL.md`): a feeling, then the principle that protects it, then the move, expressed with the `--vscode-*` design tokens (`.github/instructions/design-tokens.instructions.md`).
 

@@ -33,7 +33,7 @@ File: `README.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSet.test.ts`
 
 ```text
-A model's edit is staged in Onyx Changes and is written to your file only when you accept a hunk.
+A model's edit is staged in Lodvane Changes and is written to your file only when you accept a hunk.
 ```
 
 ## C-04
@@ -53,7 +53,7 @@ File: `README.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts`
 
 ```text
-`Onyx: Show Terminal Approval History` lists past decisions, which are a record and never a permission.
+`Lodvane: Show Terminal Approval History` lists past decisions, which are a record and never a permission.
 ```
 
 ## C-06
@@ -83,7 +83,7 @@ File: `README.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
 
 ```text
-By default (`onyx.inference.strictLocal`) Onyx uses a model only when the runtime identified itself and reports that it runs the model itself, and the address is this machine.
+By default (`onyx.inference.strictLocal`) Lodvane uses a model only when the runtime identified itself and reports that it runs the model itself, and the address is this machine.
 ```
 
 ## C-09
@@ -113,7 +113,7 @@ File: `README.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
 
 ```text
-Onyx reports what it is told: its labels say what the runtime reported, not that the location was verified.
+Lodvane reports what it is told: its labels say what the runtime reported, not that the location was verified.
 ```
 
 ## C-12
@@ -233,7 +233,7 @@ File: `README.md`
 Support: `NOTICE.md`, `REBASE.md`
 
 ```text
-Onyx added no third-party dependency to the upstream set.
+Lodvane added no third-party dependency to the upstream set.
 ```
 
 ## C-24
@@ -243,7 +243,7 @@ File: `README.md`
 Support: `REBASE.md`
 
 ```text
-Onyx is a fork of [Code - OSS](https://github.com/microsoft/vscode) with the upstream history preserved.
+Lodvane is a fork of [Code - OSS](https://github.com/microsoft/vscode) with the upstream history preserved.
 ```
 
 ## C-25
@@ -283,7 +283,7 @@ File: `docs/SUPPORT.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
 
 ```text
-Onyx reports what the runtime says about itself; it does not verify it.
+Lodvane reports what the runtime says about itself; it does not verify it.
 ```
 
 ## C-29
@@ -373,7 +373,7 @@ File: `.github/SECURITY.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxDiagnosticsExport.test.ts`
 
 ```text
-`Onyx: Export Diagnostics` writes a file and uploads nothing.
+`Lodvane: Export Diagnostics` writes a file and uploads nothing.
 ```
 
 ## C-38
@@ -383,7 +383,7 @@ File: `.github/SECURITY.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxChatDefaults.test.ts`
 
 ```text
-Both ship in upstream VS Code, and Onyx changes their defaults to off
+Both ship in upstream VS Code, and Lodvane changes their defaults to off
 ```
 
 ## C-39

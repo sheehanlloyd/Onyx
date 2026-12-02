@@ -1,33 +1,35 @@
-# Onyx fork — upstream merge guide
+# Lodvane fork — upstream merge guide
 
-Onyx is a rebaseable fork of microsoft/vscode. All Onyx code lives in
+Lodvane is a rebaseable fork of microsoft/vscode. All Lodvane code lives in
 **new directories**; upstream files carry only tiny, append-only registration
 edits. When merging upstream (`git fetch upstream && git merge upstream/main`),
-the complete list of files where conflicts can involve Onyx code is below —
+the complete list of files where conflicts can involve Lodvane code is below —
 everything else that conflicts is pure upstream and should take their side.
 
-## Onyx-owned directories (never conflict)
+## Lodvane-owned directories (never conflict)
 
 - `src/vs/platform/onyxRuntime/` — shared-process service: localhost runtime
   discovery (Ollama/LM Studio/llama.cpp/vLLM) + streaming OpenAI-compatible
   chat-completions client. All HTTP happens here (no renderer CORS).
 - `src/vs/workbench/contrib/onyx/` — model provider, capability profiles,
   adaptive router, agent loop, prompt builder, control-plane service + views.
-- `extensions/theme-onyx/` — the built-in Onyx themes.
+- `extensions/theme-onyx/` — the two high-contrast themes and the getting-started walkthrough (the folder keeps its old name).
+- `extensions/theme-touchstone/` — Lodvane Dark and Lodvane Light, the default themes (ids `Touchstone Dark` and `Touchstone Light`).
+- `docs/brand/` — the identity, its source drawings and the tools that render every icon and theme.
 - `test/onyx/` — mock runtimes, end-to-end harness, benchmark harness,
   chart generator.
 - `NOTICE.md`, `TRADEMARK.md`, `ONYX.md`, `LAUNCH.md`, `docs/BENCHMARKS.md`,
-  `docs/images/` — Onyx documentation and generated imagery.
+  `docs/images/` — Lodvane documentation and generated imagery.
 
 ### Community files — two different strategies, on purpose
 
 **`CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`: shadowed, not
 overwritten.** Upstream owns `CONTRIBUTING.md` and `SECURITY.md` at the
 repository root and both describe contributing to *VS Code*. GitHub resolves
-community-health files from `.github/` **before** the repository root, so Onyx's
+community-health files from `.github/` **before** the repository root, so Lodvane's
 versions win without upstream's being touched at all:
 
-| Onyx file (new, never conflicts) | Shadows |
+| Lodvane file (new, never conflicts) | Shadows |
 |---|---|
 | `.github/CONTRIBUTING.md` | root `CONTRIBUTING.md` (upstream, unmodified) |
 | `.github/SECURITY.md` | root `SECURITY.md` (upstream, unmodified) |
@@ -38,7 +40,7 @@ versions win without upstream's being touched at all:
 every file in `.github/ISSUE_TEMPLATE/`, so upstream's would have kept appearing
 in the chooser, offering a Copilot bug report on a fork that ships no Copilot.
 They are listed in the upstream-touched table below and **will conflict** when
-upstream edits them. Resolution is always "take the Onyx side"; none of Onyx's
+upstream edits them. Resolution is always "take the Lodvane side"; none of Lodvane's
 own behaviour depends on them.
 
 ## Upstream files touched (re-apply these lines if a merge drops them)
@@ -48,49 +50,52 @@ own behaviour depends on them.
 | `src/vs/workbench/workbench.desktop.main.ts` | `import './contrib/onyx/electron-browser/onyx.contribution.js';` under the Chat imports |
 | `src/vs/code/electron-utility/sharedProcess/sharedProcessMain.ts` | 2 imports for `IOnyxRuntimeService`/`OnyxRuntimeService`; `services.set(IOnyxRuntimeService, ...)` next to Local Git; `registerChannel('onyxRuntime', ...)` next to the localGit channel |
 | `build/lib/i18n.resources.json` | `vs/workbench/contrib/onyx` entry (alphabetical, after meteredConnection) |
-| `resources/darwin/code.icns` | Replaced with the Onyx app icon (binary asset swap; on conflict take the Onyx side, or regenerate — the icon is a canvas-drawn faceted gem on a dark plate) |
-| `src/vs/workbench/services/themes/common/workbenchThemeService.ts` | Three value changes in `ThemeSettingDefaults`: `COLOR_THEME_DARK` = `'Onyx Dark'`, `COLOR_THEME_HC_DARK` = `'Onyx Dark High Contrast'`, `COLOR_THEME_HC_LIGHT` = `'Onyx Light High Contrast'` (the themes ship from `extensions/theme-onyx/`; extensions cannot override these APPLICATION-scoped defaults) |
+| `resources/darwin/code.icns`, `resources/linux/code.png`, `resources/linux/rpm/code.xpm`, `resources/win32/code.ico`, `resources/win32/sessions.ico`, `resources/win32/code_70x70.png`, `resources/win32/code_150x150.png`, `resources/server/code-192.png`, `resources/server/code-512.png`, `resources/server/favicon.ico` | Replaced with the Lodvane app icon, the Streak (binary asset swaps under the upstream names, so the build scripts are unchanged). On conflict take the Lodvane side, or regenerate: `node docs/brand/tools/render-identity.mts mark/png` then `python3 docs/brand/tools/package-icons.py` |
+| `build/darwin/dmg-background-stable.tiff`, `…-insider.tiff`, `…-exploration.tiff` | Replaced with the Lodvane disk-image background (paper ground, a dashed-then-solid arrow, no text), drawn by `python3 docs/brand/tools/dmg-background.py`. On conflict take the Lodvane side |
+| `src/vs/workbench/browser/media/code-icon.svg` | Replaced with the Streak (`docs/brand/mark/streak-full.svg`): getting started, the walkthrough, the onboarding hero, the banner and the update tooltip draw it. On conflict take the Lodvane side |
+| `src/vs/workbench/browser/parts/editor/media/letterpress-dark.svg`, `-light.svg`, `-hcDark.svg`, `-hcLight.svg` | Replaced with the Streak glyph as the empty-editor watermark (`docs/brand/mark/letterpress-*.svg`). On conflict take the Lodvane side |
+| `extensions/github-authentication/media/code-icon.svg`, `favicon.ico`; `extensions/microsoft-authentication/media/favicon.ico` | Replaced with the Streak and its favicon, so the sign-in pages these extensions serve in a browser do not show the VS Code logo. On conflict take the Lodvane side |
+| `src/vs/workbench/services/themes/common/workbenchThemeService.ts` | Four value changes in `ThemeSettingDefaults`: `COLOR_THEME_DARK` = `'Touchstone Dark'`, `COLOR_THEME_LIGHT` = `'Touchstone Light'` (labelled Lodvane Dark and Lodvane Light), `COLOR_THEME_HC_DARK` = `'Onyx Dark High Contrast'`, `COLOR_THEME_HC_LIGHT` = `'Onyx Light High Contrast'` (ids kept from before the rename; labelled Lodvane). On conflict take the Lodvane values |
 | `src/vs/platform/extensionManagement/node/extensionManagementService.ts` | One value in `downloadExtension`: an unset `extensions.verifySignature` means **off** (upstream: on). The gallery is Open VSX and the build does not ship `@vscode/vsce-sign`, so with the upstream default every install fails with "Signature verification was not executed" (D1). The check that found it: `node test/onyx/run-extension-smoke.mts` |
 | `product.json` | `extensionsGallery` (Open VSX) and `linkProtectionTrustedDomains` (D1). No `updateUrl`: the automatic updater stays off (D3) |
 | `build/lib/electron.ts` | Two values in the Electron packaging config: `companyName` is the product's name and `copyright` names Microsoft Corporation and the product's contributors under the MIT licence (upstream: "Microsoft Corporation" and "Copyright (C) 2026 Microsoft. All rights reserved"). Found by D8's look at the built bundle's Info.plist |
-| `README.md` | Replaced with the Onyx product README (docs-only; on conflict take the Onyx side) |
+| `README.md` | Replaced with the Lodvane product README (docs-only; on conflict take the Lodvane side) |
 | `.github/ISSUE_TEMPLATE/bug_report.md` | **Deleted** — replaced by `onyx_bug_report.yml`. On a modify/delete conflict, keep it deleted |
 | `.github/ISSUE_TEMPLATE/feature_request.md` | **Deleted** — replaced by `onyx_feature_request.yml`. On a modify/delete conflict, keep it deleted |
-| `.github/ISSUE_TEMPLATE/copilot_bug_report.md` | **Deleted** — Onyx ships no Copilot. On a modify/delete conflict, keep it deleted |
-| `.github/ISSUE_TEMPLATE/config.yml` | Contact links repointed at the Onyx README, the private security advisory form, and upstream for stock VS Code bugs |
-| `.github/pull_request_template.md` | Replaced with Onyx's verification and fork-hygiene checklist (docs-only; on conflict take the Onyx side) |
-| `.github/ISSUE_TEMPLATE/bug_report.md`, `…/feature_request.md`, `…/copilot_bug_report.md` | **Deleted.** Onyx ships its own form templates as new files (`onyx_bug_report.yml`, `onyx_feature_request.yml`) that never conflict; the upstream `.md` ones would otherwise appear alongside them in the issue picker, one of them titled for another vendor's assistant. A merge that re-adds any of them shows as a delete/modify conflict — keep them deleted. |
-| `.github/ISSUE_TEMPLATE/config.yml` | Replaced: `blank_issues_enabled: false` plus three Onyx contact links. GitHub allows only one `ISSUE_TEMPLATE` directory, so this one file cannot be moved out of upstream's way. **On conflict take the Onyx side.** |
-| `.github/pull_request_template.md` | Replaced with Onyx's checklist (the gates, plus the fork rules: Onyx-owned paths, a REBASE.md row for any upstream touch, no non-local network calls, DCO sign-off). The uppercase alternative path resolves to the same file on macOS, so this cannot be moved either. **On conflict take the Onyx side.** |
+| `.github/ISSUE_TEMPLATE/copilot_bug_report.md` | **Deleted** — Lodvane ships no Copilot. On a modify/delete conflict, keep it deleted |
+| `.github/ISSUE_TEMPLATE/config.yml` | Contact links repointed at the Lodvane README, the private security advisory form, and upstream for stock VS Code bugs |
+| `.github/pull_request_template.md` | Replaced with Lodvane's verification and fork-hygiene checklist (docs-only; on conflict take the Lodvane side) |
+| `.github/ISSUE_TEMPLATE/bug_report.md`, `…/feature_request.md`, `…/copilot_bug_report.md` | **Deleted.** Lodvane ships its own form templates as new files (`onyx_bug_report.yml`, `onyx_feature_request.yml`) that never conflict; the upstream `.md` ones would otherwise appear alongside them in the issue picker, one of them titled for another vendor's assistant. A merge that re-adds any of them shows as a delete/modify conflict — keep them deleted. |
+| `.github/ISSUE_TEMPLATE/config.yml` | Replaced: `blank_issues_enabled: false` plus three Lodvane contact links. GitHub allows only one `ISSUE_TEMPLATE` directory, so this one file cannot be moved out of upstream's way. **On conflict take the Lodvane side.** |
+| `.github/pull_request_template.md` | Replaced with Lodvane's checklist (the gates, plus the fork rules: Lodvane-owned paths, a REBASE.md row for any upstream touch, no non-local network calls, DCO sign-off). The uppercase alternative path resolves to the same file on macOS, so this cannot be moved either. **On conflict take the Lodvane side.** |
 
 **`CONTRIBUTING.md`, `SECURITY.md` and the code of conduct are deliberately NOT
 in this table.** GitHub resolves community health files from `.github/` before
-the repository root, so Onyx's versions live at `.github/CONTRIBUTING.md`,
+the repository root, so Lodvane's versions live at `.github/CONTRIBUTING.md`,
 `.github/SECURITY.md` and `.github/CODE_OF_CONDUCT.md` — new files that can
 never conflict — and upstream's root copies are left byte-identical. Do not
 "tidy" this by overwriting the root files; the duplication is the point.
-| `src/vs/workbench/contrib/welcomeOnboarding/browser/media/theme-preview-onyx-dark.svg` | New additive file (never conflicts): tile preview for the onboarding dialog; the tile itself comes from `product.json` `onboardingThemes` (Onyx Dark listed first so the first-run dialog preselects it) |
-| `product.json` | Onyx branding (nameShort/nameLong/applicationName `onyx`, dataFolderName `.onyx`, darwinBundleIdentifier `com.onyx.editor`, urlProtocol `onyx`); removed `voiceWsUrl`, `webviewContentExternalBaseUrlTemplate`, `trustedExtensionAuthAccess`, `agentsTelemetryAppName`; `builtInExtensionsEnabledWithAutoUpdates` emptied; `onboardingThemes` lists **Onyx Dark first** and **Onyx Light** before `light-2026`, and the two high-contrast tiles are **Onyx Dark High Contrast** / **Onyx Light High Contrast** instead of the defaults. `defaultChatAgent` is kept because core dereferences it without guards, except its `mcpConnectorsUrl` key (new in 1.147.0, a Copilot connectors endpoint), which is removed: core reads it through an optional chain and reports "not available in this product" without it, and the `identity-urls` hygiene check refuses the URL. `linuxDesktopName` (new in 1.147.0, the `.desktop` file's base name) is `onyx`, the value `applicationName` gave that file before. On conflict: keep upstream's structure, re-apply the Onyx values. After a merge, compare the keys with upstream's `product.json`: a new upstream key merges without a conflict, and the hygiene check is what catches a new URL. |
+| `src/vs/workbench/contrib/welcomeOnboarding/browser/media/theme-preview-touchstone-dark.svg`, `…/theme-preview-touchstone-light.svg` | New additive files (never conflict): tile previews for the onboarding dialog, copied from `docs/brand/mark/`; the tiles themselves come from `product.json` `onboardingThemes` (Lodvane Dark listed first so it is the preselected dark tile) |
+| `product.json` | Lodvane branding (nameShort/nameLong `Lodvane`, applicationName `lodvane`, dataFolderName `.onyx` (kept), darwinBundleIdentifier `com.lodvane.editor`, urlProtocol `lodvane`; set by `test/onyx/release/rename-product.mts`); removed `voiceWsUrl`, `webviewContentExternalBaseUrlTemplate`, `trustedExtensionAuthAccess`, `agentsTelemetryAppName`; `builtInExtensionsEnabledWithAutoUpdates` emptied; `onboardingThemes` lists **Lodvane Dark first** and **Lodvane Light** before `light-2026`, and the two high-contrast tiles are **Lodvane Dark High Contrast** / **Lodvane Light High Contrast** instead of the defaults. `defaultChatAgent` is kept because core dereferences it without guards, except its `mcpConnectorsUrl` key (new in 1.147.0, a Copilot connectors endpoint), which is removed: core reads it through an optional chain and reports "not available in this product" without it, and the `identity-urls` hygiene check refuses the URL. `linuxDesktopName` (new in 1.147.0, the `.desktop` file's base name) is `onyx`, the value `applicationName` gave that file before. On conflict: keep upstream's structure, re-apply the Lodvane values. After a merge, compare the keys with upstream's `product.json`: a new upstream key merges without a conflict, and the hygiene check is what catches a new URL. |
 | `src/vs/workbench/contrib/welcomeOnboarding/common/onboardingTypes.ts` | `OnboardingStepId.LocalRuntime` added (enum member + title + subtitle cases), and `ONBOARDING_STEPS[0]` is `LocalRuntime` instead of `SignIn`. The `SignIn` member and its strings stay, so nothing else in the file changes shape. |
 | `src/vs/workbench/contrib/welcomeOnboarding/browser/onboardingVariationA.ts` | 5 small hunks: import `renderOnyxRuntimeOnboardingStep`; import + inject `IClipboardService`; one `case OnboardingStepId.LocalRuntime` in the step switch; the "Continue without Signing In" label is guarded on `this.steps[0] === OnboardingStepId.SignIn`; the footer sign-in nudge is guarded on `this.steps.includes(OnboardingStepId.SignIn)`. Every guard is written so re-adding a sign-in step restores upstream behavior. |
-| `src/vs/workbench/contrib/welcomeOnboarding/browser/media/theme-preview-onyx-light.svg` | New additive file (never conflicts): tile preview for the Onyx Light onboarding option. |
-| `src/vs/workbench/contrib/welcomeOnboarding/browser/media/theme-preview-onyx-dark-hc.svg`, `…/theme-preview-onyx-light-hc.svg` | New additive files (never conflict): tile previews for the two Onyx high-contrast onboarding options; `product.json` `onboardingThemes` replaces the default HC tiles with them. |
-| `src/vs/workbench/contrib/welcomeGettingStarted/common/gettingStartedContent.ts` | The `Setup` walkthrough is retitled ("Set Up Your Editor"), `isFeatured` is `false` (Onyx's own walkthrough is featured via `featuredFor` in `extensions/theme-onyx`), and the four `createCopilotSetupStep(...)` entries plus their now-unused string/button constants are removed. On conflict: take upstream, then re-delete the Copilot setup steps. |
+| `src/vs/workbench/contrib/welcomeOnboarding/browser/media/theme-preview-onyx-dark-hc.svg`, `…/theme-preview-onyx-light-hc.svg` | New additive files (never conflict): tile previews for the two Lodvane high-contrast onboarding options; `product.json` `onboardingThemes` replaces the default HC tiles with them. |
+| `src/vs/workbench/contrib/welcomeGettingStarted/common/gettingStartedContent.ts` | The `Setup` walkthrough is retitled ("Set Up Your Editor"), `isFeatured` is `false` (Lodvane's own walkthrough is featured via `featuredFor` in `extensions/theme-onyx`), and the four `createCopilotSetupStep(...)` entries plus their now-unused string/button constants are removed. On conflict: take upstream, then re-delete the Copilot setup steps. |
 | `src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts` | One string: the Welcome page subtitle is "Every model on your machine". |
-| `build/gulpfile.vscode.ts` | Onyx does not ship the built-in Copilot extension: `compileCopilotExtensionBuildTask` is dropped from both `vscode` task series and `prepareCopilotRipgrepShimTask` (plus its call in `packageTasks`) is deleted — that step materialized ripgrep inside the packaged extension and threw when the Copilot SDK was absent, which is why it used to be try/caught. Every tool Onyx's agent exposes (`openBrowserPage`, `readPage`, `usages`, `extensions`) is contributed by core, so the tool set does not regress; verified live with `--disable-extension GitHub.copilot-chat`. Dev launches still load `extensions/copilot` from sources — only the packaged product excludes it. On conflict: take upstream, then re-delete the compile task from the series and the shim task + call. Since 1.147.0 upstream has a single `vscode` task series (always esbuild) instead of two; the compile task is dropped from that one, and the two imports that only it and the shim task used (`compileCopilotExtensionBuildTask`, `prepareBuiltInCopilotRipgrepShim`) go with them. |
-| `eslint.config.js` | Two additive edits in the `test/**` block: `'test/**/*.mts'` joins the `files` glob (Onyx's harness scripts are `.mts`, so they were silently unlinted), and a `code-import-patterns` target for `test/onyx/**` restricted to `node:*`, `@playwright/*`, `test/onyx/**` (the harness scripts import each other) and node modules — the harness must never import product code. On conflict: re-add both inside upstream's block. Since 1.147.0 upstream lints with **oxlint**, not ESLint: `oxlint.config.ts` converts this file, so the same rules run under the same names (`pnpm run oxlint <paths>`), the local plugin and the header rule included, and a warning now fails the run. ESLint itself is no longer installed. |
+| `build/gulpfile.vscode.ts` | Lodvane does not ship the built-in Copilot extension: `compileCopilotExtensionBuildTask` is dropped from both `vscode` task series and `prepareCopilotRipgrepShimTask` (plus its call in `packageTasks`) is deleted — that step materialized ripgrep inside the packaged extension and threw when the Copilot SDK was absent, which is why it used to be try/caught. Every tool Lodvane's agent exposes (`openBrowserPage`, `readPage`, `usages`, `extensions`) is contributed by core, so the tool set does not regress; verified live with `--disable-extension GitHub.copilot-chat`. Dev launches still load `extensions/copilot` from sources — only the packaged product excludes it. On conflict: take upstream, then re-delete the compile task from the series and the shim task + call. Since 1.147.0 upstream has a single `vscode` task series (always esbuild) instead of two; the compile task is dropped from that one, and the two imports that only it and the shim task used (`compileCopilotExtensionBuildTask`, `prepareBuiltInCopilotRipgrepShim`) go with them. |
+| `eslint.config.js` | Two additive edits in the `test/**` block: `'test/**/*.mts'` joins the `files` glob (Lodvane's harness scripts are `.mts`, so they were silently unlinted), and a `code-import-patterns` target for `test/onyx/**` restricted to `node:*`, `@playwright/*`, `test/onyx/**` (the harness scripts import each other) and node modules — the harness must never import product code. On conflict: re-add both inside upstream's block. Since 1.147.0 upstream lints with **oxlint**, not ESLint: `oxlint.config.ts` converts this file, so the same rules run under the same names (`pnpm run oxlint <paths>`), the local plugin and the header rule included, and a warning now fails the run. ESLint itself is no longer installed. |
 | `build/lib/extensions.ts` | `'copilot'` in `excludedExtensions` so the packaged product does not ship another vendor's assistant. Upstream lists it there itself as of 1.147.0, so the file is identical to upstream's; if a later merge drops the entry, re-add it. |
 | `build/gulpfile.extensions.ts` | `compileCopilotExtensionBuildTask` is no longer referenced by the vscode build (the export stays for upstream compatibility). |
-| `src/vs/platform/windows/electron-main/windowsMainService.ts` | One constant (`ONYX_EXCLUDES_AGENTS_WINDOW`) above the class and one guard at the top of `openAgentsWindow` (B3): the Agents window is a second workbench built around upstream's Agent Host, which Onyx excludes, and it loads none of Onyx's contributions. Every route to it (the command, `--agents`, a protocol link) ends at the guard: an ordinary empty window when there is none, nothing otherwise. On conflict: take upstream, then re-add the constant and the guard. The packaged smoke fails if the guard is lost (its last check). |
+| `src/vs/platform/windows/electron-main/windowsMainService.ts` | One constant (`ONYX_EXCLUDES_AGENTS_WINDOW`) above the class and one guard at the top of `openAgentsWindow` (B3): the Agents window is a second workbench built around upstream's Agent Host, which Lodvane excludes, and it loads none of Lodvane's contributions. Every route to it (the command, `--agents`, a protocol link) ends at the guard: an ordinary empty window when there is none, nothing otherwise. On conflict: take upstream, then re-add the constant and the guard. The packaged smoke fails if the guard is lost (its last check). |
 | `scripts/code.sh` | One block before the launch line (B1): `--disable-extension=GitHub.copilot-chat` is passed unless `ONYX_DEV_COPILOT` is set, so a development launch runs the tools the packaged product ships and nothing depends on the Copilot extension's read tools. On conflict: take upstream, then re-add the block and `$DISABLE_COPILOT_EXTENSION` on the `exec` line. `scripts/code.bat` is untouched: Windows is not a supported platform for the alpha (DEC-02). |
 | `package.json` | Two `scripts` lines (B1): `compile` is `pnpm run compile-client` (upstream: `compile-client` and `compile-copilot` in parallel), and `compile-with-copilot` holds upstream's line. `compile-copilot` itself is unchanged, for a developer who opts in with `ONYX_DEV_COPILOT=1`. No dependency and no lockfile is touched. On conflict: take upstream, then re-apply the two lines. |
 | `src/vs/platform/accessibility/browser/accessibleView.ts` | 2 additive `AccessibleViewProviderId` members: `OnyxControlPlane`, `OnyxInlineEdit`. |
 | `src/vs/workbench/contrib/accessibility/browser/accessibilityConfiguration.ts` | 2 additive `AccessibilityVerbositySettingId` members plus their two `...baseVerbosityProperty` registrations (`accessibility.verbosity.onyxControlPlane`, `…onyxInlineEdit`). |
-| `build/lib/stylelint/vscode-known-variables.json` | 6 additive entries (`--vscode-onyx-*`) so stylelint accepts the Onyx theme colors. Inserted in place, **not** re-sorted — sorting the file produces a large, rebase-hostile diff. |
+| `build/lib/stylelint/vscode-known-variables.json` | 6 additive entries (`--vscode-onyx-*`) so stylelint accepts the Lodvane theme colors. Inserted in place, **not** re-sorted — sorting the file produces a large, rebase-hostile diff. |
 
-## Internal upstream APIs Onyx depends on (check these after merging)
+## Internal upstream APIs Lodvane depends on (check these after merging)
 
-Onyx consumes (imports only, no patches) these chat-stack APIs; they are
+Lodvane consumes (imports only, no patches) these chat-stack APIs; they are
 internal and may churn:
 
 - `ILanguageModelsService.deltaLanguageModelChatProviderDescriptors` +
@@ -98,7 +103,7 @@ internal and may churn:
   (`chat/common/languageModels.ts`) — note: providers receive the **full**
   identifier `onyx:<key>` in `sendChatRequest`.
 - `IChatAgentService.registerDynamicAgent` (`chat/common/participants/chatAgents.ts`) —
-  Onyx registers a core default agent; extension default agents win via
+  Lodvane registers a core default agent; extension default agents win via
   `_preferExtensionAgent`.
 - `ILanguageModelToolsService.getTools`/`invokeTool`
   (`chat/common/tools/languageModelToolsService.ts`) — the tools service itself
@@ -106,20 +111,20 @@ internal and may churn:
   `context.sessionResource` + `chatRequestId`.
 - `ViewPane` constructor signature (`workbench/browser/parts/views/viewPane.ts`).
 
-## Onyx settings that override upstream defaults
+## Lodvane settings that override upstream defaults
 
-Onyx prefers a settings default over a UI patch wherever the chat stack exposes
+Lodvane prefers a settings default over a UI patch wherever the chat stack exposes
 one. `src/vs/workbench/contrib/onyx/common/onyxConfiguration.ts` calls
 `registerDefaultConfigurations` for:
 
 - `chat.titleBar.signIn.enabled: false` — the title bar's "Sign In" pill has
   nothing to sign into in a local-only product.
 - `chat.defaultToCopilotHarness: false` and `chat.editor.preferCopilotHarness: false`
-  — a new chat belongs to the local harness, where the Onyx agent is the
+  — a new chat belongs to the local harness, where the Lodvane agent is the
   default. Both were `false` upstream at the August 2026 base and are `true` in
   1.147.0. With them on, every new chat is an Agent Host Copilot session
   (`agent-host-copilotcli`): the first message opens a "Sign in to use GitHub
-  Copilot" dialog and never reaches Onyx. The unit suite `OnyxChatDefaults`
+  Copilot" dialog and never reaches Lodvane. The unit suite `OnyxChatDefaults`
   resolves the new-chat session type from the shipped defaults and fails if
   either override stops applying.
 
@@ -142,22 +147,22 @@ applying; the symptom is Copilot chrome reappearing on a fresh profile.
 The Agent Host is upstream's utility process for the Copilot SDK harness. With upstream's defaults the
 window asks for it at startup (`AgentHostPrewarmContribution`), the workbench registers its session types
 (`agent-host-copilotcli`, …), language-model vendors and customization harness (`AgentHostContribution`), and
-the host starts a closed-source runtime binary. Onyx turns it off without touching an upstream file:
+the host starts a closed-source runtime binary. Lodvane turns it off without touching an upstream file:
 
 - `src/vs/workbench/contrib/onyx/browser/onyxAgentHost.ts` is upstream's own `AgentHostEnablementService`
   constructed with "no Agent Host runtime available", the way the web workbench runs without one.
   `onyx.contribution.ts` registers it for `IAgentHostEnablementService`. It replaces upstream's
-  registration because Onyx's contribution is imported after
+  registration because Lodvane's contribution is imported after
   `platform/agentHost/browser/agentHostEnablementService.js` in `workbench.desktop.main.ts`, and the last
   registration of a service wins. **After a merge, check that import order**: if upstream's file is imported
-  later than Onyx's, upstream's implementation wins again.
-- The Agents window has its own entry point (`sessions.desktop.main.ts`) and does not load Onyx's
+  later than Lodvane's, upstream's implementation wins again.
+- The Agents window has its own entry point (`sessions.desktop.main.ts`) and does not load Lodvane's
   contribution, so it is stopped in the main process (the `windowsMainService.ts` row above).
 
 What catches a regression: the unit suite `OnyxChatDefaults` (the switch reads off; no agent-host session
 type is usable), and the packaged smoke and the end-to-end suite, which fail if an `agenthost.log` appears in
 the profile or if "Open Agents Window" opens the sessions workbench. The Agent Host's code and the SDK's
-platform package are still built into the application bundle; nothing in an Onyx run starts them.
+platform package are still built into the application bundle; nothing in an Lodvane run starts them.
 
 ## Merge of upstream 1.147.0 — 2026-11-20 (DEC-05)
 
@@ -171,7 +176,7 @@ above says.
 
 **Conflicts that A9 did not count (14).** Modify/delete conflicts on `CODENOTIFY`, `CODEOWNERS`,
 `dependabot.yml` and eleven workflows. A11 deleted those files after A9's trial ran; the A11 table
-below already said "take the Onyx side: deleted" for every one.
+below already said "take the Lodvane side: deleted" for every one.
 
 **What merged without a conflict and was still wrong.** None of these shows up in a conflict list
 or in the drill, so look for each after every merge:
@@ -181,9 +186,9 @@ or in the drill, so look for each after every merge:
 | hygiene, `inherited-automation` | Upstream **added** five workflows (`codeql.yml`, `pr-pnpm-store.yml`, `pr-ripple.yml`, `pr-workspace-images.yml`, `rulesets.yml`) and two helper folders | Deleted in the merge commit (A11 table) |
 | hygiene, `identity-urls` | `product.json` gained `defaultChatAgent.mcpConnectorsUrl`, a Copilot connectors endpoint | Key removed; core treats it as optional |
 | compile | `IDialogService` gained `hasDialog`; the simulation rig's `OnyxSimDialogService` did not implement it | Implemented in the fake (true while a prompt or confirmation is open) |
-| lint | Upstream replaced ESLint with oxlint, which also fails on warnings. Four findings in Onyx sources under rules newer than the base: one `fs.existsSync` in `onyxDocsIndexer.ts` (`local/code-no-sync-fs`), three bracket accesses (`local/code-no-bracket-notation-for-identifiers`) | Fixed in the sources; the gate's lint check runs `pnpm run oxlint` |
+| lint | Upstream replaced ESLint with oxlint, which also fails on warnings. Four findings in Lodvane sources under rules newer than the base: one `fs.existsSync` in `onyxDocsIndexer.ts` (`local/code-no-sync-fs`), three bracket accesses (`local/code-no-bracket-notation-for-identifiers`) | Fixed in the sources; the gate's lint check runs `pnpm run oxlint` |
 | end-to-end | The workbench blocked on a macOS keychain prompt, so the debugging endpoint went silent and the driver timed out "retrieving websocket url". The August base makes the same keychain read; the Electron 43 binary is simply not the one that created the "Safe Storage" key | The end-to-end runner and the packaged smoke launch with `--use-mock-keychain` (`test/onyx/README.md`) |
-| end-to-end | Upstream turned `chat.defaultToCopilotHarness` and `chat.editor.preferCopilotHarness` on. Every new chat became an Agent Host Copilot session and the first message opened a GitHub sign-in dialog instead of reaching Onyx | Both overridden to `false` in `onyxConfiguration.ts` ("Onyx settings that override upstream defaults", above); unit suite `OnyxChatDefaults` |
+| end-to-end | Upstream turned `chat.defaultToCopilotHarness` and `chat.editor.preferCopilotHarness` on. Every new chat became an Agent Host Copilot session and the first message opened a GitHub sign-in dialog instead of reaching Lodvane | Both overridden to `false` in `onyxConfiguration.ts` ("Lodvane settings that override upstream defaults", above); unit suite `OnyxChatDefaults` |
 
 **Toolchain.** Upstream moved to pnpm on 2026-11-02; see "Toolchain" below.
 
@@ -196,7 +201,7 @@ or in the drill, so look for each after every merge:
 |---|---|---|
 | Node | 24.22.1 or a newer 24.x | `.nvmrc` (upstream's); `build/npm/preinstall.ts` refuses another major or an older 24.x |
 | Package manager | pnpm 12.16.0 | `packageManager` in `package.json`; `corepack enable pnpm` provides it, and preinstall refuses npm or another pnpm |
-| Lockfiles | `pnpm-lock.yaml`, `build/pnpm-lock.yaml`, `remote/pnpm-lock.yaml` | Upstream's, unmodified by Onyx. There is no `package-lock.json` and `.gitignore` ignores one |
+| Lockfiles | `pnpm-lock.yaml`, `build/pnpm-lock.yaml`, `remote/pnpm-lock.yaml` | Upstream's, unmodified by Lodvane. There is no `package-lock.json` and `.gitignore` ignores one |
 | Linter | oxlint, running the rules of `eslint.config.js` | `pnpm run oxlint <paths>` |
 
 Install with `GIT_LFS_SKIP_SMUDGE=1 pnpm_config_frozen_lockfile=true pnpm install --frozen-lockfile`.
@@ -207,7 +212,7 @@ to resolve (A9). The root postinstall installs `build/` and `remote/` as separat
 does not pass `--frozen-lockfile` on to scripts; the `pnpm_config_frozen_lockfile` variable is what
 keeps those two frozen. After an install, `git status` must show no lockfile as modified.
 
-The three Onyx workflows install the same way. `onyx-ci.yml` caches pnpm's store, never
+The three Lodvane workflows install the same way. `onyx-ci.yml` caches pnpm's store, never
 `node_modules`, and always runs the install, so postinstall always runs and nothing has to be
 regenerated after a cache hit.
 
@@ -218,12 +223,12 @@ in a throwaway worktree:
 
 - **One conflict, in `product.json`, for the fourth consecutive drill** — the
   identical hunk every time: upstream re-adds `trustedExtensionAuthAccess`.
-  Take the Onyx side.
-- The `.github/ISSUE_TEMPLATE/` files Onyx deletes and the `README.md` /
+  Take the Lodvane side.
+- The `.github/ISSUE_TEMPLATE/` files Lodvane deletes and the `README.md` /
   `pull_request_template.md` it replaces were **not touched** by any of the 161
-  commits, so the new Onyx-owned community files added on 2026-08-30 cost the
+  commits, so the new Lodvane-owned community files added on 2026-08-30 cost the
   fork nothing this cycle. `CONTRIBUTING.md` and `SECURITY.md` are byte-identical
-  to upstream by design (Onyx's live in `.github/`), so they cannot conflict at
+  to upstream by design (Lodvane's live in `.github/`), so they cannot conflict at
   all.
 
 ## Merge drill — 2026-08-29
@@ -232,12 +237,12 @@ Trial merge of `upstream/main` (df814e65a7c, 153 commits ahead) onto `main`
 in a throwaway worktree:
 
 - **One conflict, in product.json, for the third consecutive drill**: upstream
-  re-adds `trustedExtensionAuthAccess` where Onyx keeps
-  `builtInExtensionsEnabledWithAutoUpdates: []`. Take the Onyx side.
-- Every other Onyx registration edit survived untouched (checked:
+  re-adds `trustedExtensionAuthAccess` where Lodvane keeps
+  `builtInExtensionsEnabledWithAutoUpdates: []`. Take the Lodvane side.
+- Every other Lodvane registration edit survived untouched (checked:
   `workbench.desktop.main.ts`, `sharedProcessMain.ts`, `i18n.resources.json`,
   `workbenchThemeService.ts`, `vscode-known-variables.json`).
-- The whole uncommitted Onyx delta (116 KB of diff plus ~40 new paths from the
+- The whole uncommitted Lodvane delta (116 KB of diff plus ~40 new paths from the
   ten-feature session) applied cleanly with `git apply` and produced **zero
   onyx-related type errors** on the merged tree.
 
@@ -247,19 +252,19 @@ Trial merge of `upstream/main` (87 commits ahead) onto `main` in a throwaway
 worktree:
 
 - **One conflict**, again in `product.json`: upstream keeps re-adding
-  `trustedExtensionAuthAccess` (three GitHub/Copilot auth entries), which Onyx
-  removes. Resolution is to take the Onyx side of that hunk. This is now the
+  `trustedExtensionAuthAccess` (three GitHub/Copilot auth entries), which Lodvane
+  removes. Resolution is to take the Lodvane side of that hunk. This is now the
   second consecutive drill with exactly this conflict and no other — treat it
   as the expected cost of every upstream merge.
-- Every other Onyx registration edit survived untouched
+- Every other Lodvane registration edit survived untouched
   (`workbench.desktop.main.ts`, `sharedProcessMain.ts`, `i18n.resources.json`,
   `workbenchThemeService.ts`, `vscode-known-variables.json`, the two
   `welcomeOnboarding` files, both `welcomeGettingStarted` files).
-- The whole uncommitted Onyx delta (215 KB of diff plus 34 new paths) applied
+- The whole uncommitted Lodvane delta (215 KB of diff plus 34 new paths) applied
   cleanly onto the merged tree with `git apply`, and no type error on the
-  merged tree mentions an Onyx file.
+  merged tree mentions an Lodvane file.
 
-Upstream churn on the files Onyx touches, over those 87 commits:
+Upstream churn on the files Lodvane touches, over those 87 commits:
 `vscode-known-variables.json` 2; `product.json`, `sharedProcessMain.ts`,
 `i18n.resources.json` and `build/gulpfile.vscode.ts` 1 each; everything else 0
 — including all four de-branding files, `build/lib/extensions.ts`,
@@ -272,9 +277,9 @@ After every upstream merge run:
 pnpm run typecheck-client && pnpm run valid-layers-check && pnpm run oxlint src/vs/platform/onyxRuntime src/vs/workbench/contrib/onyx test/onyx && pnpm run stylelint && pnpm run compile && ./scripts/test.sh --grep Onyx && node test/onyx/run-hygiene.mts && node test/onyx/run-e2e.mts
 ```
 
-## Rules for new Onyx work
+## Rules for new Lodvane work
 
-1. New code goes in the two Onyx directories (or new `onyx*` siblings).
+1. New code goes in the two Lodvane directories (or new `onyx*` siblings).
 2. Upstream files: registration one-liners only, placed at the end of the
    relevant block, mirroring an existing neighbor (Local Git is the template).
 3. Never reformat or refactor upstream code.
@@ -293,7 +298,7 @@ pnpm run typecheck-client && pnpm run valid-layers-check && pnpm run oxlint src/
 
 Upstream tracks SQLite fixtures under `extensions/copilot/test/simulation/cache/` through Git
 LFS (`.gitattributes`: `*.sqlite filter=lfs`): 98 of them at the August 2026 base, 2 as of 1.147.0
-(`base.sqlite` and one layer; upstream consolidated the rest). Onyx excludes the Copilot extension from the packaged
+(`base.sqlite` and one layer; upstream consolidated the rest). Lodvane excludes the Copilot extension from the packaged
 product and never runs those tests, so the fixture *contents* are never needed; only the pointer files
 are tracked. The decision, recorded here so that it is not re-litigated at every merge:
 
@@ -324,18 +329,18 @@ Removal of the fixtures is therefore **not** a release gate; the documented inst
 
 Upstream's workflows and bot configurations were "disabled manually" in GitHub's Actions settings only.
 A11 deleted them from the tree and added the `inherited-automation` hygiene check so that none can return
-through a merge. On an upstream merge, **take the Onyx side: deleted** for every path in this table.
+through a merge. On an upstream merge, **take the Lodvane side: deleted** for every path in this table.
 `.github/README.md` explains what remains and what it can run.
 
 | Path | Resolution |
 |---|---|
-| `.github/workflows/chat-lib-package.yml`, `chat-perf.yml`, `component-fixtures.yml`, `copilot-setup-steps.yml`, `css-order-scan.yml`, `monaco-editor.yml`, `pr-darwin-test.yml`, `pr-linux-cli-test.yml`, `pr-linux-test.yml`, `pr-node-modules.yml`, `pr-win32-test.yml`, `pr.yml`, `require-commit-trailer.yml`, `sessions-e2e.yml`, `telemetry.yml` | take Onyx side: deleted |
-| `.github/workflows/node_modules_cache/`, `.github/workflows/check-clean-git-state.sh` | take Onyx side: deleted (helpers of the deleted workflows) |
+| `.github/workflows/chat-lib-package.yml`, `chat-perf.yml`, `component-fixtures.yml`, `copilot-setup-steps.yml`, `css-order-scan.yml`, `monaco-editor.yml`, `pr-darwin-test.yml`, `pr-linux-cli-test.yml`, `pr-linux-test.yml`, `pr-node-modules.yml`, `pr-win32-test.yml`, `pr.yml`, `require-commit-trailer.yml`, `sessions-e2e.yml`, `telemetry.yml` | take Lodvane side: deleted |
+| `.github/workflows/node_modules_cache/`, `.github/workflows/check-clean-git-state.sh` | take Lodvane side: deleted (helpers of the deleted workflows) |
 | `.github/workflows/codeql.yml`, `pr-pnpm-store.yml`, `pr-ripple.yml`, `pr-workspace-images.yml`, `rulesets.yml` | **added upstream** between the August base and 1.147.0; deleted in the 1.147.0 merge. A file upstream adds merges **without a conflict**, so nothing lists it: after every merge run `node test/onyx/run-hygiene.mts`, which fails on any workflow that is not `onyx-*.yml`, and delete what it names |
 | `.github/workflows/caches/`, `.github/workflows/workspace_image/` | added upstream as helpers of those workflows; deleted, and listed in the hygiene check |
-| `.github/CODEOWNERS` | take Onyx side: deleted (requested reviews from Microsoft staff) |
-| `.github/dependabot.yml` | take Onyx side: deleted |
-| `.github/CODENOTIFY`, `.github/classifier.json`, `.github/commands.json`, `.github/commands/`, `.github/similarity.yml`, `.github/insiders.yml`, `.github/endgame/` | take Onyx side: deleted (issue-bot configuration) |
+| `.github/CODEOWNERS` | take Lodvane side: deleted (requested reviews from Microsoft staff) |
+| `.github/dependabot.yml` | take Lodvane side: deleted |
+| `.github/CODENOTIFY`, `.github/classifier.json`, `.github/commands.json`, `.github/commands/`, `.github/similarity.yml`, `.github/insiders.yml`, `.github/endgame/` | take Lodvane side: deleted (issue-bot configuration) |
 | `.github/actions/` | kept; unreferenced composite actions run nothing on their own |
 | `.github/rulesets/`, `.github/codeql/`, `.github/sandbox.yml`, `.github/hooks/` | kept (new in 1.147.0): inputs of the deleted workflows and of upstream's hosted agent sandbox; nothing here reads them and they run nothing on their own |
-| `.github/README.md` | Onyx-owned, new |
+| `.github/README.md` | Lodvane-owned, new |

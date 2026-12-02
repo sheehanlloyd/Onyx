@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/onyx-icon.png" width="96" alt="Onyx" />
+  <img src="docs/images/onyx-icon.png" width="96" alt="Lodvane" />
 </p>
 
-<h1 align="center">Onyx</h1>
+<h1 align="center">Lodvane</h1>
 
 <p align="center">
   <b>An experimental code editor for macOS that uses coding models through local runtimes by default. A model's edit is a proposal until you accept it, and an agent's shell command runs only after you approve it.</b>
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/onyx-workbench.png" alt="Onyx, the packaged build: the editor, the agent chat and the Experimental Alpha label in the title bar" width="900" />
+  <img src="docs/images/onyx-workbench.png" alt="Lodvane, the packaged build: the editor, the agent chat and the Experimental Alpha label in the title bar" width="900" />
 </p>
 
 <p align="center">
@@ -27,11 +27,11 @@
   <a href="./ROADMAP.md">Status</a>
 </p>
 
-- **Edits are staged, and commands ask.** A model's edit is staged in Onyx Changes and is written to your file only when you accept a hunk. It is placed only where its quoted text matches your file exactly, once; otherwise it is refused and your file is untouched. Every shell command the agent proposes asks before it runs, with Run Once or Deny. [SUPPORT.md](./docs/SUPPORT.md) names the checks (R-01 to R-15). An approved command runs with your privileges.
-- **It measures what it can.** A model's profile is seeded from the metadata its runtime reports and then adjusted by measurement: a one-minute datasheet run on your Mac, and `Onyx: Measure Models for This Repository`, which scores your models on tasks from your own git history, on your machine. What the datasheet chooses is not shown to be the best choice. For both pinned models it selects the constrained envelope. In H-2's campaign the envelope runs (four configurations of 80 runs each, one with the product's configuration hash) produced no edit entry in 320 runs. The repaired-text runs produced 79 edit calls for the 7B (25 staged) and 139 for the 1.5B (53 edit entries, 2 staged) ([REPORT.md](./docs/research/REPORT.md), "Limits of these verdicts"). All campaign figures predate the harness changes of 2026-11-26 and 2026-12-01.
+- **Edits are staged, and commands ask.** A model's edit is staged in Lodvane Changes and is written to your file only when you accept a hunk. It is placed only where its quoted text matches your file exactly, once; otherwise it is refused and your file is untouched. Every shell command the agent proposes asks before it runs, with Run Once or Deny. [SUPPORT.md](./docs/SUPPORT.md) names the checks (R-01 to R-15). An approved command runs with your privileges.
+- **It measures what it can.** A model's profile is seeded from the metadata its runtime reports and then adjusted by measurement: a one-minute datasheet run on your Mac, and `Lodvane: Measure Models for This Repository`, which scores your models on tasks from your own git history, on your machine. What the datasheet chooses is not shown to be the best choice. For both pinned models it selects the constrained envelope. In H-2's campaign the envelope runs (four configurations of 80 runs each, one with the product's configuration hash) produced no edit entry in 320 runs. The repaired-text runs produced 79 edit calls for the 7B (25 staged) and 139 for the 1.5B (53 edit entries, 2 staged) ([REPORT.md](./docs/research/REPORT.md), "Limits of these verdicts"). All campaign figures predate the harness changes of 2026-11-26 and 2026-12-01.
 - **The evidence is in the repository, including the unflattering part.** A written harness contract, a simulation that checks it, and ten pre-registered hypotheses with their outcomes. [REPRODUCE.md](./docs/research/REPRODUCE.md) gives the commands for the report's numbers, and `node test/onyx/lab/make-report.mts --check` compares the numbers in the report's generated prose with the committed data. With the two small models it is tested with, the agent rarely proposed an edit on a real task. [Research](#research) says how rarely.
 
-> **Status: experimental alpha, not yet released.** There is no download yet. Onyx is a fork of [Code - OSS](https://github.com/microsoft/vscode). The reference record is one MacBook Pro (Apple M4 Pro, 24 GB, macOS 26.5) with Ollama and two pinned models. macOS 14 and 16 GB are the stated targets and have not been tested ([SUPPORT.md](./docs/SUPPORT.md)); everything else is best effort. [ROADMAP.md](./ROADMAP.md) says what is done and what is waiting.
+> **Status: experimental alpha, not yet released.** There is no download yet. Lodvane is a fork of [Code - OSS](https://github.com/microsoft/vscode). The reference record is one MacBook Pro (Apple M4 Pro, 24 GB, macOS 26.5) with Ollama and two pinned models. macOS 14 and 16 GB are the stated targets and have not been tested ([SUPPORT.md](./docs/SUPPORT.md)); everything else is best effort. [ROADMAP.md](./ROADMAP.md) says what is done and what is waiting. Lodvane was formerly Onyx; the repository and its links keep the old name for now.
 
 ---
 
@@ -44,7 +44,7 @@
 | [What you get](#what-you-get) | The feature set, grouped |
 | [Benchmark results](#benchmark-results) | Numbers from real models, and the scope they were measured in |
 | [Known failure cases](#known-failure-cases) | Where local models failed, in detail |
-| [How Onyx compares](#how-onyx-compares) | By task, from each project's own documentation |
+| [How Lodvane compares](#how-onyx-compares) | By task, from each project's own documentation |
 | [Building from source](#building-from-source) | How to run it today |
 | [Testing](#testing) | What runs where |
 | [Documentation](#documentation) | Where everything else lives |
@@ -56,7 +56,7 @@
 
 **Not published yet.** No release exists. The plan for `v0.1.0-alpha.1` is one signed, notarized disk image for Apple-silicon Macs, attached to the GitHub Release with its SHA-256:
 
-`https://github.com/sheehanlloyd/Onyx/releases/download/v0.1.0-alpha.1/Onyx-0.1.0-alpha.1-darwin-arm64.dmg`
+`https://github.com/sheehanlloyd/Onyx/releases/download/v0.1.0-alpha.1/Lodvane-0.1.0-alpha.1-darwin-arm64.dmg`
 
 That address does not resolve today. The plan is not to publish an unsigned release, and if macOS refuses to open a download, do not bypass the check; report it. The release workflow builds only from `main`, for a commit whose CI and packaged smoke passed, and staples the app and the disk image; it has not been run with signing credentials, so nothing here shows that a notarized build exists ([docs/RELEASING.md](./docs/RELEASING.md), [STATE.md](./docs/progress/STATE.md)).
 
@@ -71,7 +71,7 @@ Until then, [build from source](#building-from-source). Updating, rolling back a
   <img alt="Each registered hypothesis with its threshold, its measured value and interval, and its verdict; below, the share of runs with a staged edit and of runs that solved the task under each tool-call protocol, for two models scored by line overlap and three scored by tests (Amendment 6)" src="docs/images/research-glance-light.svg">
 </picture>
 
-Onyx treats the model as an untrusted component and measures it. Ten hypotheses were registered with their thresholds before their data existed ([PREREGISTRATION.md](./docs/research/PREREGISTRATION.md)). The figure and every number below regenerate from committed data, and the full account, with every hypothesis, is [REPORT.md](./docs/research/REPORT.md).
+Lodvane treats the model as an untrusted component and measures it. Ten hypotheses were registered with their thresholds before their data existed ([PREREGISTRATION.md](./docs/research/PREREGISTRATION.md)). The figure and every number below regenerate from committed data, and the full account, with every hypothesis, is [REPORT.md](./docs/research/REPORT.md).
 
 <!-- generated:outcome-tally -->
 Three of the ten hypotheses are supported, two are refuted and five are inconclusive. H-1 is counted as refuted under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 1).
@@ -107,15 +107,15 @@ These results come from one laptop, Ollama, three small models and two repositor
 
 ### Local inference, by design
 
-<img src="docs/images/onyx-model-library.png" alt="The Onyx model library, sized against this Mac's unified memory" width="900" />
+<img src="docs/images/onyx-model-library.png" alt="The Lodvane model library, sized against this Mac's unified memory" width="900" />
 
 - **One client for several runtimes.** A single OpenAI-compatible client is
   used for Ollama, LM Studio, llama.cpp and vLLM. Ollama is the supported
-  runtime; LM Studio appears in the benchmark and context measurements. Onyx
+  runtime; LM Studio appears in the benchmark and context measurements. Lodvane
   probes the default local addresses and the endpoints in `onyx.endpoints` and
   lists the models they report. Requests go to the address of the runtime you
   select; where the model then runs is what the runtime reports, and
-  [Onyx says which is which](#where-inference-happens).
+  [Lodvane says which is which](#where-inference-happens).
 - **The harness adapts to the model.** Prompt style, tool count, temperature and
   context budget come from a per-model capability profile, seeded from model
   metadata and adjusted by measurements on your hardware and by which answers
@@ -125,7 +125,7 @@ These results come from one laptop, Ollama, three small models and two repositor
   the router picks well is not measured yet: the reference run has 0 of 0
   tournaments and 0 of 0 routed runs with a recorded outcome
   ([L11](./docs/progress/L11.md)).
-- **A model library with a memory estimate.** `Onyx: Manage Models` compares
+- **A model library with a memory estimate.** `Lodvane: Manage Models` compares
   each listed model's estimated size with this Mac's unified memory and pulls
   models with live progress. The estimate has not been checked against a
   measured load for every listed model.
@@ -134,13 +134,13 @@ These results come from one laptop, Ollama, three small models and two repositor
   view shows the malformed-call rate free-form versus constrained.
 - **Prompt layout for cache reuse.** The system prompt prefix is kept stable
   and workspace context goes last, inside the user message, labelled as data
-  gathered by Onyx; repository strings in it are reduced to one sanitised line
+  gathered by Lodvane; repository strings in it are reduced to one sanitised line
   each. The Compute view shows the prompt tokens the runtime reports as reused,
   and shows nothing for a runtime that reports none.
 - **Battery and heat as inputs.** Power and thermal state are read as inputs to
   routing and autocomplete, and the energy figure is a proxy (`B·s`), not a
   power measurement ([L18](./docs/progress/L18.md)).
-- **Speculative decoding, measured.** `Onyx: Measure Speculative Decoding`
+- **Speculative decoding, measured.** `Lodvane: Measure Speculative Decoding`
   measures your target as it stands, gives the command for your runtime, waits,
   asks the runtime whether the draft is attached (LM Studio reports it; a
   runtime that does not say is reported as unknown), then runs the same code and
@@ -149,7 +149,7 @@ These results come from one laptop, Ollama, three small models and two repositor
 
 #### Where inference happens
 
-Onyx keeps two facts apart, because they are different facts.
+Lodvane keeps two facts apart, because they are different facts.
 
 - **Where requests are sent** is read off the address: this machine
   (loopback), your network, or the internet.
@@ -157,33 +157,33 @@ Onyx keeps two facts apart, because they are different facts.
   on this machine can forward a model to a service somewhere else, and an
   address cannot show that.
 
-What the runtimes report, and what Onyx reads:
+What the runtimes report, and what Lodvane reads:
 
-| Runtime | How Onyx knows it is that runtime | What it reports about a model |
+| Runtime | How Lodvane knows it is that runtime | What it reports about a model |
 |---|---|---|
-| Ollama | it answers `/api/tags` | `remote_model` and `remote_host` on a model it forwards to an upstream host instead of running. Onyx treats such a model, and any whose name ends in `-cloud` or `:cloud`, as cloud-backed. A model without them is one Ollama says it serves itself |
+| Ollama | it answers `/api/tags` | `remote_model` and `remote_host` on a model it forwards to an upstream host instead of running. Lodvane treats such a model, and any whose name ends in `-cloud` or `:cloud`, as cloud-backed. A model without them is one Ollama says it serves itself |
 | LM Studio | it answers `/api/v0/models` | its loaded and downloaded models; LM Studio runs what it lists |
 | llama.cpp, vLLM | `owned_by` in their model list | the model the server was started with |
 | anything else | it does not say | nothing. A well-known port is not an identification |
 
-By default (`onyx.inference.strictLocal`) Onyx uses a model only when the
+By default (`onyx.inference.strictLocal`) Lodvane uses a model only when the
 runtime identified itself and reports that it runs the model itself, and the
 address is this machine. It does not use a cloud-backed model even through a
 runtime on this machine, a server that does not say what it is, or an endpoint
 on the internet. An endpoint on your network needs its own opt-in
 (`onyx.inference.allowLan`); adding its address to `onyx.endpoints` lists its
 models and sends them nothing. Models that were found and are not used stay
-in the model picker, labelled, with the reason, and `Onyx: Show Where Inference
+in the model picker, labelled, with the reason, and `Lodvane: Show Where Inference
 Happens` lists every model with both facts.
 
 What cannot be established: whether a runtime, or anything standing between
-Onyx and it (a proxy on the same port, a tunnel), sends requests on somewhere
-without saying so. Onyx reports what it is told: its labels say what the
+Lodvane and it (a proxy on the same port, a tunnel), sends requests on somewhere
+without saying so. Lodvane reports what it is told: its labels say what the
 runtime reported, not that the location was verified.
 
 ### Edits and commands go through review
 
-<img src="docs/images/onyx-changes.png" alt="Onyx Changes: agent edits staged for per-hunk review" width="420" />
+<img src="docs/images/onyx-changes.png" alt="Lodvane Changes: agent edits staged for per-hunk review" width="420" />
 
 <sub>Captured in August 2026 from a development build, before the alpha's review and approval changes; to be re-captured from the release candidate (`docs/images/MANIFEST.md`).</sub>
 <img src="docs/images/onyx-terminal-approval.png" alt="The agent proposing a shell command in an approval dialog. Screenshot from August 2026: it still shows the Run for This Session and Always Run buttons, which the alpha removed" width="900" />
@@ -191,7 +191,7 @@ runtime reported, not that the location was verified.
 *The screenshot predates the alpha's approval contract: the dialog now offers Run Once and Deny only.*
 
 - **Agent edits stage before they land.** The agent's `editFile` tool stages its
-  edits in Onyx Changes: a diff per file, per-hunk accept and reject,
+  edits in Lodvane Changes: a diff per file, per-hunk accept and reject,
   accept-all and reject-all, and a risk badge. Core's own `editFile` and
   `rename` write without staging and are excluded from the agent; the terminal
   tool can change files once you approve a command ([SUPPORT.md](./docs/SUPPORT.md#tool-capability-contract-b3-dec-03)).
@@ -226,9 +226,9 @@ runtime reported, not that the location was verified.
   `python3 script.py`). That is a warning to read, not a verdict: the
   classifier is a set of patterns, it has not been shown to cover all shell
   syntax, and silence is not a finding of safety. Output streams to the
-  timeline. A timeout (60 s by default) and `Onyx: Kill Running Terminal
+  timeline. A timeout (60 s by default) and `Lodvane: Kill Running Terminal
   Command` end the command's process group; a process that left the group is
-  not reached. `Onyx: Show Terminal Approval History` lists past decisions,
+  not reached. `Lodvane: Show Terminal Approval History` lists past decisions,
   which are a record and never a permission. Stop cancels a pending stage, and a
   dialog that Stop closed is not recorded as a denial.
   </details>
@@ -242,8 +242,8 @@ runtime reported, not that the location was verified.
   file. A file counts as staged only when the change set kept a proposal, and
   each file that was not staged is reported with its reason (`OnyxRefactor`,
   IA-15 test). Whether a result is correct across files is up to the language
-  service and your review; Onyx does not check it beyond the verification below.
-- **Verification of what you accepted.** After you accept a hunk, Onyx waits up
+  service and your review; Lodvane does not check it beyond the verification below.
+- **Verification of what you accepted.** After you accept a hunk, Lodvane waits up
   to 15 seconds for diagnostics of that file, compares them with the problems
   it had just before, and posts one status to the timeline. The status is
   **verified** only when diagnostics for the file arrive after the acceptance
@@ -254,7 +254,7 @@ runtime reported, not that the location was verified.
   "not checked", because the marker service sends nothing when an empty set
   stays empty. The other statuses are *not applied* (staged and not accepted),
   *running*, *new problems*, *timed out* and *stale* (`OnyxVerification`, C2 and
-  IA-03 tests). On the saved file Onyx can also run your project's check task,
+  IA-03 tests). On the saved file Lodvane can also run your project's check task,
   after asking.
 
   <details><summary>The two "not checked" lines and the "verified" line</summary>
@@ -266,13 +266,13 @@ runtime reported, not that the location was verified.
 
 ### It adapts to your repository
 
-<img src="docs/images/onyx-architecture.png" alt="The Onyx architecture map: modules, dependencies, churn and fan-in hot spots with local-model summaries" width="420" />
+<img src="docs/images/onyx-architecture.png" alt="The Lodvane architecture map: modules, dependencies, churn and fan-in hot spots with local-model summaries" width="420" />
 
 <sub>Captured in August 2026 from a development build, before the alpha's review and approval changes; to be re-captured from the release candidate (`docs/images/MANIFEST.md`).</sub>
 
 - **An architecture map of the workspace.** Modules with dependency edges, hot
   spots by churn and fan-in, and a one-line local-model summary for each. The map shows
-  inherited source as well as Onyx's own: in a map of this repository
+  inherited source as well as Lodvane's own: in a map of this repository
   `extensions/copilot` is visible because the source is in the tree, although
   the packaged application does not include that extension.
 - **Semantic search without embeddings.** An incremental BM25 index over your
@@ -287,7 +287,7 @@ runtime reported, not that the location was verified.
   declarations, with a `docs` tool the agent can query and a control-plane note
   naming which documents an answer used. The mirror is built from files already
   on disk; the tool makes no network request.
-- **Benchmarks from your own git history.** `Onyx: Benchmark on This Repo` turns
+- **Benchmarks from your own git history.** `Lodvane: Benchmark on This Repo` turns
   real past commits into tasks: the model sees the file as it was plus the commit
   message and must reproduce the change. Scores are F1 over the lines the author
   added and removed, capped at 0.5 when the model deletes a line the author
@@ -320,7 +320,7 @@ runtime reported, not that the location was verified.
 
   <details><summary>Why SEARCH/REPLACE instead of a diff</summary>
 
-  Onyx asks for SEARCH/REPLACE blocks rather than a unified diff, and
+  Lodvane asks for SEARCH/REPLACE blocks rather than a unified diff, and
   repairs the markers of what comes back — echoed markers, missing dividers,
   truncated output. It does not repair the quoted text: a SEARCH block is placed
   only where it is in the file exactly, and exactly once, with no trimming or
@@ -330,27 +330,27 @@ runtime reported, not that the location was verified.
 
 - **Local autocomplete.** Ghost text from a small model via fill-in-the-middle.
   No committed measurement of its quality or latency is cited here.
-- **Two commands in the editor.** **Fix with Onyx** on a diagnostic and **Explain
-  with Onyx** on a selection, both routed through the normal chat surface with
+- **Two commands in the editor.** **Fix with Lodvane** on a diagnostic and **Explain
+  with Lodvane** on a selection, both routed through the normal chat surface with
   the right range attached.
 - **Local commit messages and local review.** Generate a commit message from the
-  staged diff without leaving the SCM input, and run `Onyx: Review My Changes` to
+  staged diff without leaving the SCM input, and run `Lodvane: Review My Changes` to
   put your working tree past an adversarial reviewer whose findings land on the
   timeline as clickable `file:line` links.
 
   <img src="docs/images/onyx-commit-message.png" alt="A commit message written from the staged diff by a local model, in the SCM input" width="900" />
 
 <sub>Captured in August 2026 from a development build, before the alpha's review and approval changes; to be re-captured from the release candidate (`docs/images/MANIFEST.md`).</sub>
-- **The debugger, in the conversation.** While a session is paused, **Onyx:
+- **The debugger, in the conversation.** While a session is paused, **Lodvane:
   Explain This Failure** sends the stack, frames and variable values through
   normal chat as part of the request.
 
-<img src="docs/images/onyx-debug.png" alt="Onyx: Explain This Failure at a real breakpoint, with the stack, variables and the model's diagnosis" width="900" />
+<img src="docs/images/onyx-debug.png" alt="Lodvane: Explain This Failure at a real breakpoint, with the stack, variables and the model's diagnosis" width="900" />
 
 <sub>Captured in August 2026 from a development build, before the alpha's review and approval changes; to be re-captured from the release candidate (`docs/images/MANIFEST.md`).</sub>
 <p><i>Paused at a real breakpoint: the stack and the variable values go into the request, and the local model finds the null in the array.</i></p>
 
-- **Tournament mode.** `Onyx: Run in Parallel` races one instruction across
+- **Tournament mode.** `Lodvane: Run in Parallel` races one instruction across
   several local models, each in its own `git worktree`. You compare the diffs
   side by side and pick a winner, which is applied to your tree; the pick is
   recorded as a routing signal. The committed reference run has 0 of 0
@@ -359,11 +359,11 @@ runtime reported, not that the location was verified.
 
 ### Everything is observable
 
-<img src="docs/images/onyx-control-plane.png" alt="The Onyx control plane: an adversarial review run with file:line findings" width="900" />
+<img src="docs/images/onyx-control-plane.png" alt="The Lodvane control plane: an adversarial review run with file:line findings" width="900" />
 
 <sub>Captured in August 2026 from a development build, before the alpha's review and approval changes; to be re-captured from the release candidate (`docs/images/MANIFEST.md`).</sub>
 
-- **The Onyx Control Plane (`⌘⌃O`)** shows routing decisions, model turns and
+- **The Lodvane Control Plane (`⌘⌃O`)** shows routing decisions, model turns and
   tool calls as they happen, with controls to pause and stop a run, plus an
   estimated context budget and an inspector that lists, for a past run, the
   messages and tool names each turn sent (schemas and options are not
@@ -373,14 +373,14 @@ runtime reported, not that the location was verified.
   time: requests, tokens, average tok/s and time-to-first-token, accept rate, and
   a `B·s` energy proxy — billions of parameters held for seconds of generation.
 - **Interrupted work you can pick back up.** If a run crashes or you stop it,
-  `Onyx: Resume an Interrupted Run` rebuilds it from the journal — the original
+  `Lodvane: Resume an Interrupted Run` rebuilds it from the journal — the original
   request, what already happened, and an explicit list of what changed since: the
   model is gone, git HEAD moved, edits are still staged (`OnyxResume` tests).
-- **A hub view (`⌘⌃H`).** The Onyx Hub lists commands with live state: models
+- **A hub view (`⌘⌃H`).** The Lodvane Hub lists commands with live state: models
   ready, runs today, which model is resident, playbooks checked in, files
   awaiting review.
 
-<img src="docs/images/onyx-compute.png" alt="The Onyx compute dashboard: per-model tokens, throughput and B·s" width="900" />
+<img src="docs/images/onyx-compute.png" alt="The Lodvane compute dashboard: per-model tokens, throughput and B·s" width="900" />
 
 <sub>Captured in August 2026 from a development build, before the alpha's review and approval changes; to be re-captured from the release candidate (`docs/images/MANIFEST.md`).</sub>
 
@@ -389,19 +389,20 @@ runtime reported, not that the location was verified.
 
 <br/>
 
-<img src="docs/images/onyx-onboarding.png" alt="Onyx first run: Connect a Local Runtime, with live runtime detection" width="720" />
+<img src="docs/images/onyx-onboarding.png" alt="Lodvane first run: Connect a Local Runtime, with live runtime detection" width="720" />
 
 *First run, from an August 2026 development build: Connect a Local Runtime, with
 live runtime detection. This screen has no account step.*
 
-<img src="docs/images/onyx-workbench.png" alt="Onyx workbench: Onyx Dark theme, local agent chat, control plane" width="900" />
+<img src="docs/images/onyx-workbench.png" alt="The workbench before the rename, in the earlier violet dark theme: local agent chat and the control plane" width="900" />
 
-<img src="docs/images/onyx-light.png" alt="Onyx Light: the same accent language on warm paper" width="900" />
+<img src="docs/images/onyx-light.png" alt="The earlier light theme, before the rename" width="900" />
 
 <sub>Captured in August 2026 from a development build, before the alpha's review and approval changes; to be re-captured from the release candidate (`docs/images/MANIFEST.md`).</sub>
 
-*Onyx Light — the same violet and teal, on warm paper. Both themes ship with
-high-contrast variants, pinned as the product defaults.*
+*These two screenshots predate the rename and show the earlier violet themes. Lodvane Dark and
+Lodvane Light now use graphite and one gold accent that marks what waits for your decision
+([docs/brand/IDENTITY.md](docs/brand/IDENTITY.md)). Both themes ship with high-contrast variants, pinned as the product defaults.*
 
 </details>
 
@@ -450,14 +451,14 @@ this hardware with these models and has not been repeated on another machine.
 
 ### Tool calling
 
-<img src="docs/images/chart-toolcalls.svg" alt="Tool-call validity: the model's own channel, plus Onyx's repair, plus a grammar-constrained envelope" width="820" />
+<img src="docs/images/chart-toolcalls.svg" alt="Tool-call validity: the model's own channel, plus Lodvane's repair, plus a grammar-constrained envelope" width="820" />
 
 All five qwen2.5-coder variants, two on Ollama and three on LM Studio, used the
 native tool-call channel in 0 of 6 requests, even though both runtimes advertise
 tool support for them. They write the call as prose instead. `llama3.2:3b` used
 the channel as designed, 6 of 6.
 
-Onyx's repair path recovered an executable call from that prose in 6 of 6
+Lodvane's repair path recovered an executable call from that prose in 6 of 6
 requests for both Ollama qwen models and the LM Studio 7B, 4 of 6 for the LM
 Studio 1.5B and 3 of 6 for the 0.5B. With `response_format: json_schema`
 constraining the turn, every model reached 6 of 6 except the Ollama 1.5B, 5 of 6.
@@ -478,7 +479,7 @@ five rounds a prompt gave the same split, 1.43x and 0.94x, and showed the 1.5B
 draft is worse on both, 1.23x and 0.80x
 ([results](./docs/research/results/2026-11-24-speculative/summary.json)).
 
-Onyx's measurement now runs both kinds of prompt, takes the median of three rounds, and
+Lodvane's measurement now runs both kinds of prompt, takes the median of three rounds, and
 checks with the runtime that the draft really is attached; if it is not, it says
 so instead of reporting a speed.
 
@@ -490,7 +491,7 @@ reproduced and is withdrawn.
 
 <img src="docs/images/chart-speed.svg" alt="Generation speed per model" width="720" />
 
-Onyx can measure this per model, and the router can use it. Cold numbers are the
+Lodvane can measure this per model, and the router can use it. Cold numbers are the
 first request after the model is evicted, which is the cost of switching models.
 On this machine the 7B's best of three warm rounds was about 49 tok/s on each
 runtime (49.29 on one, 49.13 on the other), one measurement each.
@@ -520,7 +521,7 @@ sample and the caveats are in
 with its commit, score and reason, is in the
 [raw report](./docs/benchmarks/2026-11-24/report.json).
 
-The same measurement is a command in the product, `Onyx: Measure Models for
+The same measurement is a command in the product, `Lodvane: Measure Models for
 This Repository`. Run on this machine on 2026-11-22 over 18 held-out tasks a
 model, it gave mean scores of 0.08, 0.01 and 0.01, and no model reproduced a
 task exactly. Its
@@ -586,7 +587,7 @@ The same, on the packaged build, on 2026-11-24: asked to make one function skip 
 test, the pinned 7B model ended its run in ten seconds with no edit proposed; the inline edit just before it
 failed too. The screenshot is from that run ([MANIFEST.md](./docs/images/MANIFEST.md)).
 
-<img src="docs/images/onyx-agent-attempt.png" alt="The packaged build after an agent request to qwen2.5-coder:7b: the Onyx Changes view says No proposed changes, and Agent Activity shows the inline edit failed" width="900" />
+<img src="docs/images/onyx-agent-attempt.png" alt="The packaged build after an agent request to qwen2.5-coder:7b: the Lodvane Changes view says No proposed changes, and Agent Activity shows the inline edit failed" width="900" />
 
 Staging, tool-call repair or constraint, command approval and the control plane
 are aimed at these failure modes. This section does not measure whether they
@@ -594,11 +595,11 @@ remove them.
 
 ---
 
-## How Onyx compares
+## How Lodvane compares
 
 By what you are trying to do, from each project's own documentation, repository or release data, read on 2026-11-22. Where the documentation read was silent, the cell says so; that is not a "no". This table makes no claim that another tool cannot work offline, and no performance number for another product appears, because none was measured. The sources, with what could not be opened, are in [docs/COMPARISON.md](./docs/COMPARISON.md).
 
-| You want to | Onyx | Cline | Zed | VS Code with your own model | Void | Continue |
+| You want to | Lodvane | Cline | Zed | VS Code with your own model | Void | Continue |
 |---|---|---|---|---|---|---|
 | Know it is alive | Experimental alpha, unreleased | Active | Active | Active | Archived by its owner in June 2026; its README says deprecated | Its site says it was acquired (no date given); its README says it is no longer maintained |
 | Use a local model | Ollama supported; other OpenAI-compatible servers best effort | Ollama, LM Studio and others documented | llama.cpp, Ollama, LM Studio, OpenAI-compatible | Custom endpoints and provider extensions; documented to work without an account or internet for local models | Ollama, vLLM, OpenAI-compatible shown | Ollama guide; a documented no-internet setup |
@@ -608,7 +609,7 @@ By what you are trying to do, from each project's own documentation, repository 
 | Know what is sent home | A recorded capture of what the application sent on the reference machine ([report](./docs/progress/production-readiness.md)); [SECURITY.md](./.github/SECURITY.md) lists the hosts it can contact | Telemetry on by default, with a setting to turn it off | Telemetry, with settings to turn it off | Telemetry levels, including off | Not stated in the docs read | Its README says the final release removed anonymous telemetry |
 | Run it on | macOS on Apple silicon is the target; no other platform is built here | VS Code, JetBrains, a CLI, a desktop app | macOS, Linux, Windows | Windows, macOS, Linux | macOS, Windows and Linux builds of its last release | VS Code, JetBrains, a CLI |
 
-What the table cannot tell you is which of these is better at writing code, how mature each is, or which models each works well with. [Research](#research) reports what Onyx's own measuring found.
+What the table cannot tell you is which of these is better at writing code, how mature each is, or which models each works well with. [Research](#research) reports what Lodvane's own measuring found.
 
 ---
 
@@ -617,7 +618,7 @@ What the table cannot tell you is which of these is better at writing code, how 
 ```bash
 # Node 24.22.1 or a newer 24.x, and the pnpm that package.json pins.
 # The repo's preinstall check refuses another major, an older 24.x, or npm.
-git clone https://github.com/sheehanlloyd/Onyx.git && cd Onyx
+git clone https://github.com/sheehanlloyd/Onyx.git && cd Lodvane
 corepack enable pnpm                      # ships with Node 24; reads the pin from package.json
 GIT_LFS_SKIP_SMUDGE=1 pnpm_config_frozen_lockfile=true pnpm install --frozen-lockfile
 pnpm run compile
@@ -626,28 +627,28 @@ pnpm run compile
 
 Install frozen. An unfrozen `pnpm install` can rewrite `pnpm-lock.yaml` in place.
 
-You also need a local model runtime. The supported one is Ollama with `qwen2.5-coder:7b` and `qwen2.5-coder:1.5b`, at the versions in [docs/SUPPORT.md](./docs/SUPPORT.md). On first run Onyx probes the default local addresses for a runtime.
+You also need a local model runtime. The supported one is Ollama with `qwen2.5-coder:7b` and `qwen2.5-coder:1.5b`, at the versions in [docs/SUPPORT.md](./docs/SUPPORT.md). On first run Lodvane probes the default local addresses for a runtime.
 
-To build the application bundle yourself, `pnpm run gulp vscode-darwin-arm64-min` writes `../VSCode-darwin-arm64/Onyx.app`. It is not signed for distribution; do not hand it to someone else.
+To build the application bundle yourself, `pnpm run gulp vscode-darwin-arm64-min` writes `../VSCode-darwin-arm64/Lodvane.app`. It is not signed for distribution; do not hand it to someone else.
 
 ---
 
 ## Testing
 
 ```bash
-./scripts/test.sh --grep Onyx      # the Onyx unit tests, including parser fuzzing, the simulation smoke and the trace replay
+./scripts/test.sh --grep Onyx      # the Lodvane unit tests, including parser fuzzing, the simulation smoke and the trace replay
 node test/onyx/mock-ollama.mts     # an OpenAI-compatible mock, no model needed
 node test/onyx/run-e2e.mts         # the end-to-end suite against a real workbench; it prints its own count
 node test/onyx/run-benchmarks.mts  # the benchmark charts' numbers, re-measured
-ONYX_PACKAGED_APP=../VSCode-darwin-arm64/Onyx.app node test/onyx/run-module-gate.mts --module 5   # everything, on a packaged build
+ONYX_PACKAGED_APP=../VSCode-darwin-arm64/Lodvane.app node test/onyx/run-module-gate.mts --module 5   # everything, on a packaged build
 ```
 
 What runs where — [.github/workflows/onyx-ci.yml](./.github/workflows/onyx-ci.yml):
 
 - **On every push to `main` and every pull request into it:** a scoped hygiene
   job (NUL bytes, stale identity strings, URL allowlist, image manifest) and the
-  main job: typecheck, layer check, oxlint with the project's rules on the Onyx
-  paths, stylelint, compile, the Onyx unit tests, the end-to-end suite under
+  main job: typecheck, layer check, oxlint with the project's rules on the Lodvane
+  paths, stylelint, compile, the Lodvane unit tests, the end-to-end suite under
   Xvfb, the deterministic benchmarks (the marker-leak, fuzz-crash, hunk
   round-trip and labelled-command checks in them fail the job:
   `r23-benchmark-asserts.test.mts`), and the harness's own self-checks
@@ -689,17 +690,17 @@ What runs where — [.github/workflows/onyx-ci.yml](./.github/workflows/onyx-ci.
 | [docs/UPDATING.md](./docs/UPDATING.md) · [docs/RELEASING.md](./docs/RELEASING.md) | Manual update, rollback and uninstall; how a release is made |
 | [docs/BENCHMARKS.md](./docs/BENCHMARKS.md) | The benchmark charts: what each measures and how to reproduce it |
 | [SECURITY](./.github/SECURITY.md) · [CONTRIBUTING](./.github/CONTRIBUTING.md) · [CODE_OF_CONDUCT](./.github/CODE_OF_CONDUCT.md) | The threat model and how to report; how to contribute; conduct |
-| [ONYX.md](./ONYX.md) · [REBASE.md](./REBASE.md) | Architecture; the upstream files Onyx modifies and the merge record |
+| [ONYX.md](./ONYX.md) · [REBASE.md](./REBASE.md) | Architecture; the upstream files Lodvane modifies and the merge record |
 | [NOTICE.md](./NOTICE.md) · [TRADEMARK.md](./TRADEMARK.md) · [CITATION.cff](./CITATION.cff) | Notices and attribution; the name; how to cite |
 
 ---
 
 ## Who built what
 
-Onyx is a fork of [Code - OSS](https://github.com/microsoft/vscode) with the upstream history preserved. The editor, the extension host, the language features and nearly all of the code in this repository are the work of Microsoft and the upstream contributors, under the MIT licence.
+Lodvane is a fork of [Code - OSS](https://github.com/microsoft/vscode) with the upstream history preserved. The editor, the extension host, the language features and nearly all of the code in this repository are the work of Microsoft and the upstream contributors, under the MIT licence.
 
-The Onyx part is in [`src/vs/platform/onyxRuntime/`](./src/vs/platform/onyxRuntime), [`src/vs/workbench/contrib/onyx/`](./src/vs/workbench/contrib/onyx), [`extensions/theme-onyx/`](./extensions/theme-onyx) and [`test/onyx/`](./test/onyx), plus the documents listed above. It was written by Sheehan Lloyd with heavy use of AI coding assistants, and is contributed under the same MIT licence ([LICENSE.txt](./LICENSE.txt)). Which lines were written by a person and which by a tool is not recorded. [REBASE.md](./REBASE.md) lists the upstream files Onyx modifies. Onyx added no third-party dependency to the upstream set.
+The Lodvane part is in [`src/vs/platform/onyxRuntime/`](./src/vs/platform/onyxRuntime), [`src/vs/workbench/contrib/onyx/`](./src/vs/workbench/contrib/onyx), [`extensions/theme-onyx/`](./extensions/theme-onyx) and [`test/onyx/`](./test/onyx), plus the documents listed above. It was written by Sheehan Lloyd with heavy use of AI coding assistants, and is contributed under the same MIT licence ([LICENSE.txt](./LICENSE.txt)). Which lines were written by a person and which by a tool is not recorded. [REBASE.md](./REBASE.md) lists the upstream files Lodvane modifies. Lodvane added no third-party dependency to the upstream set.
 
-- **Licence headers.** Onyx's own new files carry the upstream MIT header because the repository's inherited lint rule requires one. The header is a build requirement, not a statement of authorship; [NOTICE.md](./NOTICE.md) records ownership and attribution.
-- **The name and the mark.** "Onyx", the word mark, the logo and the application icon are not licensed with the code. Fork the code freely and ship it under your own name ([TRADEMARK.md](./TRADEMARK.md)). A rename is planned and not done; see [ROADMAP.md](./ROADMAP.md).
+- **Licence headers.** Lodvane's own new files carry the upstream MIT header because the repository's inherited lint rule requires one. The header is a build requirement, not a statement of authorship; [NOTICE.md](./NOTICE.md) records ownership and attribution.
+- **The name and the mark.** "Lodvane", the word mark, the logo and the application icon are not licensed with the code. Fork the code freely and ship it under your own name ([TRADEMARK.md](./TRADEMARK.md)). A rename is planned and not done; see [ROADMAP.md](./ROADMAP.md).
 - **Community files** live in `.github/` because the repository root still carries upstream's `CONTRIBUTING.md` and `SECURITY.md`. GitHub looks in `.github/` before the repository root for these files.

@@ -1,5 +1,7 @@
 # Measuring a local-model coding harness: ten registered hypotheses on one laptop
 
+*The product was called Onyx when these campaigns ran and this report was written. It has since been renamed Lodvane; the report keeps the old name where it describes what was run.*
+
 *L19. Every table below is written by `node test/onyx/lab/make-report.mts` from committed data, and every number in the prose is in [data/numbers.json](data/numbers.json) with its source. `node test/onyx/lab/make-report.mts --check` fails when a table or a number no longer agrees with the data (regression R-58). The commands are in [REPRODUCE.md](REPRODUCE.md).*
 
 ## Abstract

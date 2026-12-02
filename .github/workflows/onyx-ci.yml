@@ -384,7 +384,7 @@ jobs:
         env:
           # Read from the environment, never pasted into the script: the module is text someone typed.
           GATE_MODULE: ${{ inputs.module }}
-          ONYX_PACKAGED_APP: ../VSCode-darwin-arm64/Onyx.app
+          ONYX_PACKAGED_APP: ../VSCode-darwin-arm64/Lodvane.app
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload gate results

@@ -1,4 +1,5 @@
 # Onyx plan state
+*The product was called Onyx for everything this file records; it was renamed Lodvane on 2026-12-02 (branch `rename-lodvane`). The entries below keep the old name.*
 Plan version: v4.2 in the owner's checkout (unchanged since 2026-11-22). Module 5 was implemented from it, and the fix plan after the independent audit has been applied in waves since 2026-11-27.
 Current module: 5      Status: **the Module 5 gate does not pass.** It was last run on 2026-11-27 on 737726befcb and stopped on six checks that need the owner (R-39, D5-clean-install, E1-pilot, DEC-01-identity, DEC-09-approvals, E4-tag). It has not been run since the wave-1 changes below. Work for agent sessions is still open (next section), and the signed release path has never run end to end.
 Revision: `main` at c99d74e433f (pull request #18 merged) plus the branch `w2f-claims`, which rewrites the public documents; one pull request, not merged by its author.
