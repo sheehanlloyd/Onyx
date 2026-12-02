@@ -6,29 +6,26 @@
 import { $ } from '../../../../base/browser/dom.js';
 
 /**
- * The Onyx mark: a faceted gem drawn from three planes of one accent color, so
- * it reads as a single object rather than a logo pasted onto the UI. Used
- * sparingly — the onboarding hero and the control plane's resting state — where
- * a moment of identity orients the user rather than decorating the surface.
- *
- * Colors come from `currentColor` and its own opacity ramp, so the mark tracks
- * whatever theme token the caller sets on the container.
+ * The product mark, the Streak glyph: one dash (a proposal) then a solid stroke
+ * (what a person accepted), rising at 36 degrees. Drawn on a 16-unit grid in
+ * `currentColor`, so it takes whatever colour the caller's container sets.
+ * Used sparingly: the onboarding hero, the chat welcome and the empty states.
+ * The geometry matches docs/brand/mark/glyph.svg.
  */
 export function renderOnyxGem(size: number): SVGElement {
 	const svg = $.SVG<SVGSVGElement>('svg', {
 		width: String(size),
 		height: String(size),
-		viewBox: '0 0 48 48',
-		fill: 'none',
+		viewBox: '0 0 16 16',
+		fill: 'currentColor',
 		'aria-hidden': 'true',
 		class: 'onyx-gem',
 	});
 
-	// Crown (top plane), left pavilion and right pavilion. Three facets, one hue.
-	svg.appendChild($.SVG('path', { d: 'M24 4 6 17l18 8 18-8Z', fill: 'currentColor', opacity: '0.95' }));
-	svg.appendChild($.SVG('path', { d: 'M6 17v6l18 21V25Z', fill: 'currentColor', opacity: '0.55' }));
-	svg.appendChild($.SVG('path', { d: 'M42 17v6L24 44V25Z', fill: 'currentColor', opacity: '0.32' }));
-	svg.appendChild($.SVG('path', { d: 'M24 4 6 17l18 8 18-8Z', stroke: 'currentColor', 'stroke-width': '1', 'stroke-linejoin': 'round', opacity: '0.6' }));
+	const streak = $.SVG('g', { transform: 'rotate(-36 8 8)' });
+	streak.appendChild($.SVG('rect', { x: '0.3', y: '5.9', width: '3.2', height: '4.2', rx: '0.8' }));
+	streak.appendChild($.SVG('rect', { x: '6.1', y: '5.9', width: '9.6', height: '4.2', rx: '0.8' }));
+	svg.appendChild(streak);
 
 	return svg;
 }

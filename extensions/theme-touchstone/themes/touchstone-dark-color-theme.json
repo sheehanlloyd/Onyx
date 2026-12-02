@@ -354,6 +354,7 @@
 		"symbolIcon.classForeground": "#C4B2EA",
 		"symbolIcon.variableForeground": "#8DB4E6",
 		"onyx.accent": "#E3A93B",
+		"onyx.accentForeground": "#E8B455",
 		"onyx.accentSoft": "#E3A93B26",
 		"onyx.glow": "#E3A93B40",
 		"onyx.ok": "#5DC08E",

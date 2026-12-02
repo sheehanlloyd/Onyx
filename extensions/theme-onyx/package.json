@@ -12,18 +12,6 @@
   "contributes": {
     "themes": [
       {
-        "id": "Onyx Dark",
-        "label": "%themeLabelDark%",
-        "uiTheme": "vs-dark",
-        "path": "./themes/onyx-dark-color-theme.json"
-      },
-      {
-        "id": "Onyx Light",
-        "label": "%themeLabelLight%",
-        "uiTheme": "vs",
-        "path": "./themes/onyx-light-color-theme.json"
-      },
-      {
         "id": "Onyx Dark High Contrast",
         "label": "%themeLabelDarkHC%",
         "uiTheme": "hc-black",
@@ -66,7 +54,7 @@
                 "hc": "media/control-plane-dark.png",
                 "hcLight": "media/control-plane-light.png"
               },
-              "altText": "The Onyx control plane showing an agent run: routing, model turns, tool calls and the verification verdict"
+              "altText": "The Lodvane control plane showing an agent run: routing, model turns, tool calls and the verification verdict"
             }
           },
           {
@@ -80,7 +68,7 @@
                 "hc": "media/models-dark.png",
                 "hcLight": "media/models-light.png"
               },
-              "altText": "The Onyx model library listing installed and recommended models against this machine's unified memory"
+              "altText": "The Lodvane model library listing installed and recommended models against this machine's unified memory"
             }
           },
           {

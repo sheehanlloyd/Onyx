@@ -127,7 +127,7 @@ def colors(p,dark):
   'settings.textInputBackground':p['raised'],'settings.numberInputBackground':p['raised'],'settings.dropdownBackground':p['raised'],'settings.checkboxBackground':p['raised'],
   'symbolIcon.functionForeground':p['syn']['func'],'symbolIcon.methodForeground':p['syn']['func'],'symbolIcon.classForeground':p['syn']['type'],'symbolIcon.variableForeground':p['steelText'],
   # Onyx colours: the decision accent and the three states.
-  'onyx.accent':p['goldMark'],'onyx.accentSoft':p['gold']+('26' if dark else '1F'),'onyx.glow':p['gold']+('40' if dark else '33'),
+  'onyx.accent':p['goldMark'],'onyx.accentForeground':p['goldText'],'onyx.accentSoft':p['gold']+('26' if dark else '1F'),'onyx.glow':p['gold']+('40' if dark else '33'),
   'onyx.ok':p['ok'],'onyx.warn':p['warn'],'onyx.error':p['err'],
  }.items():
   if v is not None: a(k,v)

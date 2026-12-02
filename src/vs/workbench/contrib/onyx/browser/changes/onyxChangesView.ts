@@ -27,6 +27,7 @@ import { hunkConfidencePercent, IOnyxHunkConfidenceDecision } from '../../common
 import { IOnyxEditCertificate, summarizeCertificate } from '../../common/onyxEditCertificate.js';
 import { describeVerification } from '../../common/onyxVerification.js';
 import { summarizeChangeSet } from '../../common/onyxChangeSet.js';
+import { renderOnyxGem } from '../onyxGem.js';
 
 const $ = DOM.$;
 
@@ -101,8 +102,8 @@ export class OnyxChangesViewPane extends ViewPane {
 		if (files.length !== this._lastAnnouncedCount) {
 			if (files.length > this._lastAnnouncedCount) {
 				aria.status(files.length === 1
-					? localize('onyx.changes.announce.one', "Onyx staged edits to 1 file, pending your review.")
-					: localize('onyx.changes.announce', "Onyx staged edits to {0} files, pending your review.", files.length));
+					? localize('onyx.changes.announce.one', "Lodvane staged edits to 1 file, pending your review.")
+					: localize('onyx.changes.announce', "Lodvane staged edits to {0} files, pending your review.", files.length));
 			}
 			this._lastAnnouncedCount = files.length;
 		}
@@ -121,6 +122,7 @@ export class OnyxChangesViewPane extends ViewPane {
 
 		if (files.length === 0) {
 			const empty = DOM.append(content, $('.onyx-empty'));
+			DOM.append(DOM.append(empty, $('.onyx-empty-mark')), renderOnyxGem(40));
 			DOM.append(empty, $('.onyx-empty-headline')).textContent = localize('onyx.changes.empty.headline', "No proposed changes");
 			DOM.append(empty, $('.onyx-empty-body')).textContent = localize('onyx.changes.empty.body', "When the agent proposes edits, each file lands here as a reviewable diff. Nothing touches your code until you accept it.");
 			return;
@@ -132,13 +134,13 @@ export class OnyxChangesViewPane extends ViewPane {
 			? localize('onyx.changes.summary.one', "1 file · +{0} −{1}", summary.addedLines, summary.removedLines)
 			: localize('onyx.changes.summary', "{0} files · +{1} −{2}", summary.fileCount, summary.addedLines, summary.removedLines);
 		const headerActions = DOM.append(header, $('.onyx-run-actions'));
-		this._textButton(headerActions, localize('onyx.changes.acceptAll', "Accept All"), localize('onyx.changes.acceptAllTitle', "Apply every staged edit"), async () => {
+		this._textButton(headerActions, localize('onyx.changes.acceptAll', "Accept All"), localize('onyx.changes.acceptAllTitle', "Apply every staged edit"), true, async () => {
 			const applied = await this._changeSetService.acceptAll();
 			aria.status(applied === 1
 				? localize('onyx.changes.acceptedAll.one', "Applied edits to 1 file.")
 				: localize('onyx.changes.acceptedAll', "Applied edits to {0} files.", applied));
 		});
-		this._textButton(headerActions, localize('onyx.changes.rejectAll', "Reject All"), localize('onyx.changes.rejectAllTitle', "Discard every staged edit — files stay untouched"), () => {
+		this._textButton(headerActions, localize('onyx.changes.rejectAll', "Reject All"), localize('onyx.changes.rejectAllTitle', "Discard every staged edit — files stay untouched"), false, () => {
 			this._changeSetService.rejectAll();
 			aria.status(localize('onyx.changes.rejectedAll', "All staged edits discarded. No file was changed."));
 		});
@@ -249,8 +251,8 @@ export class OnyxChangesViewPane extends ViewPane {
 		});
 	}
 
-	private _textButton(parent: HTMLElement, label: string, title: string, onClick: () => void): void {
-		const button = DOM.append(parent, $('button.onyx-text-button')) as HTMLButtonElement;
+	private _textButton(parent: HTMLElement, label: string, title: string, primary: boolean, onClick: () => void): void {
+		const button = DOM.append(parent, $(primary ? 'button.onyx-text-button.primary' : 'button.onyx-text-button')) as HTMLButtonElement;
 		button.textContent = label;
 		button.title = title;
 		button.addEventListener('click', event => {
@@ -264,7 +266,7 @@ registerAction2(class AcceptAllOnyxChangesAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.acceptAll',
-			title: localize2('onyx.changes.acceptAllAction', "Onyx: Accept All Proposed Changes"),
+			title: localize2('onyx.changes.acceptAllAction', "Lodvane: Accept All Proposed Changes"),
 			icon: Codicon.checkAll,
 			f1: true,
 			menu: { id: MenuId.ViewTitle, when: ContextKeyExpr.equals('view', OnyxChangesViewPane.ID), group: 'navigation', order: 1 },
@@ -279,7 +281,7 @@ registerAction2(class RejectAllOnyxChangesAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.rejectAll',
-			title: localize2('onyx.changes.rejectAllAction', "Onyx: Reject All Proposed Changes"),
+			title: localize2('onyx.changes.rejectAllAction', "Lodvane: Reject All Proposed Changes"),
 			icon: Codicon.clearAll,
 			f1: true,
 			menu: { id: MenuId.ViewTitle, when: ContextKeyExpr.equals('view', OnyxChangesViewPane.ID), group: 'navigation', order: 2 },
