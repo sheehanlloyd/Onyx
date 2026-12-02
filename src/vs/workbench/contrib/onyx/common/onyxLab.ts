@@ -18,8 +18,9 @@
  *   (DEC-10: a campaign never runs a model-authored command).
  */
 
+import { failToPassVerdict, OnyxOracleVerdict } from '../../../../platform/onyxRuntime/common/onyxOracle.js';
 import { applyEditBlocks, parseInlineEdits } from './onyxInlineEdit.js';
-import { ONYX_BENCH_METRIC, scoreBenchAttempt, scoreBenchProposal } from './onyxRepoBench.js';
+import { isExactBenchProposal, ONYX_BENCH_METRIC, scoreBenchAttempt, scoreBenchProposal } from './onyxRepoBench.js';
 
 /** Tier S: one request, one reply, from plain Node. Tier A: the agent loop inside the application. */
 export type OnyxLabTier = 'S' | 'A';
@@ -202,8 +203,12 @@ export interface IOnyxLabResult {
 	readonly outcome: OnyxLabOutcome;
 	/** 0..1 under `metric`; null unless the unit was attempted. */
 	readonly score: number | null;
-	/** Whether the proposal's changed lines are exactly the author's; null unless attempted. */
+	/** Whether the proposal has the author's lines (trimmed, as a multiset, blank lines ignored); null unless attempted. */
 	readonly success: boolean | null;
+	/** Whether the proposal is the author's file byte for byte after normalising line endings; null unless attempted. Absent from results scored before 2026-12-01. */
+	readonly exact?: boolean | null;
+	/** Task success by tests (Amendment 6), for a task that names test commands; set by the launcher, which runs them. */
+	readonly tests?: IOnyxLabTestOutcome;
 	readonly metric: string | null;
 	readonly reason: string;
 	readonly removedLinesTheAuthorKept: number;
@@ -222,22 +227,77 @@ export function scoreLabRecord(record: IOnyxLabUnitRecord, before: string, autho
 	const base = { unit: record.unit, model: record.model, configuration: record.configuration, task: record.task, seed: record.seed, repetition: record.repetition, outcome: record.outcome, deniedCommands: record.deniedCommands, durationMs: record.durationMs, harnessHash: record.harnessHash };
 	if (record.outcome !== 'attempted') {
 		const reason = record.outcome === 'could-not-serve' ? `the runtime could not serve this unit${record.error ? `: ${record.error}` : ''}` : record.outcome === 'blocked-by-policy' ? 'the run asked for a command, which a campaign does not run, and proposed no edit' : 'the campaign was stopped';
-		return { ...base, score: null, success: null, metric: null, reason, removedLinesTheAuthorKept: 0 };
+		return { ...base, score: null, success: null, exact: null, metric: null, reason, removedLinesTheAuthorKept: 0 };
 	}
 	if (record.reply === null) {
-		return { ...base, score: 0, success: false, metric: ONYX_BENCH_METRIC, reason: record.timedOut ? 'the unit ran out of time and proposed no edit' : 'the run proposed no edit to the file', removedLinesTheAuthorKept: 0 };
+		return { ...base, score: 0, success: false, exact: false, metric: ONYX_BENCH_METRIC, reason: record.timedOut ? 'the unit ran out of time and proposed no edit' : 'the run proposed no edit to the file', removedLinesTheAuthorKept: 0 };
 	}
 	const scored = record.tier === 'S' ? scoreBenchAttempt(before, authorAfter, record.reply) : scoreBenchProposal(before, authorAfter, record.reply);
-	let proposed: string | undefined = record.reply;
-	if (record.tier === 'S') {
-		const parsed = parseInlineEdits(record.reply);
-		const applied = parsed.kind === 'blocks' ? applyEditBlocks(before, parsed.blocks) : undefined;
-		proposed = parsed.kind === 'rewrite' ? parsed.text : applied && applied.appliedCount > 0 ? applied.text : undefined;
-	}
+	const proposed = labProposedFile(record, before);
 	return {
-		...base, score: scored.score, success: proposed !== undefined && labTaskSucceeded(before, authorAfter, proposed), metric: scored.metric ?? ONYX_BENCH_METRIC,
+		...base, score: scored.score, success: proposed !== undefined && labTaskSucceeded(before, authorAfter, proposed), exact: proposed !== undefined && isExactBenchProposal(authorAfter, proposed), metric: scored.metric ?? ONYX_BENCH_METRIC,
 		reason: scored.reason, removedLinesTheAuthorKept: scored.preservation?.removedLinesTheAuthorKept ?? 0,
 	};
+}
+
+/** One run of a task's test command by the sandboxed oracle: its exit code, undefined when it did not finish or could not be sandboxed. */
+export interface IOnyxLabTestRun {
+	readonly exitCode: number | undefined;
+	readonly durationMs: number;
+}
+
+/** A task's tests, run on the parent commit as it is (`before`) and with the proposed file in place (`after`). */
+export interface IOnyxLabTestRuns {
+	readonly failToPass: { readonly before: IOnyxLabTestRun; readonly after?: IOnyxLabTestRun };
+	readonly passToPass?: { readonly before: IOnyxLabTestRun; readonly after?: IOnyxLabTestRun };
+}
+
+export interface IOnyxLabTestOutcome {
+	/** The change's tests, before against after; `no-proposal` when the unit proposed no file and nothing was run after. */
+	readonly verdict: OnyxOracleVerdict | 'no-proposal';
+	/** Whether the kept tests passed both before and after; null when the task has none, nothing was proposed, or they did not run. */
+	readonly keepsPassing: boolean | null;
+	/** Solved by tests (PREREGISTRATION.md, Amendment 6, A6.1). */
+	readonly solved: boolean;
+	/** A command on a proposal did not finish or could not be sandboxed: counted, never read as a failure of the model. */
+	readonly notRun: boolean;
+}
+
+/**
+ * Whether a unit is solved by tests (Amendment 6, A6.1): a file was proposed; the change's tests
+ * fail on the parent and pass with the proposal (`fail-to-pass`); and the kept tests, where there
+ * are any, pass on both sides. A run that did not finish leaves the unit unsolved and is counted
+ * as not run.
+ */
+export function labTestOutcome(runs: IOnyxLabTestRuns, proposed: boolean): IOnyxLabTestOutcome {
+	if (!proposed) {
+		return { verdict: 'no-proposal', keepsPassing: null, solved: false, notRun: false };
+	}
+	const verdict = failToPassVerdict(runs.failToPass.before.exitCode, runs.failToPass.after?.exitCode);
+	const kept = runs.passToPass;
+	const keptNotRun = !!kept && (kept.before.exitCode === undefined || kept.after?.exitCode === undefined);
+	const keepsPassing = !kept || keptNotRun ? null : kept.before.exitCode === 0 && kept.after?.exitCode === 0;
+	return { verdict, keepsPassing, solved: verdict === 'fail-to-pass' && !keptNotRun && keepsPassing !== false, notRun: verdict === 'not-run' || keptNotRun };
+}
+
+/**
+ * The file a unit proposed for its task: an agent run's staged file as recorded; a single request's reply
+ * applied to the file as it was before (or its whole-file rewrite). Undefined when nothing was proposed or
+ * no block could be placed.
+ */
+export function labProposedFile(record: IOnyxLabUnitRecord, before: string): string | undefined {
+	if (record.outcome !== 'attempted' || record.reply === null) {
+		return undefined;
+	}
+	if (record.tier !== 'S') {
+		return record.reply;
+	}
+	const parsed = parseInlineEdits(record.reply);
+	if (parsed.kind === 'rewrite') {
+		return parsed.text;
+	}
+	const applied = parsed.kind === 'blocks' ? applyEditBlocks(before, parsed.blocks) : undefined;
+	return applied && applied.appliedCount > 0 ? applied.text : undefined;
 }
 
 /** One unit of a work order: what the engine inside the application needs to run it. */
@@ -352,6 +412,11 @@ export interface IOnyxLabSummaryRow {
 	/** Mean score over the attempted units; null when none was attempted. */
 	readonly meanScore: number | null;
 	readonly deniedCommands: number;
+	/** Attempted units whose proposal is the author's file exactly; absent when the results do not say. */
+	readonly exact?: number;
+	/** Attempted units solved by tests, and those whose tests did not run (Amendment 6); absent for a task set without tests. */
+	readonly solvedByTests?: number;
+	readonly testsNotRun?: number;
 }
 
 /** Counts by model and configuration. A unit that could not be served is in no mean. */
@@ -379,6 +444,9 @@ export function summarizeLabResults(results: readonly IOnyxLabResult[]): IOnyxLa
 			succeeded: attempted.filter(result => result.success === true).length,
 			meanScore: attempted.length ? Math.round(total / attempted.length * 1000) / 1000 : null,
 			deniedCommands: group.reduce((sum, result) => sum + result.deniedCommands, 0),
+			// Counted only where the results carry them, so that results scored before they existed summarize as they did.
+			...(attempted.some(result => result.exact !== undefined) ? { exact: attempted.filter(result => result.exact === true).length } : {}),
+			...(attempted.some(result => result.tests) ? { solvedByTests: attempted.filter(result => result.tests?.solved === true).length, testsNotRun: attempted.filter(result => result.tests?.notRun === true).length } : {}),
 		};
 	}).sort((a, b) => a.model.localeCompare(b.model) || a.configuration.localeCompare(b.configuration));
 }

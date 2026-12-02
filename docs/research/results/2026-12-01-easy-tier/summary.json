@@ -1,0 +1,31 @@
+{
+	"taskSet": "the easy tier: original single-file tasks with tests (Amendment 6)",
+	"hash": "360930e8c7fdb364",
+	"seed": 1,
+	"head": "db0a6bb6f00bccb7f93291c121024a7ccbb4a49a",
+	"counts": {
+		"total": 63,
+		"byBand": {
+			"1": 21,
+			"2": 21,
+			"3": 21
+		},
+		"byLanguage": {
+			"typescript": 42,
+			"python": 21
+		},
+		"byHalf": {
+			"development": 30,
+			"held-out": 33
+		}
+	},
+	"verified": {
+		"planned": 63,
+		"kept": 63,
+		"with": {
+			"node": "v24.22.3",
+			"python": "Python 3.14.7",
+			"git": "git version 2.51.0"
+		}
+	}
+}

@@ -5,7 +5,7 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { classifyLabUnit, describeLabEstimate, estimateLabDuration, IOnyxLabCampaignSpec, IOnyxLabUnitRecord, labAgentInstruction, labTaskSucceeded, ONYX_LAB_SHAPE, parseLabRecords, parseLabWorkOrder, planLabCampaign, remainingLabUnits, scoreLabRecord, summarizeLabResults } from '../../common/onyxLab.js';
+import { classifyLabUnit, describeLabEstimate, estimateLabDuration, IOnyxLabCampaignSpec, IOnyxLabUnitRecord, labAgentInstruction, labTaskSucceeded, labTestOutcome, ONYX_LAB_SHAPE, parseLabRecords, parseLabWorkOrder, planLabCampaign, remainingLabUnits, scoreLabRecord, summarizeLabResults } from '../../common/onyxLab.js';
 import { harnessConfigHash, resolveHarnessConfig, deriveHarnessConfig } from '../../common/onyxHarnessConfig.js';
 
 /**
@@ -85,7 +85,7 @@ suite('OnyxLab', () => {
 				['6', 'attempted', 1, true],
 				['7', 'attempted', 0, false],
 			],
-			summary: [{ model: 'small', configuration: 'default', units: 7, attempted: 5, couldNotServe: 1, blockedByPolicy: 1, succeeded: 2, meanScore: 0.5, deniedCommands: 2 }],
+			summary: [{ model: 'small', configuration: 'default', units: 7, attempted: 5, couldNotServe: 1, blockedByPolicy: 1, succeeded: 2, meanScore: 0.5, deniedCommands: 2, exact: 2 }],
 		});
 	});
 
@@ -98,6 +98,33 @@ suite('OnyxLab', () => {
 			aKeptLineRemoved: labTaskSucceeded(before, 'a\nB\nc\n', 'B\nc\n'),
 			nothingChanged: labTaskSucceeded(before, before, before),
 		}, { same: true, indentationAside: true, oneLineMore: false, aKeptLineRemoved: false, nothingChanged: false });
+	});
+
+	test('Amendment 6: a unit is solved by tests only when the change\'s tests fail before and pass after, kept tests pass on both sides, and a proposal exists', () => {
+		const run = (exitCode: number | undefined) => ({ exitCode, durationMs: 10 });
+		const outcome = (failToPass: [number | undefined, number | undefined], passToPass?: [number | undefined, number | undefined], proposed = true) => {
+			const result = labTestOutcome({ failToPass: { before: run(failToPass[0]), after: run(failToPass[1]) }, ...(passToPass ? { passToPass: { before: run(passToPass[0]), after: run(passToPass[1]) } } : {}) }, proposed);
+			return [result.verdict, result.keepsPassing, result.solved, result.notRun].join(' ');
+		};
+		assert.deepStrictEqual({
+			solved: outcome([1, 0], [0, 0]),
+			keptTestBroken: outcome([1, 0], [0, 1]),
+			keptTestFailedBefore: outcome([1, 0], [1, 0]),
+			passesBefore: outcome([0, 0], [0, 0]),
+			stillFails: outcome([1, 1], [0, 0]),
+			timedOut: outcome([1, undefined], [0, 0]),
+			noKeptTests: outcome([1, 0]),
+			noProposal: outcome([1, 1], [0, 0], false),
+		}, {
+			solved: 'fail-to-pass true true false',
+			keptTestBroken: 'fail-to-pass false false false',
+			keptTestFailedBefore: 'fail-to-pass false false false',
+			passesBefore: 'passes-before true false false',
+			stillFails: 'fails-after true false false',
+			timedOut: 'not-run true false true',
+			noKeptTests: 'fail-to-pass  true false',
+			noProposal: 'no-proposal  false false',
+		});
 	});
 
 	test('the estimate comes from measured speeds and names a model that was never measured', () => {
