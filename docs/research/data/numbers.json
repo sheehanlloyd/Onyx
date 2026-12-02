@@ -103,6 +103,112 @@
 			]
 		},
 		{
+			"name": "a6-protocol",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"run": "on every run without --skip-analyses",
+			"outputsComparedByteForByte": [
+				"docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+				"docs/research/results/2026-12-02-test-protocol/outcome-A6.6.json",
+				"docs/research/results/2026-12-02-test-protocol/test-scored.json"
+			]
+		},
+		{
+			"name": "a6-attribution-held-out",
+			"command": "node test/onyx/lab/analyze-attribution.mts docs/research/results/2026-12-02-test-attribution --success tests --half held-out",
+			"run": "on every run without --skip-analyses",
+			"outputsComparedByteForByte": [
+				"docs/research/results/2026-12-02-test-attribution/analysis-held-out.json",
+				"docs/research/results/2026-12-02-test-attribution/ANALYSIS-held-out.md",
+				"docs/research/results/2026-12-02-test-attribution/outcome-held-out.json"
+			]
+		},
+		{
+			"name": "a6-attribution-development",
+			"command": "node test/onyx/lab/analyze-attribution.mts docs/research/results/2026-12-02-test-attribution --success tests --half development",
+			"run": "on every run without --skip-analyses",
+			"outputsComparedByteForByte": [
+				"docs/research/results/2026-12-02-test-attribution/analysis-development.json",
+				"docs/research/results/2026-12-02-test-attribution/ANALYSIS-development.md",
+				"docs/research/results/2026-12-02-test-attribution/outcome-development.json"
+			]
+		},
+		{
+			"name": "a6-rankings-held-out",
+			"command": "node test/onyx/lab/analyze-rankings.mts docs/research/results/2026-12-02-test-rankings --success tests --half held-out",
+			"run": "on every run without --skip-analyses",
+			"outputsComparedByteForByte": [
+				"docs/research/results/2026-12-02-test-rankings/rankings-held-out.json",
+				"docs/research/results/2026-12-02-test-rankings/outcome-H-7-held-out.json"
+			]
+		},
+		{
+			"name": "a6-rankings-development",
+			"command": "node test/onyx/lab/analyze-rankings.mts docs/research/results/2026-12-02-test-rankings --success tests --half development",
+			"run": "on every run without --skip-analyses",
+			"outputsComparedByteForByte": [
+				"docs/research/results/2026-12-02-test-rankings/rankings-development.json",
+				"docs/research/results/2026-12-02-test-rankings/outcome-H-7-development.json"
+			]
+		},
+		{
+			"name": "a6-energy-held-out",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half held-out",
+			"run": "on every run without --skip-analyses",
+			"outputsComparedByteForByte": [
+				"docs/research/results/2026-12-02-test-energy/energy-held-out.json",
+				"docs/research/results/2026-12-02-test-energy/outcome-H-10-held-out.json"
+			]
+		},
+		{
+			"name": "a6-energy-development",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half development",
+			"run": "on every run without --skip-analyses",
+			"outputsComparedByteForByte": [
+				"docs/research/results/2026-12-02-test-energy/energy-development.json",
+				"docs/research/results/2026-12-02-test-energy/outcome-H-10-development.json"
+			]
+		},
+		{
+			"name": "a6-test-scored-attribution",
+			"command": "node test/onyx/lab/analyze-test-scored.mts docs/research/results/2026-12-02-test-attribution",
+			"run": "on every run without --skip-analyses",
+			"outputsComparedByteForByte": [
+				"docs/research/results/2026-12-02-test-attribution/test-scored.json"
+			]
+		},
+		{
+			"name": "a6-test-scored-anchors",
+			"command": "node test/onyx/lab/analyze-test-scored.mts docs/research/results/2026-12-02-test-anchors",
+			"run": "on every run without --skip-analyses",
+			"outputsComparedByteForByte": [
+				"docs/research/results/2026-12-02-test-anchors/test-scored.json"
+			]
+		},
+		{
+			"name": "a6-test-scored-rankings",
+			"command": "node test/onyx/lab/analyze-test-scored.mts docs/research/results/2026-12-02-test-rankings",
+			"run": "on every run without --skip-analyses",
+			"outputsComparedByteForByte": [
+				"docs/research/results/2026-12-02-test-rankings/test-scored.json"
+			]
+		},
+		{
+			"name": "a6-test-scored-confidence",
+			"command": "node test/onyx/lab/analyze-test-scored.mts docs/research/results/2026-12-02-test-confidence",
+			"run": "on every run without --skip-analyses",
+			"outputsComparedByteForByte": [
+				"docs/research/results/2026-12-02-test-confidence/test-scored.json"
+			]
+		},
+		{
+			"name": "a6-test-scored-energy",
+			"command": "node test/onyx/lab/analyze-test-scored.mts docs/research/results/2026-12-02-test-energy",
+			"run": "on every run without --skip-analyses",
+			"outputsComparedByteForByte": [
+				"docs/research/results/2026-12-02-test-energy/test-scored.json"
+			]
+		},
+		{
 			"name": "exact",
 			"command": "node test/onyx/lab/analyze-exact.mts --out docs/research/data",
 			"run": "on every run without --skip-analyses",
@@ -898,6 +1004,168 @@
 			"value": 3526,
 			"unit": "seconds",
 			"source": "docs/research/results/2026-11-26-protocol/campaign.json",
+			"path": "machineSeconds",
+			"derivation": "committed"
+		},
+		{
+			"id": "campaign.2026-12-02-test-anchors.attempted",
+			"value": 252,
+			"denominator": 252,
+			"source": "docs/research/results/2026-12-02-test-anchors/results.jsonl",
+			"path": "rows whose outcome is \"attempted\"",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts",
+			"note": "the denominator is the units recorded; equal to the sum of summary.json rows, which is checked"
+		},
+		{
+			"id": "campaign.2026-12-02-test-anchors.succeeded",
+			"value": 1,
+			"denominator": 252,
+			"source": "docs/research/results/2026-12-02-test-anchors/results.jsonl",
+			"path": "rows whose success is true",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "campaign.2026-12-02-test-anchors.seconds",
+			"value": 1012,
+			"unit": "seconds",
+			"source": "docs/research/results/2026-12-02-test-anchors/campaign.json",
+			"path": "machineSeconds",
+			"derivation": "committed"
+		},
+		{
+			"id": "campaign.2026-12-02-test-attribution.attempted",
+			"value": 1512,
+			"denominator": 1512,
+			"source": "docs/research/results/2026-12-02-test-attribution/results.jsonl",
+			"path": "rows whose outcome is \"attempted\"",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts",
+			"note": "the denominator is the units recorded; equal to the sum of summary.json rows, which is checked"
+		},
+		{
+			"id": "campaign.2026-12-02-test-attribution.succeeded",
+			"value": 20,
+			"denominator": 1512,
+			"source": "docs/research/results/2026-12-02-test-attribution/results.jsonl",
+			"path": "rows whose success is true",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "campaign.2026-12-02-test-attribution.seconds",
+			"value": 4730,
+			"unit": "seconds",
+			"source": "docs/research/results/2026-12-02-test-attribution/campaign.json",
+			"path": "machineSeconds",
+			"derivation": "committed"
+		},
+		{
+			"id": "campaign.2026-12-02-test-confidence.attempted",
+			"value": 630,
+			"denominator": 630,
+			"source": "docs/research/results/2026-12-02-test-confidence/results.jsonl",
+			"path": "rows whose outcome is \"attempted\"",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts",
+			"note": "the denominator is the units recorded; equal to the sum of summary.json rows, which is checked"
+		},
+		{
+			"id": "campaign.2026-12-02-test-confidence.succeeded",
+			"value": 101,
+			"denominator": 630,
+			"source": "docs/research/results/2026-12-02-test-confidence/results.jsonl",
+			"path": "rows whose success is true",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "campaign.2026-12-02-test-confidence.seconds",
+			"value": 2088,
+			"unit": "seconds",
+			"source": "docs/research/results/2026-12-02-test-confidence/campaign.json",
+			"path": "machineSeconds",
+			"derivation": "committed"
+		},
+		{
+			"id": "campaign.2026-12-02-test-energy.attempted",
+			"value": 288,
+			"denominator": 288,
+			"source": "docs/research/results/2026-12-02-test-energy/results.jsonl",
+			"path": "rows whose outcome is \"attempted\"",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts",
+			"note": "the denominator is the units recorded; equal to the sum of summary.json rows, which is checked"
+		},
+		{
+			"id": "campaign.2026-12-02-test-energy.succeeded",
+			"value": 51,
+			"denominator": 288,
+			"source": "docs/research/results/2026-12-02-test-energy/results.jsonl",
+			"path": "rows whose success is true",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "campaign.2026-12-02-test-energy.seconds",
+			"value": 1347,
+			"unit": "seconds",
+			"source": "docs/research/results/2026-12-02-test-energy/campaign.json",
+			"path": "machineSeconds",
+			"derivation": "committed"
+		},
+		{
+			"id": "campaign.2026-12-02-test-protocol.attempted",
+			"value": 562,
+			"denominator": 567,
+			"source": "docs/research/results/2026-12-02-test-protocol/results.jsonl",
+			"path": "rows whose outcome is \"attempted\"",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts",
+			"note": "the denominator is the units recorded; equal to the sum of summary.json rows, which is checked"
+		},
+		{
+			"id": "campaign.2026-12-02-test-protocol.succeeded",
+			"value": 50,
+			"denominator": 562,
+			"source": "docs/research/results/2026-12-02-test-protocol/results.jsonl",
+			"path": "rows whose success is true",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "campaign.2026-12-02-test-protocol.seconds",
+			"value": 7396,
+			"unit": "seconds",
+			"source": "docs/research/results/2026-12-02-test-protocol/campaign.json",
+			"path": "machineSeconds",
+			"derivation": "committed"
+		},
+		{
+			"id": "campaign.2026-12-02-test-rankings.attempted",
+			"value": 252,
+			"denominator": 252,
+			"source": "docs/research/results/2026-12-02-test-rankings/results.jsonl",
+			"path": "rows whose outcome is \"attempted\"",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts",
+			"note": "the denominator is the units recorded; equal to the sum of summary.json rows, which is checked"
+		},
+		{
+			"id": "campaign.2026-12-02-test-rankings.succeeded",
+			"value": 46,
+			"denominator": 252,
+			"source": "docs/research/results/2026-12-02-test-rankings/results.jsonl",
+			"path": "rows whose success is true",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "campaign.2026-12-02-test-rankings.seconds",
+			"value": 1091,
+			"unit": "seconds",
+			"source": "docs/research/results/2026-12-02-test-rankings/campaign.json",
 			"path": "machineSeconds",
 			"derivation": "committed"
 		},
@@ -4493,6 +4761,999 @@
 			"path": "distinct tasks",
 			"derivation": "recount",
 			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "a6.protocol.1.5B.heldOut.envelope.runs",
+			"value": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / held-out / arms / 0 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.1.5B.heldOut.envelope.solved",
+			"value": 0,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / held-out / arms / 0 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.1.5B.heldOut.envelope.staged",
+			"value": 0,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / held-out / arms / 0 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.1.5B.heldOut.repaired.runs",
+			"value": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / held-out / arms / 1 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.1.5B.heldOut.repaired.solved",
+			"value": 0,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / held-out / arms / 1 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.1.5B.heldOut.repaired.staged",
+			"value": 0,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / held-out / arms / 1 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.1.5B.heldOut.editFirst.runs",
+			"value": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / held-out / arms / 2 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.1.5B.heldOut.editFirst.solved",
+			"value": 1,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / held-out / arms / 2 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.1.5B.heldOut.editFirst.staged",
+			"value": 1,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / held-out / arms / 2 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.1.5B.heldOut.repairedLessEnvelope",
+			"value": 0,
+			"interval": [
+				0,
+				0
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / held-out / pairs / 0 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.1.5B.heldOut.editFirstLessEnvelope",
+			"value": 0.03,
+			"interval": [
+				0,
+				0.091
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / held-out / pairs / 1 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.1.5B.heldOut.editFirstLessRepaired",
+			"value": 0.03,
+			"interval": [
+				0,
+				0.091
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / held-out / pairs / 2 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.1.5B.development.envelope.runs",
+			"value": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / development / arms / 0 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.1.5B.development.envelope.solved",
+			"value": 0,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / development / arms / 0 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.1.5B.development.envelope.staged",
+			"value": 0,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / development / arms / 0 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.1.5B.development.repaired.runs",
+			"value": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / development / arms / 1 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.1.5B.development.repaired.solved",
+			"value": 0,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / development / arms / 1 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.1.5B.development.repaired.staged",
+			"value": 1,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / development / arms / 1 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.1.5B.development.editFirst.runs",
+			"value": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / development / arms / 2 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.1.5B.development.editFirst.solved",
+			"value": 0,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / development / arms / 2 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.1.5B.development.editFirst.staged",
+			"value": 0,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / development / arms / 2 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.1.5B.development.repairedLessEnvelope",
+			"value": 0,
+			"interval": [
+				0,
+				0
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / development / pairs / 0 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.1.5B.development.editFirstLessEnvelope",
+			"value": 0,
+			"interval": [
+				0,
+				0
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / development / pairs / 1 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.1.5B.development.editFirstLessRepaired",
+			"value": 0,
+			"interval": [
+				0,
+				0
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 0 / halves / development / pairs / 2 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.14B.heldOut.envelope.runs",
+			"value": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / held-out / arms / 0 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.14B.heldOut.envelope.solved",
+			"value": 14,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / held-out / arms / 0 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.14B.heldOut.envelope.staged",
+			"value": 21,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / held-out / arms / 0 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.14B.heldOut.repaired.runs",
+			"value": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / held-out / arms / 1 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.14B.heldOut.repaired.solved",
+			"value": 16,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / held-out / arms / 1 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.14B.heldOut.repaired.staged",
+			"value": 20,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / held-out / arms / 1 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.14B.heldOut.editFirst.runs",
+			"value": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / held-out / arms / 2 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.14B.heldOut.editFirst.solved",
+			"value": 13,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / held-out / arms / 2 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.14B.heldOut.editFirst.staged",
+			"value": 19,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / held-out / arms / 2 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.14B.heldOut.repairedLessEnvelope",
+			"value": 0.061,
+			"interval": [
+				0,
+				0.152
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / held-out / pairs / 0 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.14B.heldOut.editFirstLessEnvelope",
+			"value": -0.03,
+			"interval": [
+				-0.091,
+				0
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / held-out / pairs / 1 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.14B.heldOut.editFirstLessRepaired",
+			"value": -0.091,
+			"interval": [
+				-0.212,
+				0
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / held-out / pairs / 2 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.14B.development.envelope.runs",
+			"value": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / development / arms / 0 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.14B.development.envelope.solved",
+			"value": 15,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / development / arms / 0 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.14B.development.envelope.staged",
+			"value": 18,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / development / arms / 0 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.14B.development.repaired.runs",
+			"value": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / development / arms / 1 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.14B.development.repaired.solved",
+			"value": 14,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / development / arms / 1 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.14B.development.repaired.staged",
+			"value": 21,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / development / arms / 1 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.14B.development.editFirst.runs",
+			"value": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / development / arms / 2 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.14B.development.editFirst.solved",
+			"value": 16,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / development / arms / 2 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.14B.development.editFirst.staged",
+			"value": 24,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / development / arms / 2 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.14B.development.repairedLessEnvelope",
+			"value": -0.033,
+			"interval": [
+				-0.1,
+				0
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / development / pairs / 0 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.14B.development.editFirstLessEnvelope",
+			"value": 0.033,
+			"interval": [
+				-0.067,
+				0.167
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / development / pairs / 1 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.14B.development.editFirstLessRepaired",
+			"value": 0.067,
+			"interval": [
+				0,
+				0.167
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 1 / halves / development / pairs / 2 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.7B.heldOut.envelope.runs",
+			"value": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / held-out / arms / 0 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.7B.heldOut.envelope.solved",
+			"value": 0,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / held-out / arms / 0 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.7B.heldOut.envelope.staged",
+			"value": 0,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / held-out / arms / 0 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.7B.heldOut.repaired.runs",
+			"value": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / held-out / arms / 1 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.7B.heldOut.repaired.solved",
+			"value": 10,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / held-out / arms / 1 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.7B.heldOut.repaired.staged",
+			"value": 14,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / held-out / arms / 1 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.7B.heldOut.editFirst.runs",
+			"value": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / held-out / arms / 2 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.7B.heldOut.editFirst.solved",
+			"value": 13,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / held-out / arms / 2 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.7B.heldOut.editFirst.staged",
+			"value": 16,
+			"denominator": 33,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / held-out / arms / 2 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.7B.heldOut.repairedLessEnvelope",
+			"value": 0.303,
+			"interval": [
+				0.152,
+				0.455
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / held-out / pairs / 0 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.7B.heldOut.editFirstLessEnvelope",
+			"value": 0.394,
+			"interval": [
+				0.242,
+				0.576
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / held-out / pairs / 1 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.7B.heldOut.editFirstLessRepaired",
+			"value": 0.091,
+			"interval": [
+				-0.03,
+				0.212
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / held-out / pairs / 2 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.7B.development.envelope.runs",
+			"value": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / development / arms / 0 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.7B.development.envelope.solved",
+			"value": 0,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / development / arms / 0 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.7B.development.envelope.staged",
+			"value": 0,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / development / arms / 0 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.7B.development.repaired.runs",
+			"value": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / development / arms / 1 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.7B.development.repaired.solved",
+			"value": 11,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / development / arms / 1 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.7B.development.repaired.staged",
+			"value": 18,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / development / arms / 1 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.7B.development.editFirst.runs",
+			"value": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / development / arms / 2 / runs",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.7B.development.editFirst.solved",
+			"value": 10,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / development / arms / 2 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "solved by tests (A6.1)"
+		},
+		{
+			"id": "a6.protocol.7B.development.editFirst.staged",
+			"value": 20,
+			"denominator": 30,
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / development / arms / 2 / staged",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.protocol.7B.development.repairedLessEnvelope",
+			"value": 0.367,
+			"interval": [
+				0.2,
+				0.533
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / development / pairs / 0 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.7B.development.editFirstLessEnvelope",
+			"value": 0.333,
+			"interval": [
+				0.167,
+				0.5
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / development / pairs / 1 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.protocol.7B.development.editFirstLessRepaired",
+			"value": -0.033,
+			"interval": [
+				-0.167,
+				0.067
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",
+			"path": "perModel / 2 / halves / development / pairs / 2 / solvedDifference",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.h2.heldOut.secondary.7B.protocolShapley",
+			"value": 0.258,
+			"interval": [
+				0.136,
+				0.379
+			],
+			"source": "docs/research/results/2026-12-02-test-attribution/analysis-held-out.json",
+			"path": "games / secondary/success / perModel / qwen2.5-coder:7b / attribution / shapley / 0",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-attribution.mts docs/research/results/2026-12-02-test-attribution --success tests --half held-out",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.h2.development.secondary.7B.protocolShapley",
+			"value": 0.367,
+			"interval": [
+				0.217,
+				0.533
+			],
+			"source": "docs/research/results/2026-12-02-test-attribution/analysis-development.json",
+			"path": "games / secondary/success / perModel / qwen2.5-coder:7b / attribution / shapley / 0",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-attribution.mts docs/research/results/2026-12-02-test-attribution --success tests --half development",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.h10.heldOut.qwen2.5-coder:7b.attempts",
+			"value": 36,
+			"source": "docs/research/results/2026-12-02-test-energy/energy-held-out.json",
+			"path": "models / 0 / attempts",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half held-out",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.h10.heldOut.qwen2.5-coder:7b.solved",
+			"value": 18,
+			"denominator": 36,
+			"source": "docs/research/results/2026-12-02-test-energy/energy-held-out.json",
+			"path": "models / 0 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half held-out",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.h10.heldOut.qwen2.5-coder:1.5b.attempts",
+			"value": 36,
+			"source": "docs/research/results/2026-12-02-test-energy/energy-held-out.json",
+			"path": "models / 1 / attempts",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half held-out",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.h10.heldOut.qwen2.5-coder:1.5b.solved",
+			"value": 9,
+			"denominator": 36,
+			"source": "docs/research/results/2026-12-02-test-energy/energy-held-out.json",
+			"path": "models / 1 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half held-out",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.h10.heldOut.llama3.2:3b.attempts",
+			"value": 36,
+			"source": "docs/research/results/2026-12-02-test-energy/energy-held-out.json",
+			"path": "models / 2 / attempts",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half held-out",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.h10.heldOut.llama3.2:3b.solved",
+			"value": 15,
+			"denominator": 36,
+			"source": "docs/research/results/2026-12-02-test-energy/energy-held-out.json",
+			"path": "models / 2 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half held-out",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.h10.heldOut.qwen2.5-coder:14b.attempts",
+			"value": 36,
+			"source": "docs/research/results/2026-12-02-test-energy/energy-held-out.json",
+			"path": "models / 3 / attempts",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half held-out",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.h10.heldOut.qwen2.5-coder:14b.solved",
+			"value": 24,
+			"denominator": 36,
+			"source": "docs/research/results/2026-12-02-test-energy/energy-held-out.json",
+			"path": "models / 3 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half held-out",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.h10.development.qwen2.5-coder:7b.attempts",
+			"value": 36,
+			"source": "docs/research/results/2026-12-02-test-energy/energy-development.json",
+			"path": "models / 0 / attempts",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half development",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.h10.development.qwen2.5-coder:7b.solved",
+			"value": 21,
+			"denominator": 36,
+			"source": "docs/research/results/2026-12-02-test-energy/energy-development.json",
+			"path": "models / 0 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half development",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.h10.development.qwen2.5-coder:1.5b.attempts",
+			"value": 36,
+			"source": "docs/research/results/2026-12-02-test-energy/energy-development.json",
+			"path": "models / 1 / attempts",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half development",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.h10.development.qwen2.5-coder:1.5b.solved",
+			"value": 15,
+			"denominator": 36,
+			"source": "docs/research/results/2026-12-02-test-energy/energy-development.json",
+			"path": "models / 1 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half development",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.h10.development.llama3.2:3b.attempts",
+			"value": 36,
+			"source": "docs/research/results/2026-12-02-test-energy/energy-development.json",
+			"path": "models / 2 / attempts",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half development",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.h10.development.llama3.2:3b.solved",
+			"value": 9,
+			"denominator": 36,
+			"source": "docs/research/results/2026-12-02-test-energy/energy-development.json",
+			"path": "models / 2 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half development",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.h10.development.qwen2.5-coder:14b.attempts",
+			"value": 36,
+			"source": "docs/research/results/2026-12-02-test-energy/energy-development.json",
+			"path": "models / 3 / attempts",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half development",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.h10.development.qwen2.5-coder:14b.solved",
+			"value": 24,
+			"denominator": 36,
+			"source": "docs/research/results/2026-12-02-test-energy/energy-development.json",
+			"path": "models / 3 / solved",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half development",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
+		},
+		{
+			"id": "a6.h10.idleWatts",
+			"value": 94.6,
+			"unit": "watts",
+			"source": "docs/research/results/2026-12-02-test-energy/energy-held-out.json",
+			"path": "idleWatts",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-12-02-test-energy --idle-watts 94.6 --success tests --half held-out",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "three minutes before the first unit, with the battery charging"
+		},
+		{
+			"id": "a6.h10.idleWattsOnAFullBattery",
+			"value": 2,
+			"unit": "watts",
+			"source": "docs/research/results/2026-11-22-energy/energy.json",
+			"path": "idleWatts",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-energy.mts docs/research/results/2026-11-22-energy --idle-watts 2",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
 		},
 		{
 			"id": "h1.descriptorsNow",

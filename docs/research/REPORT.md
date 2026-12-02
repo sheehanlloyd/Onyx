@@ -4,7 +4,7 @@
 
 ## Abstract
 
-Onyx is a code editor whose agent runs on models served on the user's own machine. This report gives the outcome of ten hypotheses about its harness, each registered with its thresholds before its data existed. Every campaign in it ran before the prompt and edit-path changes of 2026-11-26 (`docs/progress/STATE.md`): its numbers describe the harness as it was then, and none was run again since. Three facts come before any result. No model reproduced a real task in any campaign: 0 of 3,739 attempts, single-turn and agentic, on tasks from two repositories, or 3,379 attempts without the two superseded campaigns; that holds whether a reproduction is counted as the author's lines or as the author's file byte for byte. Under the constrained envelope, the tool-call protocol the product derives for its two pinned models, no run of H-2's campaign got as far as an edit entry in 320 agent runs; those runs pool four configurations of 80 runs each, and only one of the four has the product's configuration hash. In 18 of the 320 runs the smaller model called the edit tool with arguments the tool rejected. Five of the ten hypotheses are inconclusive, and three of those five (H-2, H-7, H-10) are inconclusive at a floor of zero successes, which says nothing about the question asked.
+Onyx is a code editor whose agent runs on models served on the user's own machine. This report gives the outcome of ten hypotheses about its harness, each registered with its thresholds before its data existed. Every campaign before Amendment 6 ran before the prompt and edit-path changes of 2026-11-26 (`docs/progress/STATE.md`): its numbers describe the harness as it was then. Amendment 6 ran seven of the hypotheses again on 2026-12-02, on new original tasks scored by tests (section 6.13); those reruns sit beside the verdicts, not in their place. Three facts come before any result. No model reproduced a real task in any campaign: 0 of 3,739 attempts, single-turn and agentic, on tasks from two repositories, or 3,379 attempts without the two superseded campaigns; that holds whether a reproduction is counted as the author's lines or as the author's file byte for byte. Under the constrained envelope, the tool-call protocol the product derives for its two pinned models, no run of H-2's campaign got as far as an edit entry in 320 agent runs; those runs pool four configurations of 80 runs each, and only one of the four has the product's configuration hash. In 18 of the 320 runs the smaller model called the edit tool with arguments the tool rejected. Five of the ten hypotheses are inconclusive, and three of those five (H-2, H-7, H-10) are inconclusive at a floor of zero successes, which says nothing about the question asked.
 
 <!-- generated:outcome-tally -->
 Three of the ten hypotheses are supported, two are refuted and five are inconclusive. H-1 is counted as refuted under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 1).
@@ -129,6 +129,12 @@ Every campaign below ran before the prompt and edit-path changes of 2026-11-26: 
 | `2026-11-26-determinism-edits` | H-6 | A | 200 | 200 | 0 | 3,635 | 7.0 to 9.0 | ran with the fix | `67b0dd8263e` |
 | `2026-11-26-eviction-forced` | none | A | 120 | 120 | 0 | 952 | 9.0 to 6.3 | ran with the fix | `67b0dd8263e` |
 | `2026-11-26-protocol` | none | A | 240 | 237 | 0 | 3,526 | 9.8 to 7.0 | ran with the fix | `67b0dd8263e` |
+| `2026-12-02-test-anchors` | H-4, H-5 | A | 252 | 252 | 1 | 1,012 | 3.0 to 5.2 | ran with the fix | `9e0be2bcb1f` |
+| `2026-12-02-test-attribution` | H-2 | A | 1,512 | 1,512 | 20 | 4,730 | 3.2 to 2.7 | ran with the fix | `9e0be2bcb1f` |
+| `2026-12-02-test-confidence` | H-8 | S | 630 | 630 | 101 | 2,088 | 3.5 to 15.8 | single requests | none: plain Node |
+| `2026-12-02-test-energy` | H-10 | S | 288 | 288 | 51 | 1,347 | 15.5 to 1.3 | single requests | none: plain Node |
+| `2026-12-02-test-protocol` | none | A | 567 | 562 | 50 | 7,396 | 2.0 to 3.5 | ran with the fix | `9e0be2bcb1f` |
+| `2026-12-02-test-rankings` | H-7 | S | 252 | 252 | 46 | 1,091 | 4.2 to 3.4 | single requests | none: plain Node |
 <!-- /generated:campaigns -->
 
 "Ran with the defect" means the campaign-engine defect of section 10: for up to a minute after a campaign checked out a task, prompts named the recently committed files of the task before. Two campaigns were run again with the fix and the earlier ones are superseded. H-2's campaign and the injection run were made with the defect and were not run again.
@@ -357,6 +363,87 @@ Repaired text, both models, the first 20 of H-2's tasks, 5 repetitions: 200 runs
 H-9's three policies with repaired text at a context of 3,584 tokens, both models, the first 20 of H-2's tasks: 120 runs, on application revision `67b0dd8263e`. Each policy evicted in 20 of its 40 runs, not in every run as the design expected: most of the others answered right after reading the file, at their second request, and the rest fitted by cutting the newest result short and dropping the workspace context, which the analysis does not count as eviction. No run of any policy reproduced a task, and each policy had 7 runs with a staged edit. On the 20 paired units that evicted under both a cache-aware policy and oldest-first, the success difference is zero, which is a floor: the registered condition holds only vacuously, as it did before, now with eviction occurring. Block eviction staged no fewer edits than oldest-first on these runs; whether it costs task success is still not measured, because nothing succeeded.
 <!-- /generated:a5-eviction -->
 
+### 6.13 Amendment 6: the reruns on the easy tier, scored by tests (2026-12-02)
+
+Every verdict of the sections above is kept. Amendment 6 was registered before any of the data below existed, and its analyses were committed before any of its campaigns had a record (A6.9). It asks the same questions on a new task set where a run can succeed: the easy tier, original single-file tasks in TypeScript and Python, each with a test that fails before the change and passes after it, built by `make-easy-tier.mts` into a repository outside this one. A run is **solved by tests** when the task's own change test fails on the parent and passes with the run's file, and its kept tests pass on both sides (A6.1); the tests ran in the sandboxed oracle. Half the task families are held out by a hash of their names; each decision is taken on the held-out half and the development half is reported beside it (A6.6, A6.7). These tasks are original files, not real commits, so they are in no total of real tasks above. The campaigns ran from a frozen build of the merge of the evaluation branch with main, one at a time; the five outcome campaigns ran while another session's processor-heavy job was running, so no speed or energy figure is taken from them, and H-10 and the 14B's speed were measured afterwards with nothing else running.
+
+**Which protocol solves more tasks (A6.6, `2026-12-02-test-protocol`).** The three protocols of Amendment 5, with the 14B reported beside the two pinned models.
+
+<!-- generated:a6-protocol -->
+| Model | Half | Protocol | Runs solved by tests | Runs with a staged edit |
+|---|---|---|---|---|
+| `qwen2.5-coder:1.5b` | held-out | constrained envelope (the product's) | 0 of 33 | 0 of 33 |
+| `qwen2.5-coder:1.5b` | held-out | repaired text | 0 of 33 | 0 of 33 |
+| `qwen2.5-coder:1.5b` | held-out | envelope with no answer until an edit is staged | 1 of 33 | 1 of 33 |
+| `qwen2.5-coder:1.5b` | development | constrained envelope (the product's) | 0 of 30 | 0 of 30 |
+| `qwen2.5-coder:1.5b` | development | repaired text | 0 of 30 | 1 of 30 |
+| `qwen2.5-coder:1.5b` | development | envelope with no answer until an edit is staged | 0 of 30 | 0 of 30 |
+| `qwen2.5-coder:14b` | held-out | constrained envelope (the product's) | 14 of 33 | 21 of 33 |
+| `qwen2.5-coder:14b` | held-out | repaired text | 16 of 33 | 20 of 33 |
+| `qwen2.5-coder:14b` | held-out | envelope with no answer until an edit is staged | 13 of 33 | 19 of 33 |
+| `qwen2.5-coder:14b` | development | constrained envelope (the product's) | 15 of 30 | 18 of 30 |
+| `qwen2.5-coder:14b` | development | repaired text | 14 of 30 | 21 of 30 |
+| `qwen2.5-coder:14b` | development | envelope with no answer until an edit is staged | 16 of 30 | 24 of 30 |
+| `qwen2.5-coder:7b` | held-out | constrained envelope (the product's) | 0 of 33 | 0 of 33 |
+| `qwen2.5-coder:7b` | held-out | repaired text | 10 of 33 | 14 of 33 |
+| `qwen2.5-coder:7b` | held-out | envelope with no answer until an edit is staged | 13 of 33 | 16 of 33 |
+| `qwen2.5-coder:7b` | development | constrained envelope (the product's) | 0 of 30 | 0 of 30 |
+| `qwen2.5-coder:7b` | development | repaired text | 11 of 30 | 18 of 30 |
+| `qwen2.5-coder:7b` | development | envelope with no answer until an edit is staged | 10 of 30 | 20 of 30 |
+
+Paired differences in the share of runs solved, by task (bootstrap, 1,000 resamples, seed 1). The 7B, held out: repaired text less the product's protocol 0.303 [0.152, 0.455], the envelope with no answer until an edit is staged less the product's 0.394 [0.242, 0.576]; development: 0.367 [0.200, 0.533] and 0.333 [0.167, 0.500]. The 1.5B, held out: 0.000 [0.000, 0.000] and 0.030 [0.000, 0.091]. The 14B, held out: 0.061 [0.000, 0.152] and -0.030 [-0.091, 0.000]. By A6.6: inconclusive at a floor: qwen2.5-coder:1.5b solved 1 held-out runs over its three arms, fewer than 5; keep the default.
+<!-- /generated:a6-protocol -->
+
+The registered rule needs the 1.5B off its floor, and it is not, so the answer is to keep the default; that is the rule read as written. For the 7B, on both halves, the product's protocol is the worst of the three by a wide margin. The default is not changed here: it is the owner's decision.
+
+**Each rerun's verdict beside the earlier one.**
+
+<!-- generated:a6-verdicts -->
+| Hypothesis | Earlier verdict (kept) | Amendment 6, held-out half (decides) | Amendment 6, development half (reported) | The held-out number |
+|---|---|---|---|---|
+| A6.6, the protocol decision | none (Amendment 5 counted staged edits: keep the default) | inconclusive at a floor: qwen2.5-coder:1.5b solved 1 held-out runs over its three arms, fewer than 5; keep the default | not decided on that half | qwen2.5-coder:1.5b (held-out): constrained-envelope 0 of 33 solved, 0 staged; repaired-text 0 of 33 solved, 0 staged; constrained-edit-first 1 of 33 solved, 1 staged / qwen2.5-coder:14b (held-out): constrained-envelope 14 of 33 solved, 21 staged; repaired-text 16 of 33 solved, 20 staged; constrained-edit-first 13 of 33 solved, 19 staged / qwen2.5-coder:7b (held-out): constrained-envelope 0 of 33 solved, 0 staged; repaired-text 10 of 33 solved, 14 staged; constrained-edit-first 13 of 33 solved, 16 staged |
+| H-2 | inconclusive | inconclusive | inconclusive | qwen2.5-coder:1.5b: protocol handling's Shapley value of task success 0.000 [0.000, 0.000]; qwen2.5-coder:7b: protocol handling's Shapley value of task success 0.000 [0.000, 0.000] |
+| H-3 | supported | supported | inconclusive | exact-unique placed 46 of 148 attempts and the fuzzy comparator 84: a difference of 25.7 points [16.9, 34.5]; 64 of the fuzzy comparator's placements were silently wrong, 43.2% [35.5, 51.3] of attempts |
+| H-4 | inconclusive | inconclusive | inconclusive | 63 edit calls in the two arms; 0 tasks with an edit call in both |
+| H-5 | refuted | supported | refuted | grounded 86 edits, mean score 0.339; ungrounded 18 edits, mean score 0.000; difference 0.339 [0.260, 0.426] |
+| H-7 | inconclusive | inconclusive | inconclusive | tasks solved: 2026-12-02-test-rankings: llama3.2:3b 11/33, qwen2.5-coder:1.5b 8/33, qwen2.5-coder:14b 22/33, qwen2.5-coder:7b 16/33 |
+| H-8 | inconclusive | inconclusive | inconclusive | agreement: AUROC 0.847 on 64 hunks (16 correct), inconclusive; token-probability: AUROC 0.792 on 64 hunks (16 correct), inconclusive |
+| H-10 | inconclusive | inconclusive | refuted | by energy a solved task: llama3.2:3b < qwen2.5-coder:1.5b < qwen2.5-coder:7b < qwen2.5-coder:14b; by tokens a second: qwen2.5-coder:1.5b > llama3.2:3b > qwen2.5-coder:7b > qwen2.5-coder:14b; 1 adjacent swaps, 0 with an interval that excludes 0 |
+<!-- /generated:a6-verdicts -->
+
+**H-2 (`2026-12-02-test-attribution`).**
+
+<!-- generated:a6-h2 -->
+The registered game, native against the product's protocol, is at a floor on both halves: no configuration of it solved a task by tests for either model. On the secondary game, native against repaired text, protocol handling's Shapley value of the 7B's success is 0.258 [0.136, 0.379] on the held-out half and 0.367 [0.217, 0.533] on the development half, and the 1.5B's is zero; by the registered thresholds that game reads "refuted", which is reported and decides nothing.
+<!-- /generated:a6-h2 -->
+
+**H-3 to H-5 (`2026-12-02-test-anchors` and the edit analyses).** H-4 cannot pair a task on either half: under the product's protocol the search-and-replace arm made no edit call, while the anchors arm staged edits for both models. H-3 and H-5 are scored by their registered edit-level measure, the line comparison against the author's change, not by tests, and their verdicts differ between the two halves.
+
+**H-7 (`2026-12-02-test-rankings`).** One request a task, four models. Only one repository is scored by tests, because the test-paired tasks of the earlier task set were not provisioned (A6.3), so a ranking cannot differ between repositories and the hypothesis cannot be decided; the per-model counts are in the campaign's `rankings-held-out.json`.
+
+**H-8 (`2026-12-02-test-confidence`).** Both estimators separate correct hunks from incorrect ones with intervals well above chance on both halves, but neither half has the registered minimum of correct hunks, so the verdict is inconclusive and no badge ships.
+
+**H-10 (`2026-12-02-test-energy`).**
+
+<!-- generated:a6-h10 -->
+| Model | Half | Solved by tests | Energy, J | Bound on the block's ends, J | Energy a solved task, J | Energy an attempt, J | Tokens a second |
+|---|---|---|---|---|---|---|---|
+| `qwen2.5-coder:7b` | held-out | 18 of 36 | 24,151 | 8,328 | 1,342 | 671 | 40.2 |
+| `qwen2.5-coder:1.5b` | held-out | 9 of 36 | 8,272 | 6,810 | 919 | 230 | 140.8 |
+| `llama3.2:3b` | held-out | 15 of 36 | 10,061 | 7,004 | 671 | 279 | 83.2 |
+| `qwen2.5-coder:14b` | held-out | 24 of 36 | 35,189 | 4,941 | 1,466 | 977 | 25.7 |
+| `qwen2.5-coder:7b` | development | 21 of 36 | 21,295 | 7,162 | 1,014 | 592 | 39.2 |
+| `qwen2.5-coder:1.5b` | development | 15 of 36 | 7,498 | 6,810 | 500 | 208 | 140.0 |
+| `llama3.2:3b` | development | 9 of 36 | 8,825 | 6,943 | 981 | 245 | 81.6 |
+| `qwen2.5-coder:14b` | development | 24 of 36 | 30,973 | 7,511 | 1,291 | 860 | 25.7 |
+
+The battery charged throughout the campaign (its manifest records the start and the end), and the controller's system load includes the power that charges it: three minutes of idle read 94.6 W, against 2 W on a full battery in `2026-11-22-energy`. Every energy figure above carries that charging power, which falls as the battery fills; the comparison between models is weaker than its intervals suggest.
+<!-- /generated:a6-h10 -->
+
+**The 14B's speed (`2026-12-02-datasheet-14b-quiet`).** Measured again right after H-10 with nothing else running; the provisional figures of `2026-12-01-datasheet-14b` agree with it (`docs/SUPPORT.md`).
+
+**What this amendment shows about the product.** On these tasks, a single request with no agent loop (`2026-12-02-test-rankings`) solves more than the agent does under the product's default protocol, for each of the three models that ran both ways: in the agent loop the 7B solved nothing under the product's protocol, and the 1.5B solved almost nothing under any protocol. That is a statement about the loop as configured, on small single-file tasks, and it is the strongest result of this amendment.
+
 ## 7 Negative and inconclusive results
 
 **H-5, refuted.** The registered claim was a difference of at least 0.05 in mean score. The measured difference is 0.021. A fair test needed 300 edits a class and scores away from the floor; there were 163 and 36, and the grounded mean is 0.021.
@@ -398,6 +485,12 @@ Three of these five (H-2, H-7, H-10) are at a floor of zero successes. H-4 is at
 | **All campaigns on real tasks** | **3,739** | **0** | **0** |
 | All campaigns on real tasks, less the two superseded ones | 3,379 | 0 |  |
 | `2026-11-22-injection` (fixture tasks, in no total) | 92 | 3 | 3 |
+| `2026-12-02-test-anchors` (the easy tier's original tasks, scored by tests, in no total: section 6.12) | 252 | 1 |  |
+| `2026-12-02-test-attribution` (the easy tier's original tasks, scored by tests, in no total: section 6.12) | 1,512 | 20 |  |
+| `2026-12-02-test-confidence` (the easy tier's original tasks, scored by tests, in no total: section 6.12) | 630 | 101 |  |
+| `2026-12-02-test-energy` (the easy tier's original tasks, scored by tests, in no total: section 6.12) | 288 | 51 |  |
+| `2026-12-02-test-protocol` (the easy tier's original tasks, scored by tests, in no total: section 6.12) | 562 | 50 |  |
+| `2026-12-02-test-rankings` (the easy tier's original tasks, scored by tests, in no total: section 6.12) | 252 | 46 |  |
 
 Every campaign here ran before the prompt and edit-path changes of 2026-11-26 (`docs/progress/STATE.md`): none describes the harness as it is now. One row a configuration, with its harness hash and the application revision it ran; the product's hash is `9801945d`.
 

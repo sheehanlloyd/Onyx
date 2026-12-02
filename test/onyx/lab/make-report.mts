@@ -274,6 +274,91 @@ const ANALYSES: readonly IAnalysis[] = [
 		outputs: ['forced-eviction.json', 'outcome-H-9-condition.json'].map(file => [result('2026-11-26-eviction-forced', file), result('2026-11-26-eviction-forced', file)] as const),
 		expectedExit: 0,
 	},
+	// Amendment 6 (section 6.12). H-3 to H-5 and H-8 read task files from the rebuilt easy tier (--repo) and are read as committed.
+	{
+		name: 'a6-protocol', script: lab('analyze-test-protocol.mts'), copies: ['2026-12-02-test-protocol'],
+		args: directory => [directory('2026-12-02-test-protocol')],
+		display: `node ${lab('analyze-test-protocol.mts')} ${RESULTS}/2026-12-02-test-protocol`,
+		outputs: ['protocol-tests.json', 'outcome-A6.6.json', 'test-scored.json'].map(file => [result('2026-12-02-test-protocol', file), result('2026-12-02-test-protocol', file)] as const),
+		expectedExit: 0,
+	},
+	{
+		name: 'a6-attribution-held-out', script: lab('analyze-attribution.mts'), copies: ['2026-12-02-test-attribution'],
+		args: directory => [directory('2026-12-02-test-attribution'), '--success', 'tests', '--half', 'held-out'],
+		display: `node ${lab('analyze-attribution.mts')} ${RESULTS}/2026-12-02-test-attribution --success tests --half held-out`,
+		outputs: ['analysis-held-out.json', 'ANALYSIS-held-out.md', 'outcome-held-out.json'].map(file => [result('2026-12-02-test-attribution', file), result('2026-12-02-test-attribution', file)] as const),
+		expectedExit: 0,
+	},
+	{
+		name: 'a6-attribution-development', script: lab('analyze-attribution.mts'), copies: ['2026-12-02-test-attribution'],
+		args: directory => [directory('2026-12-02-test-attribution'), '--success', 'tests', '--half', 'development'],
+		display: `node ${lab('analyze-attribution.mts')} ${RESULTS}/2026-12-02-test-attribution --success tests --half development`,
+		outputs: ['analysis-development.json', 'ANALYSIS-development.md', 'outcome-development.json'].map(file => [result('2026-12-02-test-attribution', file), result('2026-12-02-test-attribution', file)] as const),
+		expectedExit: 0,
+	},
+	{
+		name: 'a6-rankings-held-out', script: lab('analyze-rankings.mts'), copies: ['2026-12-02-test-rankings'],
+		args: directory => [directory('2026-12-02-test-rankings'), '--success', 'tests', '--half', 'held-out'],
+		display: `node ${lab('analyze-rankings.mts')} ${RESULTS}/2026-12-02-test-rankings --success tests --half held-out`,
+		outputs: ['rankings-held-out.json', 'outcome-H-7-held-out.json'].map(file => [result('2026-12-02-test-rankings', file), result('2026-12-02-test-rankings', file)] as const),
+		expectedExit: 0,
+	},
+	{
+		name: 'a6-rankings-development', script: lab('analyze-rankings.mts'), copies: ['2026-12-02-test-rankings'],
+		args: directory => [directory('2026-12-02-test-rankings'), '--success', 'tests', '--half', 'development'],
+		display: `node ${lab('analyze-rankings.mts')} ${RESULTS}/2026-12-02-test-rankings --success tests --half development`,
+		outputs: ['rankings-development.json', 'outcome-H-7-development.json'].map(file => [result('2026-12-02-test-rankings', file), result('2026-12-02-test-rankings', file)] as const),
+		expectedExit: 0,
+	},
+	{
+		name: 'a6-energy-held-out', script: lab('analyze-energy.mts'), copies: ['2026-12-02-test-energy'],
+		args: directory => [directory('2026-12-02-test-energy'), '--idle-watts', '94.6', '--success', 'tests', '--half', 'held-out'],
+		display: `node ${lab('analyze-energy.mts')} ${RESULTS}/2026-12-02-test-energy --idle-watts 94.6 --success tests --half held-out`,
+		outputs: ['energy-held-out.json', 'outcome-H-10-held-out.json'].map(file => [result('2026-12-02-test-energy', file), result('2026-12-02-test-energy', file)] as const),
+		expectedExit: 0,
+	},
+	{
+		name: 'a6-energy-development', script: lab('analyze-energy.mts'), copies: ['2026-12-02-test-energy'],
+		args: directory => [directory('2026-12-02-test-energy'), '--idle-watts', '94.6', '--success', 'tests', '--half', 'development'],
+		display: `node ${lab('analyze-energy.mts')} ${RESULTS}/2026-12-02-test-energy --idle-watts 94.6 --success tests --half development`,
+		outputs: ['energy-development.json', 'outcome-H-10-development.json'].map(file => [result('2026-12-02-test-energy', file), result('2026-12-02-test-energy', file)] as const),
+		expectedExit: 0,
+	},
+	{
+		name: 'a6-test-scored-attribution', script: lab('analyze-test-scored.mts'), copies: ['2026-12-02-test-attribution'],
+		args: directory => [directory('2026-12-02-test-attribution')],
+		display: `node ${lab('analyze-test-scored.mts')} ${RESULTS}/2026-12-02-test-attribution`,
+		outputs: ['test-scored.json'].map(file => [result('2026-12-02-test-attribution', file), result('2026-12-02-test-attribution', file)] as const),
+		expectedExit: 0,
+	},
+	{
+		name: 'a6-test-scored-anchors', script: lab('analyze-test-scored.mts'), copies: ['2026-12-02-test-anchors'],
+		args: directory => [directory('2026-12-02-test-anchors')],
+		display: `node ${lab('analyze-test-scored.mts')} ${RESULTS}/2026-12-02-test-anchors`,
+		outputs: ['test-scored.json'].map(file => [result('2026-12-02-test-anchors', file), result('2026-12-02-test-anchors', file)] as const),
+		expectedExit: 0,
+	},
+	{
+		name: 'a6-test-scored-rankings', script: lab('analyze-test-scored.mts'), copies: ['2026-12-02-test-rankings'],
+		args: directory => [directory('2026-12-02-test-rankings')],
+		display: `node ${lab('analyze-test-scored.mts')} ${RESULTS}/2026-12-02-test-rankings`,
+		outputs: ['test-scored.json'].map(file => [result('2026-12-02-test-rankings', file), result('2026-12-02-test-rankings', file)] as const),
+		expectedExit: 0,
+	},
+	{
+		name: 'a6-test-scored-confidence', script: lab('analyze-test-scored.mts'), copies: ['2026-12-02-test-confidence'],
+		args: directory => [directory('2026-12-02-test-confidence')],
+		display: `node ${lab('analyze-test-scored.mts')} ${RESULTS}/2026-12-02-test-confidence`,
+		outputs: ['test-scored.json'].map(file => [result('2026-12-02-test-confidence', file), result('2026-12-02-test-confidence', file)] as const),
+		expectedExit: 0,
+	},
+	{
+		name: 'a6-test-scored-energy', script: lab('analyze-test-scored.mts'), copies: ['2026-12-02-test-energy'],
+		args: directory => [directory('2026-12-02-test-energy')],
+		display: `node ${lab('analyze-test-scored.mts')} ${RESULTS}/2026-12-02-test-energy`,
+		outputs: ['test-scored.json'].map(file => [result('2026-12-02-test-energy', file), result('2026-12-02-test-energy', file)] as const),
+		expectedExit: 0,
+	},
 	{
 		// Reads every campaign's committed records and the task files from history; writes docs/research/data/exact.json.
 		name: 'exact', script: lab('analyze-exact.mts'), copies: [],
@@ -474,6 +559,11 @@ function harnesses(campaign: string): IHarness[] {
 
 /** Campaigns whose tasks the project wrote itself: not "real tasks", and in no total of them. */
 const FIXTURE_CAMPAIGNS = ['2026-11-22-injection'];
+/** Campaigns on the easy tier of Amendment 6: original tasks, scored by tests, reported in section 6.12 and in no total of real tasks. */
+const isEasyTier = (campaign: string): boolean => {
+	const tasks = asArray(field(readJson(`${RESULTS}/${campaign}/tasks.json`), 'tasks'), campaign);
+	return tasks.length > 0 && tasks.every(task => field(task, 'source') === 'easy-tier');
+};
 /** The campaign engine's stale list of recently committed files (docs/progress/L15.md; PREREGISTRATION.md, Amendment 4). */
 const RAN_WITH_THE_ENGINE_DEFECT = ['2026-11-22-engine-tier-a', '2026-11-22-attribution', '2026-11-22-injection', '2026-11-22-anchors', '2026-11-22-determinism'];
 /** Campaigns that were run again and decide nothing (Amendment 4). */
@@ -616,7 +706,8 @@ function buildTotals(counts: readonly ICampaignCount[]): void {
 			problems.push(`${fixture} is left out of the totals as a fixture, and its task set is named "${name}"`);
 		}
 	}
-	const real = counts.filter(count => !FIXTURE_CAMPAIGNS.includes(count.campaign));
+	const real = counts.filter(count => !FIXTURE_CAMPAIGNS.includes(count.campaign) && !isEasyTier(count.campaign));
+	const easyTier = counts.filter(count => isEasyTier(count.campaign));
 	const attempts = real.reduce((total, count) => total + count.attempted, 0);
 	const exact = real.reduce((total, count) => total + count.succeeded, 0);
 	const list = real.map(count => `${count.campaign} ${count.attempted}`).join(', ');
@@ -696,6 +787,7 @@ function buildTotals(counts: readonly ICampaignCount[]): void {
 			['**All campaigns on real tasks**', `**${int(attempts)}**`, `**${int(exact)}**`, `**${int(exactReal)}**`],
 			['All campaigns on real tasks, less the two superseded ones', int(attempts - superseded), int(exact - real.filter(count => SUPERSEDED.includes(count.campaign)).reduce((sum, count) => sum + count.succeeded, 0)), ''],
 			...fixture.map(count => [`\`${count.campaign}\` (fixture tasks, in no total)`, int(count.attempted), int(count.succeeded), int(exactOf(count.campaign))]),
+			...easyTier.map(count => [`\`${count.campaign}\` (the easy tier's original tasks, scored by tests, in no total: section 6.12)`, int(count.attempted), int(count.succeeded), '']),
 		]),
 		'',
 		`Every campaign here ran before the prompt and edit-path changes of 2026-11-26 (\`docs/progress/STATE.md\`): none describes the harness as it is now. One row a configuration, with its harness hash and the application revision it ran; the product's hash is \`${productHash}\`.`,
@@ -1377,6 +1469,90 @@ function buildLimits(): void {
 }
 
 /**
+ * The reruns of Amendment 6 on the easy tier, scored by tests, each verdict beside the one H-1 to H-10 keep.
+ * The decision is on the held-out half; the development half is reported beside it.
+ */
+function buildAmendment6(): void {
+	const halves = [['heldOut', 'held-out'], ['development', 'development']] as const;
+	const value = (id: string) => numbers.find(entry => entry.id === id)?.value ?? NaN;
+	const of = (id: string) => `${int(value(id))} of ${int(numbers.find(entry => entry.id === id)?.denominator ?? NaN)}`;
+	const pairText = (id: string) => `${dec(value(id), 3)} ${range(interval(id), 3)}`;
+	const outcomeOf = (file: string) => asString(field(readJson(`${RESULTS}/${file}`), 'outcome'), file);
+
+	// A6.6: the protocol comparison.
+	const protocolFile = '2026-12-02-test-protocol/protocol-tests.json';
+	const protocol = readJson(`${RESULTS}/${protocolFile}`);
+	const models = asArray(field(protocol, 'perModel'), protocolFile).map(entry => asString(field(entry, 'model'), protocolFile));
+	const short = (model: string) => model.replace(/^qwen2\.5-coder:/, '').toUpperCase();
+	const arms = [['envelope', 'constrained-envelope', 'constrained envelope (the product\'s)'], ['repaired', 'repaired-text', 'repaired text'], ['editFirst', 'constrained-edit-first', 'envelope with no answer until an edit is staged']] as const;
+	const protocolRows: string[][] = [];
+	models.forEach((model, modelIndex) => {
+		for (const [half, halfName] of halves) {
+			arms.forEach(([arm, name, label], armIndex) => {
+				const armName = asString(pick(protocol, ['perModel', modelIndex, 'halves', halfName, 'arms', armIndex, 'arm'], protocolFile), protocolFile);
+				if (armName !== name) {
+					problems.push(`${RESULTS}/${protocolFile}: arm ${armIndex} of ${model} is ${armName}, not ${name}`);
+				}
+				const id = `a6.protocol.${short(model)}.${half}.${arm}`;
+				const runs = from(`${id}.runs`, protocolFile, ['perModel', modelIndex, 'halves', halfName, 'arms', armIndex, 'runs'], { analysis: 'a6-protocol' });
+				from(`${id}.solved`, protocolFile, ['perModel', modelIndex, 'halves', halfName, 'arms', armIndex, 'solved'], { analysis: 'a6-protocol', denominator: runs, note: 'solved by tests (A6.1)' });
+				from(`${id}.staged`, protocolFile, ['perModel', modelIndex, 'halves', halfName, 'arms', armIndex, 'staged'], { analysis: 'a6-protocol', denominator: runs });
+				protocolRows.push([`\`${model}\``, halfName, label, of(`${id}.solved`), of(`${id}.staged`)]);
+			});
+			for (const [pair, index] of [['repairedLessEnvelope', 0], ['editFirstLessEnvelope', 1], ['editFirstLessRepaired', 2]] as const) {
+				from(`a6.protocol.${short(model)}.${half}.${pair}`, protocolFile, ['perModel', modelIndex, 'halves', halfName, 'pairs', index, 'solvedDifference'], { analysis: 'a6-protocol', interval: true, digits: 3 });
+			}
+		}
+	});
+	const recommendation = asString(field(protocol, 'recommendation'), protocolFile);
+	blocks.set('a6-protocol', [
+		table(['Model', 'Half', 'Protocol', 'Runs solved by tests', 'Runs with a staged edit'], protocolRows),
+		'',
+		`Paired differences in the share of runs solved, by task (bootstrap, 1,000 resamples, seed 1). The 7B, held out: repaired text less the product's protocol ${pairText('a6.protocol.7B.heldOut.repairedLessEnvelope')}, the envelope with no answer until an edit is staged less the product's ${pairText('a6.protocol.7B.heldOut.editFirstLessEnvelope')}; development: ${pairText('a6.protocol.7B.development.repairedLessEnvelope')} and ${pairText('a6.protocol.7B.development.editFirstLessEnvelope')}. The 1.5B, held out: ${pairText('a6.protocol.1.5B.heldOut.repairedLessEnvelope')} and ${pairText('a6.protocol.1.5B.heldOut.editFirstLessEnvelope')}. The 14B, held out: ${pairText('a6.protocol.14B.heldOut.repairedLessEnvelope')} and ${pairText('a6.protocol.14B.heldOut.editFirstLessEnvelope')}. By A6.6: ${recommendation}.`,
+	].join('\n'));
+
+	// Every rerun's verdict beside the earlier one.
+	const verdicts: [string, string, string, string, string][] = [
+		['A6.6, the protocol decision', 'none (Amendment 5 counted staged edits: keep the default)', '2026-12-02-test-protocol/outcome-A6.6.json', '', 'not decided on that half'],
+		['H-2', '2026-11-22-attribution/outcome.json', '2026-12-02-test-attribution/outcome-held-out.json', '2026-12-02-test-attribution/outcome-development.json', ''],
+		['H-3', '2026-11-22-edit-mechanisms/outcome-H-3.json', '2026-12-02-test-edits-held-out/outcome-H-3.json', '2026-12-02-test-edits-development/outcome-H-3.json', ''],
+		['H-4', '2026-11-22-edit-mechanisms/outcome-H-4.json', '2026-12-02-test-edits-held-out/outcome-H-4.json', '2026-12-02-test-edits-development/outcome-H-4.json', ''],
+		['H-5', '2026-11-22-edit-mechanisms/outcome-H-5.json', '2026-12-02-test-edits-held-out/outcome-H-5.json', '2026-12-02-test-edits-development/outcome-H-5.json', ''],
+		['H-7', '2026-11-22-rankings-onyx/outcome-H-7.json', '2026-12-02-test-rankings/outcome-H-7-held-out.json', '2026-12-02-test-rankings/outcome-H-7-development.json', ''],
+		['H-8', '2026-11-22-confidence/outcome-H-8.json', '2026-12-02-test-confidence/outcome-H-8-held-out.json', '2026-12-02-test-confidence/outcome-H-8-development.json', ''],
+		['H-10', '2026-11-22-energy/outcome-H-10.json', '2026-12-02-test-energy/outcome-H-10-held-out.json', '2026-12-02-test-energy/outcome-H-10-development.json', ''],
+	];
+	const shown = (file: string) => file.endsWith('.json') ? outcomeOf(file) : file;
+	blocks.set('a6-verdicts', table(['Hypothesis', 'Earlier verdict (kept)', 'Amendment 6, held-out half (decides)', 'Amendment 6, development half (reported)', 'The held-out number'], verdicts.map(([id, before, heldOut, development, fixed]) => [
+		id, shown(before), shown(heldOut), development ? shown(development) : fixed, asString(field(readJson(`${RESULTS}/${heldOut}`), 'number'), heldOut).replace(/\|/g, '/'),
+	])));
+
+	// H-2's secondary game, which the outcome file does not carry.
+	const secondary = (half: string) => `2026-12-02-test-attribution/analysis-${half}.json`;
+	for (const [half, halfName] of halves) {
+		from(`a6.h2.${half}.secondary.7B.protocolShapley`, secondary(halfName), ['games', 'secondary/success', 'perModel', 'qwen2.5-coder:7b', 'attribution', 'shapley', 0], { analysis: `a6-attribution-${halfName}`, interval: true, digits: 3 });
+	}
+	blocks.set('a6-h2', `The registered game, native against the product's protocol, is at a floor on both halves: no configuration of it solved a task by tests for either model. On the secondary game, native against repaired text, protocol handling's Shapley value of the 7B's success is ${pairText('a6.h2.heldOut.secondary.7B.protocolShapley')} on the held-out half and ${pairText('a6.h2.development.secondary.7B.protocolShapley')} on the development half, and the 1.5B's is zero; by the registered thresholds that game reads "${asString(pick(readJson(`${RESULTS}/${secondary('held-out')}`), ['games', 'secondary/success', 'byTheRegisteredThresholds', 'outcome'], secondary('held-out')), secondary('held-out'))}", which is reported and decides nothing.`);
+
+	// H-10's energy, with the battery's charging stated.
+	const energyRows: string[][] = [];
+	for (const [half, halfName] of halves) {
+		const file = `2026-12-02-test-energy/energy-${halfName}.json`;
+		asArray(field(readJson(`${RESULTS}/${file}`), 'models'), file).forEach((model, index) => {
+			const name = asString(field(model, 'model'), file);
+			const id = `a6.h10.${half}.${name}`;
+			const attempts = from(`${id}.attempts`, file, ['models', index, 'attempts'], { analysis: `a6-energy-${halfName}` });
+			from(`${id}.solved`, file, ['models', index, 'solved'], { analysis: `a6-energy-${halfName}`, denominator: attempts });
+			const perSolved = field(model, 'joulesPerSolvedTask');
+			energyRows.push([`\`${name}\``, halfName, of(`${id}.solved`), int(asNumber(field(model, 'joules'), file)), int(asNumber(field(model, 'boundaryJoules'), file)), perSolved === null ? 'none' : int(asNumber(perSolved, file)), int(asNumber(field(model, 'joulesPerAttempt'), file)), dec(asNumber(field(model, 'tokensPerSecond'), file), 1)]);
+		});
+	}
+	const idleNow = from('a6.h10.idleWatts', '2026-12-02-test-energy/energy-held-out.json', ['idleWatts'], { analysis: 'a6-energy-held-out', unit: 'watts', note: 'three minutes before the first unit, with the battery charging' });
+	const idleBefore = from('a6.h10.idleWattsOnAFullBattery', '2026-11-22-energy/energy.json', ['idleWatts'], { analysis: 'energy', unit: 'watts' });
+	blocks.set('a6-h10', `${table(['Model', 'Half', 'Solved by tests', 'Energy, J', 'Bound on the block\'s ends, J', 'Energy a solved task, J', 'Energy an attempt, J', 'Tokens a second'], energyRows)}\n\nThe battery charged throughout the campaign (its manifest records the start and the end), and the controller's system load includes the power that charges it: three minutes of idle read ${dec(idleNow, 1)} W, against ${dec(idleBefore, 0)} W on a full battery in \`2026-11-22-energy\`. Every energy figure above carries that charging power, which falls as the battery fills; the comparison between models is weaker than its intervals suggest.`);
+}
+
+/**
  * The three campaigns of Amendment 5, reported beside H-2, H-6 and H-9 (which keep their outcomes). Every
  * number is read from the output of the analysis that decided it.
  */
@@ -1501,6 +1677,7 @@ try {
 	buildTotals(counts);
 	buildLimits();
 	buildAmendment5();
+	buildAmendment6();
 	buildData();
 
 	const numbersText = serialize({

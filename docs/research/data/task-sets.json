@@ -143,6 +143,48 @@
 			"hash": "360930e8c7fdb364",
 			"count": 63,
 			"tasksFileSha256": "9f56a350ef61386fa9185524a1efc7cee67f990408e841d1aeb874fad69bf5c0"
+		},
+		{
+			"campaign": "2026-12-02-test-anchors",
+			"name": "the easy tier: original single-file tasks with tests (Amendment 6)",
+			"hash": "360930e8c7fdb364",
+			"count": 63,
+			"tasksFileSha256": "9f56a350ef61386fa9185524a1efc7cee67f990408e841d1aeb874fad69bf5c0"
+		},
+		{
+			"campaign": "2026-12-02-test-attribution",
+			"name": "the easy tier: original single-file tasks with tests (Amendment 6)",
+			"hash": "360930e8c7fdb364",
+			"count": 63,
+			"tasksFileSha256": "9f56a350ef61386fa9185524a1efc7cee67f990408e841d1aeb874fad69bf5c0"
+		},
+		{
+			"campaign": "2026-12-02-test-confidence",
+			"name": "the easy tier: original single-file tasks with tests (Amendment 6)",
+			"hash": "360930e8c7fdb364",
+			"count": 63,
+			"tasksFileSha256": "9f56a350ef61386fa9185524a1efc7cee67f990408e841d1aeb874fad69bf5c0"
+		},
+		{
+			"campaign": "2026-12-02-test-energy",
+			"name": "H-10's subset of the easy tier: in each band, the 21 tasks sorted by id, indices floor(i*21/8) for i = 0..7 (Amendment 6, A6.5 (f))",
+			"hash": "4e72fd8221547827",
+			"count": 24,
+			"tasksFileSha256": "1060b14d8eb7334cb809c3e48ee0fbc1dc2b5404f30b7bfa0aff79ef0a7dd0f7"
+		},
+		{
+			"campaign": "2026-12-02-test-protocol",
+			"name": "the easy tier: original single-file tasks with tests (Amendment 6)",
+			"hash": "360930e8c7fdb364",
+			"count": 63,
+			"tasksFileSha256": "9f56a350ef61386fa9185524a1efc7cee67f990408e841d1aeb874fad69bf5c0"
+		},
+		{
+			"campaign": "2026-12-02-test-rankings",
+			"name": "the easy tier: original single-file tasks with tests (Amendment 6)",
+			"hash": "360930e8c7fdb364",
+			"count": 63,
+			"tasksFileSha256": "9f56a350ef61386fa9185524a1efc7cee67f990408e841d1aeb874fad69bf5c0"
 		}
 	]
 }
