@@ -10,7 +10,7 @@ Not released. There is no download. `v0.1.0-alpha.1` is defined in [docs/SUPPORT
 |---|---|---|
 | Authority: every shell command asks, repository content grants nothing, tools meet a reviewed contract | Done | Module 2 gate; `docs/progress/B2.md`, `B3.md` |
 | Edit integrity: exact-or-refuse matching, versioned proposals, review per hunk, stop means stop, verification of what was accepted | Done | Module 3 gate; `docs/progress/B6.md` to `B10.md`, `C1.md`, `C2.md` |
-| Simulation rig, harness contract, mutation corpus | Done | 50,000 episodes with no violation, 41 of 41 mutants detected; `docs/research/results/2026-11-22-assurance/` |
+| Simulation rig, harness contract, mutation corpus | Done | 50,000 episodes with no violation on the second run; 37 of 41 mutants killed at a seed of the registered campaign and 4 only by scripted scenarios, so H-1 is not supported as registered (`docs/research/PREREGISTRATION.md`, Erratum 1); 7 later mutants have no committed campaign evidence; `docs/research/results/2026-11-22-assurance/` |
 | Measurement: model datasheets, a private benchmark from your history, Measure Models for This Repository | Done | Module 4 gate; `docs/progress/L5.md`, `L10.md`, `L11.md` |
 | Studies H-1 to H-10 | Done, each with an outcome: four supported, one refuted, five inconclusive | [docs/research/REPORT.md](./docs/research/REPORT.md) |
 | Extensions from Open VSX | Done for the named set | `docs/progress/D1.md` |

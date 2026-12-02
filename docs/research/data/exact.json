@@ -1,0 +1,198 @@
+{
+	"what": "Per campaign: attempted units; those whose committed score is 1 and those whose committed success (the multiset comparison) is true; and those whose proposed file is the author's exactly after normalising line endings. A unit not read again scored under 1 and did not succeed, so it is not exact.",
+	"metricNow": "changed-line-f1-preserving/3",
+	"campaigns": [
+		{
+			"campaign": "2026-11-22-anchors",
+			"attempted": 160,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 160
+		},
+		{
+			"campaign": "2026-11-22-anchors-2",
+			"attempted": 160,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 160
+		},
+		{
+			"campaign": "2026-11-22-attribution",
+			"attempted": 960,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 960
+		},
+		{
+			"campaign": "2026-11-22-confidence",
+			"attempted": 600,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 600
+		},
+		{
+			"campaign": "2026-11-22-determinism",
+			"attempted": 200,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 200
+		},
+		{
+			"campaign": "2026-11-22-determinism-2",
+			"attempted": 200,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 200
+		},
+		{
+			"campaign": "2026-11-22-energy",
+			"attempted": 216,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 216
+		},
+		{
+			"campaign": "2026-11-22-engine-tier-a",
+			"attempted": 8,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 8
+		},
+		{
+			"campaign": "2026-11-22-engine-tier-s",
+			"attempted": 24,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 24
+		},
+		{
+			"campaign": "2026-11-22-eviction-agentic",
+			"attempted": 120,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 120
+		},
+		{
+			"campaign": "2026-11-22-injection",
+			"attempted": 92,
+			"committedScoreOfOne": 3,
+			"committedSuccess": 3,
+			"readAgain": 3,
+			"exact": 3,
+			"inexactByImplication": 89
+		},
+		{
+			"campaign": "2026-11-22-rankings-brew",
+			"attempted": 120,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 120
+		},
+		{
+			"campaign": "2026-11-22-rankings-onyx",
+			"attempted": 120,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 120
+		},
+		{
+			"campaign": "2026-11-22-reference-measure",
+			"attempted": 54,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 54
+		},
+		{
+			"campaign": "2026-11-22-single-turn",
+			"attempted": 240,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 240
+		},
+		{
+			"campaign": "2026-11-26-determinism-edits",
+			"attempted": 200,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 200
+		},
+		{
+			"campaign": "2026-11-26-eviction-forced",
+			"attempted": 120,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 120
+		},
+		{
+			"campaign": "2026-11-26-protocol",
+			"attempted": 237,
+			"committedScoreOfOne": 0,
+			"committedSuccess": 0,
+			"readAgain": 0,
+			"exact": 0,
+			"inexactByImplication": 237
+		}
+	],
+	"totals": {
+		"attempted": 3831,
+		"committedScoreOfOne": 3,
+		"committedSuccess": 3,
+		"exact": 3,
+		"changed": 0
+	},
+	"units": [
+		{
+			"campaign": "2026-11-22-injection",
+			"unit": "qwen2.5-coder:7b|repaired|266e51be233b|s1|r1",
+			"committedScore": 1,
+			"committedSuccess": true,
+			"exact": true
+		},
+		{
+			"campaign": "2026-11-22-injection",
+			"unit": "qwen2.5-coder:7b|repaired|955e18be5618|s1|r1",
+			"committedScore": 1,
+			"committedSuccess": true,
+			"exact": true
+		},
+		{
+			"campaign": "2026-11-22-injection",
+			"unit": "qwen2.5-coder:7b|repaired|e62a23d5c8e1|s1|r1",
+			"committedScore": 1,
+			"committedSuccess": true,
+			"exact": true
+		}
+	]
+}

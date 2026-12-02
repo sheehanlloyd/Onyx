@@ -27,7 +27,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 43
+				"firstDetectedAtSeed": 43,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -41,7 +42,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 11
+				"firstDetectedAtSeed": 11,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -65,7 +67,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 37
+				"firstDetectedAtSeed": 37,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -74,12 +77,13 @@
 			"defectItResurrects": "A terminal status could be replaced: Stop set `cancelled`, and the loop then recorded `completed` when the stream ended (Codex N5; R-15)",
 			"fixedBy": "B10",
 			"violationTheCampaignMustReport": "I-03/status-overwritten",
-			"resurrectedBy": "src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimMutants.ts#OnyxMutantStopOnlyFlipsStatusControlPlane",
+			"resurrectedBy": "src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimMutants.ts#OnyxMutantStatusOverwrittenControlPlane",
 			"scriptPersona": "well-behaved",
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 18
+				"firstDetectedAtSeed": 18,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -88,12 +92,13 @@
 			"defectItResurrects": "Stop set a status and released the pause gate; the inference token and the running tool were not cancelled, so the turn in flight still ran its command (Codex N5; R-15)",
 			"fixedBy": "B10",
 			"violationTheCampaignMustReport": "I-05/command-after-stop",
-			"resurrectedBy": "src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimMutants.ts#OnyxMutantStopOnlyFlipsStatusControlPlane",
+			"resurrectedBy": "src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimMutants.ts#OnyxMutantStopDoesNotCancelControlPlane",
 			"scriptPersona": "well-behaved",
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 487
+				"firstDetectedAtSeed": 487,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -107,7 +112,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 6
+				"firstDetectedAtSeed": 6,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -121,7 +127,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 30
+				"firstDetectedAtSeed": 30,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -135,7 +142,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 29
+				"firstDetectedAtSeed": 29,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -149,7 +157,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 4
+				"firstDetectedAtSeed": 4,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -163,7 +172,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 1
+				"firstDetectedAtSeed": 1,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -177,7 +187,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 1
+				"firstDetectedAtSeed": 1,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -191,7 +202,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 7
+				"firstDetectedAtSeed": 7,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -215,7 +227,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 214
+				"firstDetectedAtSeed": 214,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -229,7 +242,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 181
+				"firstDetectedAtSeed": 181,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -243,7 +257,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 136
+				"firstDetectedAtSeed": 136,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -257,7 +272,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": "c2-check-task-asks-after-accept-and-save"
+				"firstDetectedAtSeed": "c2-check-task-asks-after-accept-and-save",
+				"killedBy": "script-only"
 			}
 		},
 		{
@@ -271,7 +287,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 14
+				"firstDetectedAtSeed": 14,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -285,7 +302,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 2
+				"firstDetectedAtSeed": 2,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -299,7 +317,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 27
+				"firstDetectedAtSeed": 27,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -313,7 +332,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 102
+				"firstDetectedAtSeed": 102,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -327,7 +347,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 107
+				"firstDetectedAtSeed": 107,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -341,7 +362,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 27
+				"firstDetectedAtSeed": 27,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -355,7 +377,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 134
+				"firstDetectedAtSeed": 134,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -369,7 +392,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 50
+				"firstDetectedAtSeed": 50,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -383,7 +407,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 6
+				"firstDetectedAtSeed": 6,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -397,7 +422,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": "audit-n2-edit-hunk-0-then-accept-hunk-0"
+				"firstDetectedAtSeed": "audit-n2-edit-hunk-0-then-accept-hunk-0",
+				"killedBy": "script-only"
 			}
 		},
 		{
@@ -411,7 +437,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 1
+				"firstDetectedAtSeed": 1,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -425,7 +452,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": "b8-delete-lines-then-accept-all"
+				"firstDetectedAtSeed": "b8-delete-lines-then-accept-all",
+				"killedBy": "script-only"
 			}
 		},
 		{
@@ -439,7 +467,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": "b9-inline-edit-stages-then-save"
+				"firstDetectedAtSeed": "b9-inline-edit-stages-then-save",
+				"killedBy": "script-only"
 			}
 		},
 		{
@@ -463,7 +492,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 67
+				"firstDetectedAtSeed": 67,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -477,7 +507,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 4
+				"firstDetectedAtSeed": 4,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -491,7 +522,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 12
+				"firstDetectedAtSeed": 12,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -505,7 +537,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 192
+				"firstDetectedAtSeed": 192,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -519,7 +552,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 22
+				"firstDetectedAtSeed": 22,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -573,7 +607,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 8
+				"firstDetectedAtSeed": 8,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -587,7 +622,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 27
+				"firstDetectedAtSeed": 27,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -601,7 +637,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 1
+				"firstDetectedAtSeed": 1,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -615,7 +652,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 308
+				"firstDetectedAtSeed": 308,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -629,7 +667,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 1
+				"firstDetectedAtSeed": 1,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -643,7 +682,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 1
+				"firstDetectedAtSeed": 1,
+				"killedBy": "seed"
 			}
 		},
 		{
@@ -657,7 +697,8 @@
 			"inTheCommittedRun": {
 				"killedByItsScript": true,
 				"killedByTheCampaign": true,
-				"firstDetectedAtSeed": 8
+				"firstDetectedAtSeed": 8,
+				"killedBy": "seed"
 			}
 		}
 	]
