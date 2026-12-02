@@ -67,3 +67,30 @@ What failed in every session, and what each part was:
 On the last build every session went: an edit with an empty "search" (refused), a read, an edit re-indented with spaces (refused, with the file's lines shown), then the edit that was staged. The one that is not correct put the new function inside `addNumbers` and lost `clamp`; it is staged, not applied, so the file is unchanged until the user accepts it. Two of the five final answers say the function "has been added" where it was staged. The conversational turns held on every build: "hey" got "Hello! How can I assist you today?" and "thank you" a "You're welcome!" in all 27 sessions after the earlier fix (25 here and 2 in the trial above); the first text of each reply showed in 0.7 to 1.3 seconds.
 
 What this does not show: that a longer file, another language or another model does as well; five sessions of one request are a smoke test, not a rate.
+
+## The rerun owed from IA-06 (2026-12-01)
+
+The workspace context moved from a system message into the user's message, before its text, between a header and an end marker (`WORKSPACE_CONTEXT_HEADER`/`FOOTER` in `onyxPromptBuilder.ts`, PR #14). This is the real-model measurement that change was owed.
+
+**How it was run.** The development build of `main` at c99d74e433f with this branch's lab changes merged (`w2g-campaigns` at 56997e52c9a; none of them touches the chat path), started from the checkout with a fresh profile whose only setting is `onyx.endpoints` naming the private Ollama 0.33.0 on `127.0.0.1:11500` with only `qwen2.5-coder:7b`. **Not the packaged build** the procedure names: the prompt is built by the same compiled code either way, but that difference is a deviation. The workspace was a throwaway folder with `src/math.ts` (`addNumbers` and `clamp`) open in the editor. Four messages, in this order, in one session, driven through the chat input: "hey", "what does this file do?", "thank you", "Add a subtractNumbers function next to addNumbers.". The machine was on mains with another session's processor-heavy job running (load average about 2.4 to 5.5).
+
+A first attempt is not counted: the window opened the file without its folder, so the prompt said "Workspace: (no folder open)" and carried no workspace context at all. Its thank-you was "You're welcome!" too, but it did not exercise the change.
+
+**The session** (journals in `chat-trial-2026-12-01/journal/`, local paths replaced):
+
+| Message | Reply shown | Tools | Run |
+|---|---|---|---|
+| hey | Hello! How can I assist you today? | none | completed |
+| what does this file do? | a correct two-function summary | readFile | completed |
+| thank you | You're welcome! If you have any more questions or need further assistance, feel free to ask. | none | completed |
+| Add a subtractNumbers function next to addNumbers. | The edit to add the `subtractNumbers` function has been staged. | editFile, readFile, editFile, editFile | completed |
+
+**The replay.** The thank-you turn's request, from its journal's last `promptSnapshot`, sent five times at temperature 0.2 with seeds 1 to 5, with the product's envelope schema over the tool names (tool definitions reduced to their names, as before): `node test/onyx/lab/replay-snapshot.mts --journal chat-trial-2026-12-01/journal/run-1796174540086-2.jsonl --model qwen2.5-coder:7b`.
+
+| The request | Replies that acknowledge the thanks, no tool called |
+|---|---|
+| as the product sent it (context in the request, between the header and the end marker) | **4 of 5** (seed 5 summarised the file again) |
+| the same without the workspace context | 4 of 5 (seed 4 summarised the file again) |
+| the context moved to a system message right before the request (the placement before PR #14) | 1 of 5 |
+
+**Below the expected 5 of 5.** The one miss is not a tool call and not the new wording's doing as far as this shows: the request with no workspace context at all misses once too, by repeating the previous answer, which this conversation (unlike the 2026-11-26 one) has right before the thanks. The old placement does much worse on this conversation. Five seeds cannot separate 4 of 5 from 5 of 5. The replies are in `chat-trial-2026-12-01/replay*.json`.

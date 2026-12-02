@@ -1,0 +1,97 @@
+{
+	"campaign": "2026-12-02-test-protocol",
+	"tier": "A",
+	"plannedUnits": 567,
+	"finishedUnits": 567,
+	"complete": true,
+	"machineSeconds": 7396,
+	"firstEstimate": {
+		"seconds": 48436,
+		"unmeasuredModels": [],
+		"units": 567
+	},
+	"repository": {
+		"unchanged": true,
+		"before": {
+			"status": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			"index": "8c9d9a97bbf5e506be61ab3d2900f3c694bceaf4647fdc9859d60fbfa8a8c109",
+			"head": "db0a6bb6f00bccb7f93291c121024a7ccbb4a49a",
+			"refs": "51b8172a534e28fa161eb34f381b28ec1d80589fbeb94c45c4fb6193daa1d8e4"
+		},
+		"after": {
+			"status": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			"index": "8c9d9a97bbf5e506be61ab3d2900f3c694bceaf4647fdc9859d60fbfa8a8c109",
+			"head": "db0a6bb6f00bccb7f93291c121024a7ccbb4a49a",
+			"refs": "51b8172a534e28fa161eb34f381b28ec1d80589fbeb94c45c4fb6193daa1d8e4"
+		}
+	},
+	"sessions": [
+		{
+			"startedAt": "2026-12-02T01:34:00.417Z",
+			"seconds": 7396,
+			"unitsLeftAtStart": 567,
+			"application": {
+				"root": "a frozen copy of the compiled output",
+				"revision": "9e0be2bcb1f0a37ad1ed5b1d5c397617dba55d9f",
+				"dirtyEntries": 0,
+				"frozenAt": "2026-12-02T01:33:41.976Z"
+			},
+			"estimate": {
+				"seconds": 48436,
+				"unmeasuredModels": [],
+				"units": 567
+			},
+			"conditionsAtStart": {
+				"at": "2026-12-02T01:34:00.417Z",
+				"loadAverage": [
+					1.99,
+					2.34,
+					3.79
+				],
+				"power": "AC Power, 100%, adapter 82 W"
+			},
+			"conditionsAtEnd": {
+				"at": "2026-12-02T03:37:16.629Z",
+				"loadAverage": [
+					3.45,
+					3.09,
+					3.12
+				],
+				"power": "AC Power, 71%, adapter 82 W"
+			},
+			"ended": "complete",
+			"evictions": [
+				{
+					"before": "qwen2.5-coder:1.5b",
+					"evicted": [],
+					"left": []
+				},
+				{
+					"before": "qwen2.5-coder:7b",
+					"evicted": [
+						"qwen2.5-coder:1.5b"
+					],
+					"left": []
+				},
+				{
+					"before": "qwen2.5-coder:14b",
+					"evicted": [
+						"qwen2.5-coder:7b"
+					],
+					"left": []
+				},
+				{
+					"after": "the campaign",
+					"evicted": [
+						"qwen2.5-coder:14b"
+					],
+					"left": []
+				}
+			],
+			"notes": [
+				"removed what a killed campaign left: onyx-lab-tests-wkJM82",
+				"worktree removed: true"
+			]
+		}
+	]
+}

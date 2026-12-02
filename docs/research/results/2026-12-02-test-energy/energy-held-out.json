@@ -1,0 +1,106 @@
+{
+	"records": 144,
+	"powerRefreshes": 31,
+	"idleWatts": 94.6,
+	"models": [
+		{
+			"model": "qwen2.5-coder:7b",
+			"attempts": 36,
+			"solved": 18,
+			"blockSeconds": 401,
+			"powerLogCoversTheBlock": true,
+			"joules": 24151,
+			"boundaryJoules": 8328,
+			"meanWatts": 60.2,
+			"joulesPerAttempt": 671,
+			"joulesPerSolvedTask": 1342,
+			"joulesNetOfIdle": -13828,
+			"joulesNetOfIdlePerSolvedTask": -768,
+			"completionTokens": 6339,
+			"joulesPerThousandTokens": 3810,
+			"tokensPerSecond": 40.2,
+			"tasksSolvedAtLeastOnce": 6
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"attempts": 36,
+			"solved": 9,
+			"blockSeconds": 146,
+			"powerLogCoversTheBlock": true,
+			"joules": 8272,
+			"boundaryJoules": 6810,
+			"meanWatts": 56.5,
+			"joulesPerAttempt": 230,
+			"joulesPerSolvedTask": 919,
+			"joulesNetOfIdle": -5579,
+			"joulesNetOfIdlePerSolvedTask": -620,
+			"completionTokens": 9069,
+			"joulesPerThousandTokens": 912,
+			"tokensPerSecond": 140.8,
+			"tasksSolvedAtLeastOnce": 3
+		},
+		{
+			"model": "llama3.2:3b",
+			"attempts": 36,
+			"solved": 15,
+			"blockSeconds": 172,
+			"powerLogCoversTheBlock": true,
+			"joules": 10061,
+			"boundaryJoules": 7004,
+			"meanWatts": 58.4,
+			"joulesPerAttempt": 279,
+			"joulesPerSolvedTask": 671,
+			"joulesNetOfIdle": -6241,
+			"joulesNetOfIdlePerSolvedTask": -416,
+			"completionTokens": 6294,
+			"joulesPerThousandTokens": 1599,
+			"tokensPerSecond": 83.2,
+			"tasksSolvedAtLeastOnce": 5
+		},
+		{
+			"model": "qwen2.5-coder:14b",
+			"attempts": 36,
+			"solved": 24,
+			"blockSeconds": 567,
+			"powerLogCoversTheBlock": true,
+			"joules": 35189,
+			"boundaryJoules": 4941,
+			"meanWatts": 62,
+			"joulesPerAttempt": 977,
+			"joulesPerSolvedTask": 1466,
+			"joulesNetOfIdle": -18473,
+			"joulesNetOfIdlePerSolvedTask": -770,
+			"completionTokens": 5364,
+			"joulesPerThousandTokens": 6560,
+			"tokensPerSecond": 25.7,
+			"tasksSolvedAtLeastOnce": 8
+		}
+	],
+	"modelsWithASolvedTask": 4,
+	"rankingByJoulesPerSolvedTask": [
+		"llama3.2:3b",
+		"qwen2.5-coder:1.5b",
+		"qwen2.5-coder:7b",
+		"qwen2.5-coder:14b"
+	],
+	"rankingByTokensPerSecond": [
+		"qwen2.5-coder:1.5b",
+		"llama3.2:3b",
+		"qwen2.5-coder:7b",
+		"qwen2.5-coder:14b"
+	],
+	"swaps": [
+		{
+			"pair": [
+				"qwen2.5-coder:1.5b",
+				"llama3.2:3b"
+			],
+			"joulesPerSolvedTaskDifference": {
+				"value": 248,
+				"low": -257,
+				"high": 2331
+			}
+		}
+	],
+	"method": "See the head of test/onyx/lab/analyze-energy.mts and the probe output beside this file."
+}

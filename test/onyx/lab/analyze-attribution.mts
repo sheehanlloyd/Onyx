@@ -19,12 +19,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { amendment6Options, halfName, inHalf, successByTests, tasksInHalf } from './amendment6.mts';
 import { loadManifest } from './manifest.mts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const directory = process.argv[2] ? path.resolve(process.argv[2]) : undefined;
+const directory = process.argv[2] && !process.argv[2].startsWith('--') ? path.resolve(process.argv[2]) : undefined;
+const a6 = amendment6Options(process.argv);
 if (!directory) {
-	console.error('usage: node test/onyx/lab/analyze-attribution.mts <results directory>');
+	console.error('usage: node test/onyx/lab/analyze-attribution.mts <results directory> [--success tests] [--half held-out|development]');
 	process.exit(2);
 }
 
@@ -39,10 +41,12 @@ interface IEstimators {
 }
 const estimators: IEstimators = await import(pathToFileURL(path.join(repoRoot, 'out', 'vs', 'workbench', 'contrib', 'onyx', 'common', 'onyxAttribution.js')).href);
 
-interface IResult { readonly unit: string; readonly model: string; readonly configuration: string; readonly task: string; readonly outcome: string; readonly score: number | null; readonly success: boolean | null; readonly durationMs: number }
+interface IResult { readonly unit: string; readonly model: string; readonly configuration: string; readonly task: string; readonly outcome: string; readonly score: number | null; readonly success: boolean | null; readonly durationMs: number; readonly tests?: { readonly solved: boolean } }
 const manifest = loadManifest(path.join(directory, 'manifest.json'));
-const results: IResult[] = fs.readFileSync(path.join(directory, 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line));
-const taskIds: string[] = (JSON.parse(fs.readFileSync(path.join(directory, 'tasks.json'), 'utf8')) as { tasks: { id: string }[] }).tasks.map(task => task.id);
+// Amendment 6: success may be read as solved by tests, and the tasks may be one half of the easy tier.
+const half = tasksInHalf(directory, a6);
+const results: IResult[] = inHalf(fs.readFileSync(path.join(directory, 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map(line => successByTests(JSON.parse(line) as IResult, a6)), half);
+const taskIds: string[] = (JSON.parse(fs.readFileSync(path.join(directory, 'tasks.json'), 'utf8')) as { tasks: { id: string }[] }).tasks.map(task => task.id).filter(id => !half || half.has(id));
 const configurations = new Map(manifest.harnessConfigurations.map(entry => [entry.name, entry.configuration ?? {}]));
 const models = manifest.models.map(model => model.identifier.replace(/^[a-z]+:/, ''));
 
@@ -167,16 +171,17 @@ if (!decision) {
 const primary = games['primary/success'] as { perModel: Record<string, { attribution: IAttribution }> };
 const number = models.map(model => `${model}: protocol handling's Shapley value of task success ${show(primary.perModel[model].attribution.shapley[0])}`).join('; ');
 markdown.push('## H-2', '', `**${decision.outcome}** (decided on the primary game, as Amendment 1 says). ${decision.reason}.`, '', `The number behind it: ${number}.`, '');
-fs.writeFileSync(path.join(directory, 'analysis.json'), JSON.stringify(analysis, undefined, '\t') + '\n');
-fs.writeFileSync(path.join(directory, 'ANALYSIS.md'), markdown.join('\n'));
-fs.writeFileSync(path.join(directory, 'outcome.json'), JSON.stringify({
+fs.writeFileSync(path.join(directory, halfName('analysis.json', a6)), JSON.stringify(analysis, undefined, '\t') + '\n');
+fs.writeFileSync(path.join(directory, halfName('ANALYSIS.md', a6)), markdown.join('\n'));
+fs.writeFileSync(path.join(directory, halfName('outcome.json', a6)), JSON.stringify({
 	hypothesis: 'H-2',
 	statement: 'For models at or below 7B, tool-call protocol handling contributes more to task success than any other harness component, and the gap narrows with model size',
 	outcome: decision.outcome,
 	reason: decision.reason,
 	number,
 	thresholds: 'PREREGISTRATION.md, H-2, as Amendment 1 applies them to the primary game of each model',
-	decidedFrom: ['results.jsonl', 'analysis.json'],
-	regenerate: `node test/onyx/lab/analyze-attribution.mts docs/research/results/${manifest.name}`,
+	decidedFrom: ['results.jsonl', halfName('analysis.json', a6)],
+	regenerate: `node test/onyx/lab/analyze-attribution.mts docs/research/results/${manifest.name}${a6.tests ? ' --success tests' : ''}${a6.half ? ` --half ${a6.half}` : ''}`,
+	...(a6.tests || a6.half ? { amendment6: { success: a6.tests ? 'solved by tests' : 'the line comparison', half: a6.half ?? 'both', tasks: taskIds.length } } : {}),
 }, undefined, '\t') + '\n');
 console.log(`H-2: ${decision.outcome}. ${decision.reason}`);

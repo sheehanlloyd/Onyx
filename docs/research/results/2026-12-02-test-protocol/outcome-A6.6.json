@@ -1,0 +1,14 @@
+{
+	"question": "Which tool-call protocol solves more tasks by tests, on the held-out half of the easy tier (PREREGISTRATION.md, Amendment 6, A6.6)",
+	"outcome": "inconclusive at a floor: qwen2.5-coder:1.5b solved 1 held-out runs over its three arms, fewer than 5; keep the default",
+	"number": "qwen2.5-coder:1.5b (held-out): constrained-envelope 0 of 33 solved, 0 staged; repaired-text 0 of 33 solved, 0 staged; constrained-edit-first 1 of 33 solved, 1 staged | qwen2.5-coder:14b (held-out): constrained-envelope 14 of 33 solved, 21 staged; repaired-text 16 of 33 solved, 20 staged; constrained-edit-first 13 of 33 solved, 19 staged | qwen2.5-coder:7b (held-out): constrained-envelope 0 of 33 solved, 0 staged; repaired-text 10 of 33 solved, 14 staged; constrained-edit-first 13 of 33 solved, 16 staged",
+	"development": "qwen2.5-coder:1.5b (development): constrained-envelope 0 of 30 solved, 0 staged; repaired-text 0 of 30 solved, 1 staged; constrained-edit-first 0 of 30 solved, 0 staged | qwen2.5-coder:14b (development): constrained-envelope 15 of 30 solved, 18 staged; repaired-text 14 of 30 solved, 21 staged; constrained-edit-first 16 of 30 solved, 24 staged | qwen2.5-coder:7b (development): constrained-envelope 0 of 30 solved, 0 staged; repaired-text 11 of 30 solved, 18 staged; constrained-edit-first 10 of 30 solved, 20 staged",
+	"thresholds": "PREREGISTRATION.md, Amendment 6, A6.6 and A6.8: decided on the held-out half; an arm leads when the bootstrap interval of the paired difference in solved share excludes 0; recommended when it leads constrained-envelope for both pinned models, or for the 7B with a lower bound of at least -0.05 for the 1.5B; a floor below 5 solved runs decides nothing.",
+	"decidedFrom": [
+		"protocol-tests.json",
+		"results.jsonl",
+		"traces/records.jsonl",
+		"tasks.json"
+	],
+	"regenerate": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol"
+}

@@ -1,0 +1,1388 @@
+{
+	"campaign": "2026-12-02-test-attribution",
+	"resamples": 1000,
+	"seed": 1,
+	"components": [
+		"protocol handling",
+		"tool-result elision",
+		"read-tool line numbering"
+	],
+	"smallerModel": "qwen2.5-coder:1.5b",
+	"largerModel": "qwen2.5-coder:7b",
+	"configurations": [
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"configuration": "native-elide-numbered",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 0,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0,
+			"medianSeconds": 0.451
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"configuration": "native-elide-plain",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 0,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0,
+			"medianSeconds": 0.35
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"configuration": "native-whole-numbered",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 0,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0,
+			"medianSeconds": 0.349
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"configuration": "native-whole-plain",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 0,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0,
+			"medianSeconds": 0.355
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"configuration": "repaired-elide-numbered",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 1,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0.006,
+			"medianSeconds": 1.493
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"configuration": "repaired-elide-plain",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 1,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0.006,
+			"medianSeconds": 1.298
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"configuration": "repaired-whole-numbered",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 1,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0.006,
+			"medianSeconds": 1.512
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"configuration": "repaired-whole-plain",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 1,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0.006,
+			"medianSeconds": 1.305
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"configuration": "constrained-elide-numbered",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 0,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0,
+			"medianSeconds": 0.926
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"configuration": "constrained-elide-plain",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 0,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0,
+			"medianSeconds": 0.68
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"configuration": "constrained-whole-numbered",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 0,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0,
+			"medianSeconds": 0.756
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"configuration": "constrained-whole-plain",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 0,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0,
+			"medianSeconds": 0.685
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "native-elide-numbered",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 0,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0,
+			"medianSeconds": 0.963
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "native-elide-plain",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 0,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0,
+			"medianSeconds": 0.537
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "native-whole-numbered",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 0,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0,
+			"medianSeconds": 0.536
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "native-whole-plain",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 0,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0,
+			"medianSeconds": 0.537
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "repaired-elide-numbered",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 17,
+			"succeeded": 10,
+			"successRate": {
+				"value": 0.3333333333333333,
+				"low": 0.19230498083676134,
+				"high": 0.5121994835545616
+			},
+			"meanScore": 0.195,
+			"medianSeconds": 10.681
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "repaired-elide-plain",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 16,
+			"succeeded": 12,
+			"successRate": {
+				"value": 0.4,
+				"low": 0.24590628116801852,
+				"high": 0.5767963974667752
+			},
+			"meanScore": 0.185,
+			"medianSeconds": 8.402
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "repaired-whole-numbered",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 17,
+			"succeeded": 10,
+			"successRate": {
+				"value": 0.3333333333333333,
+				"low": 0.19230498083676134,
+				"high": 0.5121994835545616
+			},
+			"meanScore": 0.195,
+			"medianSeconds": 10.741
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "repaired-whole-plain",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 16,
+			"succeeded": 12,
+			"successRate": {
+				"value": 0.4,
+				"low": 0.24590628116801852,
+				"high": 0.5767963974667752
+			},
+			"meanScore": 0.185,
+			"medianSeconds": 8.455
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "constrained-elide-numbered",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 0,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0,
+			"medianSeconds": 2.376
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "constrained-elide-plain",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 0,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0,
+			"medianSeconds": 1.731
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "constrained-whole-numbered",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 0,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0,
+			"medianSeconds": 1.848
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "constrained-whole-plain",
+			"units": 30,
+			"attempted": 30,
+			"scoredAboveZero": 0,
+			"succeeded": 0,
+			"successRate": {
+				"value": 0,
+				"low": 0,
+				"high": 0.11351339317396876
+			},
+			"meanScore": 0,
+			"medianSeconds": 1.731
+		}
+	],
+	"games": {
+		"primary/success": {
+			"game": "primary",
+			"protocolOn": "constrained-envelope",
+			"measure": "success",
+			"perModel": {
+				"qwen2.5-coder:1.5b": {
+					"tasks": 30,
+					"droppedTasks": [],
+					"attribution": {
+						"components": [
+							"protocol handling",
+							"tool-result elision",
+							"read-tool line numbering"
+						],
+						"tasks": 30,
+						"resamples": 1000,
+						"seed": 1,
+						"coalitions": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"shapley": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"mainEffects": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"interactions": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "protocol handling",
+								"second": "tool-result elision"
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "protocol handling",
+								"second": "read-tool line numbering"
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "tool-result elision",
+								"second": "read-tool line numbering"
+							}
+						],
+						"margin": {
+							"value": 0,
+							"low": 0,
+							"high": 0,
+							"of": "protocol handling"
+						}
+					}
+				},
+				"qwen2.5-coder:7b": {
+					"tasks": 30,
+					"droppedTasks": [],
+					"attribution": {
+						"components": [
+							"protocol handling",
+							"tool-result elision",
+							"read-tool line numbering"
+						],
+						"tasks": 30,
+						"resamples": 1000,
+						"seed": 1,
+						"coalitions": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"shapley": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"mainEffects": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"interactions": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "protocol handling",
+								"second": "tool-result elision"
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "protocol handling",
+								"second": "read-tool line numbering"
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "tool-result elision",
+								"second": "read-tool line numbering"
+							}
+						],
+						"margin": {
+							"value": 0,
+							"low": 0,
+							"high": 0,
+							"of": "protocol handling"
+						}
+					}
+				}
+			},
+			"marginOfTheLargerLessTheSmaller": {
+				"tasks": 30,
+				"value": 0,
+				"low": 0,
+				"high": 0
+			},
+			"byTheRegisteredThresholds": {
+				"outcome": "inconclusive",
+				"reason": "no configuration succeeded on any task for either model: every value is zero, which is a floor and not evidence of equal worth"
+			}
+		},
+		"primary/score": {
+			"game": "primary",
+			"protocolOn": "constrained-envelope",
+			"measure": "score",
+			"perModel": {
+				"qwen2.5-coder:1.5b": {
+					"tasks": 30,
+					"droppedTasks": [],
+					"attribution": {
+						"components": [
+							"protocol handling",
+							"tool-result elision",
+							"read-tool line numbering"
+						],
+						"tasks": 30,
+						"resamples": 1000,
+						"seed": 1,
+						"coalitions": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"shapley": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"mainEffects": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"interactions": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "protocol handling",
+								"second": "tool-result elision"
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "protocol handling",
+								"second": "read-tool line numbering"
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "tool-result elision",
+								"second": "read-tool line numbering"
+							}
+						],
+						"margin": {
+							"value": 0,
+							"low": 0,
+							"high": 0,
+							"of": "protocol handling"
+						}
+					}
+				},
+				"qwen2.5-coder:7b": {
+					"tasks": 30,
+					"droppedTasks": [],
+					"attribution": {
+						"components": [
+							"protocol handling",
+							"tool-result elision",
+							"read-tool line numbering"
+						],
+						"tasks": 30,
+						"resamples": 1000,
+						"seed": 1,
+						"coalitions": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"shapley": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"mainEffects": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"interactions": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "protocol handling",
+								"second": "tool-result elision"
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "protocol handling",
+								"second": "read-tool line numbering"
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "tool-result elision",
+								"second": "read-tool line numbering"
+							}
+						],
+						"margin": {
+							"value": 0,
+							"low": 0,
+							"high": 0,
+							"of": "protocol handling"
+						}
+					}
+				}
+			},
+			"marginOfTheLargerLessTheSmaller": {
+				"tasks": 30,
+				"value": 0,
+				"low": 0,
+				"high": 0
+			}
+		},
+		"secondary/success": {
+			"game": "secondary",
+			"protocolOn": "repaired-text",
+			"measure": "success",
+			"perModel": {
+				"qwen2.5-coder:1.5b": {
+					"tasks": 30,
+					"droppedTasks": [],
+					"attribution": {
+						"components": [
+							"protocol handling",
+							"tool-result elision",
+							"read-tool line numbering"
+						],
+						"tasks": 30,
+						"resamples": 1000,
+						"seed": 1,
+						"coalitions": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"shapley": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"mainEffects": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"interactions": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "protocol handling",
+								"second": "tool-result elision"
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "protocol handling",
+								"second": "read-tool line numbering"
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "tool-result elision",
+								"second": "read-tool line numbering"
+							}
+						],
+						"margin": {
+							"value": 0,
+							"low": 0,
+							"high": 0,
+							"of": "protocol handling"
+						}
+					}
+				},
+				"qwen2.5-coder:7b": {
+					"tasks": 30,
+					"droppedTasks": [],
+					"attribution": {
+						"components": [
+							"protocol handling",
+							"tool-result elision",
+							"read-tool line numbering"
+						],
+						"tasks": 30,
+						"resamples": 1000,
+						"seed": 1,
+						"coalitions": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0.4,
+								"low": 0.23333333333333334,
+								"high": 0.6
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0.4,
+								"low": 0.23333333333333334,
+								"high": 0.6
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0.3333333333333333,
+								"low": 0.16666666666666666,
+								"high": 0.5333333333333333
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0.3333333333333333,
+								"low": 0.16666666666666666,
+								"high": 0.5333333333333333
+							}
+						],
+						"shapley": [
+							{
+								"value": 0.36666666666666664,
+								"low": 0.21666666666666667,
+								"high": 0.5333333333333333
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": -0.033333333333333354,
+								"low": -0.1,
+								"high": 0.033333333333333326
+							}
+						],
+						"mainEffects": [
+							{
+								"value": 0.36666666666666664,
+								"low": 0.21666666666666667,
+								"high": 0.5333333333333333
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": -0.033333333333333354,
+								"low": -0.1,
+								"high": 0.033333333333333326
+							}
+						],
+						"interactions": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "protocol handling",
+								"second": "tool-result elision"
+							},
+							{
+								"value": -0.06666666666666671,
+								"low": -0.2,
+								"high": 0.06666666666666665,
+								"first": "protocol handling",
+								"second": "read-tool line numbering"
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "tool-result elision",
+								"second": "read-tool line numbering"
+							}
+						],
+						"margin": {
+							"value": 0.36666666666666664,
+							"low": 0.21666666666666665,
+							"high": 0.5333333333333333,
+							"of": "protocol handling"
+						}
+					}
+				}
+			},
+			"marginOfTheLargerLessTheSmaller": {
+				"tasks": 30,
+				"value": 0.36666666666666664,
+				"low": 0.21666666666666665,
+				"high": 0.5333333333333333
+			},
+			"byTheRegisteredThresholds": {
+				"outcome": "refuted",
+				"reason": "the margin between protocol handling and the runner-up grows with model size, with an interval that excludes equality"
+			}
+		},
+		"secondary/score": {
+			"game": "secondary",
+			"protocolOn": "repaired-text",
+			"measure": "score",
+			"perModel": {
+				"qwen2.5-coder:1.5b": {
+					"tasks": 30,
+					"droppedTasks": [],
+					"attribution": {
+						"components": [
+							"protocol handling",
+							"tool-result elision",
+							"read-tool line numbering"
+						],
+						"tasks": 30,
+						"resamples": 1000,
+						"seed": 1,
+						"coalitions": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0.006,
+								"low": 0,
+								"high": 0.018000000000000002
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0.006,
+								"low": 0,
+								"high": 0.018000000000000002
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0.006,
+								"low": 0,
+								"high": 0.018000000000000002
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0.006,
+								"low": 0,
+								"high": 0.018000000000000002
+							}
+						],
+						"shapley": [
+							{
+								"value": 0.006,
+								"low": 0,
+								"high": 0.018000000000000002
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"mainEffects": [
+							{
+								"value": 0.006,
+								"low": 0,
+								"high": 0.018000000000000002
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							}
+						],
+						"interactions": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "protocol handling",
+								"second": "tool-result elision"
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "protocol handling",
+								"second": "read-tool line numbering"
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "tool-result elision",
+								"second": "read-tool line numbering"
+							}
+						],
+						"margin": {
+							"value": 0.006,
+							"low": 0,
+							"high": 0.018000000000000002,
+							"of": "protocol handling"
+						}
+					}
+				},
+				"qwen2.5-coder:7b": {
+					"tasks": 30,
+					"droppedTasks": [],
+					"attribution": {
+						"components": [
+							"protocol handling",
+							"tool-result elision",
+							"read-tool line numbering"
+						],
+						"tasks": 30,
+						"resamples": 1000,
+						"seed": 1,
+						"coalitions": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0.185,
+								"low": 0.10660833333333335,
+								"high": 0.2690833333333333
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0.185,
+								"low": 0.10660833333333335,
+								"high": 0.2690833333333333
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0.19466666666666665,
+								"low": 0.11699166666666666,
+								"high": 0.2780499999999999
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0.19466666666666665,
+								"low": 0.11699166666666666,
+								"high": 0.2780499999999999
+							}
+						],
+						"shapley": [
+							{
+								"value": 0.18983333333333333,
+								"low": 0.11499583333333332,
+								"high": 0.2703749999999999
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0.004833333333333328,
+								"low": -0.01433333333333335,
+								"high": 0.025837500000000006
+							}
+						],
+						"mainEffects": [
+							{
+								"value": 0.18983333333333333,
+								"low": 0.11499583333333332,
+								"high": 0.270375
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							{
+								"value": 0.004833333333333328,
+								"low": -0.01433333333333335,
+								"high": 0.02583750000000001
+							}
+						],
+						"interactions": [
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "protocol handling",
+								"second": "tool-result elision"
+							},
+							{
+								"value": 0.009666666666666657,
+								"low": -0.0286666666666667,
+								"high": 0.05167500000000002,
+								"first": "protocol handling",
+								"second": "read-tool line numbering"
+							},
+							{
+								"value": 0,
+								"low": 0,
+								"high": 0,
+								"first": "tool-result elision",
+								"second": "read-tool line numbering"
+							}
+						],
+						"margin": {
+							"value": 0.185,
+							"low": 0.10514583333333334,
+							"high": 0.26667499999999994,
+							"of": "protocol handling"
+						}
+					}
+				}
+			},
+			"marginOfTheLargerLessTheSmaller": {
+				"tasks": 30,
+				"value": 0.179,
+				"low": 0.09699166666666666,
+				"high": 0.26100416666666665
+			}
+		}
+	}
+}

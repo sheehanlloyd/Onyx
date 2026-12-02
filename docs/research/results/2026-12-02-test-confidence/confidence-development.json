@@ -1,0 +1,1240 @@
+{
+	"records": 300,
+	"units": 60,
+	"unitsWithoutAnAppliedFirstReply": 13,
+	"unitsWithoutEverySample": 0,
+	"hunksOfBlankLinesOnly": 1,
+	"hunksWithoutATokenProbability": 2,
+	"tasksNotInTheRepository": 0,
+	"labelledHunks": 85,
+	"correctHunks": 12,
+	"registeredMinimumOfLabelledHunks": 500,
+	"pooled": [
+		{
+			"estimator": "agreement",
+			"hunks": 85,
+			"correct": 12,
+			"incorrect": 73,
+			"auroc": {
+				"value": 0.8430365296803652,
+				"low": 0.6988888888888889,
+				"high": 0.9391534391534392
+			},
+			"ece": 0.31529411764705884,
+			"reliability": [
+				{
+					"low": 0,
+					"high": 0.1,
+					"count": 0,
+					"meanEstimate": null,
+					"correctShare": null
+				},
+				{
+					"low": 0.1,
+					"high": 0.2,
+					"count": 0,
+					"meanEstimate": null,
+					"correctShare": null
+				},
+				{
+					"low": 0.2,
+					"high": 0.3,
+					"count": 41,
+					"meanEstimate": 0.20000000000000007,
+					"correctShare": 0.024390243902439025
+				},
+				{
+					"low": 0.3,
+					"high": 0.4,
+					"count": 0,
+					"meanEstimate": null,
+					"correctShare": null
+				},
+				{
+					"low": 0.4,
+					"high": 0.5,
+					"count": 15,
+					"meanEstimate": 0.4000000000000001,
+					"correctShare": 0
+				},
+				{
+					"low": 0.5,
+					"high": 0.6,
+					"count": 0,
+					"meanEstimate": null,
+					"correctShare": null
+				},
+				{
+					"low": 0.6,
+					"high": 0.7,
+					"count": 6,
+					"meanEstimate": 0.6,
+					"correctShare": 0.3333333333333333
+				},
+				{
+					"low": 0.7,
+					"high": 0.8,
+					"count": 0,
+					"meanEstimate": null,
+					"correctShare": null
+				},
+				{
+					"low": 0.8,
+					"high": 0.9,
+					"count": 10,
+					"meanEstimate": 0.7999999999999999,
+					"correctShare": 0.3
+				},
+				{
+					"low": 0.9,
+					"high": 1,
+					"count": 13,
+					"meanEstimate": 1,
+					"correctShare": 0.46153846153846156
+				}
+			],
+			"decision": {
+				"outcome": "inconclusive",
+				"badge": false,
+				"reason": "12 correct and 73 incorrect hunks: fewer than 20 of one class"
+			}
+		},
+		{
+			"estimator": "token-probability",
+			"hunks": 83,
+			"correct": 10,
+			"incorrect": 73,
+			"auroc": {
+				"value": 0.8465753424657534,
+				"low": 0.7265625,
+				"high": 0.9375
+			},
+			"ece": 0.18943717545963043,
+			"reliability": [
+				{
+					"low": 0,
+					"high": 0.1,
+					"count": 3,
+					"meanEstimate": 0.04390279714833314,
+					"correctShare": 0
+				},
+				{
+					"low": 0.1,
+					"high": 0.2,
+					"count": 14,
+					"meanEstimate": 0.15224820642814516,
+					"correctShare": 0
+				},
+				{
+					"low": 0.2,
+					"high": 0.3,
+					"count": 28,
+					"meanEstimate": 0.24293624002920036,
+					"correctShare": 0
+				},
+				{
+					"low": 0.3,
+					"high": 0.4,
+					"count": 16,
+					"meanEstimate": 0.3476283332414019,
+					"correctShare": 0.1875
+				},
+				{
+					"low": 0.4,
+					"high": 0.5,
+					"count": 12,
+					"meanEstimate": 0.45894918069365015,
+					"correctShare": 0.3333333333333333
+				},
+				{
+					"low": 0.5,
+					"high": 0.6,
+					"count": 9,
+					"meanEstimate": 0.5424991511742766,
+					"correctShare": 0.3333333333333333
+				},
+				{
+					"low": 0.6,
+					"high": 0.7,
+					"count": 0,
+					"meanEstimate": null,
+					"correctShare": null
+				},
+				{
+					"low": 0.7,
+					"high": 0.8,
+					"count": 1,
+					"meanEstimate": 0.7059517001379599,
+					"correctShare": 0
+				},
+				{
+					"low": 0.8,
+					"high": 0.9,
+					"count": 0,
+					"meanEstimate": null,
+					"correctShare": null
+				},
+				{
+					"low": 0.9,
+					"high": 1,
+					"count": 0,
+					"meanEstimate": null,
+					"correctShare": null
+				}
+			],
+			"decision": {
+				"outcome": "inconclusive",
+				"badge": false,
+				"reason": "10 correct and 73 incorrect hunks: fewer than 20 of one class"
+			}
+		}
+	],
+	"byModel": [
+		{
+			"model": "qwen2.5-coder:7b",
+			"estimators": [
+				{
+					"estimator": "agreement",
+					"hunks": 38,
+					"correct": 8,
+					"incorrect": 30,
+					"auroc": {
+						"value": 0.8125,
+						"low": 0.5457142857142857,
+						"high": 0.9638888888888889
+					},
+					"ece": 0.34210526315789475,
+					"reliability": [
+						{
+							"low": 0,
+							"high": 0.1,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						},
+						{
+							"low": 0.1,
+							"high": 0.2,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						},
+						{
+							"low": 0.2,
+							"high": 0.3,
+							"count": 14,
+							"meanEstimate": 0.2,
+							"correctShare": 0.07142857142857142
+						},
+						{
+							"low": 0.3,
+							"high": 0.4,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						},
+						{
+							"low": 0.4,
+							"high": 0.5,
+							"count": 7,
+							"meanEstimate": 0.39999999999999997,
+							"correctShare": 0
+						},
+						{
+							"low": 0.5,
+							"high": 0.6,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						},
+						{
+							"low": 0.6,
+							"high": 0.7,
+							"count": 2,
+							"meanEstimate": 0.6,
+							"correctShare": 0
+						},
+						{
+							"low": 0.7,
+							"high": 0.8,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						},
+						{
+							"low": 0.8,
+							"high": 0.9,
+							"count": 4,
+							"meanEstimate": 0.8,
+							"correctShare": 0.25
+						},
+						{
+							"low": 0.9,
+							"high": 1,
+							"count": 11,
+							"meanEstimate": 1,
+							"correctShare": 0.5454545454545454
+						}
+					],
+					"decision": {
+						"outcome": "inconclusive",
+						"badge": false,
+						"reason": "8 correct and 30 incorrect hunks: fewer than 20 of one class"
+					}
+				},
+				{
+					"estimator": "token-probability",
+					"hunks": 36,
+					"correct": 6,
+					"incorrect": 30,
+					"auroc": {
+						"value": 0.7444444444444445,
+						"low": 0.56,
+						"high": 0.9090909090909091
+					},
+					"ece": 0.19176266550878895,
+					"reliability": [
+						{
+							"low": 0,
+							"high": 0.1,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						},
+						{
+							"low": 0.1,
+							"high": 0.2,
+							"count": 5,
+							"meanEstimate": 0.1490279652843422,
+							"correctShare": 0
+						},
+						{
+							"low": 0.2,
+							"high": 0.3,
+							"count": 9,
+							"meanEstimate": 0.2610455315196338,
+							"correctShare": 0
+						},
+						{
+							"low": 0.3,
+							"high": 0.4,
+							"count": 10,
+							"meanEstimate": 0.3426779997761732,
+							"correctShare": 0.2
+						},
+						{
+							"low": 0.4,
+							"high": 0.5,
+							"count": 5,
+							"meanEstimate": 0.4878118499183546,
+							"correctShare": 0.4
+						},
+						{
+							"low": 0.5,
+							"high": 0.6,
+							"count": 6,
+							"meanEstimate": 0.5395192334544204,
+							"correctShare": 0.3333333333333333
+						},
+						{
+							"low": 0.6,
+							"high": 0.7,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						},
+						{
+							"low": 0.7,
+							"high": 0.8,
+							"count": 1,
+							"meanEstimate": 0.7059517001379599,
+							"correctShare": 0
+						},
+						{
+							"low": 0.8,
+							"high": 0.9,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						},
+						{
+							"low": 0.9,
+							"high": 1,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						}
+					],
+					"decision": {
+						"outcome": "inconclusive",
+						"badge": false,
+						"reason": "6 correct and 30 incorrect hunks: fewer than 20 of one class"
+					}
+				}
+			]
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"estimators": [
+				{
+					"estimator": "agreement",
+					"hunks": 47,
+					"correct": 4,
+					"incorrect": 43,
+					"auroc": {
+						"value": 0.872093023255814,
+						"low": 0.7272727272727273,
+						"high": 0.9583333333333334
+					},
+					"ece": 0.2936170212765958,
+					"reliability": [
+						{
+							"low": 0,
+							"high": 0.1,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						},
+						{
+							"low": 0.1,
+							"high": 0.2,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						},
+						{
+							"low": 0.2,
+							"high": 0.3,
+							"count": 27,
+							"meanEstimate": 0.20000000000000007,
+							"correctShare": 0
+						},
+						{
+							"low": 0.3,
+							"high": 0.4,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						},
+						{
+							"low": 0.4,
+							"high": 0.5,
+							"count": 8,
+							"meanEstimate": 0.39999999999999997,
+							"correctShare": 0
+						},
+						{
+							"low": 0.5,
+							"high": 0.6,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						},
+						{
+							"low": 0.6,
+							"high": 0.7,
+							"count": 4,
+							"meanEstimate": 0.6,
+							"correctShare": 0.5
+						},
+						{
+							"low": 0.7,
+							"high": 0.8,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						},
+						{
+							"low": 0.8,
+							"high": 0.9,
+							"count": 6,
+							"meanEstimate": 0.7999999999999999,
+							"correctShare": 0.3333333333333333
+						},
+						{
+							"low": 0.9,
+							"high": 1,
+							"count": 2,
+							"meanEstimate": 1,
+							"correctShare": 0
+						}
+					],
+					"decision": {
+						"outcome": "inconclusive",
+						"badge": false,
+						"reason": "4 correct and 43 incorrect hunks: fewer than 20 of one class"
+					}
+				},
+				{
+					"estimator": "token-probability",
+					"hunks": 47,
+					"correct": 4,
+					"incorrect": 43,
+					"auroc": {
+						"value": 0.9244186046511628,
+						"low": 0.7840909090909091,
+						"high": 1
+					},
+					"ece": 0.18765594903899838,
+					"reliability": [
+						{
+							"low": 0,
+							"high": 0.1,
+							"count": 3,
+							"meanEstimate": 0.04390279714833314,
+							"correctShare": 0
+						},
+						{
+							"low": 0.1,
+							"high": 0.2,
+							"count": 9,
+							"meanEstimate": 0.15403722928581345,
+							"correctShare": 0
+						},
+						{
+							"low": 0.2,
+							"high": 0.3,
+							"count": 19,
+							"meanEstimate": 0.23435815458636342,
+							"correctShare": 0
+						},
+						{
+							"low": 0.3,
+							"high": 0.4,
+							"count": 6,
+							"meanEstimate": 0.3558788890167832,
+							"correctShare": 0.16666666666666666
+						},
+						{
+							"low": 0.4,
+							"high": 0.5,
+							"count": 7,
+							"meanEstimate": 0.43833298839029,
+							"correctShare": 0.2857142857142857
+						},
+						{
+							"low": 0.5,
+							"high": 0.6,
+							"count": 3,
+							"meanEstimate": 0.5484589866139892,
+							"correctShare": 0.3333333333333333
+						},
+						{
+							"low": 0.6,
+							"high": 0.7,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						},
+						{
+							"low": 0.7,
+							"high": 0.8,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						},
+						{
+							"low": 0.8,
+							"high": 0.9,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						},
+						{
+							"low": 0.9,
+							"high": 1,
+							"count": 0,
+							"meanEstimate": null,
+							"correctShare": null
+						}
+					],
+					"decision": {
+						"outcome": "inconclusive",
+						"badge": false,
+						"reason": "4 correct and 43 incorrect hunks: fewer than 20 of one class"
+					}
+				}
+			]
+		}
+	],
+	"hunks": [
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "discount-threshold-1",
+			"correct": true,
+			"agreement": 1,
+			"samples": 5
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "discount-threshold-2",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.1644291207328809
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "discount-threshold-3",
+			"correct": true,
+			"agreement": 0.2,
+			"samples": 5
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "title-words-1",
+			"correct": false,
+			"agreement": 0.4,
+			"samples": 5,
+			"tokenProbability": 0.36249018836689106
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "title-words-2",
+			"correct": false,
+			"agreement": 0.4,
+			"samples": 5,
+			"tokenProbability": 0.3077252380514111
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "title-words-3",
+			"correct": false,
+			"agreement": 0.4,
+			"samples": 5,
+			"tokenProbability": 0.3517329652359876
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "percent-text-1",
+			"correct": false,
+			"agreement": 0.6,
+			"samples": 5,
+			"tokenProbability": 0.5590255972791325
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "percent-text-2",
+			"correct": false,
+			"agreement": 0.6,
+			"samples": 5,
+			"tokenProbability": 0.5968309760460908
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "percent-text-3",
+			"correct": false,
+			"agreement": 1,
+			"samples": 5,
+			"tokenProbability": 0.7059517001379599
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "chunk-list-3",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.1432414351321031
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "duration-text-1",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.25213314918300433
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "duration-text-1",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.25213314918300433
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "duration-text-2",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.292118578183978
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "duration-text-2",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.292118578183978
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "duration-text-2",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.292118578183978
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "duration-text-3",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.23344821519469997
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "duration-text-3",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.23344821519469997
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "duration-text-3",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.23344821519469997
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "top-words-1",
+			"correct": false,
+			"agreement": 0.8,
+			"samples": 5,
+			"tokenProbability": 0.139164533652472
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "top-words-2",
+			"correct": false,
+			"agreement": 0.8,
+			"samples": 5,
+			"tokenProbability": 0.1719189636586175
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "top-words-3",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.12638577324563754
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "median-value-1",
+			"correct": false,
+			"agreement": 0.4,
+			"samples": 5,
+			"tokenProbability": 0.440639463192038
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "median-value-2",
+			"correct": false,
+			"agreement": 0.4,
+			"samples": 5,
+			"tokenProbability": 0.30633430020329533
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "median-value-3",
+			"correct": false,
+			"agreement": 0.4,
+			"samples": 5,
+			"tokenProbability": 0.36600754789563467
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "ledger-book-1",
+			"correct": true,
+			"agreement": 1,
+			"samples": 5,
+			"tokenProbability": 0.49960494659993376
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "ledger-book-1",
+			"correct": false,
+			"agreement": 1,
+			"samples": 5,
+			"tokenProbability": 0.49960494659993376
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "ledger-book-1",
+			"correct": true,
+			"agreement": 1,
+			"samples": 5,
+			"tokenProbability": 0.49960494659993376
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "ledger-book-1",
+			"correct": false,
+			"agreement": 1,
+			"samples": 5,
+			"tokenProbability": 0.49960494659993376
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "ledger-book-2",
+			"correct": true,
+			"agreement": 0.8,
+			"samples": 5,
+			"tokenProbability": 0.5203147068503248
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "ledger-book-2",
+			"correct": false,
+			"agreement": 1,
+			"samples": 5,
+			"tokenProbability": 0.5203147068503248
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "ledger-book-2",
+			"correct": true,
+			"agreement": 1,
+			"samples": 5,
+			"tokenProbability": 0.5203147068503248
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "ledger-book-2",
+			"correct": false,
+			"agreement": 0.8,
+			"samples": 5,
+			"tokenProbability": 0.5203147068503248
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "ledger-book-3",
+			"correct": true,
+			"agreement": 1,
+			"samples": 5,
+			"tokenProbability": 0.3464592581339073
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "ledger-book-3",
+			"correct": false,
+			"agreement": 1,
+			"samples": 5,
+			"tokenProbability": 0.3464592581339073
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "ledger-book-3",
+			"correct": true,
+			"agreement": 1,
+			"samples": 5,
+			"tokenProbability": 0.3464592581339073
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "ledger-book-3",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.3464592581339073
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "arithmetic-2",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.34665272547288256
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"task": "arithmetic-3",
+			"correct": false,
+			"agreement": 0.4,
+			"samples": 5,
+			"tokenProbability": 0.26844310517466147
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "discount-threshold-1",
+			"correct": true,
+			"agreement": 0.6,
+			"samples": 5,
+			"tokenProbability": 0.39021849883551124
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "discount-threshold-2",
+			"correct": false,
+			"agreement": 0.6,
+			"samples": 5,
+			"tokenProbability": 0.42709262016381355
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "discount-threshold-3",
+			"correct": false,
+			"agreement": 0.8,
+			"samples": 5,
+			"tokenProbability": 0.5258528114512139
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "title-words-1",
+			"correct": true,
+			"agreement": 0.8,
+			"samples": 5,
+			"tokenProbability": 0.5581421360533707
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "title-words-2",
+			"correct": false,
+			"agreement": 0.8,
+			"samples": 5,
+			"tokenProbability": 0.311440212153652
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "title-words-2",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.311440212153652
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "title-words-3",
+			"correct": true,
+			"agreement": 0.6,
+			"samples": 5,
+			"tokenProbability": 0.45877465226477065
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "percent-text-1",
+			"correct": false,
+			"agreement": 0.8,
+			"samples": 5,
+			"tokenProbability": 0.45486256541224257
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "percent-text-2",
+			"correct": true,
+			"agreement": 0.8,
+			"samples": 5,
+			"tokenProbability": 0.45763976000910156
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "percent-text-3",
+			"correct": false,
+			"agreement": 0.8,
+			"samples": 5,
+			"tokenProbability": 0.4302835655046222
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "chunk-list-1",
+			"correct": false,
+			"agreement": 0.4,
+			"samples": 5,
+			"tokenProbability": 0.22416016320780485
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "chunk-list-1",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.22416016320780485
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "chunk-list-1",
+			"correct": false,
+			"agreement": 0.4,
+			"samples": 5,
+			"tokenProbability": 0.22416016320780485
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "chunk-list-2",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.15599415507202083
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "chunk-list-2",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.15599415507202083
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "chunk-list-2",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.15599415507202083
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "chunk-list-2",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.15599415507202083
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "chunk-list-3",
+			"correct": false,
+			"agreement": 0.4,
+			"samples": 5,
+			"tokenProbability": 0.12594936299657689
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "chunk-list-3",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.12594936299657689
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "chunk-list-3",
+			"correct": false,
+			"agreement": 0.4,
+			"samples": 5,
+			"tokenProbability": 0.12594936299657689
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "top-words-1",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.04390279714833313
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "top-words-1",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.04390279714833313
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "top-words-1",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.04390279714833313
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "top-words-2",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.36481964877685435
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "top-words-2",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.36481964877685435
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "median-value-1",
+			"correct": false,
+			"agreement": 1,
+			"samples": 5,
+			"tokenProbability": 0.4237127118599523
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "median-value-2",
+			"correct": false,
+			"agreement": 0.6,
+			"samples": 5,
+			"tokenProbability": 0.26446514341908367
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "median-value-3",
+			"correct": false,
+			"agreement": 1,
+			"samples": 5,
+			"tokenProbability": 0.5613820123373826
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "ledger-book-1",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.3925351134041756
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "ledger-book-2",
+			"correct": false,
+			"agreement": 0.4,
+			"samples": 5,
+			"tokenProbability": 0.4159650435175267
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "ledger-book-3",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.19225517714725354
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "ledger-book-3",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.19225517714725354
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "small-matrix-1",
+			"correct": false,
+			"agreement": 0.4,
+			"samples": 5,
+			"tokenProbability": 0.2367422265488191
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "small-matrix-1",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.2367422265488191
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "small-matrix-1",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.2367422265488191
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "small-matrix-1",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.2367422265488191
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "small-matrix-1",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.2367422265488191
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "small-matrix-2",
+			"correct": false,
+			"agreement": 0.4,
+			"samples": 5,
+			"tokenProbability": 0.23296021226572983
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "small-matrix-2",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.23296021226572983
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "small-matrix-2",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.23296021226572983
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "small-matrix-2",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.23296021226572983
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "small-matrix-2",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.23296021226572983
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "small-matrix-3",
+			"correct": false,
+			"agreement": 0.4,
+			"samples": 5,
+			"tokenProbability": 0.23346942200513274
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "small-matrix-3",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.23346942200513274
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "small-matrix-3",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.23346942200513274
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "small-matrix-3",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.23346942200513274
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"task": "small-matrix-3",
+			"correct": false,
+			"agreement": 0.2,
+			"samples": 5,
+			"tokenProbability": 0.23346942200513274
+		}
+	]
+}

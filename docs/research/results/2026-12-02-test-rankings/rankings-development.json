@@ -1,0 +1,143 @@
+{
+	"repositories": [
+		{
+			"repository": "2026-12-02-test-rankings",
+			"taskSet": "the easy tier: original single-file tasks with tests (Amendment 6)",
+			"tasks": 30,
+			"models": [
+				"llama3.2:3b",
+				"qwen2.5-coder:1.5b",
+				"qwen2.5-coder:14b",
+				"qwen2.5-coder:7b"
+			],
+			"scores": [
+				{
+					"model": "llama3.2:3b",
+					"tasks": 30,
+					"attempted": 30,
+					"couldNotServe": 0,
+					"solved": 8,
+					"solvedShare": {
+						"value": 0.26666666666666666,
+						"low": 0.14182663319596317,
+						"high": 0.4444796169518888
+					},
+					"meanScore": 0.2803333333333334
+				},
+				{
+					"model": "qwen2.5-coder:1.5b",
+					"tasks": 30,
+					"attempted": 30,
+					"couldNotServe": 0,
+					"solved": 13,
+					"solvedShare": {
+						"value": 0.43333333333333335,
+						"low": 0.2737748557646652,
+						"high": 0.6080269299918639
+					},
+					"meanScore": 0.2903333333333332
+				},
+				{
+					"model": "qwen2.5-coder:14b",
+					"tasks": 30,
+					"attempted": 30,
+					"couldNotServe": 0,
+					"solved": 21,
+					"solvedShare": {
+						"value": 0.7,
+						"low": 0.5212421254128504,
+						"high": 0.8333525173175619
+					},
+					"meanScore": 0.4219999999999999
+				},
+				{
+					"model": "qwen2.5-coder:7b",
+					"tasks": 30,
+					"attempted": 30,
+					"couldNotServe": 0,
+					"solved": 19,
+					"solvedShare": {
+						"value": 0.6333333333333333,
+						"low": 0.4551356365479487,
+						"high": 0.7812607919389929
+					},
+					"meanScore": 0.39566666666666683
+				}
+			],
+			"ranking": [
+				"qwen2.5-coder:14b",
+				"qwen2.5-coder:7b",
+				"qwen2.5-coder:1.5b",
+				"llama3.2:3b"
+			],
+			"topRanked": [
+				"qwen2.5-coder:14b"
+			],
+			"pairs": [
+				{
+					"first": "llama3.2:3b",
+					"second": "qwen2.5-coder:1.5b",
+					"difference": {
+						"value": -0.16666666666666666,
+						"low": -0.36666666666666664,
+						"high": 0.0008333333333287858
+					},
+					"significant": false
+				},
+				{
+					"first": "llama3.2:3b",
+					"second": "qwen2.5-coder:14b",
+					"difference": {
+						"value": -0.43333333333333335,
+						"low": -0.6333333333333333,
+						"high": -0.26666666666666666
+					},
+					"significant": true
+				},
+				{
+					"first": "llama3.2:3b",
+					"second": "qwen2.5-coder:7b",
+					"difference": {
+						"value": -0.36666666666666664,
+						"low": -0.6,
+						"high": -0.16666666666666666
+					},
+					"significant": true
+				},
+				{
+					"first": "qwen2.5-coder:1.5b",
+					"second": "qwen2.5-coder:14b",
+					"difference": {
+						"value": -0.26666666666666666,
+						"low": -0.43333333333333335,
+						"high": -0.13333333333333333
+					},
+					"significant": true
+				},
+				{
+					"first": "qwen2.5-coder:1.5b",
+					"second": "qwen2.5-coder:7b",
+					"difference": {
+						"value": -0.2,
+						"low": -0.36666666666666664,
+						"high": -0.03333333333333333
+					},
+					"significant": true
+				},
+				{
+					"first": "qwen2.5-coder:14b",
+					"second": "qwen2.5-coder:7b",
+					"difference": {
+						"value": 0.06666666666666667,
+						"low": 0,
+						"high": 0.16666666666666666
+					},
+					"significant": false
+				}
+			]
+		}
+	],
+	"comparisons": [],
+	"outcome": "inconclusive",
+	"why": "one repository: a ranking cannot differ between repositories, so the hypothesis cannot be decided (Amendment 6, A6.3: this repository's test-paired tasks were not provisioned)"
+}

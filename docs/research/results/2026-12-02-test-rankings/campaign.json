@@ -1,0 +1,95 @@
+{
+	"campaign": "2026-12-02-test-rankings",
+	"tier": "S",
+	"plannedUnits": 252,
+	"finishedUnits": 252,
+	"complete": true,
+	"machineSeconds": 1091,
+	"firstEstimate": {
+		"seconds": 4122,
+		"unmeasuredModels": [],
+		"units": 252
+	},
+	"repository": {
+		"unchanged": true,
+		"before": {
+			"status": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			"index": "8c9d9a97bbf5e506be61ab3d2900f3c694bceaf4647fdc9859d60fbfa8a8c109",
+			"head": "db0a6bb6f00bccb7f93291c121024a7ccbb4a49a",
+			"refs": "51b8172a534e28fa161eb34f381b28ec1d80589fbeb94c45c4fb6193daa1d8e4"
+		},
+		"after": {
+			"status": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			"index": "8c9d9a97bbf5e506be61ab3d2900f3c694bceaf4647fdc9859d60fbfa8a8c109",
+			"head": "db0a6bb6f00bccb7f93291c121024a7ccbb4a49a",
+			"refs": "51b8172a534e28fa161eb34f381b28ec1d80589fbeb94c45c4fb6193daa1d8e4"
+		}
+	},
+	"sessions": [
+		{
+			"startedAt": "2026-12-02T05:15:11.464Z",
+			"seconds": 1091,
+			"unitsLeftAtStart": 252,
+			"estimate": {
+				"seconds": 4122,
+				"unmeasuredModels": [],
+				"units": 252
+			},
+			"conditionsAtStart": {
+				"at": "2026-12-02T05:15:11.464Z",
+				"loadAverage": [
+					4.2,
+					5.04,
+					4.35
+				],
+				"power": "AC Power, 52%, adapter 82 W"
+			},
+			"conditionsAtEnd": {
+				"at": "2026-12-02T05:33:22.973Z",
+				"loadAverage": [
+					3.38,
+					3.94,
+					4.37
+				],
+				"power": "AC Power, 50%, adapter 82 W"
+			},
+			"ended": "complete",
+			"evictions": [
+				{
+					"before": "qwen2.5-coder:7b",
+					"evicted": [],
+					"left": []
+				},
+				{
+					"before": "qwen2.5-coder:1.5b",
+					"evicted": [
+						"qwen2.5-coder:7b"
+					],
+					"left": []
+				},
+				{
+					"before": "llama3.2:3b",
+					"evicted": [
+						"qwen2.5-coder:1.5b"
+					],
+					"left": []
+				},
+				{
+					"before": "qwen2.5-coder:14b",
+					"evicted": [
+						"llama3.2:3b"
+					],
+					"left": []
+				},
+				{
+					"after": "the campaign",
+					"evicted": [
+						"qwen2.5-coder:14b"
+					],
+					"left": []
+				}
+			],
+			"notes": []
+		}
+	]
+}

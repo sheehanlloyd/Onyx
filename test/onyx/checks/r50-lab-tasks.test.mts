@@ -125,7 +125,8 @@ test('R-50: a task set from history holds ids and hashes, never content, labels 
 			return { status: result.status, text: fs.existsSync(outPath) ? fs.readFileSync(outPath, 'utf8') : '', set: fs.existsSync(outPath) ? JSON.parse(fs.readFileSync(outPath, 'utf8')) as { hash: string; counts: object; tasks: { commit: string; file: string; holdout: string; source: string; testFile?: string; beforeHash: string }[] } : undefined };
 		};
 		const dated = build('dated.json', '--model', 'qwen2.5-coder:7b', '--model', 'llama3.2:3b', '--with-tests');
-		const undated = build('undated.json', '--model', 'qwen2.5-coder:14b');
+		// An id the catalog has no publication day for (the 14B has one since Amendment 6, A6.4).
+		const undated = build('undated.json', '--model', 'example-undated:1b');
 		const future = build('future.json', '--published', '2999-01-01');
 		assert.deepStrictEqual({
 			status: [dated.status, undated.status, future.status],
