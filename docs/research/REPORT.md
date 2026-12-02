@@ -18,7 +18,7 @@ Three of the ten hypotheses are supported, two are refuted and five are inconclu
 *What the harness guarantees, and how that is checked.* The contract (section 3) says model output is a proposal: no model-written text reaches a buffer or the disk until a person accepts that hunk, and no command runs without an approval for that exact command. On its second run, a seeded simulation ran 50,000 of 50,000 episodes with no violation; the earlier run printed 2<!-- n:h1.firstRun.episodesReported --> violations that were judged the rig's own, a judgement the registration does not provide for. Of the 41 hand-written mutants, 37 of 41 were killed at a seed of the registered campaign and 4<!-- n:h1.mutantsKilledOnlyByAScript --> more by scripted scenarios outside it, so H-1 is not supported as registered (section 6.1 and PREREGISTRATION.md, Erratum 1). The same people wrote those mutants and the checkers. Operator-based mutation, a separate measure in which no person chose the mutants (section 6.12):
 
 <!-- generated:operator-mutation-summary -->
-Operator mutation of 9 guard modules, a separate measure from H-1 with mutants no person chose: 360 of 655 valid mutants were detected by the existing tests (55.0%), 0 more by tests added for them (55.0%); 0 survivors are argued equivalent and 0 are open gaps. A seeded sample: 875 of 3,440 mutants.
+Operator mutation of 9 guard modules, a separate measure from H-1 with mutants no person chose: 360 of 655 valid mutants were detected by the existing tests (55.0%), 260 more by tests added for them (94.7%); 20 survivors are argued equivalent and 15 are open gaps. A seeded sample: 875 of 3,440 mutants.
 <!-- /generated:operator-mutation-summary -->
 
 *The one measured effect.* The tool-call protocol changes whether a small model stages an edit. With the campaign engine fixed (Amendment 5), the 7B staged an edit in 0 of 40 runs under the product's constrained envelope, 9 of 40 under repaired text and 15 of 40 under the envelope without its answer action, 0.375 [0.225, 0.525] more of its runs than under the product's protocol (section 6.11). The limits: one machine, one repository, 40 tasks; a staged edit is not a solved task, and no run reproduced a task; the 1.5B staged an edit in at most 1 of 40 runs under any protocol.
@@ -383,18 +383,18 @@ H-1's mutants were written by hand, by the people who wrote the checkers that ki
 <!-- generated:operator-mutation -->
 | File | Generated | Run | Invalid | Killed | Timeout | Survived | Score before, % | Killed by added tests | Equivalent | Gap | Score after, % |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `common/onyxTerminalPolicy.ts` | 46 | 25 | 2 | 18 | 0 | 5 | 78.3 | 0 | 0 | 0 | 78.3 |
-| `common/onyxCommandClassifier.ts` | 871 | 218 | 45 | 57 | 2 | 114 | 34.1 | 0 | 0 | 0 | 34.1 |
-| `common/onyxShellWords.ts` | 693 | 173 | 16 | 69 | 13 | 75 | 52.2 | 0 | 0 | 0 | 52.2 |
-| `common/onyxInlineEdit.ts` | 432 | 108 | 10 | 70 | 5 | 23 | 76.5 | 0 | 0 | 0 | 76.5 |
-| `common/onyxEditCertificate.ts` | 224 | 56 | 28 | 14 | 0 | 14 | 50.0 | 0 | 0 | 0 | 50.0 |
-| `common/onyxAnchorEdit.ts` | 166 | 42 | 18 | 13 | 0 | 11 | 54.2 | 0 | 0 | 0 | 54.2 |
-| `common/onyxChangeSet.ts` | 299 | 75 | 22 | 39 | 0 | 14 | 73.6 | 0 | 0 | 0 | 73.6 |
-| `browser/changes/onyxChangeSetService.ts` | 511 | 128 | 68 | 33 | 0 | 27 | 55.0 | 0 | 0 | 0 | 55.0 |
-| `common/onyxContextBudget.ts` | 198 | 50 | 11 | 26 | 1 | 12 | 69.2 | 0 | 0 | 0 | 69.2 |
-| **All** | 3,440 | 875 | 220 | 339 | 21 | 295 | 55.0 | 0 | 0 | 0 | 55.0 |
+| `common/onyxTerminalPolicy.ts` | 46 | 25 | 2 | 18 | 0 | 5 | 78.3 | 5 | 0 | 0 | 100.0 |
+| `common/onyxCommandClassifier.ts` | 871 | 218 | 45 | 57 | 2 | 114 | 34.1 | 111 | 2 | 1 | 98.3 |
+| `common/onyxShellWords.ts` | 693 | 173 | 16 | 69 | 13 | 75 | 52.2 | 69 | 6 | 0 | 96.2 |
+| `common/onyxInlineEdit.ts` | 432 | 108 | 10 | 70 | 5 | 23 | 76.5 | 18 | 5 | 0 | 94.9 |
+| `common/onyxEditCertificate.ts` | 224 | 56 | 28 | 14 | 0 | 14 | 50.0 | 14 | 0 | 0 | 100.0 |
+| `common/onyxAnchorEdit.ts` | 166 | 42 | 18 | 13 | 0 | 11 | 54.2 | 11 | 0 | 0 | 100.0 |
+| `common/onyxChangeSet.ts` | 299 | 75 | 22 | 39 | 0 | 14 | 73.6 | 13 | 1 | 0 | 98.1 |
+| `browser/changes/onyxChangeSetService.ts` | 511 | 128 | 68 | 33 | 0 | 27 | 55.0 | 11 | 2 | 14 | 73.3 |
+| `common/onyxContextBudget.ts` | 198 | 50 | 11 | 26 | 1 | 12 | 69.2 | 8 | 4 | 0 | 89.7 |
+| **All** | 3,440 | 875 | 220 | 339 | 21 | 295 | 55.0 | 260 | 20 | 15 | 94.7 |
 
-A score is killed and timed-out mutants over the valid ones (run less invalid). A seeded sample of 25.0% of each file's mutants was run, at least 25 a file, seed 1: 875 of 3,440. With the survivors argued equivalent left out of the denominator, the score after is 55.0%.
+A score is killed and timed-out mutants over the valid ones (run less invalid). A seeded sample of 25.0% of each file's mutants was run, at least 25 a file, seed 1: 875 of 3,440. With the survivors argued equivalent left out of the denominator, the score after is 97.6%.
 <!-- /generated:operator-mutation -->
 
 The survivors by operator and by what the triage found:
@@ -402,6 +402,17 @@ The survivors by operator and by what the triage found:
 <!-- generated:operator-mutation-survivors -->
 | Operator | Killed by a new test | Equivalent | Gap |
 |---|---|---|---|
+| boolean | 9 | 0 | 1 |
+| boundary | 14 | 2 | 0 |
+| logical | 17 | 0 | 0 |
+| negation | 21 | 1 | 3 |
+| nullish | 1 | 2 | 1 |
+| numeric | 63 | 12 | 4 |
+| regex | 8 | 0 | 0 |
+| remove-not | 1 | 0 | 1 |
+| remove-statement | 22 | 0 | 4 |
+| return | 0 | 0 | 1 |
+| string | 104 | 3 | 0 |
 <!-- /generated:operator-mutation-survivors -->
 
 Defects the survivors pointed to. Four survivors led to real misreadings in the guards. Each is fixed in a commit of its own after the run, with a regression test that fails before the fix; the scores above are those of the source before the fixes, and the files were not run again after them. Each was a missing or wrong warning, not a way past the approval: every shell invocation is still put to the user (B2).

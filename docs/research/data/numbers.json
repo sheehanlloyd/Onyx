@@ -4599,16 +4599,16 @@
 		},
 		{
 			"id": "opmut.killedByAddedTests",
-			"value": 0,
+			"value": 260,
 			"denominator": 295,
 			"source": "docs/research/data/operator-mutation.json",
-			"path": "survivors whose rerun after the added tests is killed",
+			"path": "survivors whose rerun after the added tests is killed or times out",
 			"derivation": "recount",
 			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
 			"id": "opmut.equivalent",
-			"value": 0,
+			"value": 20,
 			"denominator": 295,
 			"source": "test/onyx/mutation/triage.json",
 			"path": "survivors triaged as equivalent",
@@ -4617,7 +4617,7 @@
 		},
 		{
 			"id": "opmut.gaps",
-			"value": 0,
+			"value": 15,
 			"denominator": 295,
 			"source": "test/onyx/mutation/triage.json",
 			"path": "survivors triaged as a gap: neither killed nor argued equivalent",
@@ -4626,7 +4626,7 @@
 		},
 		{
 			"id": "opmut.scoreAfter",
-			"value": 55,
+			"value": 94.7,
 			"unit": "percent",
 			"source": "docs/research/data/operator-mutation.json",
 			"path": "killed, timeout and killed by the added tests, over the valid mutants, times 100",
@@ -4635,7 +4635,7 @@
 		},
 		{
 			"id": "opmut.scoreAfterWithoutEquivalents",
-			"value": 55,
+			"value": 97.6,
 			"unit": "percent",
 			"source": "docs/research/data/operator-mutation.json",
 			"path": "as opmut.scoreAfter, with the survivors argued equivalent taken out of the denominator",

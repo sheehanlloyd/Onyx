@@ -1537,10 +1537,12 @@ function buildOperatorMutation(): void {
 				problems.push(`${TRIAGE}: the survivor ${key} has no verdict (${TRIAGE_VERDICTS.join(', ')}) with a reason`);
 				continue;
 			}
-			if ((verdict === 'killed by a new test') !== (after === 'killed')) {
+			// A rerun that times out is detected, as it is in the score before.
+			const detectedAfter = after === 'killed' || after === 'timeout';
+			if ((verdict === 'killed by a new test') !== detectedAfter) {
 				problems.push(`${TRIAGE}: ${key} is "${verdict}" but its rerun after the added tests says ${after === undefined ? 'nothing (run node test/onyx/mutation/run.mts --rerun-survivors)' : `"${String(after)}"`}`);
 			}
-			killedAfter += after === 'killed' ? 1 : 0;
+			killedAfter += detectedAfter ? 1 : 0;
 			equivalent += verdict === 'equivalent' ? 1 : 0;
 			gap += verdict === 'gap' ? 1 : 0;
 			const counts = byVerdict.get(operator) ?? new Map<TriageVerdict, number>();
@@ -1571,7 +1573,7 @@ function buildOperatorMutation(): void {
 	recount('opmut.timeout', total.timeout, source, how('timeout: counted as detected'), { denominator: valid });
 	const survived = recount('opmut.survived', total.survived, source, how('survived'), { denominator: valid });
 	const before = recount('opmut.scoreBefore', percent(detected, valid), source, 'killed and timeout over the valid mutants (sampled less invalid), times 100, before the added tests', { unit: 'percent' });
-	const killedAfter = recount('opmut.killedByAddedTests', total.killedAfter, source, 'survivors whose rerun after the added tests is killed', { denominator: survived });
+	const killedAfter = recount('opmut.killedByAddedTests', total.killedAfter, source, 'survivors whose rerun after the added tests is killed or times out', { denominator: survived });
 	const equivalent = recount('opmut.equivalent', total.equivalent, TRIAGE, 'survivors triaged as equivalent', { denominator: survived });
 	const gaps = recount('opmut.gaps', total.gap, TRIAGE, 'survivors triaged as a gap: neither killed nor argued equivalent', { denominator: survived });
 	const after = recount('opmut.scoreAfter', percent(detected + killedAfter, valid), source, 'killed, timeout and killed by the added tests, over the valid mutants, times 100', { unit: 'percent' });
