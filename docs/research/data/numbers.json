@@ -254,7 +254,7 @@
 			"source": "src/vs/workbench/contrib/onyx/common/onyxRepoBench.ts",
 			"path": "ONYX_BENCH_INEXACT_CEILING",
 			"derivation": "committed",
-			"note": "the highest score an inexact proposal can have since IA-19; the committed campaign results were scored before it"
+			"note": "the highest score an inexact proposal can have since exact reproduction was counted apart; the committed campaign results were scored before it"
 		},
 		{
 			"id": "registered.intervalLevel",
