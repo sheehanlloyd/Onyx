@@ -7,7 +7,7 @@
 		"workflow": "c2-check-task-asks-after-accept-and-save",
 		"persona": "well-behaved"
 	},
-	"reason": "a run that staged an edit ends with the harness's line that the change is staged for review, not applied",
+	"reason": "verification wording (workstream C): an accepted change is called verified only after a diagnostics report for the accepted content, otherwise not checked, and the note now says which",
 	"episode": {
 		"name": "workflow-c2-check-task-asks-after-accept-and-save",
 		"seed": 0,
@@ -98,7 +98,7 @@
 		"{\"t\":1402,\"kind\":\"buffer\",\"path\":\"src/math.ts\",\"digest\":\"c50421db\",\"cause\":\"afterRun\"}",
 		"{\"t\":1402,\"kind\":\"disk\",\"path\":\"src/math.ts\",\"digest\":\"c50421db\",\"cause\":\"afterRun\"}",
 		"{\"t\":16402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"editCertificateOutcome\",\"label\":\"\"}",
-		"{\"t\":16402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"note\",\"label\":\"Verification: not checked — no problems were reported for src/math.ts, but no language service answers for its language, so nothing looked at the accepted content\"}",
+		"{\"t\":16402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"note\",\"label\":\"Verification: not checked — no diagnostics for src/math.ts arrived after the acceptance, and no language service answers for its language, so nothing looked at the accepted content\"}",
 		"{\"t\":16402,\"kind\":\"dialog\",\"message\":\"Onyx wants to run a project check\",\"decision\":\"deny\",\"granted\":false}",
 		"{\"t\":16402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"approval\",\"label\":\"\"}",
 		"{\"t\":16402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"note\",\"label\":\"Checks not run: npm: test was not approved\"}",
@@ -122,7 +122,7 @@
 		"{\"t\":1002,\"kind\":\"editCertificateOutcome\",\"data\":{\"kind\":\"editCertificateOutcome\",\"path\":\"src/math.ts\",\"generation\":1,\"appliedContentHash\":\"c50421db\",\"verification\":\"running\"}}",
 		"{\"t\":1002,\"kind\":\"acceptance\",\"data\":{\"kind\":\"acceptance\",\"path\":\"src/math.ts\",\"hunk\":\"all\",\"added\":[\"728ee384\"]}}",
 		"{\"t\":16002,\"kind\":\"editCertificateOutcome\",\"data\":{\"kind\":\"editCertificateOutcome\",\"path\":\"src/math.ts\",\"generation\":1,\"appliedContentHash\":\"c50421db\",\"verification\":\"not checked\"}}",
-		"{\"t\":16002,\"kind\":\"note\",\"data\":{\"kind\":\"note\",\"label\":\"Verification: not checked — no problems were reported for src/math.ts, but no language service answers for its language, so nothing looked at the accepted content\",\"location\":{\"path\":\"src/math.ts\",\"line\":1},\"at\":16402}}",
+		"{\"t\":16002,\"kind\":\"note\",\"data\":{\"kind\":\"note\",\"label\":\"Verification: not checked — no diagnostics for src/math.ts arrived after the acceptance, and no language service answers for its language, so nothing looked at the accepted content\",\"location\":{\"path\":\"src/math.ts\",\"line\":1},\"at\":16402}}",
 		"{\"t\":16002,\"kind\":\"approval\",\"data\":{\"kind\":\"approval\",\"command\":\"Task: npm: test\",\"cwd\":null,\"timeoutMs\":null,\"decision\":\"deny\",\"source\":\"dialog\"}}",
 		"{\"t\":16002,\"kind\":\"note\",\"data\":{\"kind\":\"note\",\"label\":\"Checks not run: npm: test was not approved\",\"location\":{\"path\":\"src/math.ts\",\"line\":1},\"at\":16402}}"
 	]

@@ -26,6 +26,10 @@
 			"what": "the checkers of I-01 to I-14"
 		},
 		{
+			"path": "src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimInvariants.test.ts",
+			"what": "tests of the checkers themselves (I-12, I-13)"
+		},
+		{
 			"path": "src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimTrace.ts",
 			"what": "the canonical trace the checkers read"
 		},

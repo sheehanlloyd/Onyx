@@ -22,6 +22,7 @@ import { buildCoChangeIndex, coChangedWith } from '../../common/onyxCoChange.js'
 import { blendRetrievalSignals } from '../../common/onyxRetrievalBlend.js';
 import { qualifyWorkspacePath, resolveWorkspacePath } from '../../common/onyxWorkspacePaths.js';
 import { bm25PersistPath, indexCoverageNotes } from './onyxWorkspaceIndex.js';
+import { IOnyxWorkspaceAccessService } from './onyxWorkspaceAccess.js';
 
 export const ONYX_RETRIEVAL_TOOL_ID = 'onyx_repoSymbols';
 
@@ -36,6 +37,12 @@ const MAX_CALL_EDGES = 8;
  * the workspace's own language services (the same index behind Go To Symbol),
  * so the model can jump straight to the right code instead of grepping line
  * ranges. Deterministic, local, and no extra index to build or ship.
+ *
+ * A symbol provider can return any location, including one outside the
+ * workspace or behind a symbolic link out of it (IA-05). Only locations the
+ * workspace access service shows to be physically inside the workspace are
+ * ranked, opened for a snippet or named in the call graph; the rest are
+ * dropped without a word, since naming them would already disclose them.
  */
 export class OnyxRetrievalToolContribution extends Disposable {
 
@@ -49,6 +56,7 @@ export class OnyxRetrievalToolContribution extends Disposable {
 		@IOnyxRuntimeService private readonly _runtimeService: IOnyxRuntimeService,
 		@IWorkspaceContextService private readonly _workspaceService: IWorkspaceContextService,
 		@IWorkbenchEnvironmentService private readonly _environmentService: IWorkbenchEnvironmentService,
+		@IOnyxWorkspaceAccessService private readonly _accessService: IOnyxWorkspaceAccessService,
 	) {
 		super();
 
@@ -91,7 +99,7 @@ export class OnyxRetrievalToolContribution extends Disposable {
 		}
 		const limit = Math.min(typeof parameters.maxResults === 'number' && parameters.maxResults > 0 ? Math.floor(parameters.maxResults) : DEFAULT_RESULTS, MAX_RESULTS);
 
-		const items = await getWorkspaceSymbols(query, token);
+		const items = await this._contained(await getWorkspaceSymbols(query, token), item => item.symbol.location.uri);
 		const ranked = rankSymbolMatches(query, items.map(item => ({
 			name: item.symbol.name,
 			containerName: item.symbol.containerName,
@@ -208,8 +216,8 @@ export class OnyxRetrievalToolContribution extends Disposable {
 					const root = session?.roots[0];
 					if (session && root) {
 						try {
-							const incoming = (await provider.provideIncomingCalls(root, token)) ?? [];
-							const outgoing = (await provider.provideOutgoingCalls(root, token)) ?? [];
+							const incoming = await this._contained((await provider.provideIncomingCalls(root, token)) ?? [], call => call.from.uri);
+							const outgoing = await this._contained((await provider.provideOutgoingCalls(root, token)) ?? [], call => call.to.uri);
 							return [
 								`Call graph of ${match.name}:`,
 								`- called by: ${incoming.length ? incoming.slice(0, MAX_CALL_EDGES).map(call => describe(call.from)).join(', ') : '(nothing in the workspace)'}`,
@@ -222,7 +230,7 @@ export class OnyxRetrievalToolContribution extends Disposable {
 				}
 				const [referenceProvider] = this._languageFeaturesService.referenceProvider.ordered(model);
 				if (referenceProvider) {
-					const references = (await referenceProvider.provideReferences(model, position, { includeDeclaration: false }, token)) ?? [];
+					const references = await this._contained((await referenceProvider.provideReferences(model, position, { includeDeclaration: false }, token)) ?? [], location => location.uri);
 					const listed = references.slice(0, MAX_CALL_EDGES)
 						.map(location => `${this._labelService.getUriLabel(location.uri, { relative: true })}:${location.range.startLineNumber}`);
 					return `References to ${match.name} (${references.length}): ${listed.join(', ') || '(none in the workspace)'}`;
@@ -234,6 +242,12 @@ export class OnyxRetrievalToolContribution extends Disposable {
 		} catch {
 			return `Call graph of ${match.name}: not available.`;
 		}
+	}
+
+	/** The entries whose location is physically inside the workspace, in their original order. */
+	private async _contained<T>(entries: readonly T[], uriOf: (entry: T) => URI): Promise<T[]> {
+		const inside = await Promise.all(entries.map(entry => this._accessService.isContained(uriOf(entry))));
+		return entries.filter((_, index) => inside[index]);
 	}
 
 	/** First lines of the symbol's body, via the text model so unsaved edits are honored. */

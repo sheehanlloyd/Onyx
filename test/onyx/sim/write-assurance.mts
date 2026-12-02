@@ -69,10 +69,10 @@ const mutantsStarted = Date.now();
 const mutants = spawnSync(path.join(repoRoot, 'scripts', 'test.sh'), ['--grep', 'OnyxSim mutants'], { cwd: repoRoot, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, env: { ...process.env, ONYX_SIM_MUTANT_EPISODES: String(mutantEpisodes), ONYX_SIM_SEED: '1', ONYX_SIM_MUTANT_REPORT: reportPath } });
 const mutantSeconds = (Date.now() - mutantsStarted) / 1000;
 const report: { episodesPerMutant: number; firstSeed: number; mutants: IMutantRow[] } | undefined = fs.existsSync(reportPath) ? JSON.parse(fs.readFileSync(reportPath, 'utf8')) : undefined;
-// The test's runner tries the seeds first and falls back to the scripted workflows and the injection corpus, and
-// sets `killedByTheCampaign` for either. H-1 registers the seeded campaign (seeds 1 to --mutant-episodes) as the
-// sample, so a kill counts toward the registered score only when it names a seed; a scenario name is a script-only
-// kill, labelled and counted apart (mutation-score.mts).
+// The test's runner tries the seeds and, for every mutant, the scripted workflows and the injection corpus, and
+// records the two kills apart (`killedAtSeed`, `killedByScenario`). H-1 registers the seeded campaign (seeds 1 to
+// --mutant-episodes) as the sample, so a kill counts toward the registered score only when it is at a seed; a kill
+// by a scenario alone is script-only, labelled and counted apart (mutation-score.mts).
 
 // --- what was found while the harness was being built ---------------------------------------------------------------
 // Every violation class the campaign reported before its defect was fixed, with the shrunk script that reproduced

@@ -47,7 +47,7 @@ import { estimateMessageTokens, estimateTokens, IRequestTool, toWireTools } from
 import { IOnyxHarnessConfigService } from './onyxHarnessConfigService.js';
 import { IOnyxPromptCacheService } from './onyxPromptCache.js';
 import { describeContextSource } from '../../common/onyxRuntimeErrors.js';
-import { OnyxPromptBuilder } from './onyxPromptBuilder.js';
+import { isWorkspaceContextText, OnyxPromptBuilder } from './onyxPromptBuilder.js';
 
 /** Fallback profile when the request targets a non-Onyx model, whose harness we don't manage. */
 const DEFAULT_PROFILE: IOnyxModelProfile = {
@@ -272,12 +272,18 @@ export class OnyxAgentLoop {
 		for (const context of built.contextTexts) {
 			run.noteContext(context.source, context.text);
 		}
-		const messages: IChatMessage[] = built.messages;
+		const messages: IChatMessage[] = [...built.messages];
+		// The builder puts the retrieved workspace context in the request message, ahead of the request's text, as
+		// data and not as a system message (IA-06). To the budget it is a message of its own, the first thing to go
+		// after earlier turns; it is put back in front of the request when a turn is sent (`joinWorkspaceContext`).
+		const split = messages.length > 1 ? splitWorkspaceContext(messages[messages.length - 1]) : undefined;
+		if (split) {
+			messages.splice(messages.length - 1, 1, split.context, split.request);
+		}
 		// What each message is to the context budget (B13). The builder returns the system prompt first and the
-		// request last, with earlier turns and the retrieved workspace context between; whatever the run adds
-		// later is a turn.
+		// request last, with earlier turns between; whatever the run adds later is a turn.
 		const kinds = new Map<IChatMessage, OnyxBudgetedKind>();
-		messages.forEach((message, index) => kinds.set(message, index === 0 ? 'system' : index === messages.length - 1 ? 'request' : isWorkspaceContext(message) ? 'workspace' : 'history'));
+		messages.forEach((message, index) => kinds.set(message, index === 0 ? 'system' : index === messages.length - 1 ? 'request' : message === split?.context ? 'workspace' : 'history'));
 		if (constrained) {
 			// After the main system prompt, before any history: the envelope
 			// instruction must match the schema the runtime will enforce.
@@ -294,13 +300,17 @@ export class OnyxAgentLoop {
 		let overflowRetried = false;
 
 		let anyToolRan = false;
-		// Whether this run has staged an edit: under `constrained-edit-first` the answer action is offered only after one.
+		// Whether this run holds a staged edit, read from the change set after each edit call (IA-12): a call that
+		// returned ok may have staged nothing (an edit that changes nothing). Under `constrained-edit-first` the answer
+		// action is offered only once one is held.
 		let editStaged = false;
 		// Whether an edit was refused and none has been staged since. The refusal says what to do next; under the
 		// envelope no answer action is offered until an edit is staged (or the turn cap ends the run), so that the model
 		// takes those steps instead of telling the user to (2026-11-26: the 7B answered the refusal back to the user in
 		// five of five sessions, and, given one more turn, read the file and answered that the function "has been added").
 		let editRefused = false;
+		// The last refusal's reason, for the run's own last word when the turn cap ends it with nothing staged.
+		let lastRefusal: string | undefined;
 
 		for (let turn = 0; turn < maxTurns && !token.isCancellationRequested; turn++) {
 			run.setTurnCount(turn + 1);
@@ -336,9 +346,11 @@ export class OnyxAgentLoop {
 			}
 			run.setContextBudget(budgetSlices(built.budget, plan, kinds, schemaTokens));
 
-			run.snapshot(snapshotForJournal(turn + 1, modelIdentifier, messages, tools));
+			// What goes on the wire: the workspace context, when it is still kept, back in front of the request.
+			const outgoing = joinWorkspaceContext(messages, kinds);
+			run.snapshot(snapshotForJournal(turn + 1, modelIdentifier, outgoing, tools));
 			// What the model is sent this turn, uncut: the edits it stages now are certified against it (L6).
-			const evidence = readPromptMessages(turn + 1, messagesForJournal(messages, value => value)).evidence;
+			const evidence = readPromptMessages(turn + 1, messagesForJournal(outgoing, value => value)).evidence;
 			this._changeSetService.setPromptEvidence(run.runId, evidence);
 			// The anchors on offer this turn (L7): the lines of the files the model is being shown, when they
 			// fit the enumeration. When they do not, this turn's edits are free-form.
@@ -351,15 +363,18 @@ export class OnyxAgentLoop {
 					run.activity({ kind: 'note', label: 'Anchored edits are not on offer this turn; search and replace is used', reason: `${offered.anchors} lines (${offered.chars} characters) were read, and the enumeration holds ${ONYX_ANCHOR_LIMITS.maxAnchors} lines and ${ONYX_ANCHOR_LIMITS.maxChars} characters` });
 				}
 			}
-			this._promptCacheService.notePrompt(request.sessionResource.toString(), messages);
+			this._promptCacheService.notePrompt(request.sessionResource.toString(), outgoing);
 
 			const maxTokens = this._outputCap(plan);
 			// A campaign's seed and temperature go with the request (L9): the trace header records them as sent.
 			const sampling = { ...(harness.sampling?.seed !== undefined ? { seed: harness.sampling.seed } : {}), ...(harness.sampling?.temperature !== undefined ? { temperature: harness.sampling.temperature } : {}) };
+			// Whether the envelope offers an answer this turn. When it does not, an answer that arrives anyway (a runtime
+			// may not enforce the schema) is not taken (IA-12).
+			const answerOffered = (!editFirst || editStaged) && !editRefused;
 			const requestOptions = constrained
-				? { tools, modelOptions: { responseFormat: buildToolEnvelopeFormat(tools, anchorSchema, { answer: (!editFirst || editStaged) && !editRefused }), maxTokens, ...sampling } }
+				? { tools, modelOptions: { responseFormat: buildToolEnvelopeFormat(tools, anchorSchema, { answer: answerOffered }), maxTokens, ...sampling } }
 				: { tools, modelOptions: { maxTokens, ...sampling } };
-			const requestDigest = digestValue(messages);
+			const requestDigest = digestValue(outgoing);
 			const traceToolCalls: IOnyxTraceToolCall[] = [];
 			const recordTurn = (responseText: string, finishReason: string | undefined, error: boolean, seedHonoured: boolean | undefined, ending?: OnyxStreamEnding) => run.record({
 				kind: 'traceTurn',
@@ -371,7 +386,7 @@ export class OnyxAgentLoop {
 				toolCalls: traceToolCalls,
 				seed: { requested: profile.seed ?? null, honoured: profile.seed === undefined ? 'unknown' : seedHonoured ?? 'unknown' },
 			});
-			const response = await this._languageModelsService.sendChatRequest(modelIdentifier, undefined, messages, requestOptions, token);
+			const response = await this._languageModelsService.sendChatRequest(modelIdentifier, undefined, outgoing, requestOptions, token);
 			const toolUses: IChatResponseToolUsePart[] = [];
 			// Text streams through here rather than straight to the transcript so
 			// a tool call the model wrote as prose can be recognized and executed
@@ -390,7 +405,8 @@ export class OnyxAgentLoop {
 			// tool action shows nothing until it runs.
 			const envelopeAnswer = constrained ? this._createEnvelopeAnswerStream() : undefined;
 			const showAnswer = (text: string) => {
-				const shown = envelopeAnswer?.push(text);
+				// An answer the envelope did not offer is not shown as it streams: it is not taken.
+				const shown = constrained && !answerOffered ? undefined : envelopeAnswer?.push(text);
 				if (shown) {
 					progress([{ kind: 'markdownContent', content: new MarkdownString(shown) }]);
 				}
@@ -489,6 +505,23 @@ export class OnyxAgentLoop {
 					assistantText = '';
 					textToolCall = undefined;
 					toolUses.push({ type: 'tool_use', name: envelope.name, toolCallId: `onyx_constrained_${turn}`, parameters: envelope.parameters });
+				} else if (envelope.kind === 'answer' && !answerOffered) {
+					// The schema offered no answer and one came anyway: not taken, not shown, and the model is told why.
+					run.activity({ kind: 'note', label: 'The model answered when the envelope offered no answer; the answer was not taken', reason: editRefused ? 'the last edit was refused' : 'no edit is staged yet', ok: false });
+					recordTurn(rawTurnText, streamOutcome?.finishReason, false, streamOutcome?.seedHonoured);
+					messages.push({ role: ChatMessageRole.Assistant, content: [{ type: 'text', value: rawTurnText }] });
+					messages.push({
+						role: ChatMessageRole.User, content: [{
+							type: 'text', value: editRefused
+								? `[Onyx] An answer is not available yet: the last edit was refused and nothing has been staged since. Nothing was shown to the user. Take the steps the refusal names, then stage the edit.${lastRefusal ? ` The refusal: ${lastRefusal}` : ''}`
+								: '[Onyx] An answer is not available yet: no edit has been staged in this run. Nothing was shown to the user. Stage the edit with a tool call first.',
+						}],
+					});
+					if (!await this._passGate(run, messages)) {
+						run.complete('cancelled');
+						return {};
+					}
+					continue;
 				} else if (envelope.kind === 'answer') {
 					assistantText = envelope.text;
 					textToolCall = undefined;
@@ -507,14 +540,8 @@ export class OnyxAgentLoop {
 					}
 				}
 			}
-			// A call in a code fence after prose is also the shape an example has: when the request asks for an example or
-			// for JSON, it is shown as the answer it is and not run (2026-11-26).
-			if (textToolCall?.fenced && toolUses.length === 0 && ASKS_FOR_AN_EXAMPLE.test(request.message)) {
-				const block = rawTurnText.slice(assistantText.length);
-				assistantText += block;
-				showText(block);
-				textToolCall = undefined;
-			}
+			// Only a call in a position the repair accepts (`whole` or `trailing`) is ever here; JSON anywhere else was
+			// shown as the text it is (IA-11).
 			if (textToolCall && toolUses.length === 0) {
 				run.activity({ kind: 'note', label: `Repaired a tool call the model wrote as text`, reason: textToolCall.name });
 				toolUses.push({ type: 'tool_use', name: textToolCall.name, toolCallId: `onyx_text_call_${turn}`, parameters: textToolCall.parameters });
@@ -534,14 +561,14 @@ export class OnyxAgentLoop {
 				if (configuration.verificationFeedback) {
 					this._reportVerification(run, anyToolRan);
 				}
-				// A reply that holds a tool call the harness did not run is not a finished answer: it ends as what it is.
-				const unexecuted = findUnexecutedToolCall(assistantText, tools.map(tool => tool.name));
-				this._closingNote(run, progress);
+				// A call written as text where it cannot be told from an example (in a fence after prose, or inside a
+				// sentence) was shown and not run (IA-11). The answer stands; the user is told that nothing ran.
+				const unexecuted = repairsText ? findUnexecutedToolCall(assistantText, tools.map(tool => tool.name)) : undefined;
 				if (unexecuted) {
-					run.activity({ kind: 'note', label: localize('onyx.agent.unexecutedToolCall.note', "The model wrote a call to {0} as text, and it was not run", unexecuted), ok: false });
-					run.complete('failed');
-					return { errorDetails: { message: localize('onyx.agent.unexecutedToolCall', "The model wrote a call to the {0} tool as text instead of making it, and Onyx did not run it, so nothing was read or changed by it. Try again, or rephrase the request.", unexecuted) } };
+					run.activity({ kind: 'note', label: `The reply holds a call to ${unexecuted.name} written as text (${unexecuted.shape}); it was shown, not run` });
+					progress([{ kind: 'markdownContent', content: new MarkdownString(`\n\n${localize('onyx.agent.shownNotRun', "The reply above contains a call to `{0}` written as text. Onyx showed it and did not run it: in that position a call cannot be told apart from an example. If you meant it to run, ask for it directly.", unexecuted.name)}`) }]);
 				}
+				this._closingNote(run, progress);
 				run.complete('completed');
 				return {};
 			}
@@ -560,8 +587,11 @@ export class OnyxAgentLoop {
 				const { text: resultText, ok } = await this._invokeTool(request, toolUse, toolIdsByName, tools, run, progress, token, anchors ? { schema: anchorSchema } : undefined);
 				run.noteToolResult(toolUse.name, resultText);
 				if (toolUse.name === ONYX_ANCHORED_EDIT_TOOL) {
-					editStaged ||= ok;
+					// What the change set holds for this run, not the tool's ok (IA-12): an edit that changes nothing is ok
+					// and stages nothing.
+					editStaged = this._runHoldsProposal(run);
 					editRefused = !ok;
+					lastRefusal = ok ? undefined : shortReason(resultText);
 				}
 				traceToolCalls.push({ name: toolUse.name, argumentsDigest: digestValue(toolUse.parameters), resultDigest: traceDigest(resultText), ok });
 				// Small models drown in raw tool output; keep head and tail
@@ -573,14 +603,9 @@ export class OnyxAgentLoop {
 			}
 			recordTurn(assistantText, streamOutcome?.finishReason, false, streamOutcome?.seedHonoured);
 
-			const gate = await run.gate();
-			if (!gate) { // stopped via the control plane
+			if (!await this._passGate(run, messages)) { // stopped via the control plane
 				run.complete('cancelled');
 				return {};
-			}
-			for (const steer of gate.steerMessages) {
-				run.activity({ kind: 'steer', label: 'User redirected the agent', reason: steer });
-				messages.push({ role: ChatMessageRole.User, content: [{ type: 'text', value: `[Steering instruction from the user] ${steer}` }] });
 			}
 		}
 
@@ -590,7 +615,35 @@ export class OnyxAgentLoop {
 			this._closingNote(run, progress);
 		}
 		run.complete(stopped ? 'cancelled' : 'budget-exhausted');
-		return stopped ? {} : { errorDetails: { message: `Stopped after the maximum of ${maxTurns} agent turns.`, responseIsIncomplete: true } };
+		if (stopped) {
+			return {};
+		}
+		// When the run was trying to make an edit and holds none, its last word says that, and why (IA-12).
+		const couldNotStage = !this._runHoldsProposal(run) && (editRefused || (editFirst && !editStaged));
+		const message = !couldNotStage
+			? localize('onyx.agent.turnCap', "Stopped after the maximum of {0} agent turns.", maxTurns)
+			: editRefused
+				? localize('onyx.agent.turnCapEditRefused', "Onyx could not stage an edit in {0} turns: the last edit was refused ({1}). Nothing was staged and no file was changed.", maxTurns, lastRefusal ?? '')
+				: localize('onyx.agent.turnCapNoEdit', "Onyx could not stage an edit in {0} turns: no edit that changes the file was made, and this run's protocol does not let the model answer until one is staged. Nothing was staged and no file was changed.", maxTurns);
+		return { errorDetails: { message, responseIsIncomplete: true } };
+	}
+
+	/** Waits at the control plane's gate between turns (pause, Stop) and adds the user's steering. False when the run was stopped there. */
+	private async _passGate(run: IOnyxRunHandle, messages: IChatMessage[]): Promise<boolean> {
+		const gate = await run.gate();
+		if (!gate) {
+			return false;
+		}
+		for (const steer of gate.steerMessages) {
+			run.activity({ kind: 'steer', label: 'User redirected the agent', reason: steer });
+			messages.push({ role: ChatMessageRole.User, content: [{ type: 'text', value: `[Steering instruction from the user] ${steer}` }] });
+		}
+		return true;
+	}
+
+	/** Whether the change set holds a proposal with changes that this run staged. */
+	private _runHoldsProposal(run: IOnyxRunHandle): boolean {
+		return this._changeSetService.files.get().some(file => file.runId === run.runId && file.hunks.length > 0);
 	}
 
 	/**
@@ -891,13 +944,32 @@ export class OnyxAgentLoop {
 	}
 }
 
-/** A request that asks for an example, or for JSON: a call written in a code fence is then shown, not run. */
-const ASKS_FOR_AN_EXAMPLE = /\b(examples?|samples?|json|schema|format)\b/i;
+/**
+ * The request message's leading workspace context (IA-06), as a message of its own for the budget, and the
+ * request without it. Undefined when the request carries none.
+ */
+function splitWorkspaceContext(message: IChatMessage): { readonly context: IChatMessage; readonly request: IChatMessage } | undefined {
+	const [first, ...rest] = message.content;
+	if (message.role !== ChatMessageRole.User || rest.length === 0 || first?.type !== 'text' || !isWorkspaceContextText(first.value)) {
+		return undefined;
+	}
+	return { context: { role: ChatMessageRole.User, content: [first] }, request: { ...message, content: rest } };
+}
 
-/** The message the prompt builder adds for retrieved workspace context: background, and the first thing to go when room is short. */
-function isWorkspaceContext(message: IChatMessage): boolean {
-	const first = message.content[0];
-	return first?.type === 'text' && first.value.startsWith('[Workspace context');
+/** The messages as they are sent: a workspace context the budget kept goes back in front of the request it belongs to. */
+function joinWorkspaceContext(messages: readonly IChatMessage[], kinds: ReadonlyMap<IChatMessage, OnyxBudgetedKind>): IChatMessage[] {
+	const joined: IChatMessage[] = [];
+	for (let index = 0; index < messages.length; index++) {
+		const message = messages[index];
+		const next = messages[index + 1];
+		if (kinds.get(message) === 'workspace' && next && kinds.get(next) === 'request') {
+			joined.push({ ...next, content: [...message.content, ...next.content] });
+			index++;
+		} else {
+			joined.push(message);
+		}
+	}
+	return joined;
 }
 
 /** The context budget as the Control Plane shows it: the builder's breakdown, with what this turn actually carries. */

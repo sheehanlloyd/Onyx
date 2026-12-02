@@ -8,6 +8,7 @@ import { VSBuffer } from '../../../../../base/common/buffer.js';
 import { Event } from '../../../../../base/common/event.js';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { joinPath } from '../../../../../base/common/resources.js';
+import { URI } from '../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
@@ -15,6 +16,9 @@ import { FileService } from '../../../../../platform/files/common/fileService.js
 import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
 import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { TestSecretStorageService } from '../../../../../platform/secrets/test/common/testSecretStorageService.js';
+import { NullCommandService } from '../../../../../platform/commands/test/common/nullCommandService.js';
+import { INotificationHandle, IPromptChoice, NotificationMessage, Severity } from '../../../../../platform/notification/common/notification.js';
+import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
 import { IOnyxDiscoveredModel, IOnyxEndpoint, IOnyxRuntimeService } from '../../../../../platform/onyxRuntime/common/onyxRuntime.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { TestEnvironmentService, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
@@ -67,6 +71,50 @@ const NEVER = {
 
 const CREDENTIALED_URL = `http://operator:${NEVER.urlPassword}@10.0.0.5:8000/v1`;
 
+/**
+ * IA-16: more shapes a credential takes in a log or a message, each with its
+ * own sentinel. None may leave in either export mode.
+ */
+const NEVER_FORMS = {
+	clientSecretQuery: 'SENTINEL-CLIENT-SECRET-A1',
+	sasSignatureQuery: 'SENTINEL-SAS-SIG-B2',
+	amzSignatureQuery: 'SENTINEL-AMZ-SIGNATURE-C3',
+	xApiKeyHeader: 'SENTINEL-X-API-KEY-D4',
+	authorizationTokenHeader: 'SENTINEL-AUTH-TOKEN-E5',
+	jsonApiKeyHeader: 'SENTINEL-JSON-API-KEY-F6',
+	cookieHeader: 'SENTINEL-COOKIE-G7',
+	splitBearer: 'SENTINEL-SPLIT-BEARER-H8',
+	labelHeader: 'SENTINEL-LABEL-HEADER-I9',
+	shortKey: 'q7z',
+} as const;
+
+const FORMS_LOG = [
+	`2026-11-20 10:00:05.000 [info] POST https://login.example.com/token?grant_type=client_credentials&client_secret=${NEVER_FORMS.clientSecretQuery}&scope=all`,
+	`2026-11-20 10:00:06.000 [info] GET https://acct.blob.core.windows.net/c/b.txt?sv=2022-11-02&sig=${NEVER_FORMS.sasSignatureQuery}`,
+	`2026-11-20 10:00:07.000 [info] GET https://bucket.s3.amazonaws.com/o?X-Amz-Credential=abc&X-Amz-Signature=${NEVER_FORMS.amzSignatureQuery}`,
+	`2026-11-20 10:00:08.000 [info] headers x-api-key: ${NEVER_FORMS.xApiKeyHeader}`,
+	`2026-11-20 10:00:09.000 [info] authorization: token ${NEVER_FORMS.authorizationTokenHeader}`,
+	`2026-11-20 10:00:10.000 [info] {"headers":{"api-key":"${NEVER_FORMS.jsonApiKeyHeader}","accept":"json"}}`,
+	`2026-11-20 10:00:11.000 [info] Cookie: session=${NEVER_FORMS.cookieHeader}; theme=dark`,
+	`2026-11-20 10:00:12.000 [info] sent key ${NEVER_FORMS.shortKey} to the server`,
+].join('\n');
+
+const MIB = 1024 * 1024;
+
+/**
+ * A 2 MiB log whose last MiB starts right after `Bearer `: a cut there that
+ * is not moved to a line boundary leaves the token without the word that
+ * marks it as one.
+ */
+function splitBearerLog(): string {
+	const tail = `${NEVER_FORMS.splitBearer} trailing words\n`;
+	const filler = '2026-11-20 10:00:14.000 [info] filler line\n';
+	let rest = filler.repeat(Math.floor((MIB - tail.length) / filler.length) - 1);
+	rest += `2026-11-20 10:00:15.000 [info] ${'z'.repeat(MIB - tail.length - rest.length - 32)}\n`;
+	const head = `2026-11-20 10:00:12.500 [info] ${'h'.repeat(MIB - 40)}\n2026-11-20 10:00:13.000 [error] Authorization: Bearer `;
+	return head + tail + rest;
+}
+
 const SUMMARY: IOnyxRunSummary = { runId: 'run-1-0', startedAt: 1_700_000_000_000, title: CONTENT.title, task: 'chat', modelKey: '10.0.0.5:8000/coder', status: 'completed', turnCount: 1, toolCallCount: 1 };
 
 function event(kind: string, data: unknown): IOnyxRunEvent {
@@ -112,6 +160,32 @@ function count(haystack: string, needles: Record<string, string>): string[] {
 	return Object.entries(needles).filter(([, needle]) => haystack.includes(needle)).map(([name]) => name).sort();
 }
 
+/** The logs folder: an in-memory disk that counts the bytes it hands out. */
+class CountingLogProvider extends InMemoryFileSystemProvider {
+	bytesRead = 0;
+	override async readFile(resource: URI): Promise<Uint8Array> {
+		const content = await super.readFile(resource);
+		this.bytesRead += content.byteLength;
+		return content;
+	}
+	override async read(fd: number, pos: number, data: Uint8Array, offset: number, length: number): Promise<number> {
+		const read = await super.read(fd, pos, data, offset, length);
+		this.bytesRead += read;
+		return read;
+	}
+}
+
+/** A notification service that records what it asked the user. */
+class RecordingNotificationService extends TestNotificationService {
+	readonly prompts: { readonly severity: Severity; readonly message: string; readonly choices: readonly string[] }[] = [];
+	readonly choices: IPromptChoice[] = [];
+	override prompt(severity: Severity, message: NotificationMessage, choices: IPromptChoice[]): INotificationHandle {
+		this.prompts.push({ severity, message: String(message), choices: choices.map(choice => choice.label) });
+		this.choices.push(...choices);
+		return super.prompt(severity, message, choices);
+	}
+}
+
 /** A configuration service whose writes land, are recorded, and can be made to fail. */
 class RecordingConfigurationService extends TestConfigurationService {
 	readonly writes: { readonly key: string; readonly value: unknown }[] = [];
@@ -138,11 +212,25 @@ suite('OnyxDiagnosticsExport', () => {
 
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	async function exportBundle(includeContent: boolean): Promise<{ readonly text: string; readonly zipText: string; readonly paths: string[]; readonly files: ReadonlyMap<string, string> }> {
+	interface IExtra {
+		/** More log files, by path under the logs folder. */
+		readonly logs?: Readonly<Record<string, string>>;
+		/** More journal events. */
+		readonly events?: readonly unknown[];
+		/** More configured keys. */
+		readonly secrets?: readonly string[];
+	}
+
+	async function exportBundle(includeContent: boolean, extra: IExtra = {}): Promise<{ readonly text: string; readonly zipText: string; readonly paths: string[]; readonly files: ReadonlyMap<string, string>; readonly logBytesRead: number }> {
 		const disposables = store.add(new DisposableStore());
 		const fileService = disposables.add(new FileService(new NullLogService()));
-		disposables.add(fileService.registerProvider(TestEnvironmentService.logsHome.scheme, disposables.add(new InMemoryFileSystemProvider())));
+		const logs = disposables.add(new CountingLogProvider());
+		disposables.add(fileService.registerProvider(TestEnvironmentService.logsHome.scheme, logs));
 		await fileService.writeFile(joinPath(TestEnvironmentService.logsHome, 'window1', 'renderer.log'), VSBuffer.fromString(LOG));
+		for (const [path, content] of Object.entries(extra.logs ?? {})) {
+			await fileService.writeFile(joinPath(TestEnvironmentService.logsHome, path), VSBuffer.fromString(content));
+		}
+		logs.bytesRead = 0;
 
 		const instantiationService = workbenchInstantiationService({ fileService: () => fileService }, disposables);
 		const configuration = instantiationService.get(IConfigurationService) as TestConfigurationService;
@@ -156,7 +244,7 @@ suite('OnyxDiagnosticsExport', () => {
 		});
 		instantiationService.stub(IWorkbenchEnvironmentService, TestEnvironmentService);
 
-		const record: IOnyxRequestRecord = { ...SUMMARY, events: EVENTS as readonly IOnyxRunEvent[] };
+		const record: IOnyxRequestRecord = { ...SUMMARY, events: [...EVENTS, ...(extra.events ?? [])] as readonly IOnyxRunEvent[] };
 		instantiationService.stub(IOnyxOutcomeService, { _serviceBrand: undefined, onDidChangeRuns: Event.None, listRuns: async () => [SUMMARY], readRun: async () => record } as Partial<IOnyxOutcomeService> as IOnyxOutcomeService);
 		const exported: ReturnType<IOnyxProfileService['exportAll']> = {
 			stats: {},
@@ -175,7 +263,7 @@ suite('OnyxDiagnosticsExport', () => {
 		// The keys as the secret storage holds them. The export asks for them only to know what to remove.
 		instantiationService.stub(IOnyxEndpointSecretService, {
 			_serviceBrand: undefined, onDidChange: Event.None, setApiKey: async () => { },
-			configuredApiKeys: async () => new Map([['http://10.0.0.5:8000/v1', NEVER.apiKeyOnModel], ['http://10.0.0.6:8000/v1', NEVER.apiKeyInSettings]]),
+			configuredApiKeys: async () => new Map([['http://10.0.0.5:8000/v1', NEVER.apiKeyOnModel], ['http://10.0.0.6:8000/v1', NEVER.apiKeyInSettings], ...(extra.secrets ?? []).map((secret, index): [string, string] => [`http://10.0.1.${index}:8000/v1`, secret])]),
 		});
 
 		const entries = await instantiationService.createInstance(OnyxDiagnosticsExport).collect(includeContent);
@@ -186,6 +274,7 @@ suite('OnyxDiagnosticsExport', () => {
 			zipText: decoder.decode(createStoredZip(entries)),
 			paths: entries.map(entry => entry.path).sort(),
 			files: new Map(entries.map(entry => [entry.path, decoder.decode(entry.data)])),
+			logBytesRead: logs.bytesRead,
 		};
 	}
 
@@ -221,12 +310,51 @@ suite('OnyxDiagnosticsExport', () => {
 		});
 	});
 
+	test('IA-16: no export mode carries a credential in a query, a header form, a configured key however short, a log file name, or a log cut mid-line; logs are read only as far as the bundle keeps them', async () => {
+		const extra: IExtra = {
+			logs: {
+				'window2/forms.log': FORMS_LOG,
+				[`window3/${NEVER.apiKeyOnModel}.log`]: '2026-11-20 10:00:16.000 [info] a log whose name is a key\n',
+				'window4/big.log': splitBearerLog(),
+			},
+			events: [event('note', { at: 9, kind: 'note', label: `retrying with x-api-key: ${NEVER_FORMS.labelHeader}` })],
+			secrets: [NEVER_FORMS.shortKey],
+		};
+		const byDefault = await exportBundle(false, extra);
+		const optedIn = await exportBundle(true, extra);
+		const bigLog = optedIn.files.get('logs/window4/big.log') ?? '';
+		assert.deepStrictEqual({
+			default: { never: [...count(byDefault.text, NEVER), ...count(byDefault.text, NEVER_FORMS)], keyNamedLogPath: byDefault.paths.filter(path => path.startsWith('logs/window3/')) },
+			optedIn: { never: [...count(optedIn.text, NEVER), ...count(optedIn.text, NEVER_FORMS)], keyNamedLogPath: optedIn.paths.filter(path => path.startsWith('logs/window3/')) },
+			formsLog: optedIn.files.get('logs/window2/forms.log')?.split('\n'),
+			bigLogStartsAtALine: bigLog.split('\n')[0],
+			bigLogBytes: bigLog.length <= MIB,
+			logBytesReadBounded: optedIn.logBytesRead <= LOG.length + FORMS_LOG.length + 100 + MIB,
+		}, {
+			default: { never: [], keyNamedLogPath: ['logs/window3/[secret removed].log'] },
+			optedIn: { never: [], keyNamedLogPath: ['logs/window3/[secret removed].log'] },
+			formsLog: [
+				'2026-11-20 10:00:05.000 [info] POST https://login.example.com/token?grant_type=client_credentials&client_secret=[redacted]&scope=all',
+				'2026-11-20 10:00:06.000 [info] GET https://acct.blob.core.windows.net/c/b.txt?sv=2022-11-02&sig=[redacted]',
+				'2026-11-20 10:00:07.000 [info] GET https://bucket.s3.amazonaws.com/o?X-Amz-Credential=[redacted]&X-Amz-Signature=[redacted]',
+				'2026-11-20 10:00:08.000 [info] headers x-api-key: [redacted]',
+				'2026-11-20 10:00:09.000 [info] authorization: [redacted]',
+				'2026-11-20 10:00:10.000 [info] {"headers":{"api-key":"[redacted]","accept":"json"}}',
+				'2026-11-20 10:00:11.000 [info] Cookie: [redacted]',
+				'2026-11-20 10:00:12.000 [info] sent key [secret removed] to the server',
+			],
+			bigLogStartsAtALine: '2026-11-20 10:00:14.000 [info] filler line',
+			bigLogBytes: true,
+			logBytesReadBounded: true,
+		});
+	});
+
 	test('an API key written in onyx.endpoints is moved into the secret storage and out of the setting; it keeps working when the setting cannot be rewritten; with no endpoint the secret storage is never read', async () => {
 		const configuration = new RecordingConfigurationService();
 		await configuration.setUserConfiguration('onyx', { endpoints: [{ baseUrl: 'localhost:8000', apiKey: 'key-from-settings', models: ['coder'] }, { baseUrl: 'http://10.0.0.6:9000/v1' }] });
 		const secrets = new CountingSecretStorageService();
 		await secrets.set('onyx.endpoint.apiKey:http://10.0.0.6:9000/v1', 'key-already-stored');
-		const service = store.add(new OnyxEndpointSecretService(secrets, configuration, new NullLogService()));
+		const service = store.add(new OnyxEndpointSecretService(secrets, configuration, new NullLogService(), new RecordingNotificationService(), NullCommandService));
 
 		const first = [...await service.configuredApiKeys()];
 		const settingAfterFirst = configuration.getValue('onyx.endpoints');
@@ -237,12 +365,19 @@ suite('OnyxDiagnosticsExport', () => {
 		const readOnly = new RecordingConfigurationService();
 		readOnly.readOnly = true;
 		await readOnly.setUserConfiguration('onyx', { endpoints: [{ baseUrl: 'localhost:8000', apiKey: 'key-from-settings' }] });
-		const stuck = [...await store.add(new OnyxEndpointSecretService(new TestSecretStorageService(), readOnly, new NullLogService())).configuredApiKeys()];
+		// The move fails: the key keeps working, and the user is told, once, with a way to the file.
+		const notifications = new RecordingNotificationService();
+		const commands: string[] = [];
+		const stuckService = store.add(new OnyxEndpointSecretService(new TestSecretStorageService(), readOnly, new NullLogService(), notifications, { ...NullCommandService, executeCommand: async (id: string) => { commands.push(id); return undefined; } }));
+		const stuck = [...await stuckService.configuredApiKeys()];
+		await stuckService.configuredApiKeys();
+		notifications.choices[0]?.run();
+		const told = { prompts: notifications.prompts, commands };
 
 		const untouched = new CountingSecretStorageService();
-		const none = [...await store.add(new OnyxEndpointSecretService(untouched, new RecordingConfigurationService(), new NullLogService())).configuredApiKeys()];
+		const none = [...await store.add(new OnyxEndpointSecretService(untouched, new RecordingConfigurationService(), new NullLogService(), new RecordingNotificationService(), NullCommandService)).configuredApiKeys()];
 
-		assert.deepStrictEqual({ first, settingAfterFirst, writes: configuration.writes.length, stored: (await secrets.keys()).sort(), second, afterRemoval, stuck, none, readsWithNoEndpoint: untouched.reads }, {
+		assert.deepStrictEqual({ first, settingAfterFirst, writes: configuration.writes.length, stored: (await secrets.keys()).sort(), second, afterRemoval, stuck, told, none, readsWithNoEndpoint: untouched.reads }, {
 			first: [['http://localhost:8000/v1', 'key-from-settings'], ['http://10.0.0.6:9000/v1', 'key-already-stored']],
 			settingAfterFirst: [{ baseUrl: 'localhost:8000', models: ['coder'] }, { baseUrl: 'http://10.0.0.6:9000/v1' }],
 			writes: 1,
@@ -250,6 +385,14 @@ suite('OnyxDiagnosticsExport', () => {
 			second: [['http://localhost:8000/v1', 'key-from-settings'], ['http://10.0.0.6:9000/v1', 'key-already-stored']],
 			afterRemoval: [['http://10.0.0.6:9000/v1', 'key-already-stored']],
 			stuck: [['http://localhost:8000/v1', 'key-from-settings']],
+			told: {
+				prompts: [{
+					severity: Severity.Warning,
+					message: 'Onyx could not move 1 endpoint API key out of your settings into the system\'s secret storage (the settings file is read-only). The key is still written in plain text in "onyx.endpoints", and Onyx still uses it. Remove "apiKey" from that setting and run "Onyx: Set Endpoint API Key" to store it securely.',
+					choices: ['Open User Settings (JSON)'],
+				}],
+				commands: ['workbench.action.openSettingsJson'],
+			},
 			none: [],
 			readsWithNoEndpoint: 0,
 		});
