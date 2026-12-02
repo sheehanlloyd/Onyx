@@ -11,7 +11,7 @@ node test/onyx/reproduce.mts
 It checks every table, number and index of the report and the results figure against the committed data, and fails on any difference. No model, no runtime and no network.
 
 - **Needs:** Node 24 (`.nvmrc`); `pnpm install` run once, for TypeScript and esbuild; a full clone, because two analyses read task files from the repository's history with `git show`.
-- **Takes:** about five minutes on the reference machine (an Apple M4 Pro); `--slow` also runs the analysis behind H-3 to H-5 again, about ten minutes more.
+- **Takes:** about ten seconds on the reference machine (an Apple M4 Pro); `--slow` also runs the analysis behind H-3 to H-5 again, about ten minutes more.
 - **Does:** transpiles the sources into `out/`; runs `make-report.mts --check`, which runs each analysis below again on a temporary copy of its raw records and compares its output byte for byte with the committed file, then rebuilds the tables, `data/numbers.json`, the indexes, `data/glance.json` and the figure and compares them too; then runs the checks of the published charts (C8, which draws each chart again from its report), H-1's registered score and the operator mutation record.
 - **Needs a model:** running any campaign again, section (b). Nothing in the one command does.
 - **Needs hours, not a model:** running the operator mutation again, `node test/onyx/mutation/run.mts --fraction <the record's fraction>`: about three hours on all cores, and the Electron the unit tests use (`./scripts/test.sh` fetches it).
