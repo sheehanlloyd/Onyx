@@ -1,0 +1,68 @@
+{
+	"version": 1,
+	"name": "2026-12-01-datasheet-14b",
+	"createdAt": "2026-12-02T00:45:12.953Z",
+	"models": [
+		{
+			"identifier": "ollama:qwen2.5-coder:14b",
+			"digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+			"runtime": {
+				"name": "ollama",
+				"version": "0.33.0"
+			},
+			"context": {
+				"requestedTokens": null,
+				"reportedTokens": 16384,
+				"verifiedTokens": 16384,
+				"mechanism": null
+			}
+		}
+	],
+	"seeds": [
+		1000,
+		1001,
+		1002
+	],
+	"sampling": {
+		"temperature": 0.2,
+		"maxTokens": 200,
+		"responseFormat": false
+	},
+	"harnessConfigurations": [
+		{
+			"name": "none-probes-talk-to-the-runtime-directly",
+			"hash": "00000000"
+		}
+	],
+	"taskSet": {
+		"name": "datasheet probe suite, version 2 (the digest is of onyxDatasheetProbes.ts)",
+		"hash": "5e45e050",
+		"count": 42
+	},
+	"repetitions": 1,
+	"machine": {
+		"platform": "darwin",
+		"arch": "arm64",
+		"cpu": "Apple M4 Pro",
+		"memoryGiB": 24,
+		"osVersion": "macOS 26.5.1",
+		"nodeVersion": "24.22.3",
+		"power": "AC Power, 100%, charged (pmset -g batt, 2026-12-02T00:44Z)",
+		"loadAverage": [
+			3.35,
+			8.92,
+			9.48
+		]
+	},
+	"regenerate": [
+		{
+			"output": "summary.json",
+			"command": "node test/onyx/lab/measure-models.mts --base-url <the runtime's base URL> --model qwen2.5-coder:14b --out docs/research/results/2026-12-01-datasheet-14b"
+		},
+		{
+			"output": "fit-check.json",
+			"command": "node test/onyx/lab/fit-check.mts --base-url http://127.0.0.1:11500 --model qwen2.5-coder:14b --context 16384 --out docs/research/results/2026-12-01-datasheet-14b/fit-check.json"
+		}
+	],
+	"notes": "Model datasheets (L5). Sampling differs by probe and is in each trace line: 0.2 for most, 0 for the context probe, 1 with a seed for the repeatability probe. The probes do not go through the agent loop, so no harness configuration applies. A run talks to a runtime on the machine it runs on and to nothing else. Taken on 2026-12-01 with another session's processor-heavy job running (load average 3.35, 8.92, 9.48 at the start and 2.20, 5.65, 7.97 at the end): its speeds are provisional and are measured again before any campaign. fit-check.json is test/onyx/lab/fit-check.mts at a context of 16,384 tokens, run right after."
+}
