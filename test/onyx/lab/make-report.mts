@@ -52,6 +52,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type IMutantRow, mutantKill, scoreMutation } from '../sim/mutation-score.mts';
+import { type IGlance, type IGlanceHypothesis, type IGlanceProtocol, type IGlanceShare, renderGlance, type Verdict } from '../research-figure.mts';
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 type Segment = string | number | { readonly where: readonly [string, string] };
@@ -1485,6 +1486,240 @@ function buildAmendment5(): void {
 	blocks.set('a5-eviction', `H-9's three policies with repaired text at a context of ${int(contextTokens)} tokens, both models, the first ${int(forcedTasks)} of H-2's tasks: ${int(forcedRecords)} runs, on application revision \`${revisions('2026-11-26-eviction-forced').map(entry => entry.slice(0, 11)).join(', ')}\`. Each policy evicted in ${same('evicted')} of its ${same('runs')} runs, not in every run as the design expected: most of the others answered right after reading the file, at their second request, and the rest fitted by cutting the newest result short and dropping the workspace context, which the analysis does not count as eviction. ${succeededAll === 0 ? 'No run of any policy reproduced a task' : `${int(succeededAll)} runs reproduced a task`}, and each policy had ${same('editOnRecord')} runs with a staged edit. On the ${int(value('a5.eviction.block.pairedUnits'))} paired units that evicted under both a cache-aware policy and oldest-first, the success difference is zero, which is a floor: the registered condition holds only vacuously, as it did before, now with eviction occurring. Block eviction staged no fewer edits than oldest-first on these runs; whether it costs task success is still not measured, because nothing succeeded.`);
 }
 
+// ---------------------------------------------------------------------------------------------
+// Operator-based mutation of the guard modules (not a registered hypothesis; separate from H-1)
+// ---------------------------------------------------------------------------------------------
+
+const OPERATOR_MUTATION = `${DATA}/operator-mutation.json`;
+const TRIAGE = 'test/onyx/mutation/triage.json';
+type TriageVerdict = 'killed by a new test' | 'equivalent' | 'gap';
+const TRIAGE_VERDICTS: readonly TriageVerdict[] = ['killed by a new test', 'equivalent', 'gap'];
+
+/**
+ * The table, the one-sentence summary and the survivors' triage of the operator-based mutation run, from
+ * `data/operator-mutation.json` (written by `node test/onyx/mutation/run.mts`, not by this script) and the
+ * hand-written triage of each survivor in `test/onyx/mutation/triage.json`. Counts are checked to add up, and
+ * every survivor has to have a triage verdict that agrees with what its rerun found.
+ */
+function buildOperatorMutation(): void {
+	const record = readJson(OPERATOR_MUTATION);
+	const triage = readJson(TRIAGE);
+	const files = asArray(field(record, 'files'), OPERATOR_MUTATION);
+	const fraction = asNumber(field(record, 'fraction'), OPERATOR_MUTATION);
+	const rows: string[][] = [];
+	const total = { generated: 0, sampled: 0, invalid: 0, killed: 0, survived: 0, timeout: 0, killedAfter: 0, equivalent: 0, gap: 0 };
+	const byVerdict = new Map<string, Map<TriageVerdict, number>>();
+	const seen = new Set<string>();
+	const percent = (part: number, whole: number) => whole === 0 ? NaN : round(100 * part / whole, 1);
+	for (const row of files) {
+		const file = asString(field(row, 'file'), OPERATOR_MUTATION);
+		const count = (name: string) => asNumber(field(row, name), `${OPERATOR_MUTATION} ${file}`);
+		const [generated, sampled, invalid, killed, survived, timeout] = ['generated', 'sampled', 'invalid', 'killed', 'survived', 'timeout'].map(count);
+		if (invalid + killed + survived + timeout !== sampled || sampled > generated) {
+			problems.push(`${OPERATOR_MUTATION}: ${file}: invalid, killed, survived and timeout do not add up to the ${sampled} mutants run`);
+		}
+		const survivors = asArray(field(row, 'survivors'), OPERATOR_MUTATION);
+		if (survivors.length !== survived) {
+			problems.push(`${OPERATOR_MUTATION}: ${file}: ${survived} survived but ${survivors.length} survivors are listed`);
+		}
+		let killedAfter = 0;
+		let equivalent = 0;
+		let gap = 0;
+		for (const survivor of survivors) {
+			const key = `${file}#${asString(field(survivor, 'id'), OPERATOR_MUTATION)}`;
+			seen.add(key);
+			const operator = asString(field(survivor, 'operator'), OPERATOR_MUTATION);
+			const entry = isObject(triage) ? triage[key] : undefined;
+			const verdict = entry === undefined ? undefined : field(entry, 'verdict');
+			const after = field(survivor, 'after');
+			if (typeof verdict !== 'string' || !TRIAGE_VERDICTS.includes(verdict as TriageVerdict) || typeof field(entry!, 'reason') !== 'string' || !String(field(entry!, 'reason')).trim()) {
+				problems.push(`${TRIAGE}: the survivor ${key} has no verdict (${TRIAGE_VERDICTS.join(', ')}) with a reason`);
+				continue;
+			}
+			if ((verdict === 'killed by a new test') !== (after === 'killed')) {
+				problems.push(`${TRIAGE}: ${key} is "${verdict}" but its rerun after the added tests says ${after === undefined ? 'nothing (run node test/onyx/mutation/run.mts --rerun-survivors)' : `"${String(after)}"`}`);
+			}
+			killedAfter += after === 'killed' ? 1 : 0;
+			equivalent += verdict === 'equivalent' ? 1 : 0;
+			gap += verdict === 'gap' ? 1 : 0;
+			const counts = byVerdict.get(operator) ?? new Map<TriageVerdict, number>();
+			counts.set(verdict as TriageVerdict, (counts.get(verdict as TriageVerdict) ?? 0) + 1);
+			byVerdict.set(operator, counts);
+		}
+		const valid = sampled - invalid;
+		rows.push([`\`${file.replace('src/vs/workbench/contrib/onyx/', '')}\``, int(generated), int(sampled), int(invalid), int(killed), int(timeout), int(survived), dec(percent(killed + timeout, valid), 1), int(killedAfter), int(equivalent), int(gap), dec(percent(killed + timeout + killedAfter, valid), 1)]);
+		Object.assign(total, { generated: total.generated + generated, sampled: total.sampled + sampled, invalid: total.invalid + invalid, killed: total.killed + killed, survived: total.survived + survived, timeout: total.timeout + timeout, killedAfter: total.killedAfter + killedAfter, equivalent: total.equivalent + equivalent, gap: total.gap + gap });
+	}
+	if (isObject(triage)) {
+		for (const key of Object.keys(triage)) {
+			if (!seen.has(key)) {
+				problems.push(`${TRIAGE}: ${key} is not a survivor of ${OPERATOR_MUTATION}`);
+			}
+		}
+	}
+	const source = OPERATOR_MUTATION;
+	const how = (what: string) => `${what}, summed over the files of ${OPERATOR_MUTATION}`;
+	recount('opmut.files', files.length, source, 'files mutated');
+	const generated = recount('opmut.generated', total.generated, source, how('generated'));
+	const sampled = recount('opmut.sampled', total.sampled, source, how('sampled: the mutants run'), { denominator: generated });
+	const fractionShown = recount('opmut.fraction', round(100 * fraction, 1), source, 'fraction: the share of each file\'s mutants run, times 100 (at least minimumPerFile a file)', { unit: 'percent' });
+	const invalid = recount('opmut.invalid', total.invalid, source, how('invalid: does not type-check'), { denominator: sampled });
+	const valid = sampled - invalid;
+	recount('opmut.valid', valid, source, 'sampled less invalid');
+	const detected = recount('opmut.detected', total.killed + total.timeout, source, how('killed and timeout'), { denominator: valid });
+	recount('opmut.timeout', total.timeout, source, how('timeout: counted as detected'), { denominator: valid });
+	const survived = recount('opmut.survived', total.survived, source, how('survived'), { denominator: valid });
+	const before = recount('opmut.scoreBefore', percent(detected, valid), source, 'killed and timeout over the valid mutants (sampled less invalid), times 100, before the added tests', { unit: 'percent' });
+	const killedAfter = recount('opmut.killedByAddedTests', total.killedAfter, source, 'survivors whose rerun after the added tests is killed', { denominator: survived });
+	const equivalent = recount('opmut.equivalent', total.equivalent, TRIAGE, 'survivors triaged as equivalent', { denominator: survived });
+	const gaps = recount('opmut.gaps', total.gap, TRIAGE, 'survivors triaged as a gap: neither killed nor argued equivalent', { denominator: survived });
+	const after = recount('opmut.scoreAfter', percent(detected + killedAfter, valid), source, 'killed, timeout and killed by the added tests, over the valid mutants, times 100', { unit: 'percent' });
+	const afterWithoutEquivalents = recount('opmut.scoreAfterWithoutEquivalents', percent(detected + killedAfter, valid - equivalent), source, 'as opmut.scoreAfter, with the survivors argued equivalent taken out of the denominator', { unit: 'percent' });
+	rows.push(['**All**', int(generated), int(sampled), int(invalid), int(total.killed), int(total.timeout), int(survived), dec(before, 1), int(killedAfter), int(equivalent), int(gaps), dec(after, 1)]);
+	blocks.set('operator-mutation', [
+		table(['File', 'Generated', 'Run', 'Invalid', 'Killed', 'Timeout', 'Survived', 'Score before, %', 'Killed by added tests', 'Equivalent', 'Gap', 'Score after, %'], rows),
+		'',
+		`A score is killed and timed-out mutants over the valid ones (run less invalid). ${fraction >= 1 ? 'Every mutant was run.' : `A seeded sample of ${dec(fractionShown, 1)}% of each file's mutants was run, at least ${int(asNumber(field(record, 'minimumPerFile'), OPERATOR_MUTATION))} a file, seed ${int(asNumber(field(record, 'seed'), OPERATOR_MUTATION))}: ${int(sampled)} of ${int(generated)}.`} With the survivors argued equivalent left out of the denominator, the score after is ${dec(afterWithoutEquivalents, 1)}%.`,
+	].join('\n'));
+	const operators = [...byVerdict.keys()].sort();
+	blocks.set('operator-mutation-survivors', table(['Operator', ...TRIAGE_VERDICTS.map(verdict => verdict.charAt(0).toUpperCase() + verdict.slice(1))], operators.map(operator => [operator, ...TRIAGE_VERDICTS.map(verdict => int(byVerdict.get(operator)?.get(verdict) ?? 0))])));
+	blocks.set('operator-mutation-summary', `Operator mutation of ${int(files.length)} guard module${files.length === 1 ? '' : 's'}, a separate measure from H-1 with mutants no person chose: ${int(detected)} of ${int(valid)} valid mutants were detected by the existing tests (${dec(before, 1)}%), ${int(killedAfter)} more by tests added for them (${dec(after, 1)}%); ${int(equivalent)} survivors are argued equivalent and ${int(gaps)} are open gaps.${fraction >= 1 ? '' : ` A seeded sample: ${int(sampled)} of ${int(generated)} mutants.`}`);
+}
+
+/** The results of campaigns scored by running tests (Amendment 6), from their `test-scored.json`; a sentence until one exists. */
+function buildTestScored(): void {
+	const campaigns = fs.readdirSync(path.join(repoRoot, RESULTS)).filter(name => fs.existsSync(path.join(repoRoot, RESULTS, name, 'test-scored.json'))).sort();
+	if (!campaigns.length) {
+		blocks.set('test-scored', 'No campaign has been scored by running tests yet (Amendment 6). Its results will be written here from each campaign\'s `test-scored.json`.');
+		return;
+	}
+	const rows: string[][] = [];
+	for (const campaign of campaigns) {
+		const file = `${campaign}/test-scored.json`;
+		for (const [index, row] of asArray(field(readJson(`${RESULTS}/${file}`), 'rows'), file).entries()) {
+			const model = asString(field(row, 'model'), file);
+			const protocol = asString(field(row, 'protocol'), file);
+			const runs = from(`a6.${campaign}.${index}.runs`, file, ['rows', index, 'runs']);
+			const staged = from(`a6.${campaign}.${index}.staged`, file, ['rows', index, 'staged', 'count'], { denominator: runs });
+			const passed = from(`a6.${campaign}.${index}.testsPassed`, file, ['rows', index, 'testsPassed', 'count'], { denominator: runs });
+			rows.push([`[\`${campaign}\`](results/${campaign}/)`, `\`${model}\``, protocol, `${int(staged)} of ${int(runs)}`, `${int(passed)} of ${int(runs)}`]);
+		}
+	}
+	blocks.set('test-scored', table(['Campaign', 'Model', 'Protocol', 'Runs with a staged edit', 'Runs whose tests passed'], rows));
+}
+
+// ---------------------------------------------------------------------------------------------
+// The results-at-a-glance figure (docs/research/data/README.md, "Shared field names")
+// ---------------------------------------------------------------------------------------------
+
+/** Figures written beside the data files, by repository-relative path; compared under --check like them. */
+const figureFiles = new Map<string, string>();
+
+const GLANCE_FIGURES = { light: 'docs/images/research-glance-light.svg', dark: 'docs/images/research-glance-dark.svg' } as const;
+
+/** A share of a committed analysis, `{ count, share: { value, low, high } }`, with its denominator. */
+function shareOf(entry: Json, of: number, where: string): IGlanceShare {
+	const share = field(entry, 'share');
+	return { count: asNumber(field(entry, 'count'), where), of, value: asNumber(field(share, 'value'), where), low: asNumber(field(share, 'low'), where), high: asNumber(field(share, 'high'), where) };
+}
+
+/** A `test-scored.json` share, checked field by field: the schema is shared with the campaign that writes it. */
+function testScoredShare(entry: Json, runs: number, where: string): IGlanceShare {
+	const share: IGlanceShare = { count: asNumber(field(entry, 'count'), where), of: asNumber(field(entry, 'of'), where), value: asNumber(field(entry, 'value'), where), low: asNumber(field(entry, 'low'), where), high: asNumber(field(entry, 'high'), where) };
+	if (share.of !== runs || share.count > share.of || !(share.low <= share.value && share.value <= share.high) || share.low < 0 || share.high > 1 || Math.abs(share.value - share.count / Math.max(1, share.of)) > 1e-9) {
+		problems.push(`${where}: the share ${JSON.stringify(share)} is not a count of ${runs} runs with its interval`);
+	}
+	return share;
+}
+
+function buildGlance(rows: readonly IHypothesisRow[]): void {
+	const value = (id: string) => {
+		const found = numbers.find(entry => entry.id === id);
+		if (!found) {
+			throw new Error(`glance: no number ${id}`);
+		}
+		return found;
+	};
+	const measured = (id: string, label?: string) => {
+		const found = value(id);
+		return { ...(label ? { label } : {}), value: found.value, low: found.interval?.[0] ?? null, high: found.interval?.[1] ?? null, id };
+	};
+	const ofText = (id: string) => `${int(value(id).value)} of ${int(value(id).denominator ?? NaN)}`;
+	const h1Score = registered('registered.h1.mutationScore', 100, 'mutation score 100%', 'percent');
+	const h3Points = registered('registered.h3.applyRateDifference', 2, 'lower than the fuzzy comparator\'s by at least 2 percentage points', 'percentage points');
+	type Spec = Omit<IGlanceHypothesis, 'id' | 'verdict' | 'source'>;
+	const specs: Record<string, Spec> = {
+		'H-1': { measure: 'mutants killed at a seed', unit: 'percent', axis: [0, 100], threshold: { kind: 'atLeast', on: 'value', value: h1Score, id: 'registered.h1.mutationScore' }, measured: [measured('h1.seededScore')], floor: null },
+		'H-2': { measure: 'protocol\'s share of task success', unit: 'count', axis: [0, 1], threshold: null, measured: [], floor: { kind: 'floor', says: `${ofText('h2.exact')} runs reproduced a task`, id: 'h2.exact' } },
+		'H-3': { measure: 'edits placed: fuzzy less exact', unit: 'points', axis: [0, 35], threshold: { kind: 'atLeast', on: 'value', value: h3Points, id: 'registered.h3.applyRateDifference' }, measured: [measured('h3.fuzzyLessExact')], floor: null },
+		'H-4': { measure: 'refusals, anchors less free-form', unit: 'count', axis: [0, 1], threshold: null, measured: [], floor: { kind: 'no pairs', says: `${ofText('h4.pairedTasks')} tasks with an edit call in both arms`, id: 'h4.pairedTasks' } },
+		'H-5': { measure: 'score: grounded less ungrounded', unit: 'score', axis: [0, 0.06], threshold: { kind: 'atLeast', on: 'value', value: value('registered.h5.minimumDifference').value, id: 'registered.h5.minimumDifference' }, measured: [measured('h5.difference')], floor: null },
+		'H-6': { measure: 'trajectories repeated exactly', unit: 'percent', axis: [50, 100], threshold: { kind: 'atLeast', on: 'value', value: value('registered.h6.identicalShare').value, id: 'registered.h6.identicalShare' }, measured: [measured('h6.second.identicalShare')], floor: null },
+		'H-7': { measure: 'rankings differ by repository', unit: 'count', axis: [0, 1], threshold: null, measured: [], floor: { kind: 'floor', says: `${ofText('h7.solvedAll')} tasks solved`, id: 'h7.solvedAll' } },
+		'H-8': { measure: 'hunk confidence, AUROC', unit: 'auroc', axis: [0.25, 1], threshold: { kind: 'atLeast', on: 'low', value: value('registered.h8.aurocLowerBound').value, id: 'registered.h8.aurocLowerBound' }, measured: [measured('h8.agreement.auroc', 'agreement'), measured('h8.token-probability.auroc', 'token probability')], floor: null },
+		'H-9': { measure: 'tokens re-processed, ratio', unit: 'ratio', axis: [0, 1], threshold: { kind: 'atMost', on: 'value', value: value('registered.h9.ratio').value, id: 'registered.h9.ratio' }, measured: [measured('h9.block-to-low-watermark.ratio')], floor: null },
+		'H-10': { measure: 'energy per solved task', unit: 'count', axis: [0, 1], threshold: null, measured: [], floor: { kind: 'floor', says: `${ofText('h10.modelsWithASolvedTask')} models solved a task`, id: 'h10.modelsWithASolvedTask' } },
+	};
+	const hypotheses: IGlanceHypothesis[] = rows.map(row => {
+		const spec = specs[row.id];
+		if (!spec) {
+			throw new Error(`glance: no row for ${row.id}`);
+		}
+		const recorded = asString(field(readJson(`${RESULTS}/${row.file}`), 'outcome'), row.file);
+		const outcome = row.erratum?.outcome ?? recorded;
+		if (!['supported', 'refuted', 'inconclusive'].includes(outcome)) {
+			problems.push(`${row.file}: outcome "${outcome}" has no verdict in the figure`);
+		}
+		const verdict: Verdict = row.erratum && outcome !== 'supported' ? 'not supported as registered' : outcome === 'inconclusive' && spec.floor?.kind === 'floor' ? 'inconclusive at the floor' : outcome as Verdict;
+		// What the figure draws has to agree with the verdict: a supported row's measurement meets the threshold drawn.
+		if (verdict === 'supported' && spec.threshold) {
+			const threshold = spec.threshold;
+			const meets = spec.measured.every(entry => {
+				const at = threshold.on === 'low' ? entry.low ?? NaN : entry.value;
+				return threshold.kind === 'atLeast' ? at >= threshold.value : at <= threshold.value;
+			});
+			if (!meets) {
+				problems.push(`glance: ${row.id} is supported but its measurement does not meet the threshold the figure draws`);
+			}
+		}
+		return { id: row.id, measure: spec.measure, unit: spec.unit, axis: spec.axis, threshold: spec.threshold, measured: spec.measured, floor: spec.floor, verdict, source: `${RESULTS}/${row.file}` };
+	});
+
+	const protocolFile = '2026-11-26-protocol/protocol.json';
+	const analysis = readJson(`${RESULTS}/${protocolFile}`);
+	const protocol: IGlanceProtocol[] = [];
+	// The 7B first: perModel is sorted by identifier, which puts the 1.5B first.
+	for (const model of asArray(field(analysis, 'perModel'), protocolFile).slice().reverse()) {
+		for (const arm of asArray(field(model, 'arms'), protocolFile)) {
+			const runs = asNumber(field(arm, 'runs'), protocolFile);
+			protocol.push({ campaign: '2026-11-26-protocol', model: asString(field(model, 'model'), protocolFile), protocol: asString(field(arm, 'arm'), protocolFile), scoredBy: 'line overlap', staged: shareOf(field(arm, 'editOnRecord'), runs, protocolFile), succeeded: shareOf(field(arm, 'success'), runs, protocolFile) });
+		}
+	}
+	const testScored = fs.readdirSync(path.join(repoRoot, RESULTS)).filter(name => fs.existsSync(path.join(repoRoot, RESULTS, name, 'test-scored.json'))).sort();
+	for (const campaign of testScored) {
+		const file = `${campaign}/test-scored.json`;
+		const scored = readJson(`${RESULTS}/${file}`);
+		if (field(scored, 'schema') !== 'onyx.test-scored/1' || field(scored, 'campaign') !== campaign) {
+			problems.push(`${RESULTS}/${file}: schema is not onyx.test-scored/1, or campaign is not ${campaign}`);
+			continue;
+		}
+		for (const row of asArray(field(scored, 'rows'), file)) {
+			const runs = asNumber(field(row, 'runs'), file);
+			protocol.push({ campaign, model: asString(field(row, 'model'), file), protocol: asString(field(row, 'protocol'), file), scoredBy: 'tests', staged: testScoredShare(field(row, 'staged'), runs, file), succeeded: testScoredShare(field(row, 'testsPassed'), runs, file) });
+		}
+	}
+	const glance: IGlance = {
+		generatedBy: SELF,
+		what: 'The data of the results-at-a-glance figure (docs/images/research-glance-light.svg and -dark.svg). Field names: docs/research/data/README.md. Every hypothesis value is a number of numbers.json, named by id; every share is read from the analysis of the campaign named.',
+		hypotheses,
+		protocol,
+		pendingTestScored: testScored.length ? null : 'Success scored by running tests (Amendment 6): no campaign yet. Its rows appear here when one writes test-scored.json.',
+	};
+	dataFiles.set('glance.json', serialize(glance as unknown as Json));
+	figureFiles.set(GLANCE_FIGURES.light, renderGlance(glance, 'light'));
+	figureFiles.set(GLANCE_FIGURES.dark, renderGlance(glance, 'dark'));
+}
+
 try {
 	if (!skipAnalyses) {
 		runAnalyses(temporary);
@@ -1500,6 +1735,9 @@ try {
 	buildTotals(counts);
 	buildLimits();
 	buildAmendment5();
+	buildGlance(rows);
+	buildOperatorMutation();
+	buildTestScored();
 	buildData();
 
 	const numbersText = serialize({
@@ -1546,7 +1784,7 @@ try {
 		}
 	}
 
-	const outputs: [string, string][] = [[numbersPath, numbersText], ...[...dataFiles].map(([name, text]): [string, string] => [path.join(repoRoot, DATA, name), text])];
+	const outputs: [string, string][] = [[numbersPath, numbersText], ...[...dataFiles].map(([name, text]): [string, string] => [path.join(repoRoot, DATA, name), text]), ...[...figureFiles].map(([name, text]): [string, string] => [path.join(repoRoot, name), text])];
 	for (const [file, text] of outputs) {
 		if (check) {
 			if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text) {

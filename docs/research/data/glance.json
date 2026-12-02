@@ -1,0 +1,365 @@
+{
+	"generatedBy": "node test/onyx/lab/make-report.mts",
+	"what": "The data of the results-at-a-glance figure (docs/images/research-glance-light.svg and -dark.svg). Field names: docs/research/data/README.md. Every hypothesis value is a number of numbers.json, named by id; every share is read from the analysis of the campaign named.",
+	"hypotheses": [
+		{
+			"id": "H-1",
+			"measure": "mutants killed at a seed",
+			"unit": "percent",
+			"axis": [
+				0,
+				100
+			],
+			"threshold": {
+				"kind": "atLeast",
+				"on": "value",
+				"value": 100,
+				"id": "registered.h1.mutationScore"
+			},
+			"measured": [
+				{
+					"value": 90.2,
+					"low": null,
+					"high": null,
+					"id": "h1.seededScore"
+				}
+			],
+			"floor": null,
+			"verdict": "not supported as registered",
+			"source": "docs/research/results/2026-11-22-assurance/outcome.json"
+		},
+		{
+			"id": "H-2",
+			"measure": "protocol's share of task success",
+			"unit": "count",
+			"axis": [
+				0,
+				1
+			],
+			"threshold": null,
+			"measured": [],
+			"floor": {
+				"kind": "floor",
+				"says": "0 of 960 runs reproduced a task",
+				"id": "h2.exact"
+			},
+			"verdict": "inconclusive at the floor",
+			"source": "docs/research/results/2026-11-22-attribution/outcome.json"
+		},
+		{
+			"id": "H-3",
+			"measure": "edits placed: fuzzy less exact",
+			"unit": "points",
+			"axis": [
+				0,
+				35
+			],
+			"threshold": {
+				"kind": "atLeast",
+				"on": "value",
+				"value": 2,
+				"id": "registered.h3.applyRateDifference"
+			},
+			"measured": [
+				{
+					"value": 28.7,
+					"low": 26.1,
+					"high": 31.3,
+					"id": "h3.fuzzyLessExact"
+				}
+			],
+			"floor": null,
+			"verdict": "supported",
+			"source": "docs/research/results/2026-11-22-edit-mechanisms/outcome-H-3.json"
+		},
+		{
+			"id": "H-4",
+			"measure": "refusals, anchors less free-form",
+			"unit": "count",
+			"axis": [
+				0,
+				1
+			],
+			"threshold": null,
+			"measured": [],
+			"floor": {
+				"kind": "no pairs",
+				"says": "0 of 40 tasks with an edit call in both arms",
+				"id": "h4.pairedTasks"
+			},
+			"verdict": "inconclusive",
+			"source": "docs/research/results/2026-11-22-edit-mechanisms/outcome-H-4.json"
+		},
+		{
+			"id": "H-5",
+			"measure": "score: grounded less ungrounded",
+			"unit": "score",
+			"axis": [
+				0,
+				0.06
+			],
+			"threshold": {
+				"kind": "atLeast",
+				"on": "value",
+				"value": 0.05,
+				"id": "registered.h5.minimumDifference"
+			},
+			"measured": [
+				{
+					"value": 0.021,
+					"low": 0.009,
+					"high": 0.034,
+					"id": "h5.difference"
+				}
+			],
+			"floor": null,
+			"verdict": "refuted",
+			"source": "docs/research/results/2026-11-22-edit-mechanisms/outcome-H-5.json"
+		},
+		{
+			"id": "H-6",
+			"measure": "trajectories repeated exactly",
+			"unit": "percent",
+			"axis": [
+				50,
+				100
+			],
+			"threshold": {
+				"kind": "atLeast",
+				"on": "value",
+				"value": 90,
+				"id": "registered.h6.identicalShare"
+			},
+			"measured": [
+				{
+					"value": 100,
+					"low": 97.7,
+					"high": 100,
+					"id": "h6.second.identicalShare"
+				}
+			],
+			"floor": null,
+			"verdict": "supported",
+			"source": "docs/research/results/2026-11-22-determinism-2/outcome-H-6.json"
+		},
+		{
+			"id": "H-7",
+			"measure": "rankings differ by repository",
+			"unit": "count",
+			"axis": [
+				0,
+				1
+			],
+			"threshold": null,
+			"measured": [],
+			"floor": {
+				"kind": "floor",
+				"says": "0 of 240 tasks solved",
+				"id": "h7.solvedAll"
+			},
+			"verdict": "inconclusive at the floor",
+			"source": "docs/research/results/2026-11-22-rankings-onyx/outcome-H-7.json"
+		},
+		{
+			"id": "H-8",
+			"measure": "hunk confidence, AUROC",
+			"unit": "auroc",
+			"axis": [
+				0.25,
+				1
+			],
+			"threshold": {
+				"kind": "atLeast",
+				"on": "low",
+				"value": 0.65,
+				"id": "registered.h8.aurocLowerBound"
+			},
+			"measured": [
+				{
+					"label": "agreement",
+					"value": 0.507,
+					"low": 0.384,
+					"high": 0.687,
+					"id": "h8.agreement.auroc"
+				},
+				{
+					"label": "token probability",
+					"value": 0.599,
+					"low": 0.299,
+					"high": 0.885,
+					"id": "h8.token-probability.auroc"
+				}
+			],
+			"floor": null,
+			"verdict": "inconclusive",
+			"source": "docs/research/results/2026-11-22-confidence/outcome-H-8.json"
+		},
+		{
+			"id": "H-9",
+			"measure": "tokens re-processed, ratio",
+			"unit": "ratio",
+			"axis": [
+				0,
+				1
+			],
+			"threshold": {
+				"kind": "atMost",
+				"on": "value",
+				"value": 0.7,
+				"id": "registered.h9.ratio"
+			},
+			"measured": [
+				{
+					"value": 0.42,
+					"low": 0.38,
+					"high": 0.47,
+					"id": "h9.block-to-low-watermark.ratio"
+				}
+			],
+			"floor": null,
+			"verdict": "supported",
+			"source": "docs/research/results/2026-11-22-eviction-scripted/outcome-H-9.json"
+		},
+		{
+			"id": "H-10",
+			"measure": "energy per solved task",
+			"unit": "count",
+			"axis": [
+				0,
+				1
+			],
+			"threshold": null,
+			"measured": [],
+			"floor": {
+				"kind": "floor",
+				"says": "0 of 3 models solved a task",
+				"id": "h10.modelsWithASolvedTask"
+			},
+			"verdict": "inconclusive at the floor",
+			"source": "docs/research/results/2026-11-22-energy/outcome-H-10.json"
+		}
+	],
+	"protocol": [
+		{
+			"campaign": "2026-11-26-protocol",
+			"model": "qwen2.5-coder:7b",
+			"protocol": "constrained-envelope",
+			"scoredBy": "line overlap",
+			"staged": {
+				"count": 0,
+				"of": 40,
+				"value": 0,
+				"low": 0,
+				"high": 0.08762160119728664
+			},
+			"succeeded": {
+				"count": 0,
+				"of": 40,
+				"value": 0,
+				"low": 0,
+				"high": 0.08762160119728664
+			}
+		},
+		{
+			"campaign": "2026-11-26-protocol",
+			"model": "qwen2.5-coder:7b",
+			"protocol": "repaired-text",
+			"scoredBy": "line overlap",
+			"staged": {
+				"count": 9,
+				"of": 40,
+				"value": 0.225,
+				"low": 0.12316091323540743,
+				"high": 0.37503096742310027
+			},
+			"succeeded": {
+				"count": 0,
+				"of": 40,
+				"value": 0,
+				"low": 0,
+				"high": 0.08762160119728664
+			}
+		},
+		{
+			"campaign": "2026-11-26-protocol",
+			"model": "qwen2.5-coder:7b",
+			"protocol": "constrained-edit-first",
+			"scoredBy": "line overlap",
+			"staged": {
+				"count": 15,
+				"of": 40,
+				"value": 0.375,
+				"low": 0.24222979167233266,
+				"high": 0.5296756086269889
+			},
+			"succeeded": {
+				"count": 0,
+				"of": 40,
+				"value": 0,
+				"low": 0,
+				"high": 0.08762160119728664
+			}
+		},
+		{
+			"campaign": "2026-11-26-protocol",
+			"model": "qwen2.5-coder:1.5b",
+			"protocol": "constrained-envelope",
+			"scoredBy": "line overlap",
+			"staged": {
+				"count": 0,
+				"of": 40,
+				"value": 0,
+				"low": 0,
+				"high": 0.08762160119728664
+			},
+			"succeeded": {
+				"count": 0,
+				"of": 40,
+				"value": 0,
+				"low": 0,
+				"high": 0.08762160119728664
+			}
+		},
+		{
+			"campaign": "2026-11-26-protocol",
+			"model": "qwen2.5-coder:1.5b",
+			"protocol": "repaired-text",
+			"scoredBy": "line overlap",
+			"staged": {
+				"count": 1,
+				"of": 40,
+				"value": 0.025,
+				"low": 0.0044268315026814095,
+				"high": 0.1288136896347409
+			},
+			"succeeded": {
+				"count": 0,
+				"of": 40,
+				"value": 0,
+				"low": 0,
+				"high": 0.08762160119728664
+			}
+		},
+		{
+			"campaign": "2026-11-26-protocol",
+			"model": "qwen2.5-coder:1.5b",
+			"protocol": "constrained-edit-first",
+			"scoredBy": "line overlap",
+			"staged": {
+				"count": 0,
+				"of": 40,
+				"value": 0,
+				"low": 0,
+				"high": 0.08762160119728664
+			},
+			"succeeded": {
+				"count": 0,
+				"of": 40,
+				"value": 0,
+				"low": 0,
+				"high": 0.08762160119728664
+			}
+		}
+	],
+	"pendingTestScored": "Success scored by running tests (Amendment 6): no campaign yet. Its rows appear here when one writes test-scored.json."
+}
