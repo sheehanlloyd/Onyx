@@ -1515,7 +1515,7 @@ function buildAmendment6(): void {
 	const verdicts: [string, string, string, string, string][] = [
 		['A6.6, the protocol decision', 'none (Amendment 5 counted staged edits: keep the default)', '2026-12-02-test-protocol/outcome-A6.6.json', '', 'not decided on that half'],
 		['H-2', '2026-11-22-attribution/outcome.json', '2026-12-02-test-attribution/outcome-held-out.json', '2026-12-02-test-attribution/outcome-development.json', ''],
-		['H-3', '2026-11-22-edit-mechanisms/outcome-H-3.json', '2026-12-02-test-edits-held-out/outcome-H-3.json', '2026-12-02-test-edits-development/outcome-H-3.json', ''],
+		['H-3 (not registered by Amendment 6: written by the edit analysis with H-4 and H-5; decides nothing on either half)', '2026-11-22-edit-mechanisms/outcome-H-3.json', '2026-12-02-test-edits-held-out/outcome-H-3.json', '2026-12-02-test-edits-development/outcome-H-3.json', ''],
 		['H-4', '2026-11-22-edit-mechanisms/outcome-H-4.json', '2026-12-02-test-edits-held-out/outcome-H-4.json', '2026-12-02-test-edits-development/outcome-H-4.json', ''],
 		['H-5', '2026-11-22-edit-mechanisms/outcome-H-5.json', '2026-12-02-test-edits-held-out/outcome-H-5.json', '2026-12-02-test-edits-development/outcome-H-5.json', ''],
 		['H-7', '2026-11-22-rankings-onyx/outcome-H-7.json', '2026-12-02-test-rankings/outcome-H-7-held-out.json', '2026-12-02-test-rankings/outcome-H-7-development.json', ''],

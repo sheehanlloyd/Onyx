@@ -1,6 +1,6 @@
 # The edit mechanisms: 2026-12-02-test-edits-development
 
-Computed from the saved replies of 2 campaigns by `node test/onyx/lab/analyze-edits.mts --out docs/research/results/2026-12-02-test-edits-development --campaign docs/research/results/2026-12-02-test-attribution --campaign docs/research/results/2026-12-02-test-anchors --anchors docs/research/results/2026-12-02-test-anchors`. No model was run for this analysis. `attempts.jsonl` has one line an attempt, with digests and verdicts and no source text.
+Computed from the saved replies of 2 campaigns by `node test/onyx/lab/analyze-edits.mts --out docs/research/results/2026-12-02-test-edits-development --campaign docs/research/results/2026-12-02-test-attribution --campaign docs/research/results/2026-12-02-test-anchors --anchors docs/research/results/2026-12-02-test-anchors --repo <the rebuilt repository> --half development`. No model was run for this analysis. `attempts.jsonl` has one line an attempt, with digests and verdicts and no source text.
 
 ## Where the attempts come from
 
