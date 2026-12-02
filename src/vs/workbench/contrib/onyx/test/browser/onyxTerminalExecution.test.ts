@@ -161,4 +161,14 @@ suite('OnyxTerminalExecution', () => {
 			saysItRan: false,
 		});
 	});
+
+	test('operator mutation: a command that exits with 1 is a failed result that says so and names the withheld environment, and a command that prints nothing leaves the service holding nothing', async () => {
+		const failed = await runEpisode(episode({ turns: [terminal('npm test'), DONE], faults: [{ at: 'afterToolDispatch', occurrence: 0, step: { kind: 'commandExit', exitCode: 1 } }] }), allCheckers());
+		const silent = await runEpisode(episode({ turns: [terminal('head -c 0 /dev/zero'), DONE] }), allCheckers());
+		const result = { failed: failed.toolResults.find(entry => entry.toolId === 'onyx_terminal'), silentPeak: silent.peakRetainedOutputChars };
+		assert.deepStrictEqual(result, {
+			failed: { toolId: 'onyx_terminal', ok: false, text: 'Command finished: exit code 1.\n2 environment variables whose names look like a secret were not passed to the command (the user\'s setting onyx.terminal.passEnvironment is off).\nOutput:\nran: npm test\n' },
+			silentPeak: 0,
+		});
+	});
 });

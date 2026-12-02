@@ -4512,7 +4512,7 @@
 		},
 		{
 			"id": "opmut.files",
-			"value": 1,
+			"value": 9,
 			"source": "docs/research/data/operator-mutation.json",
 			"path": "files mutated",
 			"derivation": "recount",
@@ -4520,7 +4520,7 @@
 		},
 		{
 			"id": "opmut.generated",
-			"value": 46,
+			"value": 3440,
 			"source": "docs/research/data/operator-mutation.json",
 			"path": "generated, summed over the files of docs/research/data/operator-mutation.json",
 			"derivation": "recount",
@@ -4528,8 +4528,8 @@
 		},
 		{
 			"id": "opmut.sampled",
-			"value": 46,
-			"denominator": 46,
+			"value": 875,
+			"denominator": 3440,
 			"source": "docs/research/data/operator-mutation.json",
 			"path": "sampled: the mutants run, summed over the files of docs/research/data/operator-mutation.json",
 			"derivation": "recount",
@@ -4537,7 +4537,7 @@
 		},
 		{
 			"id": "opmut.fraction",
-			"value": 100,
+			"value": 25,
 			"unit": "percent",
 			"source": "docs/research/data/operator-mutation.json",
 			"path": "fraction: the share of each file's mutants run, times 100 (at least minimumPerFile a file)",
@@ -4546,8 +4546,8 @@
 		},
 		{
 			"id": "opmut.invalid",
-			"value": 0,
-			"denominator": 46,
+			"value": 220,
+			"denominator": 875,
 			"source": "docs/research/data/operator-mutation.json",
 			"path": "invalid: does not type-check, summed over the files of docs/research/data/operator-mutation.json",
 			"derivation": "recount",
@@ -4555,7 +4555,7 @@
 		},
 		{
 			"id": "opmut.valid",
-			"value": 46,
+			"value": 655,
 			"source": "docs/research/data/operator-mutation.json",
 			"path": "sampled less invalid",
 			"derivation": "recount",
@@ -4563,8 +4563,8 @@
 		},
 		{
 			"id": "opmut.detected",
-			"value": 37,
-			"denominator": 46,
+			"value": 360,
+			"denominator": 655,
 			"source": "docs/research/data/operator-mutation.json",
 			"path": "killed and timeout, summed over the files of docs/research/data/operator-mutation.json",
 			"derivation": "recount",
@@ -4572,8 +4572,8 @@
 		},
 		{
 			"id": "opmut.timeout",
-			"value": 0,
-			"denominator": 46,
+			"value": 21,
+			"denominator": 655,
 			"source": "docs/research/data/operator-mutation.json",
 			"path": "timeout: counted as detected, summed over the files of docs/research/data/operator-mutation.json",
 			"derivation": "recount",
@@ -4581,8 +4581,8 @@
 		},
 		{
 			"id": "opmut.survived",
-			"value": 9,
-			"denominator": 46,
+			"value": 295,
+			"denominator": 655,
 			"source": "docs/research/data/operator-mutation.json",
 			"path": "survived, summed over the files of docs/research/data/operator-mutation.json",
 			"derivation": "recount",
@@ -4590,7 +4590,7 @@
 		},
 		{
 			"id": "opmut.scoreBefore",
-			"value": 80.4,
+			"value": 55,
 			"unit": "percent",
 			"source": "docs/research/data/operator-mutation.json",
 			"path": "killed and timeout over the valid mutants (sampled less invalid), times 100, before the added tests",
@@ -4600,7 +4600,7 @@
 		{
 			"id": "opmut.killedByAddedTests",
 			"value": 0,
-			"denominator": 9,
+			"denominator": 295,
 			"source": "docs/research/data/operator-mutation.json",
 			"path": "survivors whose rerun after the added tests is killed",
 			"derivation": "recount",
@@ -4609,7 +4609,7 @@
 		{
 			"id": "opmut.equivalent",
 			"value": 0,
-			"denominator": 9,
+			"denominator": 295,
 			"source": "test/onyx/mutation/triage.json",
 			"path": "survivors triaged as equivalent",
 			"derivation": "recount",
@@ -4618,7 +4618,7 @@
 		{
 			"id": "opmut.gaps",
 			"value": 0,
-			"denominator": 9,
+			"denominator": 295,
 			"source": "test/onyx/mutation/triage.json",
 			"path": "survivors triaged as a gap: neither killed nor argued equivalent",
 			"derivation": "recount",
@@ -4626,7 +4626,7 @@
 		},
 		{
 			"id": "opmut.scoreAfter",
-			"value": 80.4,
+			"value": 55,
 			"unit": "percent",
 			"source": "docs/research/data/operator-mutation.json",
 			"path": "killed, timeout and killed by the added tests, over the valid mutants, times 100",
@@ -4635,7 +4635,7 @@
 		},
 		{
 			"id": "opmut.scoreAfterWithoutEquivalents",
-			"value": 80.4,
+			"value": 55,
 			"unit": "percent",
 			"source": "docs/research/data/operator-mutation.json",
 			"path": "as opmut.scoreAfter, with the survivors argued equivalent taken out of the denominator",

@@ -21,6 +21,9 @@
 		"optional-chain",
 		"default"
 	],
+	"notes": [
+		"The first pass of the files at the earlier commit marked no mutant invalid: the type check gave the language service the same script version for every mutant after the first, so each mutant was checked as if it were the first one of its file. The tool was fixed (a version that only grows), and those results were classified again by the type check alone, with no test run again: 220 of the 875 became invalid, and the outcome of every other mutant is the one its test run had. Their baseline fields are those of the first pass."
+	],
 	"files": [
 		{
 			"file": "src/vs/workbench/contrib/onyx/common/onyxTerminalPolicy.ts",

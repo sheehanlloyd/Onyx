@@ -5,7 +5,7 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { applyEditBlocks, describeEditRefusal, computeLineHunks, IOnyxEditHunk, ONYX_DIFF_MAX_DIFFERING_LINES, parseInlineEdits } from '../../common/onyxInlineEdit.js';
+import { applyEditBlocks, countOccurrences, describeEditRefusal, computeLineHunks, IOnyxEditHunk, ONYX_DIFF_MAX_DIFFERING_LINES, parseInlineEdits, placeEditBlock } from '../../common/onyxInlineEdit.js';
 
 suite('OnyxInlineEdit', () => {
 
@@ -306,6 +306,91 @@ suite('OnyxInlineEdit', () => {
 		test('an empty SEARCH never applies', () => {
 			const applied = applyEditBlocks('a', [{ search: '', replace: 'x' }]);
 			assert.deepStrictEqual({ appliedCount: applied.appliedCount, failedCount: applied.failed.length }, { appliedCount: 0, failedCount: 1 });
+		});
+	});
+
+	suite('operator mutation', () => {
+
+		test('marker nesting, a block reopened before it closed, and a dividerless pair before a real block are each read as one shape', () => {
+			const [open, divider, close] = ['<<<<<<< SEARCH', '=======', '>>>>>>> REPLACE'];
+			assert.deepStrictEqual({
+				nestedEcho: parseInlineEdits([open, 'a', divider, 'b', open, 'c', divider, 'd', close, 'e', close, 'after'].join('\n')),
+				unclosedThenNext: parseInlineEdits([open, 'a', divider, 'b', open, 'c', divider, 'd', close].join('\n')),
+				reopenedInSearch: parseInlineEdits([open, 'a', open, 'b', divider, 'c', close].join('\n')),
+				dividerlessThenBlock: parseInlineEdits([open, 'new', close, 'between', open, 'a', divider, 'b', close].join('\n')),
+			}, {
+				nestedEcho: { kind: 'blocks', blocks: [{ search: 'a', replace: 'b\nc\nd\ne' }] },
+				unclosedThenNext: { kind: 'blocks', blocks: [{ search: 'a', replace: 'b' }, { search: 'c', replace: 'd' }] },
+				reopenedInSearch: { kind: 'blocks', blocks: [{ search: 'a', replace: '' }, { search: 'b', replace: 'c' }] },
+				dividerlessThenBlock: { kind: 'blocks', blocks: [{ search: 'a', replace: 'b' }] },
+			});
+		});
+
+		test('counting stops at its limits, and each refusal names the line where the quote goes wrong and how the file indents it', () => {
+			const without = <T extends object>(result: { ok: boolean; refusal?: T }) => result.refusal ? { ...result.refusal, block: undefined } : result;
+			const tabbed = Array.from({ length: 13 }, (_, index) => `\tl${index}`).join('\n');
+			const spaced = Array.from({ length: 13 }, (_, index) => `  l${index}`).join('\n');
+			assert.deepStrictEqual({
+				countCapped: countOccurrences('a'.repeat(150), 'a'),
+				thousandAndOne: without(placeEditBlock('a'.repeat(1001), { search: 'a', replace: 'b' })),
+				sheared: without(placeEditBlock('x\n  a\n  b', { search: 'a\n  b', replace: 'c\nd' })),
+				thirdLineDiffers: without(placeEditBlock('a\nb\nc\nx', { search: 'a\nb\nd', replace: 'z' })),
+				firstLineDiffers: without(placeEditBlock('a\nb', { search: 'q\nb', replace: 'z' })),
+				indentation: without(placeEditBlock('f() {\n\tx\n\ty\n}', { search: '  x\n  y', replace: 'z' })),
+				indentationWithCrlf: without(placeEditBlock('f() {\r\n\tx\r\n\ty\r\n}', { search: '  x\n  y', replace: 'z' })),
+				emptyMessage: describeEditRefusal({ block: { search: '', replace: '' }, reason: 'empty-search', occurrences: 0 }),
+				thirteenLines: describeEditRefusal((placeEditBlock(tabbed, { search: spaced, replace: 'z' }) as { refusal: Parameters<typeof describeEditRefusal>[0] }).refusal),
+			}, {
+				countCapped: 100,
+				thousandAndOne: { block: undefined, reason: 'ambiguous', occurrences: 1000 },
+				sheared: { block: undefined, reason: 'missing', occurrences: 0, firstUnmatchedLine: 'a', firstUnmatchedLineNumber: 1 },
+				thirdLineDiffers: { block: undefined, reason: 'missing', occurrences: 0, firstUnmatchedLine: 'd', firstUnmatchedLineNumber: 3 },
+				firstLineDiffers: { block: undefined, reason: 'missing', occurrences: 0, firstUnmatchedLine: 'q', firstUnmatchedLineNumber: 1 },
+				indentation: { block: undefined, reason: 'missing', occurrences: 0, firstUnmatchedLine: '  x', firstUnmatchedLineNumber: 1, indentationDiffers: { fileIndents: 'tabs', fileLines: ['\tx', '\ty'] } },
+				indentationWithCrlf: { block: undefined, reason: 'missing', occurrences: 0, firstUnmatchedLine: '  x', firstUnmatchedLineNumber: 1, indentationDiffers: { fileIndents: 'tabs', fileLines: ['\tx', '\ty'] } },
+				emptyMessage: 'The "search" text is empty. Nothing was changed. Quote the lines to change.',
+				thirteenLines: 'The "search" text is in the file only with different indentation: the file indents these lines with tabs. Nothing was changed. As the file has them, the lines are "\\tl0", "\\tl1", "\\tl2", "\\tl3", "\\tl4", "\\tl5", "\\tl6", "\\tl7", "\\tl8", "\\tl9", "\\tl10", "\\tl11": quote those exactly, and indent the new lines the same way.',
+			});
+		});
+
+		test('for seeded random pairs of texts, the hunks rebuild the modified text, never touch, and change as few lines as a longest common subsequence allows', () => {
+			let state = 7;
+			const next = (limit: number) => {
+				state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+				return (state >>> 16) % limit;
+			};
+			const lines = () => Array.from({ length: next(16) }, () => 'abcd'[next(4)]);
+			const common = (a: readonly string[], b: readonly string[]) => {
+				const table = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+				for (let i = a.length - 1; i >= 0; i--) {
+					for (let j = b.length - 1; j >= 0; j--) {
+						table[i][j] = a[i] === b[j] ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1]);
+					}
+				}
+				return table[0][0];
+			};
+			const wrong: string[] = [];
+			for (let pair = 0; pair < 1000; pair++) {
+				const a = lines();
+				const b = lines();
+				const hunks = computeLineHunks(a.join('\n'), b.join('\n'));
+				const [sideA, sideB] = [a.join('\n').split('\n'), b.join('\n').split('\n')];
+				const rebuilt: string[] = [];
+				let at = 0;
+				let touching = false;
+				for (const hunk of hunks) {
+					touching ||= hunk.originalStart < at || (rebuilt.length > 0 && hunk.originalStart === at && at > 0 && hunks.indexOf(hunk) > 0);
+					rebuilt.push(...sideA.slice(at, hunk.originalStart), ...hunk.newLines);
+					touching ||= sideA.slice(hunk.originalStart, hunk.originalStart + hunk.originalLength).join('\n') !== hunk.originalLines.join('\n');
+					at = hunk.originalStart + hunk.originalLength;
+				}
+				rebuilt.push(...sideA.slice(at));
+				const changed = hunks.reduce((sum, hunk) => sum + hunk.originalLength + hunk.newLines.length, 0);
+				if (rebuilt.join('\n') !== sideB.join('\n') || touching || changed !== sideA.length + sideB.length - 2 * common(sideA, sideB)) {
+					wrong.push(`${JSON.stringify(a)} → ${JSON.stringify(b)}`);
+				}
+			}
+			assert.deepStrictEqual(wrong, []);
 		});
 	});
 });

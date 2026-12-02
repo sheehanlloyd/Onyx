@@ -18,7 +18,7 @@ Three of the ten hypotheses are supported, two are refuted and five are inconclu
 *What the harness guarantees, and how that is checked.* The contract (section 3) says model output is a proposal: no model-written text reaches a buffer or the disk until a person accepts that hunk, and no command runs without an approval for that exact command. On its second run, a seeded simulation ran 50,000 of 50,000 episodes with no violation; the earlier run printed 2<!-- n:h1.firstRun.episodesReported --> violations that were judged the rig's own, a judgement the registration does not provide for. Of the 41 hand-written mutants, 37 of 41 were killed at a seed of the registered campaign and 4<!-- n:h1.mutantsKilledOnlyByAScript --> more by scripted scenarios outside it, so H-1 is not supported as registered (section 6.1 and PREREGISTRATION.md, Erratum 1). The same people wrote those mutants and the checkers. Operator-based mutation, a separate measure in which no person chose the mutants (section 6.12):
 
 <!-- generated:operator-mutation-summary -->
-Operator mutation of 1 guard modules, a separate measure from H-1 with mutants no person chose: 37 of 46 valid mutants were detected by the existing tests (80.4%), 0 more by tests added for them (80.4%); 0 survivors are argued equivalent and 0 are open gaps.
+Operator mutation of 9 guard modules, a separate measure from H-1 with mutants no person chose: 360 of 655 valid mutants were detected by the existing tests (55.0%), 0 more by tests added for them (55.0%); 0 survivors are argued equivalent and 0 are open gaps. A seeded sample: 875 of 3,440 mutants.
 <!-- /generated:operator-mutation-summary -->
 
 *The one measured effect.* The tool-call protocol changes whether a small model stages an edit. With the campaign engine fixed (Amendment 5), the 7B staged an edit in 0 of 40 runs under the product's constrained envelope, 9 of 40 under repaired text and 15 of 40 under the envelope without its answer action, 0.375 [0.225, 0.525] more of its runs than under the product's protocol (section 6.11). The limits: one machine, one repository, 40 tasks; a staged edit is not a solved task, and no run reproduced a task; the 1.5B staged an edit in at most 1 of 40 runs under any protocol.
@@ -378,15 +378,23 @@ H-9's three policies with repaired text at a context of 3,584 tokens, both model
 
 ### 6.12 Operator-based mutation of the guard modules (not a registered hypothesis)
 
-H-1's mutants were written by hand, by the people who wrote the checkers that kill them, so a high score there says as much about the authors as about the tests. This run is a separate measure, added on 2026-12-01 and registered nowhere: it decides no hypothesis and does not change H-1's outcome. Standard operators (`test/onyx/mutation/operators.mts`: a conditional boundary or its negation, a removed `!`, a flipped boolean, `&&` and `||` swapped, `??` dropped, a replaced return value, a removed statement or `throw`, a numeric literal off by one, an emptied string or regular expression, a removed `?.`, a removed parameter default) are applied to the harness's guard modules named in the table below, one mutant at a time. Each mutant is type-checked against `src/tsconfig.json`; one that does not compile counts as invalid. It is then transpiled into `out/` as `pnpm run transpile-client` does and run against every unit test file that imports the module, directly or through other modules, the nearest of them before the rest; a failing test kills it, and a run past three times its file's baseline time plus half a minute is a timeout, counted as detected. A file that no test imports is an error. Each survivor was then triaged: a test was added that kills it, or it is argued equivalent in one line, or it is left as a gap (`test/onyx/mutation/triage.json`), and the survivors were run again against the tests as they are now (`node test/onyx/mutation/run.mts --rerun-survivors`). The record is `data/operator-mutation.json`.
+H-1's mutants were written by hand, by the people who wrote the checkers that kill them, so a high score there says as much about the authors as about the tests. This run is a separate measure, added on 2026-12-01 and registered nowhere: it decides no hypothesis and does not change H-1's outcome. Standard operators (`test/onyx/mutation/operators.mts`: a conditional boundary or its negation, a removed `!`, a flipped boolean, `&&` and `||` swapped, `??` dropped, a replaced return value, a removed statement or `throw`, a numeric literal off by one, an emptied string or regular expression, a removed `?.`, a removed parameter default) are applied to the harness's guard modules named in the table below, one mutant at a time. Each mutant is type-checked against `src/tsconfig.json`; one that does not compile counts as invalid. It is then transpiled into `out/` as `pnpm run transpile-client` does and run against every unit test file that imports the module, directly or through other modules, the nearest of them before the rest; a failing test kills it, and a run past three times its file's baseline time plus half a minute is a timeout, counted as detected. A file that no test imports is an error. Each survivor was then triaged: a test was added that kills it, or it is argued equivalent in one line, or it is left as a gap (`test/onyx/mutation/triage.json`), and the survivors were run again against the tests as they are now (`node test/onyx/mutation/run.mts --rerun-survivors`). The record is `data/operator-mutation.json`. The files were run in two batches at two commits of `main`, and the record names each file's commit: the files of the second batch changed between the two, those of the first did not. A defect in the tool's type check, which gave every mutant after a file's first the same version, made the first pass of the first batch mark no mutant invalid; after the fix those mutants were classified again by the type check alone, with no test run again, and 220 of 875 are invalid (the record's `notes`).
 
 <!-- generated:operator-mutation -->
 | File | Generated | Run | Invalid | Killed | Timeout | Survived | Score before, % | Killed by added tests | Equivalent | Gap | Score after, % |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `common/onyxTerminalPolicy.ts` | 46 | 46 | 0 | 37 | 0 | 9 | 80.4 | 0 | 0 | 0 | 80.4 |
-| **All** | 46 | 46 | 0 | 37 | 0 | 9 | 80.4 | 0 | 0 | 0 | 80.4 |
+| `common/onyxTerminalPolicy.ts` | 46 | 25 | 2 | 18 | 0 | 5 | 78.3 | 0 | 0 | 0 | 78.3 |
+| `common/onyxCommandClassifier.ts` | 871 | 218 | 45 | 57 | 2 | 114 | 34.1 | 0 | 0 | 0 | 34.1 |
+| `common/onyxShellWords.ts` | 693 | 173 | 16 | 69 | 13 | 75 | 52.2 | 0 | 0 | 0 | 52.2 |
+| `common/onyxInlineEdit.ts` | 432 | 108 | 10 | 70 | 5 | 23 | 76.5 | 0 | 0 | 0 | 76.5 |
+| `common/onyxEditCertificate.ts` | 224 | 56 | 28 | 14 | 0 | 14 | 50.0 | 0 | 0 | 0 | 50.0 |
+| `common/onyxAnchorEdit.ts` | 166 | 42 | 18 | 13 | 0 | 11 | 54.2 | 0 | 0 | 0 | 54.2 |
+| `common/onyxChangeSet.ts` | 299 | 75 | 22 | 39 | 0 | 14 | 73.6 | 0 | 0 | 0 | 73.6 |
+| `browser/changes/onyxChangeSetService.ts` | 511 | 128 | 68 | 33 | 0 | 27 | 55.0 | 0 | 0 | 0 | 55.0 |
+| `common/onyxContextBudget.ts` | 198 | 50 | 11 | 26 | 1 | 12 | 69.2 | 0 | 0 | 0 | 69.2 |
+| **All** | 3,440 | 875 | 220 | 339 | 21 | 295 | 55.0 | 0 | 0 | 0 | 55.0 |
 
-A score is killed and timed-out mutants over the valid ones (run less invalid). Every mutant was run. With the survivors argued equivalent left out of the denominator, the score after is 80.4%.
+A score is killed and timed-out mutants over the valid ones (run less invalid). A seeded sample of 25.0% of each file's mutants was run, at least 25 a file, seed 1: 875 of 3,440. With the survivors argued equivalent left out of the denominator, the score after is 55.0%.
 <!-- /generated:operator-mutation -->
 
 The survivors by operator and by what the triage found:
@@ -396,7 +404,14 @@ The survivors by operator and by what the triage found:
 |---|---|---|---|
 <!-- /generated:operator-mutation-survivors -->
 
-What this does not show. Unit tests in one process: the simulation campaign and the end-to-end suite are not run against these mutants. The compile check covers the mutated file, not the files that import it. The operators change one token or statement at a time, so a defect that needs two changes, or a missing check rather than a wrong one, is not modelled.
+Defects the survivors pointed to. Four survivors led to real misreadings in the guards. They are reported here and not fixed in this change, and no added test pins them. Each is a missing or wrong warning, not a way past the approval: every shell invocation is still put to the user (B2).
+
+- `onyxCommandClassifier.ts:75`: `echo http://[::1]:80/x` is warned about as naming a remote host, because the loopback check strips the brackets before the port.
+- `onyxCommandClassifier.ts:93`: nine wrappers before a delete (`env` repeated, then `rm -rf build`) hide it, because unwrapping stops after eight. The prompt does not say the command deletes.
+- `onyxShellWords.ts:156`: in `echo x &> /dev/sda`, the space after `&>` loses the redirection's target, so the write to a raw disk is not named. Without the space it is.
+- `onyxShellWords.ts:181`: in `case x in a) rm -rf /;; esac`, the `)` of a pattern is skipped without ending a command. The body is read as arguments of the `case` and gets no warning.
+
+What this does not show. Unit tests in one process: the simulation campaign and the end-to-end suite are not run against these mutants. The compile check covers the mutated file, not the files that import it. The operators change one token or statement at a time, so a defect that needs two changes, or a missing check rather than a wrong one, is not modelled. The tests added here were written after seeing the survivors, so the score after says how many survivors could be killed, not how good tests written without that knowledge would be. A quarter of each file's mutants was run, so a file's score is an estimate from its sample.
 
 ## 7 Negative and inconclusive results
 

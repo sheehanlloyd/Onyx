@@ -214,4 +214,40 @@ suite('OnyxAnchorEdit', () => {
 			byDefault: { offeredOnTurns: toTheCap, dispatched: ['readFile'], edit: [], staged: 0, notes: [], violations: [] },
 		});
 	});
+
+	test('operator mutation: the offer is allowed exactly at its limits and refused one past them, its schema is closed, and a duplicated anchor or a trailing newline is handled as stated', () => {
+		const file = (lines: readonly string[]) => [{ path: 'a.ts', lines: new Map(lines.map((line, index) => [index + 1, line] as const)) }];
+		const kind = (lines: readonly string[]) => buildAnchorOffer(file(lines)).kind;
+		const distinct = (count: number) => Array.from({ length: count }, (_, index) => `line ${index}`);
+		const ofLength = (total: number) => ['x'.repeat(total - 1), 'y'];
+		const offer = buildAnchorOffer(file(['a', 'b']));
+		const twice = 'x\nk\nx\n';
+		const sevenTimes = Array.from({ length: 7 }, () => 'k').join('\n');
+		assert.deepStrictEqual({
+			atAnchorLimit: kind(distinct(ONYX_ANCHOR_LIMITS.maxAnchors)),
+			pastAnchorLimit: kind(distinct(ONYX_ANCHOR_LIMITS.maxAnchors + 1)),
+			atCharacterLimit: kind(ofLength(24_000)),
+			pastCharacterLimit: kind(ofLength(24_001)),
+			schema: offer.kind === 'offer' ? anchorEditSchema(offer.offer) : undefined,
+			twice: resolveAnchorEdit(twice, 'x', 'x', 'y'),
+			fiveTimes: resolveAnchorEdit('k\nk\nk\nk\nk', 'k', 'k', 'y'),
+			sevenTimes: resolveAnchorEdit(sevenTimes, 'k', 'k', 'y'),
+			trailingNewline: resolveAnchorEdit('a\nb\nc', 'b', 'b', 'B\n'),
+		}, {
+			atAnchorLimit: 'offer',
+			pastAnchorLimit: 'too-large',
+			atCharacterLimit: 'offer',
+			pastCharacterLimit: 'too-large',
+			schema: {
+				type: 'object',
+				properties: { path: { type: 'string', enum: ['a.ts'] }, startAnchor: { type: 'string', enum: ['a', 'b'] }, endAnchor: { type: 'string', enum: ['a', 'b'] }, replace: { type: 'string' } },
+				required: ['path', 'startAnchor', 'endAnchor', 'replace'],
+				additionalProperties: false,
+			},
+			twice: { ok: false, reason: 'the startAnchor is duplicated: that text is on lines 1, 3. Give it with its number, as "1| x".' },
+			fiveTimes: { ok: false, reason: 'the startAnchor is duplicated: that text is on lines 1, 2, 3, 4, 5. Give it with its number, as "1| k".' },
+			sevenTimes: { ok: false, reason: 'the startAnchor is duplicated: that text is on lines 1, 2, 3, 4, 5 and 2 more. Give it with its number, as "1| k".' },
+			trailingNewline: { ok: true, startLine: 2, endLine: 2, replaced: 'b', proposed: 'a\nB\nc' },
+		});
+	});
 });

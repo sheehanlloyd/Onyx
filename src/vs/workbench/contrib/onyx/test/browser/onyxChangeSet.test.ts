@@ -6,7 +6,7 @@
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { acceptReviewHunks, hunkAtProposedLine, proposedHunkRanges, ONYX_PROPOSAL_LIMITS, openReview, proposalSizeProblem, rebaseReview, rejectReviewHunk, reviewProposed,
-	applyHunkSelection, IOnyxProposedFile, proposalHunks, proposalToUnifiedDiff, proposeEdits, rebaseProposal, summarizeChangeSet
+	applyHunkSelection, IOnyxProposedFile, proposalHunks, proposalToUnifiedDiff, proposeEdits, readEditArguments, rebaseProposal, summarizeChangeSet
 } from '../../common/onyxChangeSet.js';
 
 const FILE = ['function add(a, b) {', '\treturn a + b;', '}', '', 'function sub(a, b) {', '\treturn a - b;', '}'].join('\n');
@@ -275,6 +275,34 @@ suite('OnyxChangeSet', () => {
 			plusLines: 2,
 			minusLines: 1,
 			header: true,
+		});
+	});
+
+	test('operator mutation: an edit may leave out its search, a call may carry exactly the most edits, UTF-8 is counted by its real width up to exactly the limit, an overlap found by a rebase is a conflict, and a rebase or a diff says what it did', () => {
+		const max = ONYX_PROPOSAL_LIMITS.maxCombinedBytes;
+		const [base, proposed, newBase] = ['b\na\na\na\nb\na', 'a\nb\nb\na\na\nb\nb', 'b\na\na\na'];
+		const opened = openReview(base, proposed, 0);
+		const rebased = opened.ok ? rebaseReview(opened.review, base, newBase) : undefined;
+		const file: IOnyxProposedFile = { path: 'a.ts', kind: 'modify', base: 'a\nb\nc\nd', proposed: 'a\nB\nc\nd\ne', stale: true };
+		assert.deepStrictEqual({
+			searchLeftOut: readEditArguments({ path: 'a.ts', edits: [{ replace: 'x' }] }),
+			fiftyEdits: readEditArguments({ path: 'a.ts', edits: Array.from({ length: 50 }, (_, index) => ({ search: `s${index}`, replace: 'r' })) }).ok,
+			// The last 3-byte character before the surrogates, another 3-byte one, a 4-byte pair and one byte: 11 bytes over.
+			widths: proposalSizeProblem('x'.repeat(max) + '퟿一𐀀x', ''),
+			atTheLimit: proposalSizeProblem('x'.repeat(max), ''),
+			overlapOnRebase: { hunks: rebased?.hunks.map(hunk => [hunk.originalStart, hunk.originalLength]), conflicts: rebased?.conflicts.map(conflict => conflict.reason) },
+			sameBase: rebaseProposal(file, file.base),
+			tooLargeToRebase: rebaseProposal({ ...file, base: 'x'.repeat(max) }, 'y'),
+			diff: proposalToUnifiedDiff(file),
+		}, {
+			searchLeftOut: { ok: true, path: 'a.ts', blocks: [{ search: '', replace: 'x' }] },
+			fiftyEdits: true,
+			widths: `the file and the proposed content together are ${max + 11} bytes; a proposal is reviewed up to ${max}`,
+			atTheLimit: undefined,
+			overlapOnRebase: { hunks: [[0, 0], [1, 0]], conflicts: ['missing', 'missing'] },
+			sameBase: { file: { ...file, stale: false }, droppedHunks: 0 },
+			tooLargeToRebase: { file: { ...file, base: 'y', proposed: 'y', stale: false }, droppedHunks: 1 },
+			diff: 'diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -2,1 +2,1 @@\n-b\n+B\n@@ -5,0 +5,1 @@\n+e',
 		});
 	});
 });

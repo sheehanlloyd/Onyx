@@ -123,6 +123,8 @@ export interface IRecord {
 	readonly fraction: number;
 	readonly minimumPerFile: number;
 	readonly operators: readonly Operator[];
+	/** What happened to the record that its numbers alone do not say, oldest first. Kept from run to run. */
+	readonly notes: readonly string[];
 	readonly files: readonly IFileRecord[];
 }
 
@@ -596,6 +598,7 @@ async function main(): Promise<void> {
 		fraction: Math.min(1, fraction),
 		minimumPerFile: minimum,
 		operators: OPERATORS,
+		notes: previous?.notes ?? [],
 		files: [...kept.map(row => ({ ...row, revision: row.revision ?? previous?.revision ?? revision })), ...records.map(row => ({ ...row, revision }))].sort((first, second) => order(first.file) - order(second.file)),
 	};
 	fs.writeFileSync(recordPath, `${JSON.stringify(record, undefined, '\t')}\n`);
