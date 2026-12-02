@@ -868,17 +868,23 @@ async function main() {
 	};
 	check('the prompt carries workspace context', lastPrompt.includes('Files the user is working on'), promptDetail());
 	check('the prompt carries agent memory', lastPrompt.includes('Facts remembered from earlier sessions'), promptDetail());
-	// A plain thank-you (2026-11-26): a reply and nothing else, and the workspace context goes to the model as a
-	// system message, not as a user turn just before the thanks, which the 7B answered "Understood." to.
+	// A plain thank-you (2026-11-26): a reply and nothing else. The workspace context goes to the model inside the request
+	// message, ahead of the thanks, as data (IA-06): not as a user turn of its own, which the 7B answered "Understood." to,
+	// and not as a system message, which gave repository text the authority of Onyx's instructions.
 	const thanks = runs.find(run => run.events.some(event => event.kind === 'promptSnapshot' && JSON.stringify(event.data?.messages ?? []).includes('Thanks, that is all.')));
 	const thanksMessages: { role: number; content: { value?: string }[] }[] = (thanks?.events.filter(event => event.kind === 'promptSnapshot' && event.data?.messages).pop()?.data?.messages) ?? [];
-	const beforeThanks = thanksMessages[thanksMessages.length - 2];
-	check('a thank-you gets a plain reply: no tool is called, the run completes, and the workspace context is a system message before it', !!thanks
+	const textOf = (message: { content: { value?: string }[] } | undefined) => message?.content.map(part => part.value ?? '').join('') ?? '';
+	const thanksRequest = thanksMessages[thanksMessages.length - 1];
+	// What only the workspace context carries: its header and its sections.
+	const workspaceDerived = /\[Workspace context|Files the user (is likely|is) working on|Facts remembered from earlier sessions|This repository ships playbooks/;
+	check('a thank-you gets a plain reply: no tool is called, the run completes, and the workspace context is data in the request message, before the thanks, and in no system message', !!thanks
 		&& !thanks.events.some(event => event.kind === 'toolCall')
 		&& thanks.events.some(event => event.kind === 'outcome' && event.data?.status === 'completed')
-		&& thanksMessages[thanksMessages.length - 1]?.content.map(part => part.value ?? '').join('') === 'Thanks, that is all.'
-		&& beforeThanks?.role === 0 && (beforeThanks.content[0]?.value ?? '').startsWith('[Workspace context'),
-	JSON.stringify({ found: !!thanks, tools: thanks?.events.filter(event => event.kind === 'toolCall').map(event => event.data?.label), roles: thanksMessages.map(message => message.role) }));
+		&& thanksRequest?.role === 1
+		&& textOf(thanksRequest).startsWith('[Workspace context')
+		&& textOf(thanksRequest).endsWith('Thanks, that is all.')
+		&& !thanksMessages.some(message => message.role === 0 && workspaceDerived.test(textOf(message))),
+	JSON.stringify({ found: !!thanks, tools: thanks?.events.filter(event => event.kind === 'toolCall').map(event => event.data?.label), roles: thanksMessages.map(message => message.role), requestStart: textOf(thanksRequest).slice(0, 80), requestEnd: textOf(thanksRequest).slice(-40) }));
 
 	const symbolResult = snapshots.map(snapshot => JSON.stringify(snapshot.data)).find(text => text.includes('Call graph of computeTotal'));
 	check('repoSymbols returned a call graph', !!symbolResult, 'no call-graph section in any tool result');
@@ -1057,7 +1063,8 @@ async function main() {
 	// the accepted content arrives, and it is never the old "no new problems" said of an unapplied edit.
 	// The notes are read run by run: the inline edit above has verification notes of its own.
 	const verificationNotesByRun = () => readRuns().map(run => run.events.filter(event => event.kind === 'note' && /^Verification/.test(event.data?.label ?? '')).map(event => String(event.data?.label)));
-	const settled = /^Verification: (verified|new problems|timed out)/;
+	// "not checked" is final too (IA-03): a clean file that stays clean gets no diagnostics report, and only a report verifies.
+	const settled = /^Verification: (verified|new problems|timed out|not checked)/;
 	const agentRunNotes = () => verificationNotesByRun().find(labels => labels.some(label => label.startsWith('Verification: not applied'))) ?? [];
 	await waitUntil(() => agentRunNotes().some(label => settled.test(label)), 30_000);
 	const verificationSeen = agentRunNotes();

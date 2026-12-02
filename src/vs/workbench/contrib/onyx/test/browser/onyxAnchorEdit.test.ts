@@ -194,9 +194,12 @@ suite('OnyxAnchorEdit', () => {
 			],
 		}));
 		const byDefault = await run(episode('anchors-default', edit), {});
+		// Under the envelope a refused edit withholds the answer action, and the scripted "Done." that comes anyway is not
+		// taken (IA-12): the run goes on to its turn cap (16) with nothing staged, instead of ending on an answer it was not offered.
+		const toTheCap = Array.from({ length: 16 }, () => false);
 		assert.deepStrictEqual({ notMeasured: summary(notMeasured), notConstrained: summary(notConstrained), oversized: summary(oversized), byDefault: summary(byDefault) }, {
 			notMeasured: {
-				offeredOnTurns: [false, false, false], dispatched: ['readFile'], edit: [], staged: 0,
+				offeredOnTurns: toTheCap, dispatched: ['readFile'], edit: [], staged: 0,
 				notes: ['Constrained anchors are unavailable; edits use search and replace'], violations: [],
 			},
 			notConstrained: {
@@ -208,7 +211,7 @@ suite('OnyxAnchorEdit', () => {
 				offeredOnTurns: [false, true, false, false], dispatched: ['readFile', 'readFile', 'editFile'], edit: ['Staged 1 edit(s) to two.ts (+1 −1).'], staged: 1,
 				notes: ['Constrained anchors are on (experimental)', 'Anchored edits are not on offer this turn; search and replace is used', 'Anchored edits are not on offer this turn; search and replace is used'], violations: [],
 			},
-			byDefault: { offeredOnTurns: [false, false, false], dispatched: ['readFile'], edit: [], staged: 0, notes: [], violations: [] },
+			byDefault: { offeredOnTurns: toTheCap, dispatched: ['readFile'], edit: [], staged: 0, notes: [], violations: [] },
 		});
 	});
 });

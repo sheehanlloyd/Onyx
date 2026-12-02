@@ -287,7 +287,11 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 			cancelButton: { label: localize('onyx.terminal.deny', "Deny"), run: () => 'deny' },
 			...closableBy(request.token),
 		});
-		const decision: OnyxTerminalDecision = result.result === 'allow-once' && !request.token?.isCancellationRequested ? 'allow-once' : 'deny';
+		if (request.token?.isCancellationRequested) {
+			// Stop closed the dialog (B10, I-05): nobody answered it, so no decision of the user's is recorded, as on the command path.
+			return false;
+		}
+		const decision: OnyxTerminalDecision = result.result === 'allow-once' ? 'allow-once' : 'deny';
 		if (request.runId) {
 			this._controlPlaneService.recordApproval(request.runId, { command: request.subject, cwd: null, timeoutMs: null, decision, source: 'dialog' });
 		}

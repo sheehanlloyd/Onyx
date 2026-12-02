@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../../base/common/buffer.js';
+import { streamToBuffer, VSBuffer } from '../../../../../base/common/buffer.js';
 import { joinPath } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { localize } from '../../../../../nls.js';
@@ -103,8 +103,8 @@ export class OnyxDiagnosticsExport {
 		const decoder = new TextDecoder();
 		const redactor = this._createRedactor({ includeContent, secrets: [...(await this._endpointSecretService.configuredApiKeys()).values()] });
 		// The last thing that happens to every entry: API key values and URL credentials are removed from
-		// its text, whatever built it.
-		const text = (path: string, content: string): IOnyxZipEntry => ({ path, data: encoder.encode(redactor.scrub(content)) });
+		// its text and from its name, whatever built them (IA-16).
+		const text = (path: string, content: string): IOnyxZipEntry => ({ path: redactor.scrub(path), data: encoder.encode(redactor.scrub(content)) });
 		const json = (path: string, value: unknown): IOnyxZipEntry => text(path, JSON.stringify(value, undefined, '\t') ?? 'null');
 		const entries: IOnyxZipEntry[] = [];
 
@@ -140,9 +140,8 @@ export class OnyxDiagnosticsExport {
 				break;
 			}
 			try {
-				const content = await this._fileService.readFile(log);
-				const clipped = content.value.buffer.slice(-Math.min(MAX_LOG_FILE_BYTES, logBudget));
-				logBudget -= clipped.length;
+				const clipped = await this._readLogTail(log, Math.min(MAX_LOG_FILE_BYTES, logBudget));
+				logBudget -= clipped.byteLength;
 				entries.push(text(`logs/${log.path.split('/').slice(-2).join('/')}`, redactor.log(decoder.decode(clipped))));
 			} catch {
 				// an unreadable log is not worth failing the bundle
@@ -150,6 +149,25 @@ export class OnyxDiagnosticsExport {
 		}
 
 		return [text('README.txt', describeBundle({ includeContent, journalLinesOmitted })), ...entries];
+	}
+
+	/**
+	 * The last `limit` bytes of a log at most, read from where they start and
+	 * no further back (IA-16). When that start falls inside a line, the
+	 * partial line is dropped: a cut between `Bearer ` and its token would
+	 * leave a token nothing marks as one, and a cut inside a character would
+	 * leave half of it.
+	 */
+	private async _readLogTail(log: URI, limit: number): Promise<Uint8Array> {
+		const { size } = await this._fileService.stat(log);
+		const position = Math.max(0, size - limit);
+		const stream = await this._fileService.readFileStream(log, { position, length: size - position });
+		const bytes = (await streamToBuffer(stream.value)).buffer;
+		if (position === 0) {
+			return bytes;
+		}
+		const lineEnd = bytes.indexOf(0x0a);
+		return lineEnd < 0 ? new Uint8Array(0) : bytes.subarray(lineEnd + 1);
 	}
 
 	/** What decides, field by field, what may leave. */

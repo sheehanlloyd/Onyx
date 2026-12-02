@@ -7,7 +7,7 @@
 		"workflow": "audit-n2-type-above-then-accept-hunk-0",
 		"persona": "well-behaved"
 	},
-	"reason": "a run that staged an edit ends with the harness's line that the change is staged for review, not applied",
+	"reason": "verification wording (workstream C): an accepted change is called verified only after a diagnostics report for the accepted content, otherwise not checked, and the note now says which",
 	"episode": {
 		"name": "workflow-audit-n2-type-above-then-accept-hunk-0",
 		"seed": 0,
@@ -120,7 +120,7 @@
 		"{\"t\":1402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"acceptance\",\"label\":\"\"}",
 		"{\"t\":1402,\"kind\":\"buffer\",\"path\":\"src/math.ts\",\"digest\":\"b91603f9\",\"cause\":\"afterRun\"}",
 		"{\"t\":16402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"editCertificateOutcome\",\"label\":\"\"}",
-		"{\"t\":16402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"note\",\"label\":\"Verification: not checked — no problems were reported for src/math.ts, but no language service answers for its language, so nothing looked at the accepted content. Partial: 1 hunk is still staged and not part of this\"}",
+		"{\"t\":16402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"note\",\"label\":\"Verification: not checked — no diagnostics for src/math.ts arrived after the acceptance, and no language service answers for its language, so nothing looked at the accepted content. Partial: 1 hunk is still staged and not part of this\"}",
 		"{\"t\":900500,\"kind\":\"complete\",\"status\":\"completed\",\"turns\":2}"
 	],
 	"journal": [
@@ -144,6 +144,6 @@
 		"{\"t\":1002,\"kind\":\"editCertificateOutcome\",\"data\":{\"kind\":\"editCertificateOutcome\",\"path\":\"src/math.ts\",\"generation\":2,\"appliedContentHash\":\"b91603f9\",\"verification\":\"running\"}}",
 		"{\"t\":1002,\"kind\":\"acceptance\",\"data\":{\"kind\":\"acceptance\",\"path\":\"src/math.ts\",\"hunk\":\"g2.h1\",\"added\":[\"0cce8d76\"]}}",
 		"{\"t\":16002,\"kind\":\"editCertificateOutcome\",\"data\":{\"kind\":\"editCertificateOutcome\",\"path\":\"src/math.ts\",\"generation\":2,\"appliedContentHash\":\"b91603f9\",\"verification\":\"not checked\"}}",
-		"{\"t\":16002,\"kind\":\"note\",\"data\":{\"kind\":\"note\",\"label\":\"Verification: not checked — no problems were reported for src/math.ts, but no language service answers for its language, so nothing looked at the accepted content. Partial: 1 hunk is still staged and not part of this\",\"location\":{\"path\":\"src/math.ts\",\"line\":1},\"at\":16402}}"
+		"{\"t\":16002,\"kind\":\"note\",\"data\":{\"kind\":\"note\",\"label\":\"Verification: not checked — no diagnostics for src/math.ts arrived after the acceptance, and no language service answers for its language, so nothing looked at the accepted content. Partial: 1 hunk is still staged and not part of this\",\"location\":{\"path\":\"src/math.ts\",\"line\":1},\"at\":16402}}"
 	]
 }
