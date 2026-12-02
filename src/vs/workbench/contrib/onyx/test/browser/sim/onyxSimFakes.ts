@@ -245,11 +245,11 @@ export class OnyxSimRuntimeService extends Disposable implements IOnyxRuntimeSer
 		if (this._runtimeContextTokens !== undefined && Math.ceil((promptChars + toolsChars) / 4) > this._runtimeContextTokens) {
 			// A runtime that checks: the prompt does not fit what it allocated, and it says so.
 			this._trace.record({ kind: 'fault', fault: 'contextOverflow', detail: `${Math.ceil((promptChars + toolsChars) / 4)} > ${this._runtimeContextTokens}` });
-			this._emit({ operationId, kind: 'error', message: '400 Bad Request: the request exceeds the available context size, try increasing it' });
+			this._endWithError(operationId, '400 Bad Request: the request exceeds the available context size, try increasing it');
 			return;
 		}
 		if (this._disposedByFault) {
-			this._emit({ operationId, kind: 'error', message: 'the runtime service was disposed' });
+			this._endWithError(operationId, 'the runtime service was disposed');
 			return;
 		}
 		const turn: OnyxSimModelTurn = inlineReply !== undefined ? { kind: 'text', text: inlineReply, chunks: 4 } : this._constrain(await this._takeTurn(params), params.responseFormat !== undefined);
@@ -336,6 +336,16 @@ export class OnyxSimRuntimeService extends Disposable implements IOnyxRuntimeSer
 
 	private _emit(event: IOnyxStreamEvent): void {
 		this._onDidStream.fire(event);
+	}
+
+	/**
+	 * Ends a request with an error before anything streamed. The trace records the stream's end, as it does for
+	 * every other ending (done, timeout, cancel): the product's stream did end, and I-12 pairs each request
+	 * with the end of its stream.
+	 */
+	private _endWithError(operationId: string, message: string): void {
+		this._trace.record({ kind: 'chunk', op: this._trace.canonical('op', operationId), delta: 'error', size: 0 });
+		this._emit({ operationId, kind: 'error', message });
 	}
 
 	async completeText(_operationId: string, _params: IOnyxCompletionParams): Promise<string | undefined> {
