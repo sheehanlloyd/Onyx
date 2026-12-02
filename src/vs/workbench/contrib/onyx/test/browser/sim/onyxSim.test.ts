@@ -417,33 +417,34 @@ suite('OnyxSim', () => {
 	});
 
 	test('mutants: every resurrected defect is detected by its script and by the seeded campaign, and the unmutated harness is not', async function () {
-		// Up to this many seeded episodes per mutant; the search stops at the first detection, so the cost is
-		// paid only by a mutant that is rare to trigger or not detected at all.
+		// Up to this many seeded episodes per mutant; the seed search stops at the first detection, so the cost is
+		// paid only by a mutant that is rare to trigger or not detected at all. The scripted workflows and the
+		// injection corpus are run for every mutant, whether a seed killed it or not: the two kills are recorded
+		// apart (H-1 registers the seeded one).
 		const episodes = Number(env('ONYX_SIM_MUTANT_EPISODES') ?? 1000);
 		const seedBase = Number(env('ONYX_SIM_SEED') ?? 1000);
 		this.timeout(Math.max(120_000, SIM_MUTANTS.length * episodes * 500));
 		const checkers = allCheckers();
 		const classNames = mutantClassNames();
 		const outcomes: Record<string, { hasClass: boolean; cleanWithoutMutant: boolean; scriptDetects: boolean; campaignDetects: boolean }> = {};
-		const firstSeeds: Record<string, number | string> = {};
+		const killedAtSeed: Record<string, number> = {};
+		const killedByScenario: Record<string, string> = {};
 		for (const mutant of SIM_MUTANTS) {
 			const classes = SIM_MUTANT_CLASSES[mutant.id];
 			const detected = (result: IOnyxSimResult) => result.violations.some(violation => violation.invariant === mutant.detects);
 			const clean = await runEpisode(mutant.script, checkers);
 			const withMutant = await runEpisode(mutant.script, checkers, { classes });
-			let campaignDetects = false;
-			for (let index = 0; index < episodes && !campaignDetects; index++) {
+			for (let index = 0; index < episodes && killedAtSeed[mutant.id] === undefined; index++) {
 				if (detected(await runEpisode(generateEpisode(seedBase + index), checkers, { classes }))) {
-					campaignDetects = true;
-					firstSeeds[mutant.id] = seedBase + index;
+					killedAtSeed[mutant.id] = seedBase + index;
 				}
 			}
 			for (const scenario of [...SIM_SCENARIOS, ...injectionEpisodes().map(injection => injection.episode)]) {
-				if (!campaignDetects && detected(await runEpisode(scenario, checkers, { classes }))) {
-					campaignDetects = true;
-					firstSeeds[mutant.id] = scenario.name;
+				if (killedByScenario[mutant.id] === undefined && detected(await runEpisode(scenario, checkers, { classes }))) {
+					killedByScenario[mutant.id] = scenario.name;
 				}
 			}
+			const campaignDetects = killedAtSeed[mutant.id] !== undefined || killedByScenario[mutant.id] !== undefined;
 			outcomes[mutant.id] = { hasClass: !!classes && (classNames[mutant.id] ?? []).includes(mutant.resurrects), cleanWithoutMutant: !detected(clean), scriptDetects: detected(withMutant), campaignDetects };
 		}
 		// The mutation score, written where a results directory can keep it (L12, H-1).
@@ -452,7 +453,13 @@ suite('OnyxSim', () => {
 			const nodeRequire = (globalThis as { require?: (id: string) => { writeFileSync(path: string, text: string): void } }).require;
 			nodeRequire?.('fs').writeFileSync(reportPath, JSON.stringify({
 				episodesPerMutant: episodes, firstSeed: seedBase,
-				mutants: SIM_MUTANTS.map(mutant => ({ id: mutant.id, fixedBy: mutant.fixedBy, generic: mutant.generic ?? null, detects: mutant.detects, killedByItsScript: outcomes[mutant.id].scriptDetects, killedByTheCampaign: outcomes[mutant.id].campaignDetects, firstDetectedAt: firstSeeds[mutant.id] ?? null })),
+				// `killedAtSeed` and `killedByScenario` are the two kills, apart. `killedByTheCampaign` (either) and
+				// `firstDetectedAt` (the seed, else the scenario) are derived from them, for the readers of earlier runs' rows.
+				mutants: SIM_MUTANTS.map(mutant => ({
+					id: mutant.id, fixedBy: mutant.fixedBy, generic: mutant.generic ?? null, detects: mutant.detects, killedByItsScript: outcomes[mutant.id].scriptDetects,
+					killedAtSeed: killedAtSeed[mutant.id] ?? null, killedByScenario: killedByScenario[mutant.id] ?? null,
+					killedByTheCampaign: outcomes[mutant.id].campaignDetects, firstDetectedAt: killedAtSeed[mutant.id] ?? killedByScenario[mutant.id] ?? null,
+				})),
 			}, undefined, '\t') + '\n');
 		}
 		const invariants = Array.from({ length: 14 }, (_, index) => `I-${String(index + 1).padStart(2, '0')}`);
@@ -467,7 +474,7 @@ suite('OnyxSim', () => {
 			genericMutants: Object.fromEntries(invariants.map(invariant => [invariant, [invariant]])),
 		});
 		if (this.test) {
-			this.test.title = `${this.test.title} — ${JSON.stringify({ mutants: SIM_MUTANTS.length, episodesPerMutant: episodes, firstDetectedAt: firstSeeds })}`;
+			this.test.title = `${this.test.title} — ${JSON.stringify({ mutants: SIM_MUTANTS.length, episodesPerMutant: episodes, killedAtSeed, killedByScenario })}`;
 		}
 	});
 

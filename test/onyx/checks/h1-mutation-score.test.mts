@@ -5,9 +5,10 @@
 
 /**
  * H-1's score as registered (IA-08): a mutant counts as killed only when a seed of the seeded
- * campaign killed it. The mutation run falls back to the scripted workflows and the injection
- * corpus when no seed does, and marks either as `killedByTheCampaign`; a kill that names a scenario
- * is labelled script-only and is not in the registered score. Read against the committed run.
+ * campaign killed it. A kill by a scripted workflow or an injection episode alone is labelled
+ * script-only and is not in the registered score. Read against the committed run, whose rows fold
+ * both kills into `killedByTheCampaign` and `firstDetectedAt`, and against rows of the newer shape,
+ * which record `killedAtSeed` and `killedByScenario` apart.
  *
  *   node --test test/onyx/checks/h1-mutation-score.test.mts
  */
@@ -46,4 +47,18 @@ test('IA-08: every mutant killed at a seed, and no violation on the candidate, i
 		violation: scoreMutation(allSeeded, 2).outcome,
 		empty: scoreMutation([], 0).outcome,
 	}, { supported: 'supported', violation: 'refuted', empty: 'refuted' });
+});
+
+test('rows that record the two kills apart are scored by the seed kill alone, whatever the scenarios did', () => {
+	const row = (id: string, killedAtSeed: number | null, killedByScenario: string | null): IMutantRow => ({
+		id, fixedBy: 'x', generic: null, detects: 'I-01/x', killedByItsScript: true, killedAtSeed, killedByScenario,
+		killedByTheCampaign: killedAtSeed !== null || killedByScenario !== null, firstDetectedAt: killedAtSeed ?? killedByScenario,
+	});
+	const score = scoreMutation([row('both', 7, 'e2e-edittest'), row('seed', 9, null), row('scenario', null, 'b8-delete-lines-then-accept-all'), row('none', null, null)], 0);
+	assert.deepStrictEqual({ labels: score.rows.map(entry => [entry.id, entry.killedBy]), killedBySeed: score.killedBySeed, killedOnlyByAScript: score.killedOnlyByAScript, outcome: score.outcome }, {
+		labels: [['both', 'seed'], ['seed', 'seed'], ['scenario', 'script-only'], ['none', 'not-killed']],
+		killedBySeed: ['both', 'seed'],
+		killedOnlyByAScript: ['scenario'],
+		outcome: 'refuted',
+	});
 });

@@ -8,13 +8,25 @@
  * (PREREGISTRATION.md, H-1): each mutant is run against the seeded campaign, and a mutant is killed
  * when that campaign reports a violation of the invariant it resurrects.
  *
- * The run's own test (`OnyxSim mutants`) tries the seeds first and, when none kills a mutant, falls
- * back to the scripted workflows and the injection corpus; it sets `killedByTheCampaign` for either and
- * records the seed, or the scenario's name, as `firstDetectedAt`. A kill that names a scenario is
- * labelled `script-only` here and is not in the registered score: it is reported beside it.
+ * The run's own test (`OnyxSim mutants`) runs the seeds and, for every mutant, the scripted workflows and the
+ * injection corpus, and records the two kills apart: `killedAtSeed` (the first seed, or null) and
+ * `killedByScenario` (the first scenario's name, or null). Rows of runs before that (the committed
+ * 2026-11-22 run) have only `killedByTheCampaign` for either and `firstDetectedAt`, the seed or else the
+ * scenario's name; they are read the same way. A mutant killed by a scenario and at no seed is labelled
+ * `script-only` here and is not in the registered score: it is reported beside it.
  */
 
-export interface IMutantRow { readonly id: string; readonly fixedBy: string; readonly generic: string | null; readonly detects: string; readonly killedByItsScript: boolean; readonly killedByTheCampaign: boolean; readonly firstDetectedAt: number | string | null }
+export interface IMutantRow {
+	readonly id: string; readonly fixedBy: string; readonly generic: string | null; readonly detects: string; readonly killedByItsScript: boolean;
+	/** The first seed of the seeded campaign that killed it; null when none did. Absent in rows of earlier runs. */
+	readonly killedAtSeed?: number | null;
+	/** The first scripted workflow or injection episode that killed it, run whether a seed killed it or not; null when none did. Absent in rows of earlier runs. */
+	readonly killedByScenario?: string | null;
+	/** Either kill (derived in newer rows). */
+	readonly killedByTheCampaign: boolean;
+	/** The seed, else the scenario's name (derived in newer rows). */
+	readonly firstDetectedAt: number | string | null;
+}
 
 /** How the campaign killed a mutant: at a seed, only by a scripted scenario, or not at all. */
 export type MutantKill = 'seed' | 'script-only' | 'not-killed';
@@ -32,6 +44,9 @@ export interface IMutationScore {
 }
 
 export function mutantKill(row: IMutantRow): MutantKill {
+	if (row.killedAtSeed !== undefined || row.killedByScenario !== undefined) {
+		return typeof row.killedAtSeed === 'number' ? 'seed' : typeof row.killedByScenario === 'string' ? 'script-only' : 'not-killed';
+	}
 	if (!row.killedByTheCampaign) {
 		return 'not-killed';
 	}
