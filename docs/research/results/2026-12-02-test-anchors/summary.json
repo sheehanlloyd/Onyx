@@ -1,0 +1,66 @@
+{
+	"campaign": "2026-12-02-test-anchors",
+	"tier": "A",
+	"plannedUnits": 252,
+	"finishedUnits": 252,
+	"complete": true,
+	"recordsWhoseTaskIsNotInTheRepository": 0,
+	"rows": [
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"configuration": "constrained-anchors",
+			"units": 63,
+			"attempted": 63,
+			"couldNotServe": 0,
+			"blockedByPolicy": 0,
+			"succeeded": 0,
+			"meanScore": 0.104,
+			"deniedCommands": 0,
+			"exact": 0,
+			"solvedByTests": 0,
+			"testsNotRun": 0
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"configuration": "search-replace",
+			"units": 63,
+			"attempted": 63,
+			"couldNotServe": 0,
+			"blockedByPolicy": 0,
+			"succeeded": 0,
+			"meanScore": 0,
+			"deniedCommands": 0,
+			"exact": 0,
+			"solvedByTests": 0,
+			"testsNotRun": 0
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "constrained-anchors",
+			"units": 63,
+			"attempted": 63,
+			"couldNotServe": 0,
+			"blockedByPolicy": 0,
+			"succeeded": 1,
+			"meanScore": 0.153,
+			"deniedCommands": 0,
+			"exact": 1,
+			"solvedByTests": 10,
+			"testsNotRun": 0
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "search-replace",
+			"units": 63,
+			"attempted": 63,
+			"couldNotServe": 0,
+			"blockedByPolicy": 0,
+			"succeeded": 0,
+			"meanScore": 0,
+			"deniedCommands": 0,
+			"exact": 0,
+			"solvedByTests": 0,
+			"testsNotRun": 0
+		}
+	]
+}

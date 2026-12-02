@@ -1,0 +1,13 @@
+{
+	"hypothesis": "H-5",
+	"statement": "Edits whose anchor was not in the model's context that turn score lower than grounded edits",
+	"outcome": "supported",
+	"number": "grounded 86 edits, mean score 0.339; ungrounded 18 edits, mean score 0.000; difference 0.339 [0.260, 0.426]",
+	"reason": "the registered minimum is 300 edits a class; Cliff's delta 0.535",
+	"thresholds": "PREREGISTRATION.md, H-5, with the sample of Amendment 2",
+	"decidedFrom": [
+		"attempts.jsonl",
+		"analysis.json"
+	],
+	"regenerate": "node test/onyx/lab/analyze-edits.mts --out docs/research/results/2026-12-02-test-edits-held-out --campaign docs/research/results/2026-12-02-test-attribution --campaign docs/research/results/2026-12-02-test-anchors --anchors docs/research/results/2026-12-02-test-anchors"
+}
