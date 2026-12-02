@@ -211,28 +211,16 @@
 			"type": "dark"
 		},
 		{
-			"id": "dark-2026",
-			"label": "Dark 2026",
-			"themeId": "Dark 2026",
-			"type": "dark"
-		},
-		{
-			"id": "onyx-dark-hc",
-			"label": "Lodvane Dark High Contrast",
-			"themeId": "Onyx Dark High Contrast",
-			"type": "hcDark"
-		},
-		{
-			"id": "solarized-dark",
-			"label": "Solarized Dark",
-			"themeId": "Solarized Dark",
-			"type": "dark"
-		},
-		{
 			"id": "touchstone-light",
 			"label": "Lodvane Light",
 			"themeId": "Touchstone Light",
 			"type": "light"
+		},
+		{
+			"id": "dark-2026",
+			"label": "Dark 2026",
+			"themeId": "Dark 2026",
+			"type": "dark"
 		},
 		{
 			"id": "light-2026",
@@ -241,10 +229,22 @@
 			"type": "light"
 		},
 		{
+			"id": "onyx-dark-hc",
+			"label": "Lodvane Dark High Contrast",
+			"themeId": "Onyx Dark High Contrast",
+			"type": "hcDark"
+		},
+		{
 			"id": "onyx-light-hc",
 			"label": "Lodvane Light High Contrast",
 			"themeId": "Onyx Light High Contrast",
 			"type": "hcLight"
+		},
+		{
+			"id": "solarized-dark",
+			"label": "Solarized Dark",
+			"themeId": "Solarized Dark",
+			"type": "dark"
 		},
 		{
 			"id": "solarized-light",

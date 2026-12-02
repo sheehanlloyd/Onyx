@@ -1,6 +1,6 @@
-<svg width="260" height="260" viewBox="0 0 260 260" opacity="0.3" xmlns="http://www.w3.org/2000/svg">
-	<!-- Empty-editor watermark: the Streak glyph, one colour. -->
-	<g transform="translate(130 130) rotate(-36) translate(-130 -130)" fill="#1D2026">
+<svg width="260" height="260" viewBox="0 0 260 260" opacity="0.07" xmlns="http://www.w3.org/2000/svg">
+	<!-- Empty-editor watermark: the Streak glyph, one colour, drawn at 62% of the box and kept faint (solid shapes carry more weight than upstream's outline). -->
+	<g transform="translate(130 130) scale(0.62) rotate(-36) translate(-130 -130)" fill="#1D2026">
 		<rect x="2" y="96" width="52" height="68" rx="13"/>
 		<rect x="83" y="96" width="175" height="68" rx="13"/>
 	</g>
