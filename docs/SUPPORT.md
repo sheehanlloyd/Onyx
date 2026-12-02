@@ -131,7 +131,7 @@ a URL), and changes no other gate.
 | `vscode_fetchWebPage_internal` | network | the Onyx approval dialog for each call |
 | `readPage` | read | none needed: reads a page the agent opened with approval |
 
-**Excluded by the contract** (version 1, `common/onyxToolContract.ts`; the packaged build is checked against it by R-05). A tool that is not in the contract's table is excluded.
+**Excluded, whatever the settings.** Contract version 1 (`common/onyxToolContract.ts`; the packaged build is checked against it by R-05). A tool that is not in the contract's table is excluded.
 
 | Tools | Why |
 |---|---|
