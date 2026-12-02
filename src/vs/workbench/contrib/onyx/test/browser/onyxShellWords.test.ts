@@ -184,4 +184,16 @@ suite('OnyxShellWords', () => {
 		];
 		assert.deepStrictEqual(expected.map(([command]) => [command, reading(command)]), expected);
 	});
+
+	test('the target of `&>` and `&>>` may follow a space, as for every other redirection', () => {
+		assert.deepStrictEqual({
+			spaced: shape('echo x &> /dev/sda'),
+			appending: shape('echo x &>> /dev/sda'),
+			glued: shape('echo x &>/dev/sda'),
+		}, {
+			spaced: { commands: ['start: echo ¦ x &>/dev/sda'] },
+			appending: { commands: ['start: echo ¦ x &>>/dev/sda'] },
+			glued: { commands: ['start: echo ¦ x &>/dev/sda'] },
+		});
+	});
 });

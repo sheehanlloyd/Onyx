@@ -154,6 +154,10 @@ class ShellReader {
 				if (text[position + 1] === '>') {
 					const operator = text[position + 2] === '>' ? '&>>' : '&>';
 					position += operator.length;
+					// As for every other redirection, the target may follow a space: `&> /dev/sda`.
+					while (text[position] === ' ' || text[position] === '\t') {
+						position++;
+					}
 					const target = this._readWord(text, position, depth, this.commands.indexOf(ensure()));
 					position = target.end;
 					ensure().redirections.push({ operator, target: target.value });
