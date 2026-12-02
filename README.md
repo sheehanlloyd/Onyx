@@ -84,7 +84,7 @@ Three of the ten hypotheses are supported, two are refuted and five are inconclu
 - *Operator mutation, scored apart from H-1* ([REPORT.md, section 6.12](./docs/research/REPORT.md)):
 
 <!-- generated:operator-mutation-summary -->
-Operator mutation of 9 guard modules, a separate measure from H-1 with mutants no person chose: 360 of 655 valid mutants were detected by the existing tests (55.0%), 260 more by tests added for them (94.7%); 20 survivors are argued equivalent and 15 are open gaps. A seeded sample: 875 of 3,440 mutants.
+Operator mutation of 18 guard modules, a separate measure from H-1 with mutants no person chose: 595 of 1,054 valid mutants were detected by the existing tests (56.5%), 364 more by tests added for them (91.0%); 32 survivors are argued equivalent and 63 are open gaps. A seeded sample: 1,468 of 5,731 mutants.
 <!-- /generated:operator-mutation-summary -->
 
 The same run found four defects in the guards, each a wrong or missing warning in an approval that is still asked. They are fixed, each with a regression test, after the scores above were measured: [REPORT.md, section 6.12](./docs/research/REPORT.md#612-operator-based-mutation-of-the-guard-modules-not-a-registered-hypothesis).

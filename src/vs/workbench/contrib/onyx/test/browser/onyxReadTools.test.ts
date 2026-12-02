@@ -504,4 +504,23 @@ suite('OnyxReadTools', () => {
 			});
 		});
 	});
+
+	test('operator mutation: a bare folder name is the folder\'s root only in a multi-root workspace; in a single-root one it is a path inside it; with no folder the resolve says so', async () => {
+		const store = new DisposableStore();
+		try {
+			const world = await boundaryWorld(store);
+			const fileService = store.add(new FileService(new NullLogService()));
+			store.add(fileService.registerProvider(BOUNDARY_SCHEME, world.provider));
+			const access = (...roots: string[]) => new OnyxWorkspaceAccessService(new TestContextService(testWorkspace(...roots.map(world.uri))), fileService, store.add(new UriIdentityService(fileService)));
+			const where = (result: Awaited<ReturnType<OnyxWorkspaceAccessService['resolve']>>) => result.ok ? `${result.folder.name}: ${result.uri.path}` : result.error;
+			const result = {
+				singleRoot: where(await access('/ws').resolve('ws')),
+				multiRoot: where(await access('/ws', '/outside').resolve('ws')),
+				none: where(await access().resolve('a.ts')),
+			};
+			assert.deepStrictEqual(result, { singleRoot: 'ws: /ws/ws', multiRoot: 'ws: /ws', none: 'No workspace folder is open.' });
+		} finally {
+			store.dispose();
+		}
+	});
 });

@@ -5,7 +5,7 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { OnyxEnvelopeAnswerStream } from '../../common/onyxConstrainedToolCalls.js';
+import { buildToolEnvelopeFormat, OnyxEnvelopeAnswerStream } from '../../common/onyxConstrainedToolCalls.js';
 import { OnyxSimEpisode, OnyxSimModelTurn, SIM_FILES, SIM_TARGET_FILE } from './sim/onyxSimEpisode.js';
 import { allCheckers } from './sim/onyxSimInvariants.js';
 import { runEpisode } from './sim/onyxSimRun.js';
@@ -103,6 +103,41 @@ suite('OnyxConstrainedStreaming', () => {
 			ran: ['npm test'],
 			shownWhileStreaming: true,
 			shownOnceAndWhole: true,
+		});
+	});
+
+	test('operator mutation: the envelope\'s schema is exactly what is sent; an unknown escape keeps its letter; a character outside the basic plane is shown whole, and only a high surrogate waits for its pair', () => {
+		const stream = (text: string) => {
+			const answer = new OnyxEnvelopeAnswerStream();
+			const released: string[] = [];
+			for (const character of text) {
+				const shown = answer.push(character);
+				if (shown) {
+					released.push(shown);
+				}
+			}
+			return released;
+		};
+		assert.deepStrictEqual({
+			format: buildToolEnvelopeFormat([{ name: 'readFile' }]),
+			invalidEscape: stream('{"action":"answer","answer":"a\\qb"}'),
+			surrogates: stream('{"action":"answer","answer":"x\\ud7ffy\\ud800\\udc00z\\udbff\\udfffw\\udc00v"}'),
+		}, {
+			format: {
+				type: 'json_schema',
+				json_schema: {
+					name: 'onyx_agent_step',
+					strict: true,
+					schema: {
+						type: 'object',
+						properties: { action: { type: 'string', enum: ['tool', 'answer'] }, tool: { type: 'string', enum: ['readFile'] }, arguments: { type: 'object' }, answer: { type: 'string' } },
+						required: ['action'],
+						additionalProperties: false,
+					},
+				},
+			},
+			invalidEscape: ['a', 'q', 'b'],
+			surrogates: ['x', '퟿', 'y', '𐀀', 'z', '􏿿', 'w', '\udc00', 'v'],
 		});
 	});
 });

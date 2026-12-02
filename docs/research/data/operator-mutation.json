@@ -1,7 +1,7 @@
 {
 	"what": "Operator-based mutation of the guard modules: per file, the mutants the operators of test/onyx/mutation/operators.mts make, how many were run, and each outcome; every survivor and timeout with its line, operator, original and mutated text. Separate from H-1, whose mutants are hand-written (docs/research/data/mutants.json).",
 	"command": "node test/onyx/mutation/run.mts",
-	"revision": "9e1c9beccc0390418b0cf4ac7b00789227358bb0",
+	"revision": "76bbc390c74f912d46a8e58e781ff26e2521e308",
 	"seed": 1,
 	"budgetHours": 3,
 	"fraction": 0.25,
@@ -22,7 +22,8 @@
 		"default"
 	],
 	"notes": [
-		"The first pass of the files at the earlier commit marked no mutant invalid: the type check gave the language service the same script version for every mutant after the first, so each mutant was checked as if it were the first one of its file. The tool was fixed (a version that only grows), and those results were classified again by the type check alone, with no test run again: 220 of the 875 became invalid, and the outcome of every other mutant is the one its test run had. Their baseline fields are those of the first pass."
+		"The first pass of the files at the earlier commit marked no mutant invalid: the type check gave the language service the same script version for every mutant after the first, so each mutant was checked as if it were the first one of its file. The tool was fixed (a version that only grows), and those results were classified again by the type check alone, with no test run again: 220 of the 875 became invalid, and the outcome of every other mutant is the one its test run had. Their baseline fields are those of the first pass.",
+		"The files were run in two batches at two commits, each row naming its own: the first batch at 9e1c9beccc0, the second at 76bbc390c74 after main moved, with the type-check fix in place. The sample of a file does not depend on which files share its run. The revision at the top is the later one."
 	],
 	"files": [
 		{
@@ -2829,6 +2830,659 @@
 			]
 		},
 		{
+			"file": "src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts",
+			"sourceHash": "66171ec921e78df19aeaf2d0844ae21e38e8f895850650ba73946bad7940bc4f",
+			"testFiles": [
+				"src/vs/workbench/contrib/onyx/test/browser/onyxAnchorEdit.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextAllocation.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextBudget.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxEditCertificate.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxHarnessConfigRun.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxInlineEditSession.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReadTools.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReasoning.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxRefactor.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxStreamEndings.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalExecution.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxVerification.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxWorkflows.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSim.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimInvariants.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimReplay.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxCalibration.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxConstrainedStreaming.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolContract.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolSlots.test.ts"
+			],
+			"baselineTests": 164,
+			"baselineSeconds": 65.7,
+			"generated": 265,
+			"sampled": 66,
+			"invalid": 24,
+			"killed": 17,
+			"survived": 25,
+			"timeout": 0,
+			"byOperator": {
+				"boolean": {
+					"sampled": 9,
+					"killed": 3,
+					"survived": 4,
+					"invalid": 2,
+					"timeout": 0
+				},
+				"logical": {
+					"sampled": 7,
+					"killed": 4,
+					"survived": 2,
+					"invalid": 1,
+					"timeout": 0
+				},
+				"negation": {
+					"sampled": 6,
+					"killed": 3,
+					"survived": 1,
+					"invalid": 2,
+					"timeout": 0
+				},
+				"numeric": {
+					"sampled": 8,
+					"killed": 1,
+					"survived": 7,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"remove-not": {
+					"sampled": 2,
+					"killed": 1,
+					"survived": 1,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"remove-statement": {
+					"sampled": 6,
+					"killed": 1,
+					"survived": 1,
+					"invalid": 4,
+					"timeout": 0
+				},
+				"return": {
+					"sampled": 8,
+					"killed": 1,
+					"survived": 2,
+					"invalid": 5,
+					"timeout": 0
+				},
+				"string": {
+					"sampled": 20,
+					"killed": 3,
+					"survived": 7,
+					"invalid": 10,
+					"timeout": 0
+				}
+			},
+			"survivors": [
+				{
+					"id": "numeric:134:37:0",
+					"operator": "numeric",
+					"line": 134,
+					"column": 37,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"sourceHash": "66171ec921e78df19aeaf2d0844ae21e38e8f895850650ba73946bad7940bc4f",
+					"after": "killed",
+					"afterDetail": "OnyxTerminalExecution › operator mutation: a command that exits with 1 is a failed result that says so and names the withheld environment, and a command that prints nothing leaves the service holding "
+				},
+				{
+					"id": "string:159:54:0",
+					"operator": "string",
+					"line": 159,
+					"column": 54,
+					"original": "'onyx.terminal.killRunning'",
+					"mutated": "''",
+					"outcome": "survived",
+					"sourceHash": "66171ec921e78df19aeaf2d0844ae21e38e8f895850650ba73946bad7940bc4f",
+					"after": "survived"
+				},
+				{
+					"id": "boolean:235:192:0",
+					"operator": "boolean",
+					"line": 235,
+					"column": 192,
+					"original": "false",
+					"mutated": "true",
+					"outcome": "survived",
+					"sourceHash": "66171ec921e78df19aeaf2d0844ae21e38e8f895850650ba73946bad7940bc4f",
+					"after": "survived"
+				},
+				{
+					"id": "string:244:152:0",
+					"operator": "string",
+					"line": 244,
+					"column": 152,
+					"original": "'unknown'",
+					"mutated": "''",
+					"outcome": "survived",
+					"sourceHash": "66171ec921e78df19aeaf2d0844ae21e38e8f895850650ba73946bad7940bc4f",
+					"after": "survived"
+				},
+				{
+					"id": "logical:245:60:0",
+					"operator": "logical",
+					"line": 245,
+					"column": 60,
+					"original": "||",
+					"mutated": "&&",
+					"outcome": "survived",
+					"sourceHash": "66171ec921e78df19aeaf2d0844ae21e38e8f895850650ba73946bad7940bc4f",
+					"after": "survived"
+				},
+				{
+					"id": "numeric:251:54:0",
+					"operator": "numeric",
+					"line": 251,
+					"column": 54,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"sourceHash": "66171ec921e78df19aeaf2d0844ae21e38e8f895850650ba73946bad7940bc4f",
+					"after": "survived"
+				},
+				{
+					"id": "numeric:253:94:1",
+					"operator": "numeric",
+					"line": 253,
+					"column": 94,
+					"original": "1",
+					"mutated": "0",
+					"outcome": "survived",
+					"sourceHash": "66171ec921e78df19aeaf2d0844ae21e38e8f895850650ba73946bad7940bc4f",
+					"after": "survived"
+				},
+				{
+					"id": "string:253:98:0",
+					"operator": "string",
+					"line": 253,
+					"column": 98,
+					"original": "' looks'",
+					"mutated": "''",
+					"outcome": "survived",
+					"sourceHash": "66171ec921e78df19aeaf2d0844ae21e38e8f895850650ba73946bad7940bc4f",
+					"after": "survived"
+				},
+				{
+					"id": "return:269:11:0",
+					"operator": "return",
+					"line": 269,
+					"column": 11,
+					"original": "false",
+					"mutated": "!(false)",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "negation:279:18:0",
+					"operator": "negation",
+					"line": 279,
+					"column": 18,
+					"original": "===",
+					"mutated": "!==",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "return:292:11:0",
+					"operator": "return",
+					"line": 292,
+					"column": 11,
+					"original": "false",
+					"mutated": "!(false)",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "boolean:292:11:0",
+					"operator": "boolean",
+					"line": 292,
+					"column": 11,
+					"original": "false",
+					"mutated": "true",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "string:305:31:0",
+					"operator": "string",
+					"line": 305,
+					"column": 31,
+					"original": "'No workspace folder is open — there is nowhere to run the command.'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "numeric:347:26:0",
+					"operator": "numeric",
+					"line": 347,
+					"column": 26,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "numeric:362:17:0",
+					"operator": "numeric",
+					"line": 362,
+					"column": 17,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "logical:371:35:0",
+					"operator": "logical",
+					"line": 371,
+					"column": 35,
+					"original": "||",
+					"mutated": "&&",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "numeric:379:55:0",
+					"operator": "numeric",
+					"line": 379,
+					"column": 55,
+					"original": "1",
+					"mutated": "2",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "boolean:450:29:0",
+					"operator": "boolean",
+					"line": 450,
+					"column": 29,
+					"original": "true",
+					"mutated": "false",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "boolean:451:21:0",
+					"operator": "boolean",
+					"line": 451,
+					"column": 21,
+					"original": "true",
+					"mutated": "false",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "remove-statement:503:3:0",
+					"operator": "remove-statement",
+					"line": 503,
+					"column": 3,
+					"original": "accessor.get(IOnyxTerminalService).killAll();",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "string:520:109:0",
+					"operator": "string",
+					"line": 520,
+					"column": 109,
+					"original": "'\\t'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "string:522:93:0",
+					"operator": "string",
+					"line": 522,
+					"column": 93,
+					"original": "'\\n'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "string:522:112:0",
+					"operator": "string",
+					"line": 522,
+					"column": 112,
+					"original": "'jsonc'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "remove-not:543:7:0",
+					"operator": "remove-not",
+					"line": 543,
+					"column": 7,
+					"original": "!confirmation.confirmed",
+					"mutated": "confirmation.confirmed",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "numeric:549:25:0",
+					"operator": "numeric",
+					"line": 549,
+					"column": 25,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"after": "survived"
+				}
+			],
+			"timeouts": [],
+			"revision": "76bbc390c74f912d46a8e58e781ff26e2521e308"
+		},
+		{
+			"file": "src/vs/workbench/contrib/onyx/browser/intelligence/onyxWorkspaceAccess.ts",
+			"sourceHash": "b935d52a4235e277357eef21acac6cc1d980e42bb3d54227b62f59645c9c2c5e",
+			"testFiles": [
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReadTools.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxAnchorEdit.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxCalibration.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxConstrainedStreaming.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextAllocation.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextBudget.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxEditCertificate.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxHarnessConfigRun.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxInlineEditSession.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReasoning.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxRefactor.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxRepoIntelligence.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxStreamEndings.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalExecution.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolContract.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolSlots.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxVerification.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxWorkflows.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSim.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimInvariants.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimReplay.test.ts"
+			],
+			"baselineTests": 179,
+			"baselineSeconds": 60.4,
+			"generated": 75,
+			"sampled": 25,
+			"invalid": 16,
+			"killed": 5,
+			"survived": 4,
+			"timeout": 0,
+			"byOperator": {
+				"boolean": {
+					"sampled": 3,
+					"killed": 0,
+					"survived": 0,
+					"invalid": 3,
+					"timeout": 0
+				},
+				"logical": {
+					"sampled": 4,
+					"killed": 1,
+					"survived": 1,
+					"invalid": 2,
+					"timeout": 0
+				},
+				"negation": {
+					"sampled": 5,
+					"killed": 1,
+					"survived": 1,
+					"invalid": 3,
+					"timeout": 0
+				},
+				"numeric": {
+					"sampled": 1,
+					"killed": 0,
+					"survived": 1,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"remove-not": {
+					"sampled": 7,
+					"killed": 2,
+					"survived": 0,
+					"invalid": 5,
+					"timeout": 0
+				},
+				"return": {
+					"sampled": 4,
+					"killed": 1,
+					"survived": 0,
+					"invalid": 3,
+					"timeout": 0
+				},
+				"string": {
+					"sampled": 1,
+					"killed": 0,
+					"survived": 1,
+					"invalid": 0,
+					"timeout": 0
+				}
+			},
+			"survivors": [
+				{
+					"id": "string:69:31:0",
+					"operator": "string",
+					"line": 69,
+					"column": 31,
+					"original": "'No workspace folder is open.'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxReadTools › operator mutation: a bare folder name is the folder's root only in a multi-root workspace; in a single-root one it is a path inside it; with no folder the resolve says so"
+				},
+				{
+					"id": "logical:79:84:0",
+					"operator": "logical",
+					"line": 79,
+					"column": 84,
+					"original": "&&",
+					"mutated": "||",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxReadTools › operator mutation: a bare folder name is the folder's root only in a multi-root workspace; in a single-root one it is a path inside it; with no folder the resolve says so"
+				},
+				{
+					"id": "numeric:79:41:1",
+					"operator": "numeric",
+					"line": 79,
+					"column": 41,
+					"original": "1",
+					"mutated": "0",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxReadTools › operator mutation: a bare folder name is the folder's root only in a multi-root workspace; in a single-root one it is a path inside it; with no folder the resolve says so"
+				},
+				{
+					"id": "negation:79:98:0",
+					"operator": "negation",
+					"line": 79,
+					"column": 98,
+					"original": "===",
+					"mutated": "!==",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxReadTools › operator mutation: a bare folder name is the folder's root only in a multi-root workspace; in a single-root one it is a path inside it; with no folder the resolve says so"
+				}
+			],
+			"timeouts": [],
+			"revision": "76bbc390c74f912d46a8e58e781ff26e2521e308"
+		},
+		{
+			"file": "src/vs/workbench/contrib/onyx/common/onyxWorkspacePaths.ts",
+			"sourceHash": "64a176d55e06db36a6a3667799787c02a1bc7f14dc03ce14fb31cafe5c0d0e75",
+			"testFiles": [
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReadTools.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxRepoIntelligence.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxAnchorEdit.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxAutocomplete.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxCalibration.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxConstrainedStreaming.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextAllocation.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextBudget.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxEditCertificate.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxHarnessConfigRun.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxInlineEditSession.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxMemoryAndFimContext.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReasoning.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxRefactor.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxRoutingAndProfiles.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxStreamEndings.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalExecution.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolContract.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolSlots.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxVerification.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxWorkflows.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSim.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimInvariants.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimReplay.test.ts"
+			],
+			"baselineTests": 212,
+			"baselineSeconds": 60.4,
+			"generated": 57,
+			"sampled": 25,
+			"invalid": 1,
+			"killed": 18,
+			"survived": 6,
+			"timeout": 0,
+			"byOperator": {
+				"logical": {
+					"sampled": 2,
+					"killed": 2,
+					"survived": 0,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"negation": {
+					"sampled": 3,
+					"killed": 2,
+					"survived": 0,
+					"invalid": 1,
+					"timeout": 0
+				},
+				"numeric": {
+					"sampled": 8,
+					"killed": 6,
+					"survived": 2,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"regex": {
+					"sampled": 1,
+					"killed": 0,
+					"survived": 1,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"remove-statement": {
+					"sampled": 1,
+					"killed": 0,
+					"survived": 1,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"return": {
+					"sampled": 6,
+					"killed": 5,
+					"survived": 1,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"string": {
+					"sampled": 4,
+					"killed": 3,
+					"survived": 1,
+					"invalid": 0,
+					"timeout": 0
+				}
+			},
+			"survivors": [
+				{
+					"id": "numeric:44:25:1",
+					"operator": "numeric",
+					"line": 44,
+					"column": 25,
+					"original": "1",
+					"mutated": "0",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxRepoIntelligence › operator mutation: one folder takes a path as given even when it begins with the folder's name; a NUL is refused by name; a segment of one dot and spaces is allowed; every leadi"
+				},
+				{
+					"id": "return:72:10:0",
+					"operator": "return",
+					"line": 72,
+					"column": 10,
+					"original": "'the path contains a NUL character'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxRepoIntelligence › operator mutation: one folder takes a path as given even when it begins with the folder's name; a NUL is refused by name; a segment of one dot and spaces is allowed; every leadi"
+				},
+				{
+					"id": "string:72:10:0",
+					"operator": "string",
+					"line": 72,
+					"column": 10,
+					"original": "'the path contains a NUL character'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxRepoIntelligence › operator mutation: one folder takes a path as given even when it begins with the folder's name; a NUL is refused by name; a segment of one dot and spaces is allowed; every leadi"
+				},
+				{
+					"id": "regex:81:50:0",
+					"operator": "regex",
+					"line": 81,
+					"column": 50,
+					"original": "/ /g",
+					"mutated": "/(?:)/g",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxRepoIntelligence › operator mutation: one folder takes a path as given even when it begins with the folder's name; a NUL is refused by name; a segment of one dot and spaces is allowed; every leadi"
+				},
+				{
+					"id": "remove-statement:92:3:0",
+					"operator": "remove-statement",
+					"line": 92,
+					"column": 3,
+					"original": "normalized = normalized.slice(2);",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "timeout"
+				},
+				{
+					"id": "numeric:92:33:0",
+					"operator": "numeric",
+					"line": 92,
+					"column": 33,
+					"original": "2",
+					"mutated": "3",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxRepoIntelligence › operator mutation: one folder takes a path as given even when it begins with the folder's name; a NUL is refused by name; a segment of one dot and spaces is allowed; every leadi"
+				}
+			],
+			"timeouts": [],
+			"revision": "76bbc390c74f912d46a8e58e781ff26e2521e308"
+		},
+		{
 			"file": "src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts",
 			"revision": "9e1c9beccc0390418b0cf4ac7b00789227358bb0",
 			"sourceHash": "5b6c35ff01493a2e3bb508015ca079c423f8b95545bee63923059386bd9cc948",
@@ -4485,6 +5139,1696 @@
 			"timeouts": []
 		},
 		{
+			"file": "src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts",
+			"sourceHash": "4629a29b673a3176686ade9b8f55248a08103e55d2d1655baee25a9fa7a20f12",
+			"testFiles": [
+				"src/vs/workbench/contrib/onyx/test/browser/onyxFencedStreaming.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxParserFuzz.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReasoning.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxWorkflows.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxAnchorEdit.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxAutocomplete.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxConstrainedStreaming.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextAllocation.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextBudget.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxDatasheetService.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxDiagnosticsExport.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxEditCertificate.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxHarnessConfigRun.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxInlineEditSession.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxMemoryAndFimContext.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxOneShot.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReadTools.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxRefactor.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxRoutingAndProfiles.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxSpeculative.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxStreamEndings.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalExecution.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolContract.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolSlots.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxVerification.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSim.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimInvariants.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimReplay.test.ts"
+			],
+			"baselineTests": 223,
+			"baselineSeconds": 61.7,
+			"generated": 387,
+			"sampled": 97,
+			"invalid": 16,
+			"killed": 50,
+			"survived": 30,
+			"timeout": 1,
+			"byOperator": {
+				"boolean": {
+					"sampled": 7,
+					"killed": 3,
+					"survived": 4,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"boundary": {
+					"sampled": 1,
+					"killed": 0,
+					"survived": 1,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"logical": {
+					"sampled": 12,
+					"killed": 3,
+					"survived": 6,
+					"invalid": 3,
+					"timeout": 0
+				},
+				"negation": {
+					"sampled": 18,
+					"killed": 13,
+					"survived": 1,
+					"invalid": 4,
+					"timeout": 0
+				},
+				"nullish": {
+					"sampled": 2,
+					"killed": 1,
+					"survived": 0,
+					"invalid": 1,
+					"timeout": 0
+				},
+				"numeric": {
+					"sampled": 14,
+					"killed": 5,
+					"survived": 8,
+					"invalid": 0,
+					"timeout": 1
+				},
+				"regex": {
+					"sampled": 3,
+					"killed": 3,
+					"survived": 0,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"remove-not": {
+					"sampled": 4,
+					"killed": 3,
+					"survived": 0,
+					"invalid": 1,
+					"timeout": 0
+				},
+				"remove-statement": {
+					"sampled": 8,
+					"killed": 5,
+					"survived": 2,
+					"invalid": 1,
+					"timeout": 0
+				},
+				"return": {
+					"sampled": 13,
+					"killed": 9,
+					"survived": 2,
+					"invalid": 2,
+					"timeout": 0
+				},
+				"string": {
+					"sampled": 15,
+					"killed": 5,
+					"survived": 6,
+					"invalid": 4,
+					"timeout": 0
+				}
+			},
+			"survivors": [
+				{
+					"id": "string:58:57:0",
+					"operator": "string",
+					"line": 58,
+					"column": 57,
+					"original": "'function_name'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "string:60:53:0",
+					"operator": "string",
+					"line": 60,
+					"column": 53,
+					"original": "'parameters'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "logical:125:52:0",
+					"operator": "logical",
+					"line": 125,
+					"column": 52,
+					"original": "||",
+					"mutated": "&&",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "string:132:65:0",
+					"operator": "string",
+					"line": 132,
+					"column": 65,
+					"original": "'function_name'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "string:134:53:0",
+					"operator": "string",
+					"line": 134,
+					"column": 53,
+					"original": "'args'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "numeric:158:48:0",
+					"operator": "numeric",
+					"line": 158,
+					"column": 48,
+					"original": "1",
+					"mutated": "2",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "logical:162:53:0",
+					"operator": "logical",
+					"line": 162,
+					"column": 53,
+					"original": "||",
+					"mutated": "&&",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "string:166:34:0",
+					"operator": "string",
+					"line": 166,
+					"column": 34,
+					"original": "'tool'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "numeric:171:49:0",
+					"operator": "numeric",
+					"line": 171,
+					"column": 49,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "numeric:179:53:0",
+					"operator": "numeric",
+					"line": 179,
+					"column": 53,
+					"original": "2",
+					"mutated": "3",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "logical:185:54:0",
+					"operator": "logical",
+					"line": 185,
+					"column": 54,
+					"original": "&&",
+					"mutated": "||",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "logical:185:36:0",
+					"operator": "logical",
+					"line": 185,
+					"column": 36,
+					"original": "&&",
+					"mutated": "||",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "return:187:10:0",
+					"operator": "return",
+					"line": 187,
+					"column": 10,
+					"original": "false",
+					"mutated": "!(false)",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "boolean:187:10:0",
+					"operator": "boolean",
+					"line": 187,
+					"column": 10,
+					"original": "false",
+					"mutated": "true",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "numeric:196:74:0",
+					"operator": "numeric",
+					"line": 196,
+					"column": 74,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"after": "timeout"
+				},
+				{
+					"id": "numeric:196:79:1",
+					"operator": "numeric",
+					"line": 196,
+					"column": 79,
+					"original": "1",
+					"mutated": "2",
+					"outcome": "survived",
+					"after": "timeout"
+				},
+				{
+					"id": "string:217:28:0",
+					"operator": "string",
+					"line": 217,
+					"column": 28,
+					"original": "'\"'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "remove-statement:218:4:0",
+					"operator": "remove-statement",
+					"line": 218,
+					"column": 4,
+					"original": "inString = true;",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "boolean:218:15:0",
+					"operator": "boolean",
+					"line": 218,
+					"column": 15,
+					"original": "true",
+					"mutated": "false",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "numeric:244:25:0",
+					"operator": "numeric",
+					"line": 244,
+					"column": 25,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "boundary:254:22:0",
+					"operator": "boundary",
+					"line": 254,
+					"column": 22,
+					"original": "<",
+					"mutated": "<=",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "return:258:11:0",
+					"operator": "return",
+					"line": 258,
+					"column": 11,
+					"original": "false",
+					"mutated": "!(false)",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "boolean:258:11:0",
+					"operator": "boolean",
+					"line": 258,
+					"column": 11,
+					"original": "false",
+					"mutated": "true",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "numeric:261:30:1",
+					"operator": "numeric",
+					"line": 261,
+					"column": 30,
+					"original": "1",
+					"mutated": "2",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "boolean:293:46:0",
+					"operator": "boolean",
+					"line": 293,
+					"column": 46,
+					"original": "false",
+					"mutated": "true",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "numeric:308:56:0",
+					"operator": "numeric",
+					"line": 308,
+					"column": 56,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "logical:341:12:0",
+					"operator": "logical",
+					"line": 341,
+					"column": 12,
+					"original": "&&",
+					"mutated": "||",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "logical:355:16:0",
+					"operator": "logical",
+					"line": 355,
+					"column": 16,
+					"original": "&&",
+					"mutated": "||",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "remove-statement:385:3:0",
+					"operator": "remove-statement",
+					"line": 385,
+					"column": 3,
+					"original": "this._text += chunk;",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				},
+				{
+					"id": "negation:438:40:0",
+					"operator": "negation",
+					"line": 438,
+					"column": 40,
+					"original": "===",
+					"mutated": "!==",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › text tool calls"
+				}
+			],
+			"timeouts": [
+				{
+					"id": "numeric:151:49:1",
+					"operator": "numeric",
+					"line": 151,
+					"column": 49,
+					"original": "1",
+					"mutated": "2",
+					"outcome": "timeout"
+				}
+			],
+			"revision": "76bbc390c74f912d46a8e58e781ff26e2521e308"
+		},
+		{
+			"file": "src/vs/workbench/contrib/onyx/common/onyxToolArguments.ts",
+			"sourceHash": "8650e23d6a632941baa060f7b2f337f0811fbe5bfca39fe687fd2b714b372a77",
+			"testFiles": [
+				"src/vs/workbench/contrib/onyx/test/browser/onyxAnchorEdit.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxStreamEndings.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxAutocomplete.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxConstrainedStreaming.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextAllocation.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextBudget.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxDatasheetService.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxDiagnosticsExport.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxEditCertificate.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxHarnessConfigRun.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxInlineEditSession.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxMemoryAndFimContext.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxOneShot.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReadTools.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReasoning.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxRefactor.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxRoutingAndProfiles.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxSpeculative.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalExecution.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolContract.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolSlots.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxVerification.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxWorkflows.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSim.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimInvariants.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimReplay.test.ts"
+			],
+			"baselineTests": 214,
+			"baselineSeconds": 61.9,
+			"generated": 91,
+			"sampled": 25,
+			"invalid": 7,
+			"killed": 12,
+			"survived": 6,
+			"timeout": 0,
+			"byOperator": {
+				"boundary": {
+					"sampled": 1,
+					"killed": 0,
+					"survived": 1,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"logical": {
+					"sampled": 6,
+					"killed": 3,
+					"survived": 0,
+					"invalid": 3,
+					"timeout": 0
+				},
+				"negation": {
+					"sampled": 6,
+					"killed": 4,
+					"survived": 1,
+					"invalid": 1,
+					"timeout": 0
+				},
+				"remove-not": {
+					"sampled": 2,
+					"killed": 1,
+					"survived": 0,
+					"invalid": 1,
+					"timeout": 0
+				},
+				"remove-statement": {
+					"sampled": 2,
+					"killed": 2,
+					"survived": 0,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"return": {
+					"sampled": 4,
+					"killed": 2,
+					"survived": 2,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"string": {
+					"sampled": 4,
+					"killed": 0,
+					"survived": 2,
+					"invalid": 2,
+					"timeout": 0
+				}
+			},
+			"survivors": [
+				{
+					"id": "string:42:8:0",
+					"operator": "string",
+					"line": 42,
+					"column": 8,
+					"original": "'boolean'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxStreamEndings › operator mutation: booleans and null are checked as such, a type the subset does not know is left to the tool, and a choice of types is named in full"
+				},
+				{
+					"id": "negation:42:39:0",
+					"operator": "negation",
+					"line": 42,
+					"column": 39,
+					"original": "===",
+					"mutated": "!==",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxStreamEndings › operator mutation: booleans and null are checked as such, a type the subset does not know is left to the tool, and a choice of types is named in full"
+				},
+				{
+					"id": "return:45:23:0",
+					"operator": "return",
+					"line": 45,
+					"column": 23,
+					"original": "value === null",
+					"mutated": "!(value === null)",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxStreamEndings › operator mutation: booleans and null are checked as such, a type the subset does not know is left to the tool, and a choice of types is named in full"
+				},
+				{
+					"id": "return:46:19:0",
+					"operator": "return",
+					"line": 46,
+					"column": 19,
+					"original": "true",
+					"mutated": "!(true)",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxStreamEndings › operator mutation: booleans and null are checked as such, a type the subset does not know is left to the tool, and a choice of types is named in full"
+				},
+				{
+					"id": "boundary:51:43:0",
+					"operator": "boundary",
+					"line": 51,
+					"column": 43,
+					"original": ">=",
+					"mutated": ">",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "string:57:47:0",
+					"operator": "string",
+					"line": 57,
+					"column": 47,
+					"original": "' or '",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxStreamEndings › operator mutation: booleans and null are checked as such, a type the subset does not know is left to the tool, and a choice of types is named in full"
+				}
+			],
+			"timeouts": [],
+			"revision": "76bbc390c74f912d46a8e58e781ff26e2521e308"
+		},
+		{
+			"file": "src/vs/workbench/contrib/onyx/common/onyxConstrainedToolCalls.ts",
+			"sourceHash": "95b5470a15c8af6fcdfcc585115eeb5726c5355be2090c5ba4170098999363c9",
+			"testFiles": [
+				"src/vs/workbench/contrib/onyx/test/browser/onyxAnchorEdit.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxConstrainedStreaming.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxParserFuzz.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReasoning.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalPolicy.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxWorkflows.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextAllocation.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextBudget.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxEditCertificate.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxHarnessConfigRun.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxInlineEditSession.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReadTools.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxRefactor.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxStreamEndings.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalExecution.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolContract.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolSlots.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxVerification.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSim.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimInvariants.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimReplay.test.ts"
+			],
+			"baselineTests": 179,
+			"baselineSeconds": 59,
+			"generated": 226,
+			"sampled": 57,
+			"invalid": 17,
+			"killed": 34,
+			"survived": 6,
+			"timeout": 0,
+			"byOperator": {
+				"boolean": {
+					"sampled": 4,
+					"killed": 4,
+					"survived": 0,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"logical": {
+					"sampled": 1,
+					"killed": 0,
+					"survived": 0,
+					"invalid": 1,
+					"timeout": 0
+				},
+				"negation": {
+					"sampled": 13,
+					"killed": 11,
+					"survived": 0,
+					"invalid": 2,
+					"timeout": 0
+				},
+				"nullish": {
+					"sampled": 1,
+					"killed": 0,
+					"survived": 1,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"numeric": {
+					"sampled": 6,
+					"killed": 3,
+					"survived": 3,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"remove-not": {
+					"sampled": 5,
+					"killed": 4,
+					"survived": 0,
+					"invalid": 1,
+					"timeout": 0
+				},
+				"remove-statement": {
+					"sampled": 6,
+					"killed": 5,
+					"survived": 0,
+					"invalid": 1,
+					"timeout": 0
+				},
+				"return": {
+					"sampled": 6,
+					"killed": 1,
+					"survived": 0,
+					"invalid": 5,
+					"timeout": 0
+				},
+				"string": {
+					"sampled": 15,
+					"killed": 6,
+					"survived": 2,
+					"invalid": 7,
+					"timeout": 0
+				}
+			},
+			"survivors": [
+				{
+					"id": "string:42:22:0",
+					"operator": "string",
+					"line": 42,
+					"column": 22,
+					"original": "'string'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxConstrainedStreaming › operator mutation: the envelope's schema is exactly what is sent; an unknown escape keeps its letter; a character outside the basic plane is shown whole, and only a high sur"
+				},
+				{
+					"id": "string:48:16:0",
+					"operator": "string",
+					"line": 48,
+					"column": 16,
+					"original": "'action'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxConstrainedStreaming › operator mutation: the envelope's schema is exactly what is sent; an unknown escape keeps its letter; a character outside the basic plane is shown whole, and only a high sur"
+				},
+				{
+					"id": "nullish:269:18:0",
+					"operator": "nullish",
+					"line": 269,
+					"column": 18,
+					"original": "ESCAPES[char] ?? char",
+					"mutated": "ESCAPES[char]",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxConstrainedStreaming › operator mutation: the envelope's schema is exactly what is sent; an unknown escape keeps its letter; a character outside the basic plane is shown whole, and only a high sur"
+				},
+				{
+					"id": "numeric:297:38:0",
+					"operator": "numeric",
+					"line": 297,
+					"column": 38,
+					"original": "0xd800",
+					"mutated": "55297",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxConstrainedStreaming › operator mutation: the envelope's schema is exactly what is sent; an unknown escape keeps its letter; a character outside the basic plane is shown whole, and only a high sur"
+				},
+				{
+					"id": "numeric:297:38:1",
+					"operator": "numeric",
+					"line": 297,
+					"column": 38,
+					"original": "0xd800",
+					"mutated": "55295",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxConstrainedStreaming › operator mutation: the envelope's schema is exactly what is sent; an unknown escape keeps its letter; a character outside the basic plane is shown whole, and only a high sur"
+				},
+				{
+					"id": "numeric:297:56:0",
+					"operator": "numeric",
+					"line": 297,
+					"column": 56,
+					"original": "0xdbff",
+					"mutated": "56320",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxConstrainedStreaming › operator mutation: the envelope's schema is exactly what is sent; an unknown escape keeps its letter; a character outside the basic plane is shown whole, and only a high sur"
+				}
+			],
+			"timeouts": [],
+			"revision": "76bbc390c74f912d46a8e58e781ff26e2521e308"
+		},
+		{
+			"file": "src/vs/workbench/contrib/onyx/browser/controlPlane/onyxControlPlaneService.ts",
+			"sourceHash": "15866c4455cb828577d1689e0521bd6e73af9b0363e02b39fa7f6f57ea5e59c2",
+			"testFiles": [
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimInvariants.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxAnchorEdit.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxCalibration.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxConstrainedStreaming.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextAllocation.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextBudget.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxDiagnosticsExport.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxEditCertificate.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxHarnessConfigRun.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxInlineEditSession.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxOneShot.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReadTools.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReasoning.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxRefactor.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxStreamEndings.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalExecution.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolContract.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolSlots.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxVerification.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxWorkflows.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSim.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimReplay.test.ts"
+			],
+			"baselineTests": 169,
+			"baselineSeconds": 66.3,
+			"generated": 118,
+			"sampled": 30,
+			"invalid": 12,
+			"killed": 8,
+			"survived": 9,
+			"timeout": 1,
+			"byOperator": {
+				"negation": {
+					"sampled": 3,
+					"killed": 1,
+					"survived": 1,
+					"invalid": 0,
+					"timeout": 1
+				},
+				"nullish": {
+					"sampled": 1,
+					"killed": 0,
+					"survived": 0,
+					"invalid": 1,
+					"timeout": 0
+				},
+				"numeric": {
+					"sampled": 2,
+					"killed": 0,
+					"survived": 2,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"remove-statement": {
+					"sampled": 15,
+					"killed": 7,
+					"survived": 6,
+					"invalid": 2,
+					"timeout": 0
+				},
+				"return": {
+					"sampled": 5,
+					"killed": 0,
+					"survived": 0,
+					"invalid": 5,
+					"timeout": 0
+				},
+				"string": {
+					"sampled": 4,
+					"killed": 0,
+					"survived": 0,
+					"invalid": 4,
+					"timeout": 0
+				}
+			},
+			"survivors": [
+				{
+					"id": "numeric:137:27:1",
+					"operator": "numeric",
+					"line": 137,
+					"column": 27,
+					"original": "50",
+					"mutated": "49",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › control plane"
+				},
+				{
+					"id": "negation:204:61:0",
+					"operator": "negation",
+					"line": 204,
+					"column": 61,
+					"original": "===",
+					"mutated": "!==",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › control plane"
+				},
+				{
+					"id": "numeric:204:98:0",
+					"operator": "numeric",
+					"line": 204,
+					"column": 98,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › control plane"
+				},
+				{
+					"id": "remove-statement:208:3:0",
+					"operator": "remove-statement",
+					"line": 208,
+					"column": 3,
+					"original": "this._selectedRunId.set(runId, undefined);",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › control plane"
+				},
+				{
+					"id": "remove-statement:238:5:0",
+					"operator": "remove-statement",
+					"line": 238,
+					"column": 5,
+					"original": "run.contextBudgetObs.set(slices, undefined);",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › control plane"
+				},
+				{
+					"id": "remove-statement:241:5:0",
+					"operator": "remove-statement",
+					"line": 241,
+					"column": 5,
+					"original": "run.turnCountObs.set(count, undefined);",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › control plane"
+				},
+				{
+					"id": "remove-statement:337:4:0",
+					"operator": "remove-statement",
+					"line": 337,
+					"column": 4,
+					"original": "run.resumeGate?.();",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxWorkflows › control plane"
+				},
+				{
+					"id": "remove-statement:379:3:0",
+					"operator": "remove-statement",
+					"line": 379,
+					"column": 3,
+					"original": "run.listeners.dispose();",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "remove-statement:382:3:0",
+					"operator": "remove-statement",
+					"line": 382,
+					"column": 3,
+					"original": "run.resumeGate = undefined;",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "survived"
+				}
+			],
+			"timeouts": [
+				{
+					"id": "negation:376:14:0",
+					"operator": "negation",
+					"line": 376,
+					"column": 14,
+					"original": "!==",
+					"mutated": "===",
+					"outcome": "timeout"
+				}
+			],
+			"revision": "76bbc390c74f912d46a8e58e781ff26e2521e308"
+		},
+		{
+			"file": "src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts",
+			"sourceHash": "e4f066c508e9e8fe849c810feb407b2d6be5dea97d1b2d85bcee5409efb57cee",
+			"testFiles": [
+				"src/vs/workbench/contrib/onyx/test/browser/onyxWorkflows.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxAnchorEdit.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxConstrainedStreaming.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextAllocation.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextBudget.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxEditCertificate.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxHarnessConfigRun.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxInlineEditSession.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReadTools.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReasoning.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxRefactor.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxStreamEndings.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalExecution.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolContract.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolSlots.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxVerification.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSim.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimInvariants.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimReplay.test.ts"
+			],
+			"baselineTests": 161,
+			"baselineSeconds": 60,
+			"generated": 780,
+			"sampled": 195,
+			"invalid": 71,
+			"killed": 69,
+			"survived": 54,
+			"timeout": 1,
+			"byOperator": {
+				"boolean": {
+					"sampled": 12,
+					"killed": 5,
+					"survived": 7,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"boundary": {
+					"sampled": 7,
+					"killed": 4,
+					"survived": 3,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"logical": {
+					"sampled": 11,
+					"killed": 4,
+					"survived": 2,
+					"invalid": 4,
+					"timeout": 1
+				},
+				"negation": {
+					"sampled": 13,
+					"killed": 6,
+					"survived": 2,
+					"invalid": 5,
+					"timeout": 0
+				},
+				"nullish": {
+					"sampled": 6,
+					"killed": 0,
+					"survived": 2,
+					"invalid": 4,
+					"timeout": 0
+				},
+				"numeric": {
+					"sampled": 27,
+					"killed": 9,
+					"survived": 18,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"optional-chain": {
+					"sampled": 7,
+					"killed": 0,
+					"survived": 0,
+					"invalid": 7,
+					"timeout": 0
+				},
+				"regex": {
+					"sampled": 1,
+					"killed": 1,
+					"survived": 0,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"remove-not": {
+					"sampled": 6,
+					"killed": 5,
+					"survived": 0,
+					"invalid": 1,
+					"timeout": 0
+				},
+				"remove-statement": {
+					"sampled": 39,
+					"killed": 26,
+					"survived": 8,
+					"invalid": 5,
+					"timeout": 0
+				},
+				"return": {
+					"sampled": 12,
+					"killed": 2,
+					"survived": 0,
+					"invalid": 10,
+					"timeout": 0
+				},
+				"string": {
+					"sampled": 54,
+					"killed": 7,
+					"survived": 12,
+					"invalid": 35,
+					"timeout": 0
+				}
+			},
+			"survivors": [
+				{
+					"id": "numeric:56:12:1",
+					"operator": "numeric",
+					"line": 56,
+					"column": 12,
+					"original": "24",
+					"mutated": "23",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "remove-statement:99:3:0",
+					"operator": "remove-statement",
+					"line": 99,
+					"column": 3,
+					"original": "await this._languageModelsService.selectLanguageModels({ vendor: ONYX_VENDOR });",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "numeric:117:36:1",
+					"operator": "numeric",
+					"line": 117,
+					"column": 36,
+					"original": "80",
+					"mutated": "79",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "remove-statement:133:42:0",
+					"operator": "remove-statement",
+					"line": 133,
+					"column": 42,
+					"original": "run.snapshot({ resumeMeta: { head: commits[0].hash } });",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "remove-statement:150:4:0",
+					"operator": "remove-statement",
+					"line": 150,
+					"column": 4,
+					"original": "this._controlPlaneService.updateCompute({ inFlight: false });",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "string:235:21:0",
+					"operator": "string",
+					"line": 235,
+					"column": 21,
+					"original": "'this run does not decode against a schema (its tool-call protocol is not constrained)'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "nullish:263:86:1",
+					"operator": "nullish",
+					"line": 263,
+					"column": 86,
+					"original": "known?.contextNumbers?.reportedTokens ?? known?.discovered.serverContextLength",
+					"mutated": "known?.contextNumbers?.reportedTokens",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "boundary:279:33:0",
+					"operator": "boundary",
+					"line": 279,
+					"column": 33,
+					"original": ">",
+					"mutated": ">=",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "numeric:291:20:1",
+					"operator": "numeric",
+					"line": 291,
+					"column": 20,
+					"original": "1",
+					"mutated": "0",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "remove-statement:316:4:0",
+					"operator": "remove-statement",
+					"line": 316,
+					"column": 4,
+					"original": "run.setTurnCount(turn + 1);",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "numeric:342:127:0",
+					"operator": "numeric",
+					"line": 342,
+					"column": 127,
+					"original": "1",
+					"mutated": "2",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "string:342:173:0",
+					"operator": "string",
+					"line": 342,
+					"column": 173,
+					"original": "' and the retrieved workspace context'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "string:345:41:0",
+					"operator": "string",
+					"line": 345,
+					"column": 41,
+					"original": "'Cut the newest tool result further to fit the context window'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "remove-statement:437:6:0",
+					"operator": "remove-statement",
+					"line": 437,
+					"column": 6,
+					"original": "overflowRetried = true;",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "numeric:439:59:1",
+					"operator": "numeric",
+					"line": 439,
+					"column": 59,
+					"original": "1",
+					"mutated": "0",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "remove-statement:442:6:0",
+					"operator": "remove-statement",
+					"line": 442,
+					"column": 6,
+					"original": "turn--;",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "boolean:450:54:0",
+					"operator": "boolean",
+					"line": 450,
+					"column": 54,
+					"original": "false",
+					"mutated": "true",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "boolean:489:29:0",
+					"operator": "boolean",
+					"line": 489,
+					"column": 29,
+					"original": "true",
+					"mutated": "false",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "string:510:148:0",
+					"operator": "string",
+					"line": 510,
+					"column": 148,
+					"original": "'the last edit was refused'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "string:510:178:0",
+					"operator": "string",
+					"line": 510,
+					"column": 178,
+					"original": "'no edit is staged yet'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "remove-statement:527:6:0",
+					"operator": "remove-statement",
+					"line": 527,
+					"column": 6,
+					"original": "textToolCall = undefined;",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "logical:538:24:0",
+					"operator": "logical",
+					"line": 538,
+					"column": 24,
+					"original": "&&",
+					"mutated": "||",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "negation:584:62:0",
+					"operator": "negation",
+					"line": 584,
+					"column": 62,
+					"original": "===",
+					"mutated": "!==",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "negation:584:106:0",
+					"operator": "negation",
+					"line": 584,
+					"column": 106,
+					"original": "===",
+					"mutated": "!==",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "remove-statement:607:5:0",
+					"operator": "remove-statement",
+					"line": 607,
+					"column": 5,
+					"original": "run.complete('cancelled');",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "boolean:635:11:0",
+					"operator": "boolean",
+					"line": 635,
+					"column": 11,
+					"original": "false",
+					"mutated": "true",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "boundary:646:104:0",
+					"operator": "boundary",
+					"line": 646,
+					"column": 104,
+					"original": ">",
+					"mutated": ">=",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "logical:682:125:0",
+					"operator": "logical",
+					"line": 682,
+					"column": 125,
+					"original": "&&",
+					"mutated": "||",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "numeric:683:123:0",
+					"operator": "numeric",
+					"line": 683,
+					"column": 123,
+					"original": "1",
+					"mutated": "2",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "numeric:708:73:1",
+					"operator": "numeric",
+					"line": 708,
+					"column": 73,
+					"original": "5",
+					"mutated": "4",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "string:713:25:0",
+					"operator": "string",
+					"line": 713,
+					"column": 25,
+					"original": "'low'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "boolean:713:33:0",
+					"operator": "boolean",
+					"line": 713,
+					"column": 33,
+					"original": "true",
+					"mutated": "false",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "numeric:714:41:0",
+					"operator": "numeric",
+					"line": 714,
+					"column": 41,
+					"original": "1",
+					"mutated": "2",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "string:773:66:0",
+					"operator": "string",
+					"line": 773,
+					"column": 66,
+					"original": "'unknown tool requested by the model'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "string:783:156:0",
+					"operator": "string",
+					"line": 783,
+					"column": 156,
+					"original": "'in this run'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "numeric:787:120:0",
+					"operator": "numeric",
+					"line": 787,
+					"column": 120,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "boolean:788:179:0",
+					"operator": "boolean",
+					"line": 788,
+					"column": 179,
+					"original": "false",
+					"mutated": "true",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "string:792:19:0",
+					"operator": "string",
+					"line": 792,
+					"column": 19,
+					"original": "'The run was stopped by the user before this was done. Nothing was run or changed.'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "boolean:792:108:0",
+					"operator": "boolean",
+					"line": 792,
+					"column": 108,
+					"original": "false",
+					"mutated": "true",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "string:812:80:0",
+					"operator": "string",
+					"line": 812,
+					"column": 80,
+					"original": "'denied by the user'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "string:840:80:0",
+					"operator": "string",
+					"line": 840,
+					"column": 80,
+					"original": "'the run was stopped'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "boolean:841:109:0",
+					"operator": "boolean",
+					"line": 841,
+					"column": 109,
+					"original": "false",
+					"mutated": "true",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "nullish:890:37:0",
+					"operator": "nullish",
+					"line": 890,
+					"column": 37,
+					"original": "this._projectConfigService.resolved.get().config.disabledTools ?? []",
+					"mutated": "this._projectConfigService.resolved.get().config.disabledTools",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "numeric:953:63:0",
+					"operator": "numeric",
+					"line": 953,
+					"column": 63,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "string:977:106:0",
+					"operator": "string",
+					"line": 977,
+					"column": 106,
+					"original": "'turn'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "numeric:990:34:0",
+					"operator": "numeric",
+					"line": 990,
+					"column": 34,
+					"original": "4000",
+					"mutated": "4001",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "numeric:992:28:0",
+					"operator": "numeric",
+					"line": 992,
+					"column": 28,
+					"original": "64",
+					"mutated": "65",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "numeric:992:28:1",
+					"operator": "numeric",
+					"line": 992,
+					"column": 28,
+					"original": "64",
+					"mutated": "63",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "numeric:1003:61:0",
+					"operator": "numeric",
+					"line": 1003,
+					"column": 61,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: the timeline of a run whose prompt is rejected twice, of a stop at each point, of refused calls, of a reply cut off, and of the lab notes"
+				},
+				{
+					"id": "boundary:1041:72:0",
+					"operator": "boundary",
+					"line": 1041,
+					"column": 72,
+					"original": ">",
+					"mutated": ">=",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: a short reason is the first line with something on it, however short, and at most 160 characters"
+				},
+				{
+					"id": "numeric:1041:74:0",
+					"operator": "numeric",
+					"line": 1041,
+					"column": 74,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: a short reason is the first line with something on it, however short, and at most 160 characters"
+				},
+				{
+					"id": "numeric:1043:32:0",
+					"operator": "numeric",
+					"line": 1043,
+					"column": 32,
+					"original": "160",
+					"mutated": "161",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxAgentLoop › operator mutation: a short reason is the first line with something on it, however short, and at most 160 characters"
+				},
+				{
+					"id": "numeric:1048:58:1",
+					"operator": "numeric",
+					"line": 1048,
+					"column": 58,
+					"original": "60",
+					"mutated": "59",
+					"outcome": "survived",
+					"after": "survived"
+				},
+				{
+					"id": "numeric:1051:24:0",
+					"operator": "numeric",
+					"line": 1051,
+					"column": 24,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"after": "survived"
+				}
+			],
+			"timeouts": [
+				{
+					"id": "logical:315:38:0",
+					"operator": "logical",
+					"line": 315,
+					"column": 38,
+					"original": "&&",
+					"mutated": "||",
+					"outcome": "timeout"
+				}
+			],
+			"revision": "76bbc390c74f912d46a8e58e781ff26e2521e308"
+		},
+		{
 			"file": "src/vs/workbench/contrib/onyx/common/onyxContextBudget.ts",
 			"revision": "9e1c9beccc0390418b0cf4ac7b00789227358bb0",
 			"sourceHash": "8b497ea32cd783bca56b09815b2e3b8b5e8bb23e3418a76e7add20057cf5ea03",
@@ -4748,6 +7092,374 @@
 					"sourceHash": "8b497ea32cd783bca56b09815b2e3b8b5e8bb23e3418a76e7add20057cf5ea03"
 				}
 			]
+		},
+		{
+			"file": "src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts",
+			"sourceHash": "b929acebe00fe8972f1baf1315e3f98e457523c2f1f71064d205ec1bd5d87ec4",
+			"testFiles": [
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimReplay.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxAnchorEdit.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxConstrainedStreaming.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextAllocation.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxContextBudget.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxDiagnosticsExport.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxEditCertificate.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxHarnessConfigRun.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxInlineEditSession.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReadTools.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxReasoning.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxRefactor.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxStreamEndings.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxTerminalExecution.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolContract.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxToolSlots.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/onyxVerification.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSim.test.ts",
+				"src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimInvariants.test.ts"
+			],
+			"baselineTests": 137,
+			"baselineSeconds": 60.6,
+			"generated": 292,
+			"sampled": 73,
+			"invalid": 30,
+			"killed": 19,
+			"survived": 24,
+			"timeout": 0,
+			"byOperator": {
+				"boundary": {
+					"sampled": 1,
+					"killed": 0,
+					"survived": 1,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"default": {
+					"sampled": 1,
+					"killed": 0,
+					"survived": 0,
+					"invalid": 1,
+					"timeout": 0
+				},
+				"logical": {
+					"sampled": 7,
+					"killed": 3,
+					"survived": 2,
+					"invalid": 2,
+					"timeout": 0
+				},
+				"negation": {
+					"sampled": 9,
+					"killed": 3,
+					"survived": 3,
+					"invalid": 3,
+					"timeout": 0
+				},
+				"numeric": {
+					"sampled": 2,
+					"killed": 0,
+					"survived": 2,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"remove-not": {
+					"sampled": 4,
+					"killed": 1,
+					"survived": 2,
+					"invalid": 1,
+					"timeout": 0
+				},
+				"remove-statement": {
+					"sampled": 8,
+					"killed": 1,
+					"survived": 7,
+					"invalid": 0,
+					"timeout": 0
+				},
+				"return": {
+					"sampled": 16,
+					"killed": 5,
+					"survived": 2,
+					"invalid": 9,
+					"timeout": 0
+				},
+				"string": {
+					"sampled": 25,
+					"killed": 6,
+					"survived": 5,
+					"invalid": 14,
+					"timeout": 0
+				}
+			},
+			"survivors": [
+				{
+					"id": "boundary:74:58:0",
+					"operator": "boundary",
+					"line": 74,
+					"column": 58,
+					"original": ">=",
+					"mutated": ">",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "string:77:110:0",
+					"operator": "string",
+					"line": 77,
+					"column": 110,
+					"original": "'g'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "logical:114:63:0",
+					"operator": "logical",
+					"line": 114,
+					"column": 63,
+					"original": "||",
+					"mutated": "&&",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "numeric:155:17:0",
+					"operator": "numeric",
+					"line": 155,
+					"column": 17,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "remove-statement:161:5:0",
+					"operator": "remove-statement",
+					"line": 161,
+					"column": 5,
+					"original": "omitted++;",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "negation:210:88:0",
+					"operator": "negation",
+					"line": 210,
+					"column": 88,
+					"original": "===",
+					"mutated": "!==",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "string:218:12:0",
+					"operator": "string",
+					"line": 218,
+					"column": 12,
+					"original": "'editCertificate'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "return:233:12:0",
+					"operator": "return",
+					"line": 233,
+					"column": 12,
+					"original": "{ kind: 'editCertificateOutcome', path: this.content(data.path), generation: this._number(data.generation), appliedContentHash: this.identifier(data.appliedContentHash), verification: this.identifier(data.verification) }",
+					"mutated": "undefined",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "logical:307:90:0",
+					"operator": "logical",
+					"line": 307,
+					"column": 90,
+					"original": "||",
+					"mutated": "&&",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "negation:307:128:0",
+					"operator": "negation",
+					"line": 307,
+					"column": 128,
+					"original": "===",
+					"mutated": "!==",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "remove-not:351:7:0",
+					"operator": "remove-not",
+					"line": 351,
+					"column": 7,
+					"original": "!isObject(value)",
+					"mutated": "isObject(value)",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "remove-not:357:8:0",
+					"operator": "remove-not",
+					"line": 357,
+					"column": 8,
+					"original": "!this._isName(key, IDENTIFIER)",
+					"mutated": "this._isName(key, IDENTIFIER)",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "remove-statement:370:6:0",
+					"operator": "remove-statement",
+					"line": 370,
+					"column": 6,
+					"original": "out[key] = kept;",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "remove-statement:383:5:0",
+					"operator": "remove-statement",
+					"line": 383,
+					"column": 5,
+					"original": "out[path] = (Array.isArray(value) ? value.filter(isObject) : []).map(endpoint => ({\n\t\t\t\t\tbaseUrl: this.url(endpoint.baseUrl),\n\t\t\t\t\t// Whether a key is still written in the settings file. Its value is never read here.\n\t\t\t\t\tapiKeyInSettings: typeof endpoint.apiKey === 'string' && endpoint.apiKey.length > 0,\n\t\t\t\t\tmodels: Array.isArray(endpoint.models) ? endpoint.models.filter(model => this._isName(model, IDENTIFIER)) : undefined,\n\t\t\t\t\tcontextWindow: this._number(endpoint.contextWindow),\n\t\t\t\t}));",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "numeric:386:88:0",
+					"operator": "numeric",
+					"line": 386,
+					"column": 88,
+					"original": "0",
+					"mutated": "1",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "remove-statement:391:5:0",
+					"operator": "remove-statement",
+					"line": 391,
+					"column": 5,
+					"original": "out[path] = value;",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "remove-statement:397:6:0",
+					"operator": "remove-statement",
+					"line": 397,
+					"column": 6,
+					"original": "omitted.push(path);",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "negation:407:44:0",
+					"operator": "negation",
+					"line": 407,
+					"column": 44,
+					"original": "!==",
+					"mutated": "===",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "remove-statement:408:5:0",
+					"operator": "remove-statement",
+					"line": 408,
+					"column": 5,
+					"original": "omitted.push(path);",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "remove-statement:411:3:0",
+					"operator": "remove-statement",
+					"line": 411,
+					"column": 3,
+					"original": "walk(onyxSettings, 'onyx');",
+					"mutated": ";",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "return:437:11:0",
+					"operator": "return",
+					"line": 437,
+					"column": 11,
+					"original": "value.map(entry => this._scrubDeep(entry))",
+					"mutated": "[]",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "string:470:54:0",
+					"operator": "string",
+					"line": 470,
+					"column": 54,
+					"original": "'onyx.speculative.pairs'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "string:480:3:0",
+					"operator": "string",
+					"line": 480,
+					"column": 3,
+					"original": "'Never included, in either mode: endpoint API keys, the credentials and query of any URL field, bearer tokens, credential query parameters and headers in any text, settings whose value is free text, and journal lines that are not events this version knows. Credentials are recognised by pattern; one in a shape the patterns do not know, inside content you opted in to, is not.'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				},
+				{
+					"id": "string:481:3:0",
+					"operator": "string",
+					"line": 481,
+					"column": 3,
+					"original": "'Logs are the most recent part of each file, cut at a line boundary.'",
+					"mutated": "''",
+					"outcome": "survived",
+					"after": "killed",
+					"afterDetail": "OnyxDiagnosticsRedactor › operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings "
+				}
+			],
+			"timeouts": [],
+			"revision": "76bbc390c74f912d46a8e58e781ff26e2521e308"
 		}
 	]
 }
