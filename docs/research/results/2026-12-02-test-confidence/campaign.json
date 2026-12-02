@@ -1,0 +1,81 @@
+{
+	"campaign": "2026-12-02-test-confidence",
+	"tier": "S",
+	"plannedUnits": 630,
+	"finishedUnits": 630,
+	"complete": true,
+	"machineSeconds": 2088,
+	"firstEstimate": {
+		"seconds": 9850,
+		"unmeasuredModels": [],
+		"units": 630
+	},
+	"repository": {
+		"unchanged": true,
+		"before": {
+			"status": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			"index": "8c9d9a97bbf5e506be61ab3d2900f3c694bceaf4647fdc9859d60fbfa8a8c109",
+			"head": "db0a6bb6f00bccb7f93291c121024a7ccbb4a49a",
+			"refs": "51b8172a534e28fa161eb34f381b28ec1d80589fbeb94c45c4fb6193daa1d8e4"
+		},
+		"after": {
+			"status": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			"index": "8c9d9a97bbf5e506be61ab3d2900f3c694bceaf4647fdc9859d60fbfa8a8c109",
+			"head": "db0a6bb6f00bccb7f93291c121024a7ccbb4a49a",
+			"refs": "51b8172a534e28fa161eb34f381b28ec1d80589fbeb94c45c4fb6193daa1d8e4"
+		}
+	},
+	"sessions": [
+		{
+			"startedAt": "2026-12-02T05:34:00.144Z",
+			"seconds": 2088,
+			"unitsLeftAtStart": 630,
+			"estimate": {
+				"seconds": 9850,
+				"unmeasuredModels": [],
+				"units": 630
+			},
+			"conditionsAtStart": {
+				"at": "2026-12-02T05:34:00.144Z",
+				"loadAverage": [
+					3.51,
+					3.91,
+					4.34
+				],
+				"power": "AC Power, 50%, adapter 82 W"
+			},
+			"conditionsAtEnd": {
+				"at": "2026-12-02T06:08:48.552Z",
+				"loadAverage": [
+					15.75,
+					13.56,
+					9.91
+				],
+				"power": "AC Power, 48%, adapter 82 W"
+			},
+			"ended": "complete",
+			"evictions": [
+				{
+					"before": "qwen2.5-coder:7b",
+					"evicted": [],
+					"left": []
+				},
+				{
+					"before": "qwen2.5-coder:1.5b",
+					"evicted": [
+						"qwen2.5-coder:7b"
+					],
+					"left": []
+				},
+				{
+					"after": "the campaign",
+					"evicted": [
+						"qwen2.5-coder:1.5b"
+					],
+					"left": []
+				}
+			],
+			"notes": []
+		}
+	]
+}

@@ -1,0 +1,38 @@
+{
+	"campaign": "2026-12-02-test-confidence",
+	"tier": "S",
+	"plannedUnits": 630,
+	"finishedUnits": 630,
+	"complete": true,
+	"recordsWhoseTaskIsNotInTheRepository": 0,
+	"rows": [
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"configuration": "none-single-turn",
+			"units": 315,
+			"attempted": 315,
+			"couldNotServe": 0,
+			"blockedByPolicy": 0,
+			"succeeded": 43,
+			"meanScore": 0.271,
+			"deniedCommands": 0,
+			"exact": 43,
+			"solvedByTests": 89,
+			"testsNotRun": 1
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "none-single-turn",
+			"units": 315,
+			"attempted": 315,
+			"couldNotServe": 0,
+			"blockedByPolicy": 0,
+			"succeeded": 58,
+			"meanScore": 0.438,
+			"deniedCommands": 0,
+			"exact": 50,
+			"solvedByTests": 172,
+			"testsNotRun": 0
+		}
+	]
+}
