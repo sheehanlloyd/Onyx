@@ -404,12 +404,12 @@ The survivors by operator and by what the triage found:
 |---|---|---|---|
 <!-- /generated:operator-mutation-survivors -->
 
-Defects the survivors pointed to. Four survivors led to real misreadings in the guards. They are reported here and not fixed in this change, and no added test pins them. Each is a missing or wrong warning, not a way past the approval: every shell invocation is still put to the user (B2).
+Defects the survivors pointed to. Four survivors led to real misreadings in the guards. Each is fixed in a commit of its own after the run, with a regression test that fails before the fix; the scores above are those of the source before the fixes, and the files were not run again after them. Each was a missing or wrong warning, not a way past the approval: every shell invocation is still put to the user (B2).
 
-- `onyxCommandClassifier.ts:75`: `echo http://[::1]:80/x` is warned about as naming a remote host, because the loopback check strips the brackets before the port.
-- `onyxCommandClassifier.ts:93`: nine wrappers before a delete (`env` repeated, then `rm -rf build`) hide it, because unwrapping stops after eight. The prompt does not say the command deletes.
-- `onyxShellWords.ts:156`: in `echo x &> /dev/sda`, the space after `&>` loses the redirection's target, so the write to a raw disk is not named. Without the space it is.
-- `onyxShellWords.ts:181`: in `case x in a) rm -rf /;; esac`, the `)` of a pattern is skipped without ending a command. The body is read as arguments of the `case` and gets no warning.
+- `onyxCommandClassifier.ts:75`: `echo http://[::1]:80/x`, and `http://[::1]/x` without a port, were warned about as naming a remote host, because the loopback check stripped the brackets before the port.
+- `onyxCommandClassifier.ts:93`: nine wrappers before a delete (`env` repeated, then `rm -rf build`) hid it, because unwrapping stopped after eight. The prompt did not say the command deletes.
+- `onyxShellWords.ts:156`: in `echo x &> /dev/sda`, the space after `&>` lost the redirection's target, so the write to a raw disk was not named. Without the space it was.
+- `onyxShellWords.ts:181`: in `case x in a) rm -rf /;; esac`, the `)` of a pattern was skipped without ending a command, so the body was read as arguments of the `case` and got no warning. The fix showed the same for `case x in (a) …` and for a function definition, `f() { rm -rf build; }`.
 
 What this does not show. Unit tests in one process: the simulation campaign and the end-to-end suite are not run against these mutants. The compile check covers the mutated file, not the files that import it. The operators change one token or statement at a time, so a defect that needs two changes, or a missing check rather than a wrong one, is not modelled. The tests added here were written after seeing the survivors, so the score after says how many survivors could be killed, not how good tests written without that knowledge would be. A quarter of each file's mutants was run, so a file's score is an estimate from its sample.
 

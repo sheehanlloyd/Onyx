@@ -87,7 +87,7 @@ Three of the ten hypotheses are supported, two are refuted and five are inconclu
 Operator mutation of 9 guard modules, a separate measure from H-1 with mutants no person chose: 360 of 655 valid mutants were detected by the existing tests (55.0%), 0 more by tests added for them (55.0%); 0 survivors are argued equivalent and 0 are open gaps. A seeded sample: 875 of 3,440 mutants.
 <!-- /generated:operator-mutation-summary -->
 
-The same run found four defects in the guards, each a wrong or missing warning in an approval that is still asked: listed in [REPORT.md, section 6.12](./docs/research/REPORT.md#612-operator-based-mutation-of-the-guard-modules-not-a-registered-hypothesis), not fixed here.
+The same run found four defects in the guards, each a wrong or missing warning in an approval that is still asked. They are fixed, each with a regression test, after the scores above were measured: [REPORT.md, section 6.12](./docs/research/REPORT.md#612-operator-based-mutation-of-the-guard-modules-not-a-registered-hypothesis).
 
 **The one measured effect: the tool-call protocol changes whether a small model stages an edit.** With the campaign engine fixed (Amendment 5), the 7B staged an edit in 0 of 40 runs under the product's constrained envelope, 9 of 40 under repaired text and 15 of 40 under the envelope without its answer action: 0.375 [0.225, 0.525] more of its runs than under the product's protocol. Limits: one machine, one repository, 40 tasks. A staged edit is not a solved task, and no run reproduced a task. The 1.5B staged an edit in at most 1 of 40 runs under any protocol.
 
