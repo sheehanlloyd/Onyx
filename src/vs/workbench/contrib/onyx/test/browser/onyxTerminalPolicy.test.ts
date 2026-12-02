@@ -535,4 +535,15 @@ suite('OnyxTerminalPolicy', () => {
 			another: ['names a remote host ([2001:db8::1]:80)'],
 		});
 	});
+
+	test('a delete behind any number of wrappers is still named: nine `env` before it, and a privilege, a wrapper with a value and seven more', () => {
+		const warnings = (command: string) => classifyCommand(command).warnings.map(warning => `${warning.category}: ${warning.reason}`);
+		assert.deepStrictEqual({
+			nine: warnings(`${'env '.repeat(9)}rm -rf build`),
+			mixed: warnings(`sudo env nice timeout 5 ${'env '.repeat(7)}rm -rf build`),
+		}, {
+			nine: ['destructive: recursive or forced delete (rm -r -f)'],
+			mixed: ['privilege: requests more privilege (sudo)', 'destructive: recursive or forced delete (rm -r -f)'],
+		});
+	});
 });

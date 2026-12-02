@@ -93,7 +93,8 @@ function add(context: IClassifierContext, category: OnyxCommandCategory, reason:
 /** Strips wrappers and leading assignments: `sudo -u x env A=1 nice rm -rf .` is classified as `rm -rf .`, with the privilege noted. */
 function unwrap(words: readonly string[], context: IClassifierContext): readonly string[] {
 	let rest = [...words];
-	for (let guard = 0; guard < 8 && rest.length > 0; guard++) {
+	// No fixed number of wrappers: each pass takes off at least one word, so the words' count bounds the passes.
+	for (let guard = 0; guard <= words.length && rest.length > 0; guard++) {
 		const name = executableName(rest[0]);
 		if (PRIVILEGE.has(name)) {
 			add(context, 'privilege', `requests more privilege (${name})`);
