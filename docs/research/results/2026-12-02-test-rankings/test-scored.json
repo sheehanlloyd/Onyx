@@ -1,0 +1,329 @@
+{
+	"schema": "onyx.test-scored/1",
+	"campaign": "2026-12-02-test-rankings",
+	"amendment": "Amendment 6",
+	"taskSet": {
+		"name": "the easy tier: original single-file tasks with tests (Amendment 6)",
+		"hash": "360930e8c7fdb364",
+		"tasks": 63
+	},
+	"howItIsCounted": "A run is a unit attempted or blocked by policy. staged: an edits entry with ok true. testsPassed: solved by tests (the change's tests fail on the parent and pass with the proposal, the kept tests pass on both sides). exact: the author's file byte for byte after normalising line endings. Shares are Wilson 95% intervals. halves: the same counts over the held-out and the development half of the easy tier.",
+	"rows": [
+		{
+			"model": "llama3.2:3b",
+			"protocol": "none-single-turn",
+			"runs": 63,
+			"staged": {
+				"count": 0,
+				"of": 63,
+				"value": 0,
+				"low": 3.469446951953614e-18,
+				"high": 0.05747119958885172
+			},
+			"testsPassed": {
+				"count": 19,
+				"of": 63,
+				"value": 0.30158730158730157,
+				"low": 0.20237691162188495,
+				"high": 0.4236037231355958
+			},
+			"exact": {
+				"count": 0,
+				"of": 63,
+				"value": 0,
+				"low": 3.469446951953614e-18,
+				"high": 0.05747119958885172
+			},
+			"testsNotRun": 0,
+			"halves": {
+				"held-out": {
+					"runs": 33,
+					"staged": {
+						"count": 0,
+						"of": 33,
+						"value": 0,
+						"low": 0,
+						"high": 0.10426999754245206
+					},
+					"testsPassed": {
+						"count": 11,
+						"of": 33,
+						"value": 0.3333333333333333,
+						"low": 0.19750227679220683,
+						"high": 0.5039210557219438
+					},
+					"exact": {
+						"count": 0,
+						"of": 33,
+						"value": 0,
+						"low": 0,
+						"high": 0.10426999754245206
+					},
+					"testsNotRun": 0
+				},
+				"development": {
+					"runs": 30,
+					"staged": {
+						"count": 0,
+						"of": 30,
+						"value": 0,
+						"low": 0,
+						"high": 0.11351339317396876
+					},
+					"testsPassed": {
+						"count": 8,
+						"of": 30,
+						"value": 0.26666666666666666,
+						"low": 0.14182663319596317,
+						"high": 0.4444796169518888
+					},
+					"exact": {
+						"count": 0,
+						"of": 30,
+						"value": 0,
+						"low": 0,
+						"high": 0.11351339317396876
+					},
+					"testsNotRun": 0
+				}
+			}
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"protocol": "none-single-turn",
+			"runs": 63,
+			"staged": {
+				"count": 0,
+				"of": 63,
+				"value": 0,
+				"low": 3.469446951953614e-18,
+				"high": 0.05747119958885172
+			},
+			"testsPassed": {
+				"count": 21,
+				"of": 63,
+				"value": 0.3333333333333333,
+				"low": 0.2294961446460398,
+				"high": 0.4563275885502441
+			},
+			"exact": {
+				"count": 10,
+				"of": 63,
+				"value": 0.15873015873015872,
+				"low": 0.08857092396514156,
+				"high": 0.2681157678177255
+			},
+			"testsNotRun": 0,
+			"halves": {
+				"held-out": {
+					"runs": 33,
+					"staged": {
+						"count": 0,
+						"of": 33,
+						"value": 0,
+						"low": 0,
+						"high": 0.10426999754245206
+					},
+					"testsPassed": {
+						"count": 8,
+						"of": 33,
+						"value": 0.24242424242424243,
+						"low": 0.1283171337717501,
+						"high": 0.4102461982955736
+					},
+					"exact": {
+						"count": 7,
+						"of": 33,
+						"value": 0.21212121212121213,
+						"low": 0.10676021533020799,
+						"high": 0.3775164499215069
+					},
+					"testsNotRun": 0
+				},
+				"development": {
+					"runs": 30,
+					"staged": {
+						"count": 0,
+						"of": 30,
+						"value": 0,
+						"low": 0,
+						"high": 0.11351339317396876
+					},
+					"testsPassed": {
+						"count": 13,
+						"of": 30,
+						"value": 0.43333333333333335,
+						"low": 0.2737748557646652,
+						"high": 0.6080269299918639
+					},
+					"exact": {
+						"count": 3,
+						"of": 30,
+						"value": 0.1,
+						"low": 0.03459988874733419,
+						"high": 0.25621082579184085
+					},
+					"testsNotRun": 0
+				}
+			}
+		},
+		{
+			"model": "qwen2.5-coder:14b",
+			"protocol": "none-single-turn",
+			"runs": 63,
+			"staged": {
+				"count": 0,
+				"of": 63,
+				"value": 0,
+				"low": 3.469446951953614e-18,
+				"high": 0.05747119958885172
+			},
+			"testsPassed": {
+				"count": 43,
+				"of": 63,
+				"value": 0.6825396825396826,
+				"low": 0.5599646825583142,
+				"high": 0.7841331334648034
+			},
+			"exact": {
+				"count": 16,
+				"of": 63,
+				"value": 0.25396825396825395,
+				"low": 0.1628041127332116,
+				"high": 0.3734118743660646
+			},
+			"testsNotRun": 0,
+			"halves": {
+				"held-out": {
+					"runs": 33,
+					"staged": {
+						"count": 0,
+						"of": 33,
+						"value": 0,
+						"low": 0,
+						"high": 0.10426999754245206
+					},
+					"testsPassed": {
+						"count": 22,
+						"of": 33,
+						"value": 0.6666666666666666,
+						"low": 0.4960789442780561,
+						"high": 0.8024977232077931
+					},
+					"exact": {
+						"count": 13,
+						"of": 33,
+						"value": 0.3939393939393939,
+						"low": 0.2468310743447709,
+						"high": 0.5631655918005977
+					},
+					"testsNotRun": 0
+				},
+				"development": {
+					"runs": 30,
+					"staged": {
+						"count": 0,
+						"of": 30,
+						"value": 0,
+						"low": 0,
+						"high": 0.11351339317396876
+					},
+					"testsPassed": {
+						"count": 21,
+						"of": 30,
+						"value": 0.7,
+						"low": 0.5212421254128504,
+						"high": 0.8333525173175619
+					},
+					"exact": {
+						"count": 3,
+						"of": 30,
+						"value": 0.1,
+						"low": 0.03459988874733419,
+						"high": 0.25621082579184085
+					},
+					"testsNotRun": 0
+				}
+			}
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"protocol": "none-single-turn",
+			"runs": 63,
+			"staged": {
+				"count": 0,
+				"of": 63,
+				"value": 0,
+				"low": 3.469446951953614e-18,
+				"high": 0.05747119958885172
+			},
+			"testsPassed": {
+				"count": 35,
+				"of": 63,
+				"value": 0.5555555555555556,
+				"low": 0.43319638238682345,
+				"high": 0.671529039881082
+			},
+			"exact": {
+				"count": 12,
+				"of": 63,
+				"value": 0.19047619047619047,
+				"low": 0.11246191872292466,
+				"high": 0.3040678714987455
+			},
+			"testsNotRun": 0,
+			"halves": {
+				"held-out": {
+					"runs": 33,
+					"staged": {
+						"count": 0,
+						"of": 33,
+						"value": 0,
+						"low": 0,
+						"high": 0.10426999754245206
+					},
+					"testsPassed": {
+						"count": 16,
+						"of": 33,
+						"value": 0.48484848484848486,
+						"low": 0.32504042108133696,
+						"high": 0.6478162455108585
+					},
+					"exact": {
+						"count": 9,
+						"of": 33,
+						"value": 0.2727272727272727,
+						"low": 0.1506744088542064,
+						"high": 0.44217559002872625
+					},
+					"testsNotRun": 0
+				},
+				"development": {
+					"runs": 30,
+					"staged": {
+						"count": 0,
+						"of": 30,
+						"value": 0,
+						"low": 0,
+						"high": 0.11351339317396876
+					},
+					"testsPassed": {
+						"count": 19,
+						"of": 30,
+						"value": 0.6333333333333333,
+						"low": 0.4551356365479487,
+						"high": 0.7812607919389929
+					},
+					"exact": {
+						"count": 3,
+						"of": 30,
+						"value": 0.1,
+						"low": 0.03459988874733419,
+						"high": 0.25621082579184085
+					},
+					"testsNotRun": 0
+				}
+			}
+		}
+	]
+}
