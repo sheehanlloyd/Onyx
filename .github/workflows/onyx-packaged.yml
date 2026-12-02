@@ -6,27 +6,84 @@ name: Onyx packaged smoke
 # eight slots, the exact default inventory and the network opt-in's (R-05),
 # read → staged edit → accept (R-31), per-invocation approval (B2), and no
 # Agent Host. It was a named baseline exception until B1 and B3 landed; B3
-# made it required. Runs on demand, on release-candidate branches, and on a
-# pull request that changes the harness, the product's Onyx sources or the
-# capability contract.
+# made it required.
+#
+# When it runs. On every push to main, so that the release workflow finds a
+# finished run for the exact commit it builds. On demand. On release-candidate
+# branches. On every pull request, where the `changes` job decides whether the
+# build is needed: it is when the change touches the harness, the product's
+# Onyx sources, the capability contract, the build or the dependencies. There
+# is no `paths:` filter on the trigger, because a workflow that a filter keeps
+# from starting reports nothing, and a required check that reports nothing
+# blocks a pull request for ever. `Packaged smoke required` always reports.
 on:
   workflow_dispatch:
   push:
-    branches: ['release/**']
+    branches: [main, 'release/**']
   pull_request:
     branches: [main]
-    paths:
-      - .github/workflows/onyx-packaged.yml
-      - test/onyx/run-packaged-smoke.mts
-      - test/onyx/mock-ollama.mts
-      - src/vs/workbench/contrib/onyx/**
-      - src/vs/platform/onyxRuntime/**
-      - src/vs/platform/windows/electron-main/windowsMainService.ts
-      - product.json
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the run it replaces; a run on main or a
+# release branch is never cancelled.
+concurrency:
+  group: onyx-packaged-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    name: Does this change need the packaged build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          lfs: false
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      # Anything but a pull request builds. A pull request builds when a file
+      # it changes matches the list; the list and the files are printed, so a
+      # skipped build can be read off the log. If the comparison itself fails,
+      # the build runs.
+      - name: Decide
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -uo pipefail
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "not a pull request ($EVENT): build"
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! files=$(git diff --name-only "$BASE...$HEAD"); then
+            echo "could not compare $BASE...$HEAD: build"
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          pattern='^(\.github/workflows/onyx-packaged\.yml|\.github/workflows/onyx-release\.yml|test/onyx/run-packaged-smoke\.mts|test/onyx/mock-ollama\.mts|src/vs/workbench/contrib/onyx/|src/vs/platform/onyxRuntime/|src/vs/platform/windows/electron-main/windowsMainService\.ts|product\.json|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.nvmrc|build/|remote/|extensions/[^/]+/package\.json|extensions/theme-|resources/darwin/)'
+          echo "files changed:"; echo "$files" | sed 's/^/  /'
+          if echo "$files" | grep -Eq "$pattern"; then
+            echo "matched:"; echo "$files" | grep -E "$pattern" | sed 's/^/  /'
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "no changed file matches $pattern: the packaged build is not needed"
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
   packaged:
     name: Build the app and run the smoke (macOS, Apple silicon)
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     runs-on: macos-15
     timeout-minutes: 90
     env:
@@ -34,12 +91,13 @@ jobs:
       VSCODE_ARCH: arm64
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           lfs: false
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
 
@@ -82,7 +140,7 @@ jobs:
 
       - name: Upload smoke reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: onyx-packaged-smoke
           path: |
@@ -92,3 +150,36 @@ jobs:
             smoke-release-abort.png
           if-no-files-found: ignore
           retention-days: 14
+
+  # The check a branch-protection rule requires. It always reports: success
+  # when the build ran and passed, success when `changes` decided the build
+  # was not needed, failure for anything else (a failed, cancelled or
+  # unexpectedly skipped build, or a `changes` job that did not finish).
+  required:
+    name: Packaged smoke required
+    if: always()
+    needs: [changes, packaged]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: The build passed, or was not needed and said so
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          BUILD: ${{ needs.changes.outputs.build }}
+          PACKAGED: ${{ needs.packaged.result }}
+        run: |
+          set -euo pipefail
+          echo "changes: $CHANGES (build=$BUILD); packaged: $PACKAGED"
+          if [ "$CHANGES" != "success" ]; then
+            echo "::error::The changes job did not succeed."
+            exit 1
+          fi
+          if [ "$BUILD" = "true" ] && [ "$PACKAGED" = "success" ]; then
+            exit 0
+          fi
+          if [ "$BUILD" = "false" ] && [ "$PACKAGED" = "skipped" ]; then
+            echo "The packaged build was not needed for this change."
+            exit 0
+          fi
+          echo "::error::The packaged smoke did not pass (build=$BUILD, packaged=$PACKAGED)."
+          exit 1

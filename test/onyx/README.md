@@ -179,6 +179,50 @@ When a run aborts, the runner prints what the failed driver command wrote and
 saves a screenshot of the window to `abort.png` in the run directory; pass
 `--keep` to keep that directory.
 
+## Pull request gates
+
+Every pull request to `main` runs two workflows, and each ends in one summary job. Those two jobs are the
+checks a branch-protection rule requires; everything else is reached through them.
+
+| Required check | Workflow | Passes when |
+|---|---|---|
+| `CI required` | `onyx-ci.yml` | `Commit and tree policy`, `Hygiene` and `Typecheck, layers, lint, Onyx unit tests` all succeeded. A skipped or cancelled job fails it |
+| `Packaged smoke required` | `onyx-packaged.yml` | The macOS build and both smoke modes passed, or the `changes` job found that the pull request touches nothing the packaged app is built from, and printed the files it compared |
+
+What the jobs run:
+
+- **Commit and tree policy** (`run-policy.mts`): no commit in the pull request credits an AI assistant as an
+  author or generator; no planning or audit document that is kept out of the public tree is tracked; no added
+  line is a merge-conflict marker; no added line in an Onyx test is `.only` or `.skip`; no added file is 10 MB
+  or more. Its fixtures (`checks/policy.test.mts`) prove each rule fails.
+- **Workflow rules** (`checks/workflows.test.mts`): every workflow sets read-only `permissions`, pins each
+  action to a commit, gives each job a timeout, limits concurrency, pastes no person-written expression into a
+  script, never uses `pull_request_target`, and the two required workflows keep their summary job and have no
+  `paths:` filter that could keep them from starting.
+- **Hygiene** and the **claims ledger** (`run-hygiene.mts`, `checks/claims-ledger.test.mts`).
+- **Type check, layer check, lint, stylelint, compile.**
+- **Onyx unit tests**, the **simulation smoke campaign** (2,000 episodes), the **trace conformance replay**.
+- **End-to-end** against the two mock runtimes, the **pure-logic benchmarks**, the **harness self-checks**
+  (which include the module-gate runner's rules on filtered runs and stale output, and the report check), and
+  the **research reproduction** (`reproduce.mts`).
+- **Packaged smoke**: the application built the way a release is, in baseline and release mode. It also runs
+  on every push to `main`, which is where the release workflow looks for it.
+
+`node test/onyx/run-pr-checks.mts` runs the same steps locally, in the same order, and stops at the first
+failure; `--list` prints them. Nightly, `onyx-nightly.yml` runs the full 50,000-episode campaign and every
+mutant.
+
+What CI cannot enforce is the rule itself: a required check only blocks a merge when branch protection says
+so. The repository owner sets that once, under Settings → Branches → Add branch ruleset (or rule) for `main`:
+
+- Require a pull request before merging. Approvals: 0 while there is one maintainer, 1 when there are two.
+- Require status checks to pass, with **Require branches to be up to date** on, and exactly these two checks:
+  `CI required` and `Packaged smoke required`.
+- Require conversation resolution before merging.
+- Block force pushes, and do not allow deletion.
+- Do not allow bypassing the above, administrators included.
+- Leave "Require signed commits" and "Require linear history" off: merges here are merge commits.
+
 ## Fresh output, and the harness's own checks
 
 Unit tests and the benchmarks import compiled modules from `out/`, and an

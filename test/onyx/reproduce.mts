@@ -6,7 +6,7 @@
 /**
  * The research results, checked from committed data in one command. No model, no runtime, no network.
  *
- *   node test/onyx/reproduce.mts          about five minutes on the reference machine
+ *   node test/onyx/reproduce.mts          about ten seconds on the reference machine
  *   node test/onyx/reproduce.mts --slow   also runs the analysis behind H-3 to H-5 again, about ten minutes more
  *
  * It transpiles the sources into `out/` (the analyses import compiled modules), runs
