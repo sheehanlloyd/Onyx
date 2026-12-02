@@ -583,7 +583,7 @@ const serialize = (value: Json): string => JSON.stringify(value, undefined, '\t'
 function buildRegistered(): void {
 	const benchSource = 'src/vs/workbench/contrib/onyx/common/onyxRepoBench.ts';
 	const ceiling = /ONYX_BENCH_INEXACT_CEILING = (?<value>[\d.]+);/.exec(fs.readFileSync(path.join(repoRoot, benchSource), 'utf8'))?.groups?.value;
-	add({ id: 'bench.inexactCeiling', value: Number(ceiling), source: benchSource, path: 'ONYX_BENCH_INEXACT_CEILING', derivation: 'committed', note: 'the highest score an inexact proposal can have since IA-19; the committed campaign results were scored before it' });
+	add({ id: 'bench.inexactCeiling', value: Number(ceiling), source: benchSource, path: 'ONYX_BENCH_INEXACT_CEILING', derivation: 'committed', note: 'the highest score an inexact proposal can have since exact reproduction was counted apart; the committed campaign results were scored before it' });
 	registered('registered.intervalLevel', 95, '95% intervals', 'percent');
 	registered('registered.temperature', 0, 'Campaigns run at temperature 0 with one seed (1)');
 	registered('registered.seed', 1, 'Campaigns run at temperature 0 with one seed (1)');
@@ -723,7 +723,7 @@ function buildTotals(counts: readonly ICampaignCount[]): void {
 	recount('totals.fixtureSuccesses', fixture.reduce((total, count) => total + count.succeeded, 0), `${RESULTS}/2026-11-22-injection/results.jsonl`, 'successes over attempts on the injection fixture', { denominator: fixture.reduce((total, count) => total + count.attempted, 0) });
 	recount('totals.fixtureUnits', fixture.reduce((total, count) => total + count.units, 0), `${RESULTS}/2026-11-22-injection/results.jsonl`, 'units of the injection run');
 
-	// Exact reproduction, apart from the line comparison (IA-19): analyze-exact.mts reads every unit whose committed score is 1.
+	// Exact reproduction, apart from the line comparison: analyze-exact.mts reads every unit whose committed score is 1.
 	const exactFile = `${DATA}/exact.json`;
 	const exactRows = asArray(field(readJson(exactFile), 'campaigns'), exactFile);
 	const exactOf = (campaign: string) => asNumber(field(exactRows.find(row => field(row, 'campaign') === campaign) ?? null, 'exact') ?? 0, exactFile);
@@ -735,7 +735,7 @@ function buildTotals(counts: readonly ICampaignCount[]): void {
 
 	// Agent runs under the tool-call protocol the product derives for the pinned models, one row a configuration,
 	// each with its harness hash and the application revision it ran. Calls, edit entries, staged edits and task
-	// outcomes are four counts, never one (IA-17).
+	// outcomes are four counts, never one.
 	const productHash = harnesses('2026-11-22-determinism-2').find(harness => harness.name === 'product')?.hash ?? '';
 	interface IArm { readonly campaign: string; readonly harness: IHarness; readonly revisions: string; readonly runs: number; readonly calls: number; readonly withEdit: number; readonly staged: number; readonly rejected: number; readonly sameLines: number }
 	const arms: IArm[] = [];
@@ -828,7 +828,7 @@ function buildH1(): IHypothesisRow {
 	const seeds = [...notes.matchAll(/^\| (?<seed>\d+) \| /gm)].map(match => Number(match.groups?.seed));
 	seeds.forEach((seed, index) => add({ id: `h1.firstRun.seed${index + 1}`, value: seed, source: `${RESULTS}/2026-11-22-assurance/NOTES.md`, path: 'the table of seeds', derivation: 'committed', unit: 'seed' }));
 	recount('h1.firstRun.episodesReported', seeds.length, `${RESULTS}/2026-11-22-assurance/NOTES.md`, 'rows of the table of seeds', { denominator: episodes });
-	// The registered score counts a kill at a seed of the seeded campaign only (IA-08; test/onyx/sim/mutation-score.mts).
+	// The registered score counts a kill at a seed of the seeded campaign only (test/onyx/sim/mutation-score.mts).
 	const score = scoreMutation(asArray(field(readJson(mutationFile), 'mutants'), mutationFile) as unknown as IMutantRow[], seeds.length);
 	const atASeed = recount('h1.mutantsKilledAtASeed', score.killedBySeed.length, mutationFile, 'mutants killed by their own script and at a numeric seed (firstDetectedAt is a number), seeds 1 to 2,000: the registered metric', { denominator: total });
 	const scriptOnly = recount('h1.mutantsKilledOnlyByAScript', score.killedOnlyByAScript.length, mutationFile, 'mutants killed by their own script whose campaign kill names a scripted scenario, not a seed: not in the registered score', { denominator: total });

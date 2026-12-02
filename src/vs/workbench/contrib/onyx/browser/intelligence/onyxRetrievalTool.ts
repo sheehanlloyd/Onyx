@@ -39,7 +39,7 @@ const MAX_CALL_EDGES = 8;
  * ranges. Deterministic, local, and no extra index to build or ship.
  *
  * A symbol provider can return any location, including one outside the
- * workspace or behind a symbolic link out of it (IA-05). Only locations the
+ * workspace or behind a symbolic link out of it. Only locations the
  * workspace access service shows to be physically inside the workspace are
  * ranked, opened for a snippet or named in the call graph; the rest are
  * dropped without a word, since naming them would already disclose them.

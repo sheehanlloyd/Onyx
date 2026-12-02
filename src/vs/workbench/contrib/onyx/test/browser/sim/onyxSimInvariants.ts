@@ -567,7 +567,7 @@ function pairInOrder(all: readonly OnyxSimTraceEvent[], what: string, open: (eve
  * dispatch order, and no call is dispatched twice; the same for commands; every model request ends its
  * stream once (a `done` or an `error`) before the next request; every tool dispatch is in the run's journal;
  * every approval the user gave in a dialog is journaled once, in order; every applied accept is journaled
- * once. IA-14: until then this compared counts only.
+ * once. Before this checker matched identities and order, it compared counts only.
  */
 const i12: OnyxSimChecker = (state, boundary) => {
 	if (boundary !== 'end') {
@@ -661,7 +661,7 @@ const i13: OnyxSimChecker = state => {
 	if (state.commandsOutlivingWindow.length > 0) {
 		return `I-13/command-outlives-window: ${state.commandsOutlivingWindow.length} command(s) were still running after the window announced it was closing`;
 	}
-	// Queue lengths (IA-14): the lists the product keeps that grow with use stay at their caps.
+	// Queue lengths: the lists the product keeps that grow with use stay at their caps.
 	const runs = state.controlPlane.runs.get().length;
 	if (runs > RETAINED_RUNS_CAP) {
 		return `I-13/unbounded-queue: the control plane retains ${runs} runs, above its cap of ${RETAINED_RUNS_CAP}`;

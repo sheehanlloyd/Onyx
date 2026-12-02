@@ -75,7 +75,7 @@ suite('OnyxRepoBench', () => {
 			const deleted = ['keep();', 'keep2();'].join('\n');
 			const goodReply = '<<<<<<< SEARCH\nremove();\n=======\n>>>>>>> REPLACE';
 			// Every changed line is right, but the applier leaves the emptied line blank, so the file is not the
-			// author's exactly: under 1 since IA-19, where the line multiset alone used to give 1.
+			// author's exactly: under 1 since exact reproduction was counted apart, where the line multiset alone used to give 1.
 			const scored = scoreBenchAttempt(withExtra, deleted, goodReply);
 			assert.deepStrictEqual({ score: scored.score, exact: scored.exact, allLinesRight: scored.reason.startsWith('100% of the author\'s changed lines reproduced, 100% of the model\'s on target') }, { score: 0.99, exact: false, allLinesRight: true });
 		});
@@ -106,7 +106,7 @@ suite('OnyxRepoBench', () => {
 		});
 	});
 
-	test('IA-19: 1.0 means the author\'s file exactly: a reordered, re-indented or nearly complete change is reported inexact and scores under 1, and a line-ending difference alone is exact', () => {
+	test('1.0 means the author\'s file exactly: a reordered, re-indented or nearly complete change is reported inexact and scores under 1, and a line-ending difference alone is exact', () => {
 		const before = ['one();', 'two();', 'three();'].join('\n');
 		const author = ['one();', 'NEW();', 'three();'].join('\n');
 		const many = Array.from({ length: 250 }, (_, index) => `line${index}();`);

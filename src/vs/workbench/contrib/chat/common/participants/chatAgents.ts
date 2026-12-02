@@ -136,6 +136,8 @@ export interface IChatAgentMetadata {
 	followupPlaceholder?: string;
 	isSticky?: boolean;
 	additionalWelcomeMessage?: string | IMarkdownString;
+	/** The empty chat's welcome, when the default agent supplies its own instead of the generic one. */
+	welcome?: { readonly title: string; readonly message: IMarkdownString; readonly icon?: ThemeIcon | URI; readonly tips?: IMarkdownString };
 }
 
 export type UserSelectedTools = Record<string, boolean>;

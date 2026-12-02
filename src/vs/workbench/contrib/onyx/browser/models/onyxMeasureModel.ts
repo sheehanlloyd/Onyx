@@ -10,7 +10,7 @@ import { INotificationService, Severity } from '../../../../../platform/notifica
 import { IProgressService, ProgressLocation } from '../../../../../platform/progress/common/progress.js';
 import { IQuickInputService, IQuickPickItem } from '../../../../../platform/quickinput/common/quickInput.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { describeDatasheet, describeProvenance, IOnyxDatasheet } from '../../common/onyxDatasheet.js';
+import { describeDatasheetMarked, describeMeasuredMarks, describeProvenance, IOnyxDatasheet } from '../../common/onyxDatasheet.js';
 import { OnyxProbeName, OnyxProbesCancelledError } from '../../common/onyxDatasheetProbes.js';
 import { IOnyxKnownModel, IOnyxModelService } from '../model/onyxLanguageModelProvider.js';
 import { IOnyxDatasheetService } from './onyxDatasheetService.js';
@@ -104,7 +104,8 @@ export class OnyxMeasureModel {
 			localize('onyx.measure.report.title', "Datasheet for {0}", model.discovered.id),
 			localize('onyx.measure.report.subject', "Weights {0} on {1} {2}, measured {3}", datasheet.digest ?? localize('onyx.measure.report.noDigest', "(no digest reported)"), datasheet.runtime.name, datasheet.runtime.version ?? localize('onyx.measure.report.noVersion', "(version not reported)"), datasheet.measuredAt),
 			'',
-			...describeDatasheet(datasheet),
+			describeMeasuredMarks(),
+			...describeDatasheetMarked(datasheet),
 			'',
 			localize('onyx.measure.report.profile', "What the profile uses now"),
 			...(profile ? describeProvenance(profile) : []),

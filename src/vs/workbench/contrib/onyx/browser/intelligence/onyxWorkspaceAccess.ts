@@ -23,7 +23,7 @@ export type OnyxResolvedWorkspacePath =
  * after resolving it refuses a path whose real location is outside the
  * workspace folder, which is how a symbolic link escapes.
  *
- * Containment is decided on real locations, never assumed (IA-05). A path
+ * Containment is decided on real locations, never assumed. A path
  * whose real location cannot be resolved is refused, with one exception: a
  * file that does not exist yet, which is judged by the real location of the
  * nearest directory above it that does exist. A file system that cannot

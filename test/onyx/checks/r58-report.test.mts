@@ -74,7 +74,7 @@ test('R-58: unchanged copies pass, a changed number in a generated table fails, 
 	}, [unchanged.output, table.output, prose.output, readme.output].join('\n---\n'));
 });
 
-test('IA-18: an ordinal or single-digit number must name its number, and an "N of M" must be one number with that denominator; the old turn sentence fails', () => {
+test('an ordinal or single-digit number must name its number, and an "N of M" must be one number with that denominator; the old turn sentence fails', () => {
 	const insert = (sentence: string) => (text: string) => text.replace('## 7 Negative and inconclusive results\n', `## 7 Negative and inconclusive results\n\n${sentence}\n`);
 	const unchanged = checkCopies({});
 	const oldSentence = checkCopies({ report: insert('The four divergences are all the runtime\'s, all of the 7B and at a fourth turn, and none changed the outcome.') });

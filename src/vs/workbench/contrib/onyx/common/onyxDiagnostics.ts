@@ -16,7 +16,7 @@
  *
  * The user can opt in to content: prompt text, tool parameters and results,
  * command text and output, paths, and log messages. Some things are removed
- * whatever the user chooses, from every string that leaves (IA-16): the
+ * whatever the user chooses, from every string that leaves: the
  * stored endpoint API keys wherever their values appear (a key shorter than
  * four characters only where it stands as a word of its own), the
  * credentials inside any URL, bearer and basic tokens, the value of any

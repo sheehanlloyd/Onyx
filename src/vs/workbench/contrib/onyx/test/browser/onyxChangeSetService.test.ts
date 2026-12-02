@@ -449,7 +449,7 @@ suite('OnyxChangeSetService', () => {
 		} : 'nothing';
 	};
 
-	test('IA-02: a new file whose proposal was rejected, or staged again, while its accept was waiting is not created; a proposal staged while the file was being written stays staged', async () => {
+	test('a new file whose proposal was rejected, or staged again, while its accept was waiting is not created; a proposal staged while the file was being written stays staged', async () => {
 		const NEW = 'src/new.ts';
 		const result = await withInterleaved(async (rig, changes) => {
 			const now = async () => {
@@ -486,7 +486,7 @@ suite('OnyxChangeSetService', () => {
 		});
 	});
 
-	test('IA-10: Stop while the file is still being read for an edit: nothing is staged, through the tool or the service, and the change set does not change afterwards', async () => {
+	test('Stop while the file is still being read for an edit: nothing is staged, through the tool or the service, and the change set does not change afterwards', async () => {
 		const result = await withInterleaved(async (rig, changes) => {
 			const store = new DisposableStore();
 			let changed = 0;
@@ -518,7 +518,7 @@ suite('OnyxChangeSetService', () => {
 		});
 	});
 
-	test('IA-15: a conflict on show is on show again after a reload, with both texts, and can be dismissed there; stored state that cannot be read back is reported, not dropped in silence', async () => {
+	test('a conflict on show is on show again after a reload, with both texts, and can be dismissed there; stored state that cannot be read back is reported, not dropped in silence', async () => {
 		OnyxInterleavedChangeSet.restoreProblems.length = 0;
 		const result = await withInterleaved(async (rig, changes) => {
 			await rig.changeSet.stage(PATH, [ADD, SUB]);

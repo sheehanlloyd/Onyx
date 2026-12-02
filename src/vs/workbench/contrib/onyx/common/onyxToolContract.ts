@@ -41,7 +41,7 @@ export type OnyxToolCapability =
 export type OnyxToolGate =
 	/** Nothing is needed: the capability has no effect outside the conversation. */
 	| 'none'
-	/** The effect is a staged proposal in Onyx Changes; nothing changes until the user accepts it. */
+	/** The effect is a staged proposal in Lodvane Changes; nothing changes until the user accepts it. */
 	| 'onyx-changes'
 	/** The Onyx approval dialog, once per invocation, showing exactly what will run. */
 	| 'onyx-approval'

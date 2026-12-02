@@ -12,7 +12,7 @@ import { IOnyxSimState } from './onyxSimRig.js';
 import { OnyxSimTrace, OnyxSimTraceEvent } from './onyxSimTrace.js';
 
 /**
- * IA-14: what I-12 and I-13 catch, checked on hand-made traces. Each broken
+ * what I-12 and I-13 catch, checked on hand-made traces. Each broken
  * trace keeps the counts a count-only check compares equal, so only a check
  * of identity, order or length can tell it from a sound one.
  */
@@ -59,7 +59,7 @@ suite('OnyxSimInvariants', () => {
 		return found?.split(':')[0];
 	}
 
-	test('IA-14: I-12 matches identities and order, ends every request, and journals approvals and acceptances once; I-13 bounds the queues', () => {
+	test('I-12 matches identities and order, ends every request, and journals approvals and acceptances once; I-13 bounds the queues', () => {
 		assert.deepStrictEqual({
 			sound: verdict('I-12', { events: [request, dispatch('a'), result('a'), dispatch('b'), result('b'), done, request, done], journal: [journalToolCall, journalToolCall] }),
 			resultsSwapped: verdict('I-12', { events: [request, dispatch('a'), dispatch('b'), result('b'), result('a'), done], journal: [journalToolCall, journalToolCall] }),

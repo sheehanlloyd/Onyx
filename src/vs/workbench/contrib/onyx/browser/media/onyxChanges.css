@@ -143,6 +143,21 @@
 	border-left: 2px dashed var(--vscode-onyx-accent);
 }
 
+/* Accepted: ink. For a moment after an accept the dashed rule closes into a solid ok rule (spec item 5); the
+   change of colour is the only motion, and only when motion is allowed. While it shows, the view takes no clicks. */
+.onyx-change-hunk.accepted {
+	border-left-style: solid;
+	border-left-color: var(--vscode-onyx-ok);
+}
+
+.monaco-enable-motion .onyx-change-hunk {
+	transition: border-color 160ms ease-out;
+}
+
+.onyx-changes.settling {
+	pointer-events: none;
+}
+
 /* Refused by the file itself (a conflict, not applied): a solid error rule, lines struck. */
 .onyx-change-hunk.onyx-change-conflict {
 	border-left: 2px solid var(--vscode-onyx-error);
@@ -251,4 +266,40 @@
 .onyx-changes-verification-line.verified::before {
 	border: none;
 	background: var(--vscode-onyx-ok);
+}
+
+/* The command approval as a proposal (SURFACES.md item 6). Only the dialog that carries `onyx-approval-card`
+   is styled; the workbench dialog is otherwise untouched. Run Once is the dialog's primary button, which the
+   Lodvane themes already draw in the accent through `button.background`. Inner tier, a dashed accent border, the command in a
+   code block, the facts in label2, the keys that answer it at the foot. */
+.monaco-dialog-box:has(.onyx-approval-card) {
+	border: var(--vscode-strokeThickness) dashed var(--vscode-onyx-accent);
+	border-radius: var(--vscode-cornerRadius-medium);
+	background: var(--vscode-editorWidget-background);
+}
+
+.monaco-dialog-box:has(.onyx-approval-card) .dialog-message-row > .codicon-terminal {
+	color: var(--vscode-onyx-accent);
+}
+
+.monaco-dialog-box:has(.onyx-approval-card) .dialog-message-text {
+	font-size: var(--vscode-fontSize-body1);
+	font-weight: var(--vscode-fontWeight-semiBold);
+}
+
+.monaco-dialog-box:has(.onyx-approval-card) .dialog-message-detail {
+	font-size: var(--vscode-fontSize-label2);
+	color: var(--vscode-descriptionForeground);
+	white-space: pre-wrap;
+}
+
+/* The first line of the detail is the exact command: a code block, monospace, wrapping. */
+.monaco-dialog-box:has(.onyx-approval-card) .dialog-message-detail::first-line {
+	font-family: var(--monaco-monospace-font);
+	color: var(--vscode-foreground);
+}
+
+.onyx-approval-card .onyx-approval-keys {
+	font-size: var(--vscode-fontSize-label2);
+	color: var(--vscode-descriptionForeground);
 }

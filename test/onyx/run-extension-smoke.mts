@@ -14,7 +14,7 @@
  * Python and a JavaScript file, and asks the extension host which of them are
  * active. It passes when every one installed and completed its activation.
  *
- * "Activation started" in the log, followed by quiet, is not activation (IA-14):
+ * "Activation started" in the log, followed by quiet, is not activation:
  * a small probe extension loaded into the window reports `isActive` for each,
  * which is true only after `activate()` has returned, whether a command of the
  * extension's own is registered, and, for Prettier, the result of formatting a

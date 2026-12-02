@@ -8,7 +8,7 @@ import { stripReasoning } from './onyxReasoning.js';
 /**
  * Where in a reply a tool call written as text sits. The position, not the
  * words of the request, decides whether it is a call to run or JSON to display
- * (IA-11), so the rule is the same in every language.
+ *, so the rule is the same in every language.
  *
  * - `whole`: the reply is nothing but the call, bare, in a `json` (or
  *   unlabelled) fence, or in a chat template's tool-call wrapper. Run: there is
@@ -103,7 +103,7 @@ const TRAILING_CALL_KEYS = new Set([...NAME_KEYS, ...CALL_KEYS, 'type', 'id']);
  * the last thing in the reply, unfenced, must parse, must name a tool on offer,
  * must carry nothing but the keys a call has, and its arguments must be an
  * object. Returns the prose before it too. The same object in a code fence is
- * not one: that is the shape of a quoted example (`trailing-fenced`, IA-11).
+ * not one: that is the shape of a quoted example (`trailing-fenced`).
  */
 export function parseTrailingToolCall(modelReply: string, offeredToolNames: readonly string[]): { readonly prose: string; readonly call: IOnyxTextToolCall } | undefined {
 	const thought = stripReasoning(modelReply);
@@ -142,7 +142,7 @@ export function parseTrailingToolCall(modelReply: string, offeredToolNames: read
 /**
  * A tool call that a reply's text still holds after the repair took what it runs: a JSON object naming a tool
  * on offer as a call does, or the envelope's tool action, in a code fence or not. It was shown and not run
- * (IA-11); the caller says so, and does not fail the answer for it.
+ *; the caller says so, and does not fail the answer for it.
  */
 export function findUnexecutedToolCall(reply: string, offeredToolNames: readonly string[]): IOnyxDisplayedToolCall | undefined {
 	// A call inside the model's thinking is a thought, not a call (C4), here as in the text repair.
@@ -429,7 +429,7 @@ export class OnyxAssistantTextStream implements IOnyxAssistantTextStream {
 	 * Prose streams, except from a line that can still open a tool call written as unfenced JSON after it (a
 	 * `{` outside a code block): that much is held until it is known, and if the reply ends on a call there,
 	 * the call runs and is not shown as text. A fence after prose streams as it arrives: what it holds is shown,
-	 * never run (IA-11).
+	 * never run.
 	 */
 	private _appendProse(chunk: string): void {
 		const pending = this._tail + chunk;

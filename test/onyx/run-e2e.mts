@@ -869,7 +869,7 @@ async function main() {
 	check('the prompt carries workspace context', lastPrompt.includes('Files the user is working on'), promptDetail());
 	check('the prompt carries agent memory', lastPrompt.includes('Facts remembered from earlier sessions'), promptDetail());
 	// A plain thank-you (2026-11-26): a reply and nothing else. The workspace context goes to the model inside the request
-	// message, ahead of the thanks, as data (IA-06): not as a user turn of its own, which the 7B answered "Understood." to,
+	// message, ahead of the thanks, as data: not as a user turn of its own, which the 7B answered "Understood." to,
 	// and not as a system message, which gave repository text the authority of Onyx's instructions.
 	const thanks = runs.find(run => run.events.some(event => event.kind === 'promptSnapshot' && JSON.stringify(event.data?.messages ?? []).includes('Thanks, that is all.')));
 	const thanksMessages: { role: number; content: { value?: string }[] }[] = (thanks?.events.filter(event => event.kind === 'promptSnapshot' && event.data?.messages).pop()?.data?.messages) ?? [];
@@ -1014,10 +1014,10 @@ async function main() {
 	await sleep(1500);
 	await send('EDITTEST src/math.ts stage an edit for review');
 	const readStagedSnapshot = () => JSON.stringify(readRuns().flatMap(run => run.events).filter(event => event.kind === 'promptSnapshot').slice(-2));
-	await waitUntil(() => readStagedSnapshot().includes('reviews them in Onyx Changes'));
+	await waitUntil(() => readStagedSnapshot().includes('reviews them in Lodvane Changes'));
 	const mathOnDisk = fs.readFileSync(path.join(workspace, 'src', 'math.ts'), 'utf8');
 	check('agent edits stage instead of writing the file', !mathOnDisk.includes('edited-by-mock'), 'the tool wrote into the file without review');
-	check('the edit tool reported the staged review to the model', readStagedSnapshot().includes('reviews them in Onyx Changes'), 'no staging summary in the tool result');
+	check('the edit tool reported the staged review to the model', readStagedSnapshot().includes('reviews them in Lodvane Changes'), 'no staging summary in the tool result');
 	await runCommand('Open Lodvane Control Plane');
 	const readChangesState = () => pw('run-code', `async (page) => page.evaluate(() => ({
 		files: Array.from(document.querySelectorAll('.onyx-change-file-path')).map(el => el.textContent),
@@ -1025,7 +1025,7 @@ async function main() {
 	await waitUntil(() => readChangesState().includes('src/math.ts'));
 	const changesState = readChangesState();
 	const wasStaged = changesState.includes('src/math.ts');
-	check('the staged file appears in Onyx Changes', wasStaged, changesState.slice(0, 160));
+	check('the staged file appears in Lodvane Changes', wasStaged, changesState.slice(0, 160));
 	// --- R-25 (C1): the proposal in a real diff editor. Open it from Onyx Changes, accept one hunk from the
 	// editor, and the file holds that hunk and not the other; the side bar follows.
 	const openedDiff = pwValue(pw('run-code', `async (page) => {
@@ -1063,7 +1063,7 @@ async function main() {
 	// the accepted content arrives, and it is never the old "no new problems" said of an unapplied edit.
 	// The notes are read run by run: the inline edit above has verification notes of its own.
 	const verificationNotesByRun = () => readRuns().map(run => run.events.filter(event => event.kind === 'note' && /^Verification/.test(event.data?.label ?? '')).map(event => String(event.data?.label)));
-	// "not checked" is final too (IA-03): a clean file that stays clean gets no diagnostics report, and only a report verifies.
+	// "not checked" is final too: a clean file that stays clean gets no diagnostics report, and only a report verifies.
 	const settled = /^Verification: (verified|new problems|timed out|not checked)/;
 	const agentRunNotes = () => verificationNotesByRun().find(labels => labels.some(label => label.startsWith('Verification: not applied'))) ?? [];
 	await waitUntil(() => agentRunNotes().some(label => settled.test(label)), 30_000);
@@ -1112,7 +1112,7 @@ async function main() {
 		hunks: document.querySelectorAll('.onyx-change-hunk:not(.onyx-change-conflict)').length,
 		certificates: Array.from(document.querySelectorAll('.onyx-change-hunk-certificate')).map(el => el.textContent),
 	}))`);
-	// A file in Onyx Changes is collapsed until its header is clicked; its hunks are rendered when it is open.
+	// A file in Lodvane Changes is collapsed until its header is clicked; its hunks are rendered when it is open.
 	pw('run-code', 'async (page) => { const header = await page.$(".onyx-change-file-path"); await header.click(); }');
 	await waitUntil(() => /"hunks"\s*:\s*2/.test(readMultiState()));
 	const multiState = readMultiState();

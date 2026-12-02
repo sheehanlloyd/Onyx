@@ -20,7 +20,7 @@ import { IQuickInputService } from '../../../../../platform/quickinput/common/qu
 import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { OnyxSettingId } from '../../common/onyxConfiguration.js';
-import { describeDatasheet } from '../../common/onyxDatasheet.js';
+import { describeDatasheetMarked } from '../../common/onyxDatasheet.js';
 import { describeLabEstimate, estimateLabDuration, IOnyxLabResult, IOnyxLabTask, IOnyxLabUnitRecord, ONYX_LAB_SHAPE, planLabCampaign, scoreLabRecord } from '../../common/onyxLab.js';
 import { contentHoldsLines, countTasks, deriveRequestTasks, IOnyxRequestTask, IOnyxTaskSetEntry, journaledRequest, latestPublication, maxTaskFileChars, ONYX_MIN_TASKS_TO_RANK, taskInstruction } from '../../common/onyxLabTasks.js';
 import { modelPublishedAt } from '../../common/onyxModelCatalog.js';
@@ -381,7 +381,7 @@ export class OnyxMeasureRepository {
 			contextTokens: model.profile.contextLength ?? null,
 			contextSource: model.profile.context?.source ?? null,
 			publishedAt: modelPublishedAt(model.discovered.id) ?? null,
-			datasheet: datasheet ? describeDatasheet(datasheet) : [],
+			datasheet: datasheet ? describeDatasheetMarked(datasheet) : [],
 			datasheetMeasuredAt: datasheet?.measuredAt ?? null,
 		};
 	}

@@ -649,7 +649,7 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 			}
 			case 'acceptHunk': {
 				const staged = this.changeSet.files.get().find(file => file.proposal.path === action.path);
-				// The user presses the accept button of the hunk on show at that place in Onyx Changes: the product's
+				// The user presses the accept button of the hunk on show at that place in Lodvane Changes: the product's
 				// view, rendered (L1). Which hunk that button accepts is the view's doing (Codex N2, B7).
 				const hunk = staged?.hunks[action.hunk];
 				if (hunk && (await this._pressInChangesView(action.path, action.hunk, 'accept'))?.applied) {

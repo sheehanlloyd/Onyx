@@ -83,6 +83,7 @@ suite('AgentsBanner', () => {
 			button,
 			setSignInEnabled: (enabled: boolean) => setConfiguration(ChatConfiguration.WelcomePageSignInEnabled, enabled),
 			setAgentEnabled: (enabled: boolean) => setConfiguration(ChatConfiguration.AgentEnabled, enabled),
+			setBannerEnabled: (enabled: boolean) => setConfiguration(ChatConfiguration.AgentsWindowBannerEnabled, enabled),
 			setSentiment(sentiment: IChatSentiment) {
 				chatEntitlementService.sentiment = sentiment;
 				onDidChangeSentiment.fire();
@@ -127,6 +128,17 @@ suite('AgentsBanner', () => {
 			});
 		});
 	}
+
+	test('the banner is hidden while the Agents window banner setting is off, and comes back when it is on', async () => {
+		const configuration = new TestConfigurationService({ [ChatConfiguration.AgentEnabled]: true, [ChatConfiguration.AgentsWindowBannerEnabled]: false });
+		const banner = createBanner(account, { configuration });
+		const off = banner.visibility();
+		await banner.setBannerEnabled(true);
+		assert.deepStrictEqual({ off, on: banner.visibility() }, {
+			off: { agentsWindowAvailable: false, display: 'none', ariaHidden: 'true', disabled: true },
+			on: { agentsWindowAvailable: true, display: '', ariaHidden: null, disabled: false },
+		});
+	});
 
 	test('updates an existing banner as effective agent enablement changes', async () => {
 		const banner = createBanner(account, { configuration: new TestConfigurationService({ [ChatConfiguration.AgentEnabled]: false }) });

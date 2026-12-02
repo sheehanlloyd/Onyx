@@ -195,7 +195,7 @@ suite('OnyxAnchorEdit', () => {
 		}));
 		const byDefault = await run(episode('anchors-default', edit), {});
 		// Under the envelope a refused edit withholds the answer action, and the scripted "Done." that comes anyway is not
-		// taken (IA-12): the run goes on to its turn cap (16) with nothing staged, instead of ending on an answer it was not offered.
+		// taken: the run goes on to its turn cap (16) with nothing staged, instead of ending on an answer it was not offered.
 		const toTheCap = Array.from({ length: 16 }, () => false);
 		assert.deepStrictEqual({ notMeasured: summary(notMeasured), notConstrained: summary(notConstrained), oversized: summary(oversized), byDefault: summary(byDefault) }, {
 			notMeasured: {

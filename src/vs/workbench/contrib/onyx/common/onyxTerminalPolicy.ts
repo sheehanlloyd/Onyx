@@ -126,8 +126,8 @@ export function buildApprovalRequest(invocation: IOnyxCommandInvocation): IOnyxT
 	}
 	return {
 		message: classification.dangerous
-			? 'The agent wants to run a command that looks dangerous'
-			: 'The agent wants to run a terminal command',
+			? 'Run this command? It looks dangerous'
+			: 'Run this command?',
 		detail: detailLines.join('\n'),
 		dangerous: classification.dangerous,
 		offeredDecisions: ['allow-once', 'deny'],

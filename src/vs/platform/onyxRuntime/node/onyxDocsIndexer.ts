@@ -20,7 +20,7 @@ import { IOnyxDocsHit, IOnyxDocsIndexStats } from '../common/onyxRuntime.js';
  * caps, and a freshness stamp so a stale mirror rebuilds itself.
  *
  * Every read is of a file whose real location, symbolic links followed, is
- * inside the real location of the workspace root (IA-05). A dependency's
+ * inside the real location of the workspace root. A dependency's
  * manifest picks its own declaration file and a README can be a link, so
  * neither is trusted to stay inside; a path that cannot be resolved is not
  * read either.

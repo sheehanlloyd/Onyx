@@ -99,7 +99,7 @@ suite('OnyxAgentLoop', () => {
 			snapshotTexts: journal(longRequest).filter(line => line.kind === 'promptSnapshot' && line.data.messages).map(line => line.data.messages!.map(message => message.content.map(part => part.value?.length ?? null))),
 		};
 		const actual = Object.fromEntries(Object.entries(runs).map(([name, result]) => [name, timeline(result)]));
-		assert.deepStrictEqual({ ...actual, sizes, constrainedPromptStartsWithTheSystemPrompt: runs.editFirstAnswer.requests[0]?.text.startsWith('You are Onyx') }, {
+		assert.deepStrictEqual({ ...actual, sizes, constrainedPromptStartsWithTheSystemPrompt: runs.editFirstAnswer.requests[0]?.text.startsWith('You are Lodvane') }, {
 			overflowTwice: {
 				status: 'failed',
 				summaries: [
@@ -115,7 +115,7 @@ suite('OnyxAgentLoop', () => {
 					'traceTurn | tool_calls | terminal:d5c586bb:true',
 					'turn | Model turn 2',
 					'traceTurn | error | ',
-					'note | The runtime rejected the prompt as too long | it was about 4564 tokens; budgeting this model at 4564 tokens from now on and retrying once | false',
+					'note | The runtime rejected the prompt as too long | it was about 4565 tokens; budgeting this model at 4565 tokens from now on and retrying once | false',
 					'turn | Model turn 2',
 					'note | Cut the newest tool result further to fit the context window',
 					'traceTurn | error | ',
@@ -304,7 +304,7 @@ suite('OnyxAgentLoop', () => {
 				],
 			},
 			// A note keeps 4,000 characters of the thinking and marks the cut; a snapshot keeps 64 KiB in all and then an empty text marked as cut.
-			sizes: { reasoningNote: [4029], snapshotTexts: [[[578], [64971]], [[578], [64971], [null], [13]]] },
+			sizes: { reasoningNote: [4029], snapshotTexts: [[[581], [64968]], [[581], [64968], [null], [13]]] },
 			constrainedPromptStartsWithTheSystemPrompt: true,
 		});
 	});

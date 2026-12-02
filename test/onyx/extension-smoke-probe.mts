@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 /**
- * What the extension smoke (run-extension-smoke.mts) counts as an extension being alive (IA-14).
+ * What the extension smoke (run-extension-smoke.mts) counts as an extension being alive.
  *
  * "Activation started" is a log line written before the extension's own code runs, and ten quiet seconds after it
  * prove nothing: a hung or crashed `activate()` looks the same. The positive signal here is the extension host's

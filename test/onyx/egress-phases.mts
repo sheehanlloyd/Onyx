@@ -7,7 +7,7 @@
  * The phases of the egress audit (run-egress-audit.mts) and what each may contact, kept apart from the runner so
  * that the rule can be unit-tested without a packaged application.
  *
- * The two built-in extensions that reach a host nobody chose (IA-04) get a phase each, run twice:
+ * The two built-in extensions that reach a host nobody chose get a phase each, run twice:
  *   schema, packages              the shipped defaults. Nothing may be contacted.
  *   schemaOptIn, packagesOptIn    the setting turned on in the user's settings.json. These are the control: they
  *                                 show that the audit can see the request, and record the host contacted, what

@@ -94,14 +94,14 @@ export type OnyxVerificationState =
 	/**
 	 * A diagnostics report for the file arrived after the acceptance, while
 	 * the buffer held the accepted content, and none of its problems is new
-	 * (IA-03). Nothing else earns it: a language service that is merely
+	 *. Nothing else earns it: a language service that is merely
 	 * attached to the file has not shown that it examined the accepted
 	 * content.
 	 */
 	| 'verified'
 	/**
 	 * No problem before, none after, and no diagnostics report in the wait
-	 * (C2, IA-03). The marker service sends nothing when an empty set stays
+	 * (C2). The marker service sends nothing when an empty set stays
 	 * empty, so silence cannot tell a clean result from no examination at all:
 	 * nothing shows the accepted content was looked at. `languageService` says
 	 * whether one is attached to the file all the same.

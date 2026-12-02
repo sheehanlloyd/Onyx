@@ -23,7 +23,7 @@ export const IOnyxEndpointSecretService = createDecorator<IOnyxEndpointSecretSer
  * first time it is seen, and removed from the setting. When that move
  * fails (a read-only settings file, an unavailable secret storage), the key
  * stays in the setting in plain text and keeps working, and the user is
- * told so once a session, with a way to the file (IA-16).
+ * told so once a session, with a way to the file.
  *
  * Nothing here is touched unless an endpoint is configured: a user with only
  * auto-discovered local runtimes never causes a read of the secret storage.

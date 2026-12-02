@@ -228,7 +228,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 	/**
 	 * The staged files as they were stored, each a new generation and marked
 	 * stale, with the conflicts that were on show. Whatever cannot be read
-	 * back is reported, never dropped in silence (IA-15).
+	 * back is reported, never dropped in silence.
 	 */
 	private _restore(stored: string | undefined): IOnyxStagedFile[] {
 		if (stored === undefined) {
@@ -285,7 +285,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 
 	private _persist(): void {
 		// A proposal is stored with the certificates of its edits (they hold digests and counts, no text) and
-		// with its conflicts, which are not in the proposed content and would otherwise be lost (IA-15).
+		// with its conflicts, which are not in the proposed content and would otherwise be lost.
 		const proposals = this._filesObs.get().map(file => ({ ...file.proposal, edits: file.edits, conflicts: file.conflicts }));
 		this._storageService.store(GENERATION_STORAGE_KEY, this._generation, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 		if (proposals.length === 0) {
@@ -370,7 +370,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		if (!opened.ok) {
 			return { ok: false, error: `Edit refused for ${path}: ${opened.error}. Nothing was staged${existing ? '; the edits already staged for the file are unchanged' : ''}. Make a smaller edit.` };
 		}
-		// The last moment before anything is published: a Stop during the reads above is honoured here (IA-10).
+		// The last moment before anything is published: a Stop during the reads above is honoured here.
 		if (token.isCancellationRequested) {
 			return { ok: false, error: STOPPED };
 		}
@@ -409,7 +409,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		return {
 			ok: true,
 			retained: true,
-			summary: `Staged ${result.appliedCount} edit(s) to ${path} (+${summary.addedLines} −${summary.removedLines}). The user reviews them in Onyx Changes before anything is applied — do not re-apply the same edit.`,
+			summary: `Staged ${result.appliedCount} edit(s) to ${path} (+${summary.addedLines} −${summary.removedLines}). The user reviews them in Lodvane Changes before anything is applied — do not re-apply the same edit.`,
 		};
 	}
 
@@ -459,7 +459,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		if (!opened.ok) {
 			return { ok: false, error: `Edit refused for ${path}: ${opened.error}. Nothing was staged. Make a smaller edit.` };
 		}
-		// The last moment before anything is published: a Stop during the reads above is honoured here (IA-10).
+		// The last moment before anything is published: a Stop during the reads above is honoured here.
 		if (token.isCancellationRequested) {
 			return { ok: false, error: STOPPED };
 		}
@@ -473,7 +473,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		this._upsert(this._certify(staged, [certifiedEdit(certificate, resolved.replaced, replace)]));
 		this._scoreRisk(proposal).catch(() => { /* risk stays unknown */ });
 		const summary = summarizeChangeSet([proposal]);
-		return { ok: true, retained: true, summary: `Staged an edit of lines ${resolved.startLine} to ${resolved.endLine} of ${path} (+${summary.addedLines} −${summary.removedLines}). The user reviews it in Onyx Changes before anything is applied — do not re-apply the same edit.` };
+		return { ok: true, retained: true, summary: `Staged an edit of lines ${resolved.startLine} to ${resolved.endLine} of ${path} (+${summary.addedLines} −${summary.removedLines}). The user reviews it in Lodvane Changes before anything is applied — do not re-apply the same edit.` };
 	}
 
 	async stageProposal(path: string, proposedContent: string, runId?: string, origin?: IOnyxEditOrigin): Promise<OnyxStageOutcome> {
@@ -666,7 +666,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		}
 		if (shown.proposal.kind === 'create') {
 			// What is staged now, not what was staged when the user clicked: the proposal may have been
-			// rejected, or staged again, while the containment check ran (IA-02).
+			// rejected, or staged again, while the containment check ran.
 			const staged = this._filesObs.get().find(file => file.proposal.path === path);
 			if (!staged || staged.generation !== shown.generation) {
 				return this._refuse(path, staged ? 'review-changed' : 'not-staged');

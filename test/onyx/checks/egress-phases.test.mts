@@ -7,7 +7,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { isAllowedHost, optInRecord, PHASES, SCHEMA_HOST } from '../egress-phases.mts';
 
-test('IA-04: the egress audit allows nothing in the default schema and package phases, and only the named hosts when opted in', () => {
+test('the egress audit allows nothing in the default schema and package phases, and only the named hosts when opted in', () => {
 	const allowed = (phase: Parameters<typeof isAllowedHost>[0], host: string) => isAllowedHost(phase, host);
 	assert.deepStrictEqual({
 		phases: PHASES.length,

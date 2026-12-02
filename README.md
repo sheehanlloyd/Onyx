@@ -203,7 +203,7 @@ runtime reported, not that the location was verified.
   becomes a conflict and is not applied. Staged proposals and the conflicts on
   show are saved and restored after a reload; stored state that cannot be read
   is logged and shown to you, not dropped silently
-  (`OnyxChangeSetService`, IA-15 test). Accepting a new file rechecks that the
+  (`OnyxChangeSetService` test). Accepting a new file rechecks that the
   proposal is still the one staged. Only the reload path is tested; a crash is
   not.
   </details>
@@ -240,8 +240,8 @@ runtime reported, not that the location was verified.
   move symbol are requested from the editor's own language services, and the
   local model only proposes names. Results stage for review as a proposal per
   file. A file counts as staged only when the change set kept a proposal, and
-  each file that was not staged is reported with its reason (`OnyxRefactor`,
-  IA-15 test). Whether a result is correct across files is up to the language
+  each file that was not staged is reported with its reason (`OnyxRefactor`
+  tests). Whether a result is correct across files is up to the language
   service and your review; Lodvane does not check it beyond the verification below.
 - **Verification of what you accepted.** After you accept a hunk, Lodvane waits up
   to 15 seconds for diagnostics of that file, compares them with the problems
@@ -253,8 +253,8 @@ runtime reported, not that the location was verified.
   answers for the file's language. A clean edit to a clean file usually reads
   "not checked", because the marker service sends nothing when an empty set
   stays empty. The other statuses are *not applied* (staged and not accepted),
-  *running*, *new problems*, *timed out* and *stale* (`OnyxVerification`, C2 and
-  IA-03 tests). On the saved file Lodvane can also run your project's check task,
+  *running*, *new problems*, *timed out* and *stale* (`OnyxVerification`, C2
+  tests). On the saved file Lodvane can also run your project's check task,
   after asking.
 
   <details><summary>The two "not checked" lines and the "verified" line</summary>

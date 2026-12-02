@@ -13,6 +13,7 @@
  * ranking rule, the router's hit rate, and the Markdown and SVG renderings.
  */
 
+import { describeMeasuredMarks } from './onyxDatasheet.js';
 import { IOnyxLabResult } from './onyxLab.js';
 import { IOnyxTaskCounts, ONYX_MIN_TASKS_TO_RANK } from './onyxLabTasks.js';
 
@@ -204,6 +205,7 @@ export function renderScorecardMarkdown(scorecard: IOnyxScorecard, minimum = ONY
 		`- Machine: ${scorecard.machine.cpu}, ${scorecard.machine.memoryGiB} GiB, ${scorecard.machine.platform} ${scorecard.machine.arch}`,
 		`- Parameters: tier ${scorecard.parameters.tier}, temperature ${scorecard.parameters.temperature}, seed ${scorecard.parameters.seed}, metric ${scorecard.parameters.metric}, task files up to ${scorecard.parameters.maxTaskFileChars} characters`,
 		`- Time: took ${Math.round(scorecard.tookSeconds)} s${scorecard.estimateSeconds === null ? '; no estimate (no model had a measured speed)' : `; estimated ${Math.round(scorecard.estimateSeconds)} s from the datasheets`}`,
+		...(scorecard.models.some(model => model.datasheet.length) ? [`- Datasheet marks: ${describeMeasuredMarks()}`] : []),
 		'',
 		...scorecard.models.flatMap(model => [
 			`### ${model.id}`,

@@ -111,7 +111,7 @@ export class OnyxVerificationService extends Disposable implements IOnyxVerifica
 	/**
 	 * What a language service answers for the file: the features registered for it that only a language
 	 * service provides. Empty when none is attached to the file's language. Shown with "not checked"
-	 * as information only: being attached does not show that the accepted content was examined (IA-03).
+	 * as information only: being attached does not show that the accepted content was examined.
 	 */
 	private _languageServiceFor(uri: URI): string[] {
 		const model = this._modelService.getModel(uri);
@@ -148,7 +148,7 @@ export class OnyxVerificationService extends Disposable implements IOnyxVerifica
 	 * awaited: the first report for the file that arrives while the buffer
 	 * holds the accepted content starts a short settling time, and when that
 	 * passes the problems are compared with those from before the
-	 * acceptance. Only such a report can verify (IA-03). If none arrives in
+	 * acceptance. Only such a report can verify. If none arrives in
 	 * time, nothing is known: "timed out" when the file had problems before,
 	 * "not checked" when it had none and has none now, since the marker
 	 * service sends nothing when an empty set stays empty and silence cannot
@@ -189,7 +189,7 @@ export class OnyxVerificationService extends Disposable implements IOnyxVerifica
 			waiting.dispose();
 			const now = this._problems(path, uri);
 			if (state === 'timed out' && before.length === 0 && now.length === 0 && this._contentHash(uri) === contentHash) {
-				// No report, no problem before or after: nothing shows the accepted content was examined (C2, IA-03).
+				// No report, no problem before or after: nothing shows the accepted content was examined (C2).
 				const languageService = this._languageServiceFor(uri);
 				publish({ ...result, state: 'not checked', diff: diffProblems(before, now), diagnostics: 'no response', ...(languageService.length > 0 ? { languageService } : {}) }, true);
 			} else if (state === 'timed out') {

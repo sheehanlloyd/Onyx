@@ -18,7 +18,7 @@
  *   packages   a package name is typed in the dependencies of a package.json, with the shipped defaults: nothing may be contacted
  *   schemaOptIn, packagesOptIn   the same two operations after `json.schemaDownload.enable` and
  *              `npm.fetchOnlinePackageInfo` are turned on in the user's settings. The control: it shows the audit can see
- *              the request, and records the host, the trigger and whether typed text leaves (IA-04). TLS hides the content,
+ *              the request, and records the host, the trigger and whether typed text leaves. TLS hides the content,
  *              so "whether typed text leaves" is what the extension's source says, stated beside the host.
  *
  * Allowed, and nothing else (the plan's rule): the configured runtime, which in this audit is the
@@ -295,7 +295,7 @@ async function main(): Promise<number> {
 		await sleep(3000);
 		phases.asked.endedAt = new Date().toISOString();
 
-		// IA-04: the defaults first, then the same two operations with the settings on.
+		// the defaults first, then the same two operations with the settings on.
 		const userSettings = path.join(runDir, 'user-data', 'User', 'settings.json');
 		for (const [name, operation, optIn] of [['schema', openSchemaFile, false], ['packages', typePackageName, false], ['schemaOptIn', openSchemaFile, true], ['packagesOptIn', typePackageName, true]] as const) {
 			if (optIn && name === 'schemaOptIn') {

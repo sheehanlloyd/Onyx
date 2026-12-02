@@ -12,7 +12,7 @@ import { OnyxDocsIndexer } from '../../node/onyxDocsIndexer.js';
 
 /**
  * The documentation mirror reads only what is physically inside the workspace
- * root (IA-05). A dependency's manifest chooses its own declaration file, a
+ * root. A dependency's manifest chooses its own declaration file, a
  * package README can be a symbolic link, and a workspace file can become one
  * after it was indexed: each is followed to its real location, and a real
  * location outside the root is never read.
@@ -40,7 +40,7 @@ suite('OnyxDocsIndexer', () => {
 		await fs.promises.writeFile(path, content);
 	}
 
-	test('IA-05: a dependency whose manifest points its types outside the root, a README that links outside, and a workspace file replaced by such a link are not read; files inside still are', () => withTree(async (root, outside, persistPath) => {
+	test('a dependency whose manifest points its types outside the root, a README that links outside, and a workspace file replaced by such a link are not read; files inside still are', () => withTree(async (root, outside, persistPath) => {
 		await write(join(outside, 'secret.d.ts'), `/** ${OUTSIDE} declaration text. */\nexport declare function secret(): void;\n`);
 		await write(join(outside, 'secret.md'), `# Secret\n\n${OUTSIDE} readme text.\n`);
 		await write(join(root, 'docs', 'guide.md'), '# Guide\n\ninsideguideword explains the project.\n');

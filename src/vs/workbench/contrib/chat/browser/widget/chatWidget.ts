@@ -1867,6 +1867,11 @@ export class ChatWidget extends Disposable implements IChatWidget {
 			};
 		}
 
+		const agentWelcome = this.chatAgentService.getDefaultAgent(this.location, this.input.currentModeKind)?.metadata.welcome;
+		if (agentWelcome) {
+			return { title: agentWelcome.title, message: agentWelcome.message, icon: agentWelcome.icon, tips: agentWelcome.tips };
+		}
+
 		let title: string;
 		if (this.input.currentModeKind === ChatModeKind.Ask) {
 			title = localize('chatDescription', "Ask about your code");
