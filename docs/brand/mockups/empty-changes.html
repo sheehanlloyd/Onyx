@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="../../../node_modules/@vscode/codicons/dist/codicon.css">
+<link rel="stylesheet" href="../../../src/vs/workbench/contrib/onyx/browser/media/onyxControlPlane.css">
+<link rel="stylesheet" href="../../../src/vs/workbench/contrib/onyx/browser/media/onyxChanges.css">
+<link rel="stylesheet" href="../../../src/vs/workbench/contrib/onyx/browser/media/onyxInlineEdit.css">
+<link rel="stylesheet" href="chrome.css">
+<script src="theme.js"></script>
+<title>Empty Changes</title>
+</head>
+<body>
+<template id="side"><div class="onyx-view onyx-changes"><div class="onyx-empty"><span class="onyx-empty-mark"><svg width="40" height="40" viewBox="0 0 16 16" class="mk-glyph"><g transform="rotate(-36 8 8)" fill="currentColor"><rect x="0.3" y="5.9" width="3.2" height="4.2" rx="0.8"/><rect x="6.1" y="5.9" width="9.6" height="4.2" rx="0.8"/></g></svg></span><div class="onyx-empty-headline">No proposed changes</div><div class="onyx-empty-body">When the agent proposes edits, each file lands here as a reviewable diff. Nothing touches your code until you accept it.</div></div></div></template>
+<template id="editor"><div class="tabs"><div class="tab"><span class="codicon codicon-file"></span>invoice.ts</div><div class="tab on"><span class="codicon codicon-file"></span>retry.ts</div></div><div class="crumbs">src <span class="codicon codicon-chevron-right" style="font-size:12px"></span> retry.ts <span class="codicon codicon-chevron-right" style="font-size:12px"></span> retry</div><div class="code monaco-editor">
+<div class="ln"><b>1</b><span><span class="k">import</span> <span class="p">{</span> setTimeout <span class="k">as</span> sleep <span class="p">}</span> <span class="k">from</span> <span class="s">'node:timers/promises'</span><span class="p">;</span></span></div>
+<div class="ln"><b>2</b><span></span></div>
+<div class="ln"><b>3</b><span><span class="c">/** Retries a request with capped exponential backoff. */</span></span></div>
+<div class="ln"><b>4</b><span><span class="k">export async function</span> <span class="f">retry</span><span class="p">&lt;</span><span class="t">T</span><span class="p">&gt;(</span></span></div>
+<div class="ln"><b>5</b><span>	<span class="pa">run</span><span class="p">:</span> <span class="p">()</span> <span class="p">=&gt;</span> <span class="t">Promise</span><span class="p">&lt;</span><span class="t">T</span><span class="p">&gt;,</span></span></div>
+<div class="ln"><b>6</b><span>	<span class="pa">attempts</span> <span class="p">=</span> <span class="n">5</span><span class="p">,</span></span></div>
+<div class="ln"><b>7</b><span>	<span class="pa">baseMs</span> <span class="p">=</span> <span class="n">200</span><span class="p">,</span></span></div>
+<div class="ln"><b>8</b><span><span class="p">):</span> <span class="t">Promise</span><span class="p">&lt;</span><span class="t">T</span><span class="p">&gt; {</span></span></div>
+<div class="ln"><b>9</b><span>	<span class="k">let</span> lastError<span class="p">:</span> <span class="t">unknown</span><span class="p">;</span></span></div>
+<div class="ln"><b>10</b><span>	<span class="k">for</span> <span class="p">(</span><span class="k">let</span> i <span class="p">=</span> <span class="n">0</span><span class="p">;</span> i <span class="p">&lt;</span> attempts<span class="p">;</span> i<span class="p">++) {</span></span></div>
+<div class="ln"><b>11</b><span>		<span class="k">try</span> <span class="p">{</span></span></div>
+<div class="ln"><b>12</b><span>			<span class="k">return await</span> <span class="f">run</span><span class="p">();</span></span></div>
+<div class="ln"><b>13</b><span>		<span class="p">}</span> <span class="k">catch</span> <span class="p">(</span>error<span class="p">) {</span></span></div>
+<div class="ln"><b>14</b><span>			lastError <span class="p">=</span> error<span class="p">;</span></span></div>
+<div class="ln cur"><b>15</b><span>			<span class="k">await</span> <span class="f">sleep</span><span class="p">(</span>baseMs <span class="p">*</span> <span class="n">2</span> <span class="p">**</span> i<span class="p">);</span></span></div>
+<div class="ln"><b>16</b><span>			<span class="f">log</span><span class="p">(</span><span class="s">`retry ${</span>i <span class="p">+</span> <span class="n">1</span><span class="s">}`</span><span class="p">)</span><span class="ghost">;  // attempt counter</span></span></div>
+<div class="ln"><b>17</b><span>		<span class="p">}</span></span></div>
+<div class="ln"><b>18</b><span>	<span class="p">}</span></span></div>
+<div class="ln"><b>19</b><span>	<span class="k">throw</span> lastError<span class="p">;</span></span></div>
+<div class="ln"><b>20</b><span><span class="p">}</span></span></div>
+</div></template>
+<script>window.mock = { active: 'diff', sideTitle: 'Changes', side: document.getElementById('side').innerHTML, editor: document.getElementById('editor').innerHTML, status: `<span><span class="codicon codicon-source-control"></span> main</span><span><span class="codicon codicon-error"></span> 0 <span class="codicon codicon-warning"></span> 0</span><span class="push"><span class="codicon codicon-server-environment"></span> qwen2.5-coder 7B · local</span><span>Ln 15, Col 9</span>` };</script>
+<script src="frame.js"></script>
+</body>
+</html>

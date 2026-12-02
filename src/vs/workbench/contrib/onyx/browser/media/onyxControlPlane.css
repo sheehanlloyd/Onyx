@@ -5,6 +5,15 @@
 
 /* ---- shared ---- */
 
+/* The signature system (docs/brand/IDENTITY.md). One accent, --vscode-onyx-accent,
+   and it means exactly one thing: the user has to decide. Information (running,
+   selected, changed) is drawn with focus and progress colours; states are drawn
+   with shape as well as colour, so none depends on hue alone:
+     proposed      dashed outline or dashed rule, accent   ("pencil")
+     accepted      solid fill or solid rule, ok            ("ink")
+     refused       solid rule, error, text struck through
+     not checked   dotted outline, muted, never a fill */
+
 .onyx-view {
 	height: 100%;
 	overflow-y: auto;
@@ -25,8 +34,7 @@
 }
 
 .onyx-empty-mark {
-	color: var(--vscode-onyx-accent);
-	opacity: 0.85;
+	color: var(--vscode-descriptionForeground);
 }
 
 .onyx-empty-headline {
@@ -85,7 +93,7 @@
 }
 
 .onyx-empty-copy:focus-visible {
-	outline: 1px solid var(--vscode-focusBorder);
+	outline: var(--vscode-strokeThickness) solid var(--vscode-focusBorder);
 	outline-offset: -1px;
 }
 
@@ -93,7 +101,7 @@
 
 .onyx-run {
 	margin-bottom: var(--vscode-spacing-size80);
-	border: 1px solid var(--vscode-widget-border, transparent);
+	border: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
 	border-radius: var(--vscode-cornerRadius-medium);
 	background: var(--vscode-editorWidget-background);
 	overflow: hidden;
@@ -105,11 +113,12 @@
 }
 
 .onyx-run.selected {
-	border-color: color-mix(in srgb, var(--vscode-onyx-accent) 55%, transparent);
+	border-color: var(--vscode-focusBorder);
 }
 
+/* Running is information, not a decision: a progress-coloured edge, no glow. */
 .onyx-run.running {
-	box-shadow: 0 0 0 1px color-mix(in srgb, var(--vscode-onyx-accent) 35%, transparent), 0 0 16px var(--vscode-onyx-glow);
+	border-color: color-mix(in srgb, var(--vscode-progressBar-background) 60%, transparent);
 }
 
 .onyx-run-header {
@@ -134,15 +143,17 @@
 }
 
 .onyx-run.running .onyx-run-status {
-	background: var(--vscode-onyx-accent);
+	background: var(--vscode-progressBar-background);
 }
 
 .monaco-enable-motion .onyx-run.running .onyx-run-status {
 	animation: onyx-pulse 1.6s ease-in-out infinite;
 }
 
+/* Paused means waiting on the user: the proposal mark, an open accent ring. */
 .onyx-run.paused .onyx-run-status {
-	background: var(--vscode-onyx-warn);
+	background: transparent;
+	box-shadow: inset 0 0 0 2px var(--vscode-onyx-accent);
 }
 
 .onyx-run.completed .onyx-run-status {
@@ -174,8 +185,8 @@
 	font-size: var(--vscode-fontSize-label3);
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
-	color: var(--vscode-onyx-accent);
-	background: var(--vscode-onyx-accentSoft);
+	color: var(--vscode-descriptionForeground);
+	background: var(--vscode-badge-background);
 }
 
 .onyx-run-actions {
@@ -201,17 +212,17 @@
 
 .onyx-icon-button:hover {
 	background: var(--vscode-toolbar-hoverBackground);
-	color: var(--vscode-onyx-accent);
+	color: var(--vscode-foreground);
 }
 
 .onyx-icon-button:focus-visible {
-	outline: 1px solid var(--vscode-focusBorder);
+	outline: var(--vscode-strokeThickness) solid var(--vscode-focusBorder);
 	outline-offset: -1px;
 }
 
 .onyx-run-body {
 	padding: var(--vscode-spacing-size20) var(--vscode-spacing-size100) var(--vscode-spacing-size80);
-	border-top: 1px solid var(--vscode-widget-border, transparent);
+	border-top: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
 }
 
 .onyx-timeline {
@@ -227,7 +238,7 @@
 	top: 6px;
 	bottom: 6px;
 	width: 1px;
-	background: linear-gradient(to bottom, color-mix(in srgb, var(--vscode-onyx-accent) 50%, transparent), color-mix(in srgb, var(--vscode-onyx-accent) 8%, transparent));
+	background: var(--vscode-widget-border);
 }
 
 .onyx-timeline-entry {
@@ -249,7 +260,7 @@
 	width: 6px;
 	height: 6px;
 	border-radius: var(--vscode-cornerRadius-circle);
-	background: var(--vscode-onyx-accent);
+	background: var(--vscode-descriptionForeground);
 }
 
 .onyx-timeline-entry.ok::before {
@@ -340,7 +351,7 @@
 	border-radius: var(--vscode-cornerRadius-circle);
 	overflow: hidden;
 	background: var(--vscode-editorWidget-background);
-	border: 1px solid var(--vscode-widget-border, transparent);
+	border: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
 }
 
 .onyx-budget-slice {
@@ -387,7 +398,7 @@
 	padding: var(--vscode-spacing-size100) var(--vscode-spacing-size120);
 	border-radius: var(--vscode-cornerRadius-medium);
 	background: var(--vscode-editorWidget-background);
-	border: 1px solid var(--vscode-widget-border, transparent);
+	border: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
 	transition: box-shadow 240ms ease-out;
 }
 
@@ -396,7 +407,7 @@
 }
 
 .onyx-stat.live {
-	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vscode-onyx-accent) 30%, transparent), 0 0 12px var(--vscode-onyx-glow);
+	box-shadow: inset 0 0 0 var(--vscode-strokeThickness) color-mix(in srgb, var(--vscode-progressBar-background) 60%, transparent);
 }
 
 .onyx-stat-label {
@@ -447,7 +458,7 @@
 	padding: var(--vscode-spacing-size80) var(--vscode-spacing-size100);
 	border-radius: var(--vscode-cornerRadius-medium);
 	background: var(--vscode-editorWidget-background);
-	border: 1px solid var(--vscode-widget-border, transparent);
+	border: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
 }
 
 .onyx-ledger-model {
@@ -462,7 +473,7 @@
 	font-size: var(--vscode-fontSize-label2);
 	font-weight: var(--vscode-fontWeight-semiBold);
 	font-variant-numeric: tabular-nums;
-	color: var(--vscode-onyx-accent);
+	color: var(--vscode-foreground);
 	white-space: nowrap;
 }
 
@@ -495,12 +506,13 @@
 }
 
 .onyx-ledger-toggle button.checked {
-	background: var(--vscode-onyx-accentSoft);
-	color: var(--vscode-onyx-accent);
+	background: var(--vscode-inputOption-activeBackground);
+	color: var(--vscode-inputOption-activeForeground);
+	box-shadow: inset 0 0 0 var(--vscode-strokeThickness) var(--vscode-inputOption-activeBorder);
 }
 
 .onyx-ledger-toggle button:focus-visible {
-	outline: 1px solid var(--vscode-focusBorder);
+	outline: var(--vscode-strokeThickness) solid var(--vscode-focusBorder);
 	outline-offset: -1px;
 }
 
@@ -522,7 +534,7 @@
 .onyx-inspector-snapshot-header {
 	font-size: var(--vscode-fontSize-label2);
 	font-weight: var(--vscode-fontWeight-semiBold);
-	color: var(--vscode-onyx-accent);
+	color: var(--vscode-descriptionForeground);
 	margin-bottom: var(--vscode-spacing-size40);
 }
 
@@ -549,7 +561,7 @@
 .onyx-inspector-pre {
 	margin: 0;
 	padding: var(--vscode-spacing-size40) var(--vscode-spacing-size60);
-	border-left: 2px solid color-mix(in srgb, var(--vscode-onyx-accent) 40%, transparent);
+	border-left: 2px solid var(--vscode-widget-border);
 	font-family: var(--monaco-monospace-font);
 	font-size: var(--vscode-fontSize-body2);
 	line-height: 1.45;
@@ -572,7 +584,7 @@
 	align-items: flex-start;
 	gap: var(--vscode-spacing-size40);
 	margin-top: var(--vscode-spacing-size80);
-	font-size: var(--vscode-fontSize-caption1);
+	font-size: var(--vscode-fontSize-label2);
 	color: var(--vscode-descriptionForeground);
 }
 
@@ -595,8 +607,8 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	font-size: var(--vscode-fontSize-caption1);
-	font-weight: var(--vscode-fontWeight-semibold);
+	font-size: var(--vscode-fontSize-label2);
+	font-weight: var(--vscode-fontWeight-semiBold);
 	color: var(--vscode-descriptionForeground);
 	text-transform: uppercase;
 	letter-spacing: 0.04em;
@@ -612,7 +624,7 @@
 	align-items: center;
 	gap: var(--vscode-spacing-size40);
 	padding: var(--vscode-spacing-size20) 0;
-	font-size: var(--vscode-fontSize-caption1);
+	font-size: var(--vscode-fontSize-label2);
 }
 
 .onyx-budget-file > .codicon {
@@ -621,7 +633,7 @@
 }
 
 .onyx-budget-file.pinned > .codicon {
-	color: var(--vscode-onyx-accent);
+	color: var(--vscode-foreground);
 }
 
 .onyx-budget-file-path {
@@ -641,7 +653,7 @@
 }
 
 .onyx-budget-estimate {
-	font-size: var(--vscode-fontSize-caption1);
+	font-size: var(--vscode-fontSize-label2);
 	color: var(--vscode-descriptionForeground);
 }
 
@@ -650,12 +662,12 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--vscode-spacing-size40);
-	font-size: var(--vscode-fontSize-caption1);
+	font-size: var(--vscode-fontSize-label2);
 	color: var(--vscode-descriptionForeground);
 }
 
 .onyx-budget-excluded-chip {
-	border: 1px solid var(--vscode-widget-border, transparent);
+	border: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
 	border-radius: var(--vscode-cornerRadius-small);
 	background: var(--vscode-editorWidget-background);
 	color: var(--vscode-descriptionForeground);
@@ -672,8 +684,8 @@
 /* ---- run diff (inspector compare) ---- */
 
 .onyx-icon-button.checked {
-	color: var(--vscode-onyx-accent);
-	background: var(--vscode-onyx-accentSoft);
+	color: var(--vscode-inputOption-activeForeground);
+	background: var(--vscode-inputOption-activeBackground);
 }
 
 .onyx-run-diff {
@@ -690,27 +702,27 @@
 
 .onyx-run-diff-title {
 	font-size: var(--vscode-fontSize-body2);
-	font-weight: var(--vscode-fontWeight-semibold);
+	font-weight: var(--vscode-fontWeight-semiBold);
 }
 
 .onyx-run-diff-columns {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: var(--vscode-spacing-size60);
-	font-size: var(--vscode-fontSize-caption1);
+	font-size: var(--vscode-fontSize-label2);
 	color: var(--vscode-descriptionForeground);
 }
 
 .onyx-run-diff-section {
-	border: 1px solid var(--vscode-widget-border, transparent);
+	border: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
 	border-radius: var(--vscode-cornerRadius-medium);
 	background: var(--vscode-editorWidget-background);
 	padding: var(--vscode-spacing-size60) var(--vscode-spacing-size80);
 }
 
 .onyx-run-diff-section-header {
-	font-size: var(--vscode-fontSize-caption1);
-	font-weight: var(--vscode-fontWeight-semibold);
+	font-size: var(--vscode-fontSize-label2);
+	font-weight: var(--vscode-fontWeight-semiBold);
 	color: var(--vscode-descriptionForeground);
 	text-transform: uppercase;
 	letter-spacing: 0.04em;
@@ -727,12 +739,12 @@
 }
 
 .onyx-run-diff-row.changed .onyx-run-diff-cells {
-	border-left: 2px solid var(--vscode-onyx-accent);
+	border-left: 2px solid var(--vscode-textLink-foreground);
 	padding-left: var(--vscode-spacing-size60);
 }
 
 .onyx-run-diff-label {
-	font-size: var(--vscode-fontSize-caption1);
+	font-size: var(--vscode-fontSize-label2);
 	color: var(--vscode-descriptionForeground);
 }
 
@@ -746,7 +758,7 @@
 .onyx-run-diff-cell {
 	margin: 0;
 	font-family: var(--monaco-monospace-font);
-	font-size: var(--vscode-fontSize-caption1);
+	font-size: var(--vscode-fontSize-label2);
 	white-space: pre-wrap;
 	word-break: break-word;
 	max-height: 160px;
@@ -755,7 +767,7 @@
 
 .onyx-run-diff-elision {
 	text-align: center;
-	font-size: var(--vscode-fontSize-caption1);
+	font-size: var(--vscode-fontSize-label2);
 	color: var(--vscode-descriptionForeground);
 	padding: var(--vscode-spacing-size20) 0;
 }
@@ -763,8 +775,8 @@
 /* ---- animations ---- */
 
 @keyframes onyx-pulse {
-	0%, 100% { box-shadow: 0 0 0 0 var(--vscode-onyx-glow); opacity: 1; }
-	50% { box-shadow: 0 0 0 5px transparent; opacity: 0.65; }
+	0%, 100% { opacity: 1; }
+	50% { opacity: 0.45; }
 }
 
 @keyframes onyx-slide-in {
@@ -776,7 +788,7 @@
 
 .onyx-virtual-timeline {
 	overflow-y: auto;
-	border: 1px solid var(--vscode-widget-border, transparent);
+	border: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
 	border-radius: var(--vscode-cornerRadius-medium);
 	background: var(--vscode-editorWidget-background);
 }
@@ -796,7 +808,7 @@
 	align-items: center;
 	gap: var(--vscode-spacing-size40);
 	padding: 0 var(--vscode-spacing-size80);
-	font-size: var(--vscode-fontSize-caption1);
+	font-size: var(--vscode-fontSize-label2);
 	white-space: nowrap;
 	overflow: hidden;
 }

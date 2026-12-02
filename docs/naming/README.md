@@ -15,6 +15,8 @@ Date of all checks: 2026-11-22. This folder holds the shortlist research for ren
 
 Of 16 names researched in full, 4 survive and 12 are disqualified. The space is crowded: almost every short real word that fits the product's stance (testing, proofreading, doubt, measurement) is already used by an AI coding or model-evaluation tool, many of them created during 2026. All four survivors are 6 to 8 letters; no name of 4 or 5 letters got through screening with an unclaimed GitHub handle.
 
+A second round on 2026-12-01 screened 109 names of 4 to 8 letters (mostly coined, a few Latin or foreign words) and found five that are clean on every check, including the .com. See [Round two](#round-two-2026-12-01).
+
 ## Method
 
 1. Brainstorm. 118 names were generated in five batches (the brief asked for 25 to 30; the batches grew because the early batches were almost entirely taken). Themes: assaying and touchstones, measurement instruments, proofreading marks, approval and refusal, scepticism, and coinages built on those roots. Names containing "code", "cursor", "copilot", "zed", "wind" or "onyx" were excluded.
@@ -208,3 +210,158 @@ One line each. "Handle taken" means `gh api users/<name>` returned an account. S
 3. Have counsel run a trademark search (USPTO, EUIPO, WIPO, UK IPO; Nice Classes 9 and 42; exact and similar marks) and advise on the neighbours named in each file (DUBIUS for dubitant, Lydite for lydstone, the Stet products for stetit).
 4. Only then register the domain and create the GitHub organization yourself, and claim the npm, PyPI, crates.io and Homebrew names you intend to use.
 5. Re-run the checks in the chosen file on the day you register; this research is a snapshot of 2026-11-22.
+
+## Round two (2026-12-01)
+
+Preliminary research, not legal clearance. Same statements (a) to (d) as above apply; availability was observed on 2026-12-01 only.
+
+### Brief
+
+Coined or lightly altered names, 4 to 7 letters, two syllables preferred, easy to say and spell after hearing once, readable as a command (`<name> .`) and as a domain, with a hint of the stance (touchstone, proof, doubt, measure, review, local), not a dictionary word already used by a developer tool. Names containing "code", "cursor", "copilot", "zed", "wind" or "onyx" were excluded.
+
+### Method
+
+Same checks and endpoints as round one. Screening for every name: `gh api users/<name>`, `gh search repos <name> --sort stars --limit 3`, npm registry status, and registry RDAP for `<name>.dev` (Google Registry) and `<name>.com` (Verisign). Full research for the names that advanced: six GitHub handle variants, top five repositories, npm, PyPI, crates.io, Homebrew formula and cask, iTunes Search (macSoftware and software), RDAP plus `dig NS` for .dev, .app, .sh, .io and .com, an exact-name web search and a combined trademark web search. A nonsense control name (`qxzvwlk`) returned 404 on every endpoint the same day. Same verdict rule as round one.
+
+What round two found: real and Latin words of 4 to 6 letters are almost all taken on GitHub (the first batch of 18 had one unclaimed handle). Every name that came back clean is a two-root compound of 6 or 7 letters. The 109 screened names were built from roots for proof (prov-, pruf-), doubt (dub-), touchstone (lyd-, lod-, basan-), review (stet, vet), measure (metr-, mens-, pond-, libr-) and endings (-vane, -vet, -well, -ark, -o).
+
+### Fully researched in round two
+
+| Name | Verdict | GitHub handle | Domains | Registries | Main risk |
+| --- | --- | --- | --- | --- | --- |
+| [lodvane](lodvane.md) | SURVIVES | unclaimed (404), and all five variants | .dev, .app, .sh, .io and .com all appear unregistered | npm, PyPI, crates.io, Homebrew: all 404 | Two uncommon roots; needs a one-line explanation |
+| [dubvet](dubvet.md) | SURVIVES | unclaimed (404), and all five variants | .dev, .app, .sh, .io and .com all appear unregistered | all 404 | "Vet" reads as veterinary (App Store and trademark results are veterinary); "dub" reads as audio dubbing |
+| [lydvane](lydvane.md) | SURVIVES | unclaimed (404), and all five variants | all five appear unregistered | all 404 | Spelled "lidvane" after one hearing; shares "Lyd-" with Lydite |
+| [vetlode](vetlode.md) | SURVIVES | unclaimed (404), and all five variants | all five appear unregistered | all 404 | Heard as "vet load"; veterinary reading |
+| [lodvet](lodvet.md) | SURVIVES | unclaimed (404), and all five variants | all five appear unregistered | all 404 | Weakest meaning; veterinary reading |
+
+All five pass the verdict rule; their order below is by how well each meets the brief (say, spell, meaning), since the evidence of collisions is equally empty for all five.
+
+### Round two ranked
+
+1. **lodvane** ([file](lodvane.md)). Lode (lodestone, the stone that points) plus vane (the instrument that reads a direction). Every check empty, including the .com. 7 letters, two syllables, spells as said. Reads as a command (`lodvane .`) and a domain (lodvane.dev). Keeps the dark-stone lineage of the current name.
+2. **dubvet** ([file](dubvet.md)). Doubt, then vet: the clearest statement of the stance and the shortest (6 letters). Every check empty. Ranked second because in American English "vet" first means veterinary, which is what the App Store and trademark searches returned.
+3. **lydvane**, **vetlode**, **lodvet**: clean, but each fails "spell after one hearing" or carries the veterinary reading more strongly.
+
+### Across both rounds
+
+1. **lodvane**: clean on the exact name in every check; handle and all five domains free, .com included.
+2. **lydstone** (round one): clean on the exact name; handle free, .dev free; .com registered; neighbour "Lydite" in the same field.
+3. **dubvet**: clean on every check, .com included; veterinary and audio-dubbing readings.
+
+Recommendation: lodvane. It meets the coordinator's bar for replacing the default (clean exact name, unclaimed GitHub handle, unregistered .dev) and adds the free .com that lydstone lacks, at 7 letters against 8, with no same-root neighbour in the field. This is not legal clearance; the owner's next steps above apply unchanged.
+
+### Dropped at screening (round two)
+
+One row per screened name that did not advance. "Top repository" is the most-starred result of `gh search repos` and is often not a same-name project.
+
+| Name | Screening result |
+| --- | --- |
+| dokim | handle taken; .dev unregistered; .com registered |
+| lydra | handle unclaimed; .dev registered; .com registered. Not advanced: .dev and .com registered |
+| pondra | handle taken; npm taken; .dev unregistered; .com registered |
+| librel | handle taken; .dev unregistered; .com registered; top repository kantord/LibreLingo (2631 stars, not necessarily same name) |
+| statera | handle taken; npm taken; .dev registered; .com registered |
+| tessel | handle taken; npm taken; .dev registered; .com registered; top repository rwaldron/johnny-five (13407 stars, not necessarily same name) |
+| vetta | handle taken; npm taken; .dev registered; .com registered; top repository openvetta/open-vetta (532 stars, not necessarily same name) |
+| dubio | handle taken; .dev unregistered; .com registered; top repository mirah/dubious (122 stars, not necessarily same name) |
+| streke | handle taken; .dev unregistered; .com registered |
+| lapida | handle taken; .dev unregistered; .com registered; top repository devpardo/mannylapidamaker (364 stars, not necessarily same name) |
+| proba | handle taken; npm taken; .dev registered; .com registered; top repository CamDavidsonPilon/Probabilistic-Programming-and-Bayesian-Methods-for-Hackers (28220 stars, not necessarily same name) |
+| verum | handle taken; npm taken; .dev registered; .com registered |
+| certa | handle taken; npm taken; .dev registered; .com registered; top repository paragonie/certainty (263 stars, not necessarily same name) |
+| aurel | handle taken; npm taken; .dev registered; .com registered; top repository aurelia/aurelia (1553 stars, not necessarily same name) |
+| dubra | handle taken; .dev unregistered; .com registered |
+| verix | handle taken; npm taken; .dev registered; .com registered |
+| provia | handle taken; .dev registered; .com registered |
+| trova | handle taken; npm taken; .dev unregistered; .com registered; top repository Samaritan1011001/Trovami (257 stars, not necessarily same name) |
+| prufa | handle taken; .dev registered; .com registered |
+| pruva | handle taken; .dev registered; .com registered |
+| provell | handle taken; .dev unregistered; .com registered |
+| stetra | handle taken; .dev unregistered; .com registered |
+| lydex | handle taken; .dev unregistered; .com registered |
+| lydmo | handle unclaimed; .dev unregistered; .com registered |
+| dokima | handle taken; .dev registered; .com registered |
+| vetto | handle taken; .dev registered; .com registered |
+| veribo | handle unclaimed; .dev unregistered; .com registered |
+| provum | handle taken; .dev unregistered; .com registered |
+| skeply | handle taken; .dev unregistered; .com registered |
+| ayeno | handle taken; .dev unregistered; .com registered |
+| cheqa | handle taken; .dev unregistered; .com registered |
+| tarelo | handle taken; .dev registered; .com registered |
+| pondel | handle taken; .dev unregistered; .com registered |
+| kalibo | handle taken; .dev registered; .com registered |
+| orvel | handle taken; .dev registered; .com registered |
+| streko | handle taken; .dev unregistered; .com registered |
+| lythe | handle taken; .dev unregistered; .com registered |
+| vardo | handle taken; .dev registered; .com registered |
+| quillet | handle taken; .dev unregistered; .com registered |
+| provix | handle taken; .dev unregistered; .com registered |
+| touvel | handle unclaimed; .dev unregistered; .com registered. Not advanced: .com registered; no clear meaning |
+| dubrel | handle taken; .dev unregistered; .com registered |
+| testrel | handle taken; .dev unregistered; .com registered |
+| provel | handle taken; .dev registered; .com registered |
+| probel | handle taken; .dev registered; .com registered |
+| vetrel | handle taken; .dev unregistered; .com registered |
+| metrel | handle taken; .dev registered; .com registered |
+| mensel | handle taken; .dev unregistered; .com registered |
+| lydel | handle taken; .dev unregistered; .com registered |
+| tessil | handle taken; npm taken; .dev unregistered; .com registered |
+| stetvo | handle unclaimed; .dev unregistered; .com unregistered. Not advanced: clean, but the "Stet" root is crowded (see stet.md); ends awkwardly |
+| skepto | handle taken; .dev unregistered; .com registered |
+| dubly | handle taken; .dev unregistered; .com registered; top repository debpalash/VoiceStudio (121412 stars, not necessarily same name) |
+| prufen | handle taken; .dev registered; .com registered |
+| lokvet | handle unclaimed; .dev unregistered; .com unregistered. Not advanced: clean, but heard once it is spelled "lockvet" or "locvet" |
+| lydvet | handle unclaimed; .dev unregistered; .com unregistered. Not advanced: clean, but heard once it is spelled "lidvet" |
+| basaly | handle taken; .dev unregistered; .com registered |
+| trugen | handle taken; .dev unregistered; .com registered |
+| veritt | handle taken; .dev unregistered; .com registered |
+| stettle | handle taken; .dev unregistered; .com registered |
+| lydora | handle taken; .dev unregistered; .com registered |
+| lythic | handle taken; .dev unregistered; .com registered |
+| provane | handle taken; .dev unregistered; .com registered |
+| truvane | handle taken; npm taken; .dev unregistered; .com registered |
+| tryvel | handle taken; .dev unregistered; .com registered |
+| dubwell | handle unclaimed; .dev unregistered; .com registered. Not advanced: .com registered; weaker than dubvet |
+| provet | handle taken; .dev registered; .com registered; top repository lorenzb/proveth (110 stars, not necessarily same name) |
+| tryvet | handle unclaimed; .dev unregistered; .com registered. Not advanced: heard once it is the dictionary word "trivet" |
+| lydmark | handle taken; .dev unregistered; .com unregistered |
+| lydwell | handle taken; .dev unregistered; .com unregistered |
+| lodwell | handle taken; .dev unregistered; .com registered |
+| lyvet | handle unclaimed; .dev unregistered; .com registered. Not advanced: ambiguous pronunciation (lie-vet, live-it) |
+| travet | handle taken; .dev unregistered; .com registered |
+| stetlo | handle taken; .dev unregistered; .com unregistered |
+| provark | handle taken; .dev unregistered; .com registered |
+| lydark | handle taken; .dev unregistered; .com registered |
+| vetark | handle unclaimed; .dev unregistered; .com registered |
+| kervet | handle taken; .dev unregistered; .com unregistered |
+| halvet | handle taken; .dev unregistered; .com registered |
+| selvet | handle taken; .dev unregistered; .com registered |
+| olvet | handle taken; .dev unregistered; .com registered |
+| tessvel | handle unclaimed; .dev unregistered; .com unregistered. Not advanced: clean, but no clear meaning and hard to say |
+| dovet | handle taken; .dev unregistered; .com registered; top repository Offroaders123/Dovetail (123 stars, not necessarily same name) |
+| stetark | handle unclaimed; .dev unregistered; .com unregistered. Not advanced: clean, but the "Stet" root is crowded (see stet.md) |
+| vetlo | handle taken; .dev unregistered; .com registered |
+| lydvo | handle unclaimed; .dev unregistered; .com registered |
+| dubvo | handle unclaimed; npm taken; .dev unregistered; .com registered |
+| pruvo | handle taken; .dev registered; .com registered |
+| provly | handle taken; .dev registered; .com registered; top repository prov-gigapath/prov-gigapath (647 stars, not necessarily same name) |
+| stavo | handle taken; .dev registered; .com registered |
+| provn | handle taken; .dev registered; .com registered |
+| tolvo | handle taken; .dev registered; .com registered |
+| stelvo | handle taken; .dev unregistered; .com registered |
+| velto | handle taken; .dev registered; .com registered; top repository danking6/veltoc (186 stars, not necessarily same name) |
+| lydor | handle taken; .dev unregistered; .com registered |
+| vetora | handle taken; .dev registered; .com registered |
+| tessly | handle taken; .dev registered; .com registered; top repository adaptech-cz/Tesseract4Android (952 stars, not necessarily same name) |
+| prufly | handle unclaimed; .dev unregistered; .com registered |
+| keplo | handle taken; .dev registered; .com registered; top repository keploy/keploy (20049 stars, not necessarily same name) |
+| vetwell | handle unclaimed; .dev unregistered; .com registered. Not advanced: .com registered; veterinary reading |
+| provwell | handle unclaimed; .dev unregistered; .com unregistered. Not advanced: clean, but 8 letters |
+| skelvo | handle taken; .dev unregistered; .com registered |
+| lydrow | handle unclaimed; .dev unregistered; .com unregistered. Not advanced: clean, but reads as "lid row"; weak meaning |
+| tallo | handle taken; .dev registered; .com registered; top repository basil00/Tallow (561 stars, not necessarily same name) |
+
+### Checks that could not be run (round two)
+
+The same as round one: USPTO, EUIPO and WIPO searches are JavaScript applications and were not queried; UK IPO was not attempted; domain prices and premium status need a registrar checkout, which was not started. Web searches were run only for the five names researched in full.

@@ -16,13 +16,14 @@
 	align-items: center;
 	gap: var(--vscode-spacing-size200);
 	padding: var(--vscode-spacing-size200);
-	border-radius: var(--vscode-cornerRadius-large);
-	background: color-mix(in srgb, var(--vscode-onyx-accent) 7%, transparent);
+	border: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
+	border-radius: var(--vscode-cornerRadius-medium);
+	background: var(--vscode-welcomePage-tileBackground);
 }
 
 .onyx-onboarding-hero .onyx-gem {
 	flex-shrink: 0;
-	color: var(--vscode-onyx-accent);
+	color: var(--vscode-foreground);
 }
 
 .onyx-onboarding-status {
@@ -57,7 +58,7 @@
 }
 
 .onyx-onboarding-dot.probing {
-	background: var(--vscode-onyx-accent);
+	background: var(--vscode-progressBar-background);
 }
 
 .monaco-enable-motion .onyx-onboarding-dot.probing {
@@ -89,8 +90,8 @@
 	width: 20px;
 	height: 20px;
 	border-radius: var(--vscode-cornerRadius-circle);
-	background: color-mix(in srgb, var(--vscode-onyx-accent) 16%, transparent);
-	color: var(--vscode-onyx-accent);
+	box-shadow: inset 0 0 0 var(--vscode-strokeThickness) var(--vscode-widget-border);
+	color: var(--vscode-descriptionForeground);
 	font-size: var(--vscode-fontSize-label3);
 	font-weight: var(--vscode-fontWeight-semiBold);
 }
@@ -158,7 +159,7 @@
 }
 
 .onyx-onboarding-copy:focus-visible {
-	outline: 1px solid var(--vscode-focusBorder);
+	outline: var(--vscode-strokeThickness) solid var(--vscode-focusBorder);
 	outline-offset: -1px;
 }
 
