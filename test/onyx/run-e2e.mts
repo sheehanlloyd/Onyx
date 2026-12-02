@@ -39,6 +39,8 @@ const cdpPort = Number(process.env.ONYX_CDP_PORT ?? 9333);
 const session = `onyx-e2e-${process.pid}`;
 const packagedApp = process.env.ONYX_E2E_APP ? path.resolve(process.env.ONYX_E2E_APP) : undefined;
 const extraLaunchArgs = (process.env.ONYX_E2E_ARGS ?? '').split(' ').filter(Boolean);
+/** Opt-in: a directory to save screenshots of the surfaces the suite reaches, for the docs. It changes no check. */
+const screenshotDir = process.env.ONYX_E2E_SCREENSHOTS ? path.resolve(process.env.ONYX_E2E_SCREENSHOTS) : undefined;
 
 const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-e2e-'));
 const workspace = path.join(runDir, 'ws');
@@ -227,6 +229,19 @@ async function emulateFocusWhenReady() {
  * a check on the raw output for a prefix such as "approved:" is true whether
  * or not the script returned it.
  */
+/** Saves a screenshot under ONYX_E2E_SCREENSHOTS, when it is set; otherwise does nothing. A failed shot fails no check. */
+function screenshot(file: string): void {
+	if (!screenshotDir) {
+		return;
+	}
+	try {
+		fs.mkdirSync(screenshotDir, { recursive: true });
+		pw('screenshot', `--filename=${path.join(screenshotDir, file)}`);
+	} catch (error) {
+		console.log(`  screenshot ${file} not taken: ${error instanceof Error ? error.message.split('\n')[0] : error}`);
+	}
+}
+
 function pwValue(output: string): string {
 	const raw = /### Result\n(?<value>[\s\S]*?)\n### Ran Playwright code/.exec(output)?.groups?.value ?? output;
 	try {
@@ -1115,6 +1130,7 @@ async function main() {
 	// A file in Lodvane Changes is collapsed until its header is clicked; its hunks are rendered when it is open.
 	pw('run-code', 'async (page) => { const header = await page.$(".onyx-change-file-path"); await header.click(); }');
 	await waitUntil(() => /"hunks"\s*:\s*2/.test(readMultiState()));
+	screenshot('onyx-changes.png');
 	const multiState = readMultiState();
 	const utilOnDisk = fs.readFileSync(path.join(workspace, 'src', 'util.ts'), 'utf8');
 	check('C3: one editFile call with two edits stages two hunks for the file, and writes nothing', multiEditCalls().filter(label => label === 'editFile').length === 1 && readStagedSnapshot().includes('Staged 2 edit(s) to src/util.ts') && /"hunks"\s*:\s*2/.test(multiState) && /"stat"\s*:\s*"\+2 −2"/.test(multiState) && !utilOnDisk.includes('multi-edit-by-mock'), `${multiEditCalls().join(',')} ${multiState.slice(0, 200)}`);
@@ -1129,6 +1145,7 @@ async function main() {
 	// --- Terminal tool: approval dialog, execution, journaled output.
 	await send('TERMTEST echo onyx-e2e-terminal-ok');
 	await sleep(6000);
+	screenshot('onyx-terminal-approval.png');
 	const approval = pwValue(pw('run-code', `async (page) => {
 		const detail = await page.$('.monaco-dialog-box .dialog-message-detail');
 		if (!detail) { return 'no-dialog'; }
@@ -1146,6 +1163,14 @@ async function main() {
 	check('the approval offers Run Once and Deny, and nothing that outlives the invocation (B2)', /buttons=Deny\+Run Once$/.test(approval), approval.slice(0, 400));
 	await sleep(6000);
 	const terminalNotes = readRuns().flatMap(run => run.events).filter(event => event.kind === 'note').map(event => String(event.data?.label ?? ''));
+	if (screenshotDir) {
+		await runCommand('Open Lodvane Control Plane');
+		await sleep(1500);
+		screenshot('onyx-control-plane.png');
+		await runCommand('Focus on Compute View');
+		await sleep(1500);
+		screenshot('onyx-compute.png');
+	}
 	check('the command ran and its exit landed on the timeline', terminalNotes.some(label => label.startsWith('Running: echo onyx-e2e-terminal-ok')) && terminalNotes.some(label => label.startsWith('Exited with code 0')), terminalNotes.slice(-6).join(' | '));
 
 	// R-03 and R-04, end to end: the identical command asks again, and a
@@ -1388,6 +1413,7 @@ async function main() {
 		modules: Array.from(document.querySelectorAll('.onyx-arch-module-name')).map(el => el.textContent),
 		summary: Array.from(document.querySelectorAll('.onyx-arch-module-summary')).map(el => el.textContent).join(' | '),
 	}))`);
+	screenshot('onyx-architecture.png');
 	check('the architecture map renders modules with timing', archState.includes('analyzed in') && archState.includes('src'), archState.slice(0, 200));
 	check('hot modules get a local-model summary', archState.includes('Mock summary'), archState.slice(0, 240));
 

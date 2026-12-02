@@ -7,6 +7,7 @@ import { Disposable } from '../../../../base/common/lifecycle.js';
 import { autorun } from '../../../../base/common/observable.js';
 import { localize } from '../../../../nls.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { themeColorFromId } from '../../../../base/common/themables.js';
 import { IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarService, StatusbarAlignment } from '../../../services/statusbar/browser/statusbar.js';
 import { IOnyxControlPlaneService } from './controlPlane/onyxControlPlaneService.js';
@@ -16,6 +17,11 @@ import { onyxAccentForeground } from './onyxColors.js';
 import { OnyxChangesViewPane } from './changes/onyxChangesView.js';
 import { IOnyxTerminalService } from './terminal/onyxTerminalTool.js';
 import { IOnyxDatasheetService } from './models/onyxDatasheetService.js';
+
+/** The id of upstream's chat status item (`chatStatusEntry.ts`). */
+const UPSTREAM_CHAT_STATUS_ENTRY_ID = 'chat.statusBarEntry';
+/** Set once Lodvane has hidden that item for this profile. */
+const COPILOT_STATUS_HIDDEN_KEY = 'onyx.status.copilotEntryHidden';
 
 /**
  * Always-visible presence in the status bar: how many local models are
@@ -40,8 +46,16 @@ export class OnyxStatusBarContribution extends Disposable {
 		@IProductService private readonly _productService: IProductService,
 		@IOnyxTerminalService terminalService: IOnyxTerminalService,
 		@IOnyxDatasheetService private readonly _datasheetService: IOnyxDatasheetService,
+		@IStorageService storageService: IStorageService,
 	) {
 		super();
+		// Upstream's chat status item is the Copilot icon and a Copilot quota dashboard; this product has no
+		// Copilot. It is hidden once a profile, through the status bar's own visibility, so a user who shows it
+		// again from the status bar's menu keeps it shown.
+		if (!storageService.getBoolean(COPILOT_STATUS_HIDDEN_KEY, StorageScope.PROFILE, false)) {
+			statusbarService.updateEntryVisibility(UPSTREAM_CHAT_STATUS_ENTRY_ID, false);
+			storageService.store(COPILOT_STATUS_HIDDEN_KEY, true, StorageScope.PROFILE, StorageTarget.USER);
+		}
 		this._entry = this._register(statusbarService.addEntry(this._props(), 'onyx.status', StatusbarAlignment.RIGHT, 100));
 		this._register(autorun(reader => {
 			this._controlPlaneService.compute.read(reader);

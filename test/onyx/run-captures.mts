@@ -18,6 +18,9 @@
  *   onyx-agent-attempt.png   one agent request with the 7B model, whatever it did, with the control plane open
  *   onyx-demo.gif            (--gif) one frame a second through the inline edit, real time
  *
+ * With --light, the profile picks Lodvane Light and only the window after the first run is taken, as
+ * onyx-light.png, with its record in captures-light.json.
+ *
  * It writes `captures.json` beside them: for each file, whether it was taken, the model, the runtime
  * version, the date and, where the model was asked something, what it did. A capture whose subject
  * did not happen is not taken, and the record says so. The mock runtime is never used here.
@@ -39,6 +42,7 @@ const appArg = argValue('--app') ?? process.env.ONYX_PACKAGED_APP;
 const runtime = argValue('--runtime')?.replace(/\/$/, '');
 const outDir = argValue('--out');
 const gif = process.argv.includes('--gif');
+const light = process.argv.includes('--light');
 if (!appArg || !fs.existsSync(appArg) || !runtime || !outDir) {
 	console.error('usage: node test/onyx/run-captures.mts --app <path/to/Lodvane.app> --runtime http://127.0.0.1:11500 --out <dir> [--gif]');
 	process.exit(2);
@@ -126,7 +130,7 @@ function seed() {
 	git('commit', '-q', '-m', 'Add invoice totals');
 	const profile = path.join(runDir, 'user-data', 'User');
 	fs.mkdirSync(profile, { recursive: true });
-	fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ 'onyx.endpoints': [{ baseUrl: `${runtime}/v1` }], 'window.dialogStyle': 'custom' }, undefined, '\t'));
+	fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ 'onyx.endpoints': [{ baseUrl: `${runtime}/v1` }], 'window.dialogStyle': 'custom', ...(light ? { 'workbench.colorTheme': 'Touchstone Light' } : {}) }, undefined, '\t'));
 }
 
 async function main(): Promise<number> {
@@ -156,111 +160,117 @@ async function main(): Promise<number> {
 
 		const onboarding = value(pw('run-code', 'async (page) => String(await page.locator(".onboarding-a-overlay.visible").count())'));
 		if (onboarding !== '0') {
-			shoot('onyx-onboarding.png', 'first-run dialog on a fresh profile, with the private runtime named in settings');
+			if (!light) {
+				shoot('onyx-onboarding.png', 'first-run dialog on a fresh profile, with the private runtime named in settings');
+			}
 			for (let step = 0; step < 6 && value(pw('run-code', 'async (page) => String(await page.locator(".onboarding-a-overlay.visible").count())')) !== '0'; step++) {
 				pw('run-code', 'async (page) => { await page.locator("button.onboarding-a-btn-primary").click().catch(() => undefined); }');
 				await sleep(1500);
 			}
-		} else {
+		} else if (!light) {
 			skip('onyx-onboarding.png', 'the first-run dialog did not appear');
 		}
 		await sleep(3000);
-		shoot('onyx-workbench.png', 'the window after the first run, with the demo repository open', MODEL);
+		if (light) {
+			shoot('onyx-light.png', 'the window after the first run in Lodvane Light, with the demo repository open', MODEL);
+		} else {
+			shoot('onyx-workbench.png', 'the window after the first run, with the demo repository open', MODEL);
 
-		await command('Lodvane: Manage Models');
-		await sleep(4000);
-		shoot('onyx-model-library.png', 'Onyx: Manage Models on this Mac');
-		pw('press', 'Escape');
-		await sleep(800);
+			await command('Lodvane: Manage Models');
+			await sleep(4000);
+			shoot('onyx-model-library.png', 'Onyx: Manage Models on this Mac');
+			pw('press', 'Escape');
+			await sleep(800);
 
-		// Inline edit with the real 7B model.
-		pw('run-code', 'async (page) => { await page.locator(".editor-instance .view-lines").first().click(); }');
-		pw('press', `${mod}+ArrowUp`);
-		for (let line = 0; line < 8; line++) {
-			pw('press', 'Shift+ArrowDown');
-		}
-		const frames = path.join(runDir, 'frames');
-		if (gif) {
-			fs.mkdirSync(frames);
-			let frame = 0;
-			gifFrames = setInterval(() => {
-				try {
-					pw('screenshot', `--filename=${path.join(frames, `${String(frame++).padStart(4, '0')}.png`)}`);
-				} catch {
-					// a frame missed is a frame missed
-				}
-			}, 1000);
-		}
-		pw('press', `${mod}+i`);
-		await sleep(1500);
-		pw('run-code', 'async (page) => { const input = await page.$(".onyx-inline-edit-input"); if (input) { await input.fill("Skip items whose quantity is not a positive number"); } }');
-		pw('press', 'Enter');
-		let proposed = false;
-		const began = Date.now();
-		while (Date.now() - began < 120_000 && !proposed) {
-			await sleep(2000);
-			proposed = value(pw('run-code', 'async (page) => String(await page.locator(".onyx-inline-hunk").count() > 0)')) === 'true';
-		}
-		const seconds = Math.round((Date.now() - began) / 1000);
-		if (proposed) {
+			// Inline edit with the real 7B model.
+			pw('run-code', 'async (page) => { await page.locator(".editor-instance .view-lines").first().click(); }');
+			pw('press', `${mod}+ArrowUp`);
+			for (let line = 0; line < 8; line++) {
+				pw('press', 'Shift+ArrowDown');
+			}
+			const frames = path.join(runDir, 'frames');
+			if (gif) {
+				fs.mkdirSync(frames);
+				let frame = 0;
+				gifFrames = setInterval(() => {
+					try {
+						pw('screenshot', `--filename=${path.join(frames, `${String(frame++).padStart(4, '0')}.png`)}`);
+					} catch {
+						// a frame missed is a frame missed
+					}
+				}, 1000);
+			}
+			pw('press', `${mod}+i`);
 			await sleep(1500);
-			shoot('onyx-inline-edit.png', `Cmd+I with ${MODEL}: the proposal shown as hunks under the lines it would replace; the file unchanged. ${seconds} s to the proposal`, MODEL);
-		} else {
-			skip('onyx-inline-edit.png', `${MODEL} produced no applicable proposal within 120 s`);
-		}
-		await sleep(4000);
-		if (gifFrames) {
-			clearInterval(gifFrames);
-			gifFrames = undefined;
-		}
-		pw('press', 'Escape');
-		if (gif) {
-			const count = fs.readdirSync(frames).length;
-			const made = count > 3 && spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '2', '-i', path.join(frames, '%04d.png'), '-vf', 'scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse', path.join(out, 'onyx-demo.gif')]).status === 0;
-			if (made) {
-				captures.push({ file: 'onyx-demo.gif', taken: true, note: `inline edit with ${MODEL}, one frame a second of real time played at two frames a second (labelled as sped up twice); ${count} frames`, model: MODEL });
+			pw('run-code', 'async (page) => { const input = await page.$(".onyx-inline-edit-input"); if (input) { await input.fill("Skip items whose quantity is not a positive number"); } }');
+			pw('press', 'Enter');
+			let proposed = false;
+			const began = Date.now();
+			while (Date.now() - began < 120_000 && !proposed) {
+				await sleep(2000);
+				proposed = value(pw('run-code', 'async (page) => String(await page.locator(".onyx-inline-hunk").count() > 0)')) === 'true';
+			}
+			const seconds = Math.round((Date.now() - began) / 1000);
+			if (proposed) {
+				await sleep(1500);
+				shoot('onyx-inline-edit.png', `Cmd+I with ${MODEL}: the proposal shown as hunks under the lines it would replace; the file unchanged. ${seconds} s to the proposal`, MODEL);
 			} else {
-				skip('onyx-demo.gif', 'too few frames');
+				skip('onyx-inline-edit.png', `${MODEL} produced no applicable proposal within 120 s`);
 			}
-		}
+			await sleep(4000);
+			if (gifFrames) {
+				clearInterval(gifFrames);
+				gifFrames = undefined;
+			}
+			pw('press', 'Escape');
+			if (gif) {
+				const count = fs.readdirSync(frames).length;
+				const made = count > 3 && spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '2', '-i', path.join(frames, '%04d.png'), '-vf', 'scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse', path.join(out, 'onyx-demo.gif')]).status === 0;
+				if (made) {
+					captures.push({ file: 'onyx-demo.gif', taken: true, note: `inline edit with ${MODEL}, one frame a second of real time played at two frames a second (labelled as sped up twice); ${count} frames`, model: MODEL });
+				} else {
+					skip('onyx-demo.gif', 'too few frames');
+				}
+			}
 
-		// Commit message from a staged change.
-		fs.appendFileSync(path.join(workspace, 'src', 'invoice.js'), '\n/** Applies a percentage discount to an amount in cents. */\nexport function discount(cents, percent) {\n\treturn Math.round(cents * (1 - percent / 100));\n}\n');
-		git('add', '-A');
-		await command('Lodvane: Generate Commit Message');
-		await sleep(2000);
-		pw('press', `${mod}+Shift+g`);
-		let message = '';
-		const commitBegan = Date.now();
-		while (Date.now() - commitBegan < 90_000 && !message) {
+			// Commit message from a staged change.
+			fs.appendFileSync(path.join(workspace, 'src', 'invoice.js'), '\n/** Applies a percentage discount to an amount in cents. */\nexport function discount(cents, percent) {\n\treturn Math.round(cents * (1 - percent / 100));\n}\n');
+			git('add', '-A');
+			await command('Lodvane: Generate Commit Message');
 			await sleep(2000);
-			message = value(pw('run-code', 'async (page) => page.evaluate(() => (document.querySelector(".scm-editor .view-lines")?.textContent || "").trim())'));
-		}
-		if (message) {
-			shoot('onyx-commit-message.png', `a commit message written by ${MODEL} from the staged diff`, MODEL);
-		} else {
-			skip('onyx-commit-message.png', 'no message appeared in the commit input within 90 s');
-		}
-
-		// One agent request, whatever happens.
-		pw('run-code', `--filename=${path.join(repoRoot, '.agents', 'skills', 'launch', 'playwrightScripts', 'focus-chat-input.ts')}`);
-		execFileSync(path.join(repoRoot, '.agents', 'skills', 'launch', 'scripts', 'monaco-paste.sh'), ['--session', session, 'In src/invoice.js, make invoiceTotal ignore items whose quantity is not a positive number, and add a test for it.'], { cwd: repoRoot, encoding: 'utf8' });
-		pw('press', 'Enter');
-		await sleep(2000);
-		await command('Open Lodvane Control Plane');
-		let staged = 0;
-		const agentBegan = Date.now();
-		while (Date.now() - agentBegan < 240_000) {
-			await sleep(5000);
-			staged = Number(value(pw('run-code', 'async (page) => String(await page.locator(".onyx-change-file-path").count())')));
-			const busy = value(pw('run-code', 'async (page) => String(await page.locator(".chat-response-loading, .interactive-item-container.loading").count() > 0)'));
-			if (staged > 0 || busy === 'false') {
-				break;
+			pw('press', `${mod}+Shift+g`);
+			let message = '';
+			const commitBegan = Date.now();
+			while (Date.now() - commitBegan < 90_000 && !message) {
+				await sleep(2000);
+				message = value(pw('run-code', 'async (page) => page.evaluate(() => (document.querySelector(".scm-editor .view-lines")?.textContent || "").trim())'));
 			}
+			if (message) {
+				shoot('onyx-commit-message.png', `a commit message written by ${MODEL} from the staged diff`, MODEL);
+			} else {
+				skip('onyx-commit-message.png', 'no message appeared in the commit input within 90 s');
+			}
+
+			// One agent request, whatever happens.
+			pw('run-code', `--filename=${path.join(repoRoot, '.agents', 'skills', 'launch', 'playwrightScripts', 'focus-chat-input.ts')}`);
+			execFileSync(path.join(repoRoot, '.agents', 'skills', 'launch', 'scripts', 'monaco-paste.sh'), ['--session', session, 'In src/invoice.js, make invoiceTotal ignore items whose quantity is not a positive number, and add a test for it.'], { cwd: repoRoot, encoding: 'utf8' });
+			pw('press', 'Enter');
+			await sleep(2000);
+			await command('Open Lodvane Control Plane');
+			let staged = 0;
+			const agentBegan = Date.now();
+			while (Date.now() - agentBegan < 240_000) {
+				await sleep(5000);
+				staged = Number(value(pw('run-code', 'async (page) => String(await page.locator(".onyx-change-file-path").count())')));
+				const busy = value(pw('run-code', 'async (page) => String(await page.locator(".chat-response-loading, .interactive-item-container.loading").count() > 0)'));
+				if (staged > 0 || busy === 'false') {
+					break;
+				}
+			}
+			await sleep(3000);
+			shoot('onyx-agent-attempt.png', staged > 0 ? `an agent request to ${MODEL}: ${staged} file(s) with a proposal waiting for review` : `an agent request to ${MODEL}: it ended without proposing an edit, as the project's measurements say is usual`, MODEL);
+			captures[captures.length - 1].note += ` (${Math.round((Date.now() - agentBegan) / 1000)} s)`;
 		}
-		await sleep(3000);
-		shoot('onyx-agent-attempt.png', staged > 0 ? `an agent request to ${MODEL}: ${staged} file(s) with a proposal waiting for review` : `an agent request to ${MODEL}: it ended without proposing an edit, as the project's measurements say is usual`, MODEL);
-		captures[captures.length - 1].note += ` (${Math.round((Date.now() - agentBegan) / 1000)} s)`;
 		try {
 			pw('close');
 		} catch {
@@ -280,7 +290,7 @@ async function main(): Promise<number> {
 		}
 		fs.rmSync(runDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
 	}
-	fs.writeFileSync(path.join(out, 'captures.json'), JSON.stringify({ ranAt: new Date().toISOString(), product: { nameShort: product.nameShort, commit: product.commit }, runtime: `Ollama ${version.version}`, model: MODEL, captures }, undefined, '\t'));
+	fs.writeFileSync(path.join(out, light ? 'captures-light.json' : 'captures.json'), JSON.stringify({ ranAt: new Date().toISOString(), product: { nameShort: product.nameShort, commit: product.commit }, runtime: `Ollama ${version.version}`, model: MODEL, captures }, undefined, '\t'));
 	console.log(`${captures.filter(capture => capture.taken).length} of ${captures.length} captured`);
 	return 0;
 }

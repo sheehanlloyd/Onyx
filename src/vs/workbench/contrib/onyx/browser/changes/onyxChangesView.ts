@@ -188,9 +188,11 @@ export class OnyxChangesViewPane extends ViewPane {
 		}
 
 		const actions = DOM.append(header, $('.onyx-run-actions'));
+		// The hunks on show, filled below when the file is expanded: the file's accept closes each of them (spec item 5).
+		const hunkElements: HTMLElement[] = [];
 		this._iconButton(actions, 'go-to-file', localize('onyx.changes.open', "Open the file"), () => this._changeSetService.openDiff(file.proposal.path));
 		this._iconButton(actions, 'check', localize('onyx.changes.acceptFile', "Accept all edits in this file"), () => {
-			this._showAccepted(element.querySelectorAll<HTMLElement>('.onyx-change-hunk:not(.onyx-change-conflict)'));
+			this._showAccepted(hunkElements);
 			this._changeSetService.acceptFile(file.proposal.path);
 		});
 		this._iconButton(actions, 'close', localize('onyx.changes.rejectFile', "Reject all edits in this file"), () => this._changeSetService.rejectFile(file.proposal.path));
@@ -217,6 +219,7 @@ export class OnyxChangesViewPane extends ViewPane {
 		const body = DOM.append(element, $('.onyx-change-file-body'));
 		for (const hunk of file.hunks) {
 			const hunkElement = DOM.append(body, $('.onyx-change-hunk'));
+			hunkElements.push(hunkElement);
 			const hunkHeader = DOM.append(hunkElement, $('.onyx-change-hunk-header'));
 			DOM.append(hunkHeader, $('span.onyx-change-hunk-line')).textContent = localize('onyx.changes.hunkAt', "Line {0}", hunk.originalStart + 1);
 			const hunkActions = DOM.append(hunkHeader, $('.onyx-run-actions'));

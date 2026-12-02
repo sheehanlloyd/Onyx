@@ -754,8 +754,11 @@ registerAction2(class ShowOnyxRuntimesAction extends Action2 {
  */
 CommandsRegistry.registerCommand(ONYX_DETECT_RUNTIMES_COMMAND_ID, async (accessor): Promise<readonly IOnyxDetectedRuntime[]> => {
 	const runtimeService = accessor.get(IOnyxRuntimeService);
+	// The endpoints the user configured are probed too, as the model service probes them: a runtime on a port of
+	// its own (onyx.endpoints) is a runtime, and the first run said "No local runtime yet" beside its models.
+	const configured = getOnyxEndpointSettings(accessor.get(IConfigurationService)).map(setting => setting.baseUrl);
 	try {
-		const endpoints = await runtimeService.discoverRuntimes([]);
+		const endpoints = await runtimeService.discoverRuntimes(configured);
 		return endpoints
 			.filter(endpoint => endpoint.models.length > 0)
 			.map(endpoint => ({
