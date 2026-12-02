@@ -1,0 +1,50 @@
+[
+	{
+		"name": "constrained-envelope",
+		"configuration": {
+			"editProtocol": "search-replace",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "constrained-envelope",
+			"toolResultChars": 4000,
+			"readToolLineNumbering": true
+		}
+	},
+	{
+		"name": "repaired-text",
+		"configuration": {
+			"editProtocol": "search-replace",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "repaired-text",
+			"toolResultChars": 4000,
+			"readToolLineNumbering": true
+		}
+	},
+	{
+		"name": "constrained-edit-first",
+		"configuration": {
+			"editProtocol": "search-replace",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "constrained-edit-first",
+			"toolResultChars": 4000,
+			"readToolLineNumbering": true
+		}
+	}
+]

@@ -23,19 +23,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { amendment6Options, halfName, inHalf, successByTests, tasksInHalf, withoutAmendment6Options } from './amendment6.mts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const directories = process.argv.slice(2).map(argument => path.resolve(argument));
-if (directories.length < 2) {
-	console.error('usage: node test/onyx/lab/analyze-rankings.mts <results directory> <results directory> […]');
+const a6 = amendment6Options(process.argv);
+const directories = withoutAmendment6Options(process.argv.slice(2)).map(argument => path.resolve(argument));
+// Amendment 6 may have one repository scored by tests (A6.3): it is analysed, and the outcome says why it decides nothing.
+if (directories.length < (a6.tests ? 1 : 2)) {
+	console.error('usage: node test/onyx/lab/analyze-rankings.mts <results directory> <results directory> […] [--success tests] [--half held-out|development]');
 	process.exit(2);
 }
 interface IInterval { readonly value: number; readonly low: number; readonly high: number }
 const estimators: { kendallTau(first: readonly number[], second: readonly number[]): number; pairedDifference(first: readonly number[], second: readonly number[], options: { resamples?: number; seed?: number }): IInterval; wilsonInterval(successes: number, trials: number): IInterval } = await import(pathToFileURL(path.join(repoRoot, 'out', 'vs', 'workbench', 'contrib', 'onyx', 'common', 'onyxAttribution.js')).href);
 
-interface IResult { readonly model: string; readonly task: string; readonly outcome: string; readonly success: boolean | null; readonly score: number | null }
+interface IResult { readonly model: string; readonly task: string; readonly outcome: string; readonly success: boolean | null; readonly score: number | null; readonly tests?: { readonly solved: boolean } }
 const repositories = directories.map(directory => {
-	const results: IResult[] = fs.readFileSync(path.join(directory, 'results.jsonl'), 'utf8').split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
+	const results: IResult[] = inHalf(fs.readFileSync(path.join(directory, 'results.jsonl'), 'utf8').split('\n').filter(line => line.trim()).map(line => successByTests(JSON.parse(line) as IResult, a6)), tasksInHalf(directory, a6));
 	const taskSet: { name: string } = JSON.parse(fs.readFileSync(path.join(directory, 'tasks.json'), 'utf8'));
 	const models = [...new Set(results.map(result => result.model))].sort();
 	const tasks = [...new Set(results.map(result => result.task))].sort();
@@ -84,19 +87,20 @@ const outcome = !sameModels ? 'inconclusive' : supported ? 'supported' : refuted
 const why = !sameModels ? 'the campaigns do not have the same models'
 	: supported ? 'two repositories have different top-ranked models, each ahead by a significant difference'
 		: refuted ? 'the rankings agree across at least three repositories and no interval allows a swap'
+			: repositories.length < 2 ? 'one repository: a ranking cannot differ between repositories, so the hypothesis cannot be decided (Amendment 6, A6.3: this repository\'s test-paired tasks were not provisioned)'
 			: ranked.length < 2 ? `${repositories.length - ranked.length} of ${repositories.length} repositories have no ranking: no model solved a task there`
 				: repositories.length < 3 ? 'the top-ranked model does not differ significantly, and with two repositories the hypothesis cannot be refuted' : 'neither threshold is met';
-fs.writeFileSync(path.join(directories[0], 'rankings.json'), JSON.stringify({ repositories, comparisons, outcome, why }, undefined, '\t') + '\n');
+fs.writeFileSync(path.join(directories[0], halfName('rankings.json', a6)), JSON.stringify({ repositories, comparisons, outcome, why }, undefined, '\t') + '\n');
 const line = (repository: typeof repositories[number]) => `${repository.repository}: ${repository.scores.map(score => `${score.model} ${score.solved}/${repository.tasks}`).join(', ')}`;
-fs.writeFileSync(path.join(directories[0], 'outcome-H-7.json'), JSON.stringify({
+fs.writeFileSync(path.join(directories[0], halfName('outcome-H-7.json', a6)), JSON.stringify({
 	hypothesis: 'H-7',
 	statement: 'Model rankings differ between repositories often enough to change which model a user should pick',
 	outcome,
 	number: `tasks solved: ${repositories.map(line).join('; ')}`,
 	why,
 	thresholds: 'Supported: at least one pair of repositories whose top-ranked model differs, with the difference significant in each. Refuted: tau = 1 across all repositories and every pairwise interval excludes a swap, which needs at least three repositories. Inconclusive otherwise (PREREGISTRATION.md, H-7, Amendments 2 and 3).',
-	decidedFrom: ['rankings.json', ...directories.map(directory => `../${path.basename(directory)}/results.jsonl`)],
-	regenerate: `node test/onyx/lab/analyze-rankings.mts ${directories.map(directory => `docs/research/results/${path.basename(directory)}`).join(' ')}`,
+	decidedFrom: [halfName('rankings.json', a6), ...directories.map(directory => `../${path.basename(directory)}/results.jsonl`)],
+	regenerate: `node test/onyx/lab/analyze-rankings.mts ${directories.map(directory => `docs/research/results/${path.basename(directory)}`).join(' ')}${a6.tests ? ' --success tests' : ''}${a6.half ? ` --half ${a6.half}` : ''}`,
 }, undefined, '\t') + '\n');
 for (const repository of repositories) {
 	console.log(line(repository));

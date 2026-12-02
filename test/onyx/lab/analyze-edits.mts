@@ -20,6 +20,7 @@
  * a hypothesis.
  */
 
+import { amendment6Options, inHalf, tasksInHalf } from './amendment6.mts';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -108,9 +109,12 @@ interface IAttempt {
 	readonly appliers: Record<string, { readonly applied: boolean; readonly score: number; readonly outside: number; readonly silentlyWrong: boolean }>;
 }
 
+// Amendment 6: one half of the easy tier, when asked for; every record otherwise.
+const a6 = amendment6Options(process.argv);
+
 function readCampaign(directory: string): { name: string; tasks: Map<string, ITask>; records: IRecord[] } {
 	const tasks: ITask[] = (JSON.parse(fs.readFileSync(path.join(directory, 'tasks.json'), 'utf8')) as { tasks: ITask[] }).tasks;
-	const records: IRecord[] = fs.readFileSync(path.join(directory, 'traces', 'records.jsonl'), 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line));
+	const records: IRecord[] = inHalf(fs.readFileSync(path.join(directory, 'traces', 'records.jsonl'), 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line) as IRecord), tasksInHalf(directory, a6));
 	return { name: path.basename(directory), tasks: new Map(tasks.map(task => [task.id, task])), records };
 }
 
