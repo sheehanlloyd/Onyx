@@ -32,6 +32,7 @@ function cleanFixture(): string {
 	write('src/vs/workbench/contrib/onyx/common/example.ts', 'export const separator = \'\\0\';\n');
 	write('product.json', JSON.stringify({ licenseUrl: 'https://github.com/sheehanlloyd/Onyx/blob/main/LICENSE.txt' }));
 	write('extensions/theme-onyx/package.json', JSON.stringify({ repository: { url: 'https://github.com/sheehanlloyd/Onyx.git' } }));
+	write('extensions/theme-touchstone/package.json', JSON.stringify({ repository: { url: 'https://github.com/sheehanlloyd/Onyx.git' } }));
 	write('.github/SECURITY.md', 'Report at https://github.com/sheehanlloyd/Onyx/security/advisories/new\n');
 	write('.github/ISSUE_TEMPLATE/config.yml', 'contact_links:\n  - url: https://github.com/microsoft/vscode/issues\n');
 	write('docs/images/shot.png', Buffer.from([0x89, 0x50, 0x4e, 0x47]));

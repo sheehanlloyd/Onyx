@@ -60,7 +60,7 @@ export class OnyxModelLibrary {
 			description: localize('onyx.models.pairDraftDetail', "A small model drafts, the big one verifies — measured on this Mac before it is trusted"),
 		});
 		const selected = await this._quickInputService.pick<IModelPickItem>(picks, {
-			title: localize('onyx.models.title', "Onyx model library"),
+			title: localize('onyx.models.title', "Lodvane model library"),
 			placeHolder: localize('onyx.models.placeholder', "{0} unified memory · {1} — {2}", `${memoryGb} GB`, tier.label, tier.guidance),
 			matchOnDescription: true,
 			matchOnDetail: true,
@@ -83,7 +83,7 @@ export class OnyxModelLibrary {
 			// answer is the command, not a button that would silently do nothing.
 			this._notificationService.notify({
 				severity: Severity.Info,
-				message: localize('onyx.models.noOllama', "Onyx can install models automatically only through Ollama. For other runtimes, load `{0}` the way that runtime expects.", model.id),
+				message: localize('onyx.models.noOllama', "Lodvane can install models automatically only through Ollama. For other runtimes, load `{0}` the way that runtime expects.", model.id),
 			});
 			return;
 		}
@@ -123,7 +123,7 @@ export class OnyxModelLibrary {
 		this._notificationService.notify({
 			severity: nowInstalled ? Severity.Info : Severity.Warning,
 			message: nowInstalled
-				? localize('onyx.models.installed', "{0} is ready. Onyx will route to it when it is the best fit.", model.label)
+				? localize('onyx.models.installed', "{0} is ready. Lodvane will route to it when it is the best fit.", model.label)
 				: localize('onyx.models.installFailed', "{0} did not finish downloading. Check that Ollama is still running.", model.label),
 		});
 	}

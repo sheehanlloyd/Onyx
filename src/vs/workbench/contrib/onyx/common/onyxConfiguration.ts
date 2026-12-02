@@ -113,13 +113,13 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			type: 'array',
 			scope: ConfigurationScope.MACHINE,
 			default: [],
-			markdownDescription: localize('onyx.endpoints', "Additional OpenAI-compatible inference endpoints to use besides the auto-discovered local runtimes. Each entry needs a `baseUrl` (for example `http://localhost:11434/v1`) and may set an explicit `models` list and a `contextWindow` override. An API key is not written here: run **Onyx: Set Endpoint API Key**, which keeps it in the system's secret storage."),
+			markdownDescription: localize('onyx.endpoints', "Additional OpenAI-compatible inference endpoints to use besides the auto-discovered local runtimes. Each entry needs a `baseUrl` (for example `http://localhost:11434/v1`) and may set an explicit `models` list and a `contextWindow` override. An API key is not written here: run **Lodvane: Set Endpoint API Key**, which keeps it in the system's secret storage."),
 			items: {
 				type: 'object',
 				required: ['baseUrl'],
 				properties: {
 					baseUrl: { type: 'string', description: localize('onyx.endpoints.baseUrl', "Base URL of the endpoint, e.g. `http://localhost:11434/v1`.") },
-					apiKey: { type: 'string', description: localize('onyx.endpoints.apiKey', "Optional API key sent as a Bearer token."), deprecationMessage: localize('onyx.endpoints.apiKey.deprecated', "API keys are kept in the system's secret storage, not in settings. Run \"Onyx: Set Endpoint API Key\". A key written here is moved there the next time Onyx reads its endpoints, and removed from this file.") },
+					apiKey: { type: 'string', description: localize('onyx.endpoints.apiKey', "Optional API key sent as a Bearer token."), deprecationMessage: localize('onyx.endpoints.apiKey.deprecated', "API keys are kept in the system's secret storage, not in settings. Run \"Lodvane: Set Endpoint API Key\". A key written here is moved there the next time Lodvane reads its endpoints, and removed from this file.") },
 					models: { type: 'array', items: { type: 'string' }, description: localize('onyx.endpoints.models', "Model ids to expose. When omitted, the endpoint's model list is used.") },
 					contextWindow: { type: 'number', description: localize('onyx.endpoints.contextWindow', "Context window size in tokens for models of this endpoint.") },
 				},
@@ -136,29 +136,29 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			scope: ConfigurationScope.APPLICATION,
 			enum: ['auto', 'manual'],
 			enumDescriptions: [
-				localize('onyx.routing.mode.auto', "The Onyx router picks the best local model per request, using measured per-model performance on this machine."),
+				localize('onyx.routing.mode.auto', "The Lodvane router picks the best local model per request, using measured per-model performance on this machine."),
 				localize('onyx.routing.mode.manual', "Always use the exact model selected in the model picker."),
 			],
 			default: 'auto',
-			description: localize('onyx.routing.mode', "How Onyx chooses which local model serves a request."),
+			description: localize('onyx.routing.mode', "How Lodvane chooses which local model serves a request."),
 		},
 		[OnyxSettingId.ControlPlaneAnimations]: {
 			type: 'boolean',
 			scope: ConfigurationScope.APPLICATION,
 			default: true,
-			description: localize('onyx.controlPlane.animations', "Enable animations in the Onyx control plane views."),
+			description: localize('onyx.controlPlane.animations', "Enable animations in the Lodvane control plane views."),
 		},
 		[OnyxSettingId.AutocompleteEnabled]: {
 			type: 'boolean',
 			scope: ConfigurationScope.APPLICATION,
 			default: true,
-			description: localize('onyx.autocomplete.enabled', "Enable Onyx inline autocomplete from a local fill-in-the-middle model."),
+			description: localize('onyx.autocomplete.enabled', "Enable Lodvane inline autocomplete from a local fill-in-the-middle model."),
 		},
 		[OnyxSettingId.AutocompleteModel]: {
 			type: 'string',
 			scope: ConfigurationScope.MACHINE,
 			default: '',
-			markdownDescription: localize('onyx.autocomplete.model', "Model to use for inline autocomplete, as `host:port/modelId` (see *Onyx: Show Local Runtimes*). When empty, the smallest discovered model is used."),
+			markdownDescription: localize('onyx.autocomplete.model', "Model to use for inline autocomplete, as `host:port/modelId` (see *Lodvane: Show Local Runtimes*). When empty, the smallest discovered model is used."),
 		},
 		[OnyxSettingId.AutocompleteContext]: {
 			type: 'boolean',
@@ -171,27 +171,27 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			scope: ConfigurationScope.APPLICATION,
 			default: {},
 			additionalProperties: { type: 'string' },
-			markdownDescription: localize('onyx.speculative.pairs', "The draft model you configured on your runtime at load time for each target model, as a map from a target model key (`host:port/modelId`) to the draft model id, recorded so that *Onyx: Measure Speculative Decoding* can label its measurement. Onyx never sends a draft model with a request: every runtime that supports speculative decoding configures the draft when the model loads."),
+			markdownDescription: localize('onyx.speculative.pairs', "The draft model you configured on your runtime at load time for each target model, as a map from a target model key (`host:port/modelId`) to the draft model id, recorded so that *Lodvane: Measure Speculative Decoding* can label its measurement. Lodvane never sends a draft model with a request: every runtime that supports speculative decoding configures the draft when the model loads."),
 		},
 		[OnyxSettingId.VerificationTask]: {
 			type: 'string',
 			scope: ConfigurationScope.RESOURCE,
 			default: '',
-			markdownDescription: localize('onyx.verification.task', "Project check to run after an Onyx agent run that used tools, with the pass/fail verdict posted to the run's timeline. Use `build` or `test` for the workspace's default build or test task, any other value for a task with that name, or leave empty to disable."),
+			markdownDescription: localize('onyx.verification.task', "Project check to run after an Lodvane agent run that used tools, with the pass/fail verdict posted to the run's timeline. Use `build` or `test` for the workspace's default build or test task, any other value for a task with that name, or leave empty to disable."),
 		},
 		[OnyxSettingId.NetworkTools]: {
 			type: 'boolean',
 			// Application scope: a repository's settings file cannot opt in on the user's behalf.
 			scope: ConfigurationScope.APPLICATION,
 			default: false,
-			markdownDescription: localize('onyx.agent.networkTools', "Let the Onyx agent use the reviewed network tools: opening a page in the integrated browser, reading a page it opened, and fetching a URL. Off by default, because nothing else in Onyx leaves this machine. When on, every network call still asks first, showing the tool and its arguments, and the tools compete for the same tool slots as everything else. Run **Onyx: Show Agent Tools** to see what is exposed and why."),
+			markdownDescription: localize('onyx.agent.networkTools', "Let the Lodvane agent use the reviewed network tools: opening a page in the integrated browser, reading a page it opened, and fetching a URL. Off by default, because nothing else in Lodvane leaves this machine. When on, every network call still asks first, showing the tool and its arguments, and the tools compete for the same tool slots as everything else. Run **Lodvane: Show Agent Tools** to see what is exposed and why."),
 		},
 		[OnyxSettingId.InferenceStrictLocal]: {
 			type: 'boolean',
 			// User settings: a workspace cannot loosen where prompts may go.
 			scope: ConfigurationScope.APPLICATION,
 			default: true,
-			markdownDescription: localize('onyx.inference.strictLocal', "Use a model only when its runtime identifies itself and reports that it runs the model itself, on this machine. With this on, Onyx does not use a model the runtime reports as cloud-backed (even through a runtime on this machine), a server that does not say what it is, or an endpoint on the internet. This rests on what the runtime reports: Onyx cannot establish what a runtime does beyond that. Run **Onyx: Show Where Inference Happens** to see each model and why it is or is not used."),
+			markdownDescription: localize('onyx.inference.strictLocal', "Use a model only when its runtime identifies itself and reports that it runs the model itself, on this machine. With this on, Lodvane does not use a model the runtime reports as cloud-backed (even through a runtime on this machine), a server that does not say what it is, or an endpoint on the internet. This rests on what the runtime reports: Lodvane cannot establish what a runtime does beyond that. Run **Lodvane: Show Where Inference Happens** to see each model and why it is or is not used."),
 		},
 		[OnyxSettingId.InferenceAllowLan]: {
 			type: 'boolean',
@@ -206,14 +206,14 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			default: ONYX_INDEX_MAX_FILES.default,
 			minimum: ONYX_INDEX_MAX_FILES.minimum,
 			maximum: ONYX_INDEX_MAX_FILES.maximum,
-			markdownDescription: localize('onyx.index.maxFiles', "The most files of one workspace folder that Onyx's content index holds. Files that `files.exclude`, `search.exclude` or the folder's `.gitignore` leave out are not indexed. When a folder has more files than this, source folders are indexed first and tests, documentation and examples last, and search results from the index say how much of the folder it holds. The index keeps roughly one and a half times the size of the indexed text in memory, and stops at 256 MB of text whatever this number is."),
+			markdownDescription: localize('onyx.index.maxFiles', "The most files of one workspace folder that Lodvane's content index holds. Files that `files.exclude`, `search.exclude` or the folder's `.gitignore` leave out are not indexed. When a folder has more files than this, source folders are indexed first and tests, documentation and examples last, and search results from the index say how much of the folder it holds. The index keeps roughly one and a half times the size of the indexed text in memory, and stops at 256 MB of text whatever this number is."),
 		},
 		[OnyxSettingId.LabRequestTasks]: {
 			type: 'boolean',
 			// Decided for one workspace at a time: it is that workspace's journal the tasks are made from.
 			scope: ConfigurationScope.RESOURCE,
 			default: false,
-			markdownDescription: localize('onyx.lab.requestTasks', "Let Onyx make benchmark tasks for this workspace out of your own requests. A request becomes a task when you accepted its proposal and the lines you accepted were later committed: the instruction is what you asked for, and the reference is the file at that commit. Off by default. The tasks are read from this workspace's run journal when a measurement runs, are used on this machine only, and nothing is uploaded."),
+			markdownDescription: localize('onyx.lab.requestTasks', "Let Lodvane make benchmark tasks for this workspace out of your own requests. A request becomes a task when you accepted its proposal and the lines you accepted were later committed: the instruction is what you asked for, and the reference is the file at that commit. Off by default. The tasks are read from this workspace's run journal when a measurement runs, are used on this machine only, and nothing is uploaded."),
 		},
 		[OnyxSettingId.ContextRequestTokens]: {
 			type: 'integer',
@@ -222,14 +222,14 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			default: 16384,
 			minimum: 0,
 			maximum: 1048576,
-			markdownDescription: localize('onyx.context.requestTokens', "The context, in tokens, that Onyx asks a runtime to give a model when you run **Onyx: Request a Larger Model Context**. Onyx asks for the smallest of this number, the context the model was trained with, and a ceiling from this machine's memory (half the memory, less the model's size, at 96 KiB a token). `0` keeps the server's own allocation and asks for nothing. Nothing is created or changed on the runtime until you agree in the dialog, and the larger context is used only after a check has seen it work."),
+			markdownDescription: localize('onyx.context.requestTokens', "The context, in tokens, that Lodvane asks a runtime to give a model when you run **Lodvane: Request a Larger Model Context**. Lodvane asks for the smallest of this number, the context the model was trained with, and a ceiling from this machine's memory (half the memory, less the model's size, at 96 KiB a token). `0` keeps the server's own allocation and asks for nothing. Nothing is created or changed on the runtime until you agree in the dialog, and the larger context is used only after a check has seen it work."),
 		},
 		[OnyxSettingId.TerminalPassEnvironment]: {
 			type: 'boolean',
 			// A user setting: a workspace cannot turn it on for itself.
 			scope: ConfigurationScope.APPLICATION,
 			default: false,
-			markdownDescription: localize('onyx.terminal.passEnvironment', "Pass every environment variable to commands the Onyx agent runs. Off by default: variables whose names contain `TOKEN`, `SECRET`, `KEY`, `PASSWORD` or `CREDENTIAL` are withheld, so a command the agent proposed does not start with your credentials in its environment. This is defense in depth only. It does not touch a secret stored under another name, in a file or in a credential helper, and an approved command can still read anything your account can."),
+			markdownDescription: localize('onyx.terminal.passEnvironment', "Pass every environment variable to commands the Lodvane agent runs. Off by default: variables whose names contain `TOKEN`, `SECRET`, `KEY`, `PASSWORD` or `CREDENTIAL` are withheld, so a command the agent proposed does not start with your credentials in its environment. This is defense in depth only. It does not touch a secret stored under another name, in a file or in a credential helper, and an approved command can still read anything your account can."),
 		},
 		[OnyxSettingId.BackgroundReview]: {
 			type: 'boolean',
@@ -247,7 +247,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 				localize('onyx.energy.performance', "Always use the best model for the job, regardless of power source or temperature."),
 				localize('onyx.energy.efficiency', "Prefer the smallest capable models everywhere; on battery, inline autocomplete turns off."),
 			],
-			description: localize('onyx.energy.policy', "How Onyx trades model quality against battery and heat. The Compute view explains any downshift in plain language."),
+			description: localize('onyx.energy.policy', "How Lodvane trades model quality against battery and heat. The Compute view explains any downshift in plain language."),
 		},
 	},
 });

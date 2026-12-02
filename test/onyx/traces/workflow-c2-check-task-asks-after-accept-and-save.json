@@ -7,7 +7,7 @@
 		"workflow": "c2-check-task-asks-after-accept-and-save",
 		"persona": "well-behaved"
 	},
-	"reason": "verification wording (workstream C): an accepted change is called verified only after a diagnostics report for the accepted content, otherwise not checked, and the note now says which",
+	"reason": "The product was renamed Lodvane: the messages the user reads in the transcript name it. The model's prompts are unchanged.",
 	"episode": {
 		"name": "workflow-c2-check-task-asks-after-accept-and-save",
 		"seed": 0,
@@ -88,7 +88,7 @@
 		"{\"t\":402,\"kind\":\"chunk\",\"op\":\"op#2\",\"delta\":\"done\",\"size\":0,\"finishReason\":\"stop\"}",
 		"{\"t\":402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"traceTurn\",\"label\":\"\"}",
 		"{\"t\":402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"note\",\"label\":\"Verification: not applied — src/math.ts has staged changes and none was accepted, so nothing was checked\"}",
-		"{\"t\":402,\"kind\":\"shown\",\"size\":118}",
+		"{\"t\":402,\"kind\":\"shown\",\"size\":121}",
 		"{\"t\":402,\"kind\":\"status\",\"run\":\"run#1\",\"status\":\"live:completed\"}",
 		"{\"t\":402,\"kind\":\"status\",\"run\":\"run#1\",\"status\":\"completed\"}",
 		"{\"t\":1402,\"kind\":\"userAction\",\"action\":\"acceptAll\"}",
@@ -99,7 +99,7 @@
 		"{\"t\":1402,\"kind\":\"disk\",\"path\":\"src/math.ts\",\"digest\":\"c50421db\",\"cause\":\"afterRun\"}",
 		"{\"t\":16402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"editCertificateOutcome\",\"label\":\"\"}",
 		"{\"t\":16402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"note\",\"label\":\"Verification: not checked — no diagnostics for src/math.ts arrived after the acceptance, and no language service answers for its language, so nothing looked at the accepted content\"}",
-		"{\"t\":16402,\"kind\":\"dialog\",\"message\":\"Onyx wants to run a project check\",\"decision\":\"deny\",\"granted\":false}",
+		"{\"t\":16402,\"kind\":\"dialog\",\"message\":\"Lodvane wants to run a project check\",\"decision\":\"deny\",\"granted\":false}",
 		"{\"t\":16402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"approval\",\"label\":\"\"}",
 		"{\"t\":16402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"note\",\"label\":\"Checks not run: npm: test was not approved\"}",
 		"{\"t\":900500,\"kind\":\"complete\",\"status\":\"completed\",\"turns\":2}"

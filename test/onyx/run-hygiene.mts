@@ -44,6 +44,7 @@ const ONYX_SCOPE = [
 	'src/vs/platform/onyxRuntime',
 	'src/vs/workbench/contrib/onyx',
 	'extensions/theme-onyx',
+	'extensions/theme-touchstone',
 	'test/onyx',
 	'docs',
 	'.github/workflows',
@@ -77,7 +78,7 @@ const STALE_STRING_EXEMPT = [
 	/^test\/onyx\/checks\/hygiene\.test\.mts$/,
 ];
 
-const IDENTITY_FILES = ['product.json', 'extensions/theme-onyx/package.json', '.github/SECURITY.md', '.github/ISSUE_TEMPLATE/config.yml'];
+const IDENTITY_FILES = ['product.json', 'extensions/theme-onyx/package.json', 'extensions/theme-touchstone/package.json', '.github/SECURITY.md', '.github/ISSUE_TEMPLATE/config.yml'];
 
 /** Every URL an identity file may carry. Add here, with a reason, rather than loosening the check. */
 const URL_ALLOWLIST: readonly string[] = [
@@ -318,7 +319,7 @@ function checkInheritedAutomation(): ICheckResult {
  * Where a file whose name ends in a space and a number is a conflict copy and never a real file: the paths
  * Onyx owns, plus the two folders whose contents decide what automation runs and what is published.
  */
-const SYNC_DUPLICATE_SCOPE = ['.github', 'docs', 'test/onyx', 'src/vs/workbench/contrib/onyx', 'src/vs/platform/onyxRuntime', 'extensions/theme-onyx'];
+const SYNC_DUPLICATE_SCOPE = ['.github', 'docs', 'test/onyx', 'src/vs/workbench/contrib/onyx', 'src/vs/platform/onyxRuntime', 'extensions/theme-onyx', 'extensions/theme-touchstone'];
 const SYNC_DUPLICATE_NAME = / \d+(?:\.[^./ ]+)?$/;
 
 /**

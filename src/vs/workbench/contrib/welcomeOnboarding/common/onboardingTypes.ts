@@ -41,7 +41,7 @@ export function getOnboardingStepSubtitle(stepId: OnboardingStepId): string {
 		case OnboardingStepId.SignIn:
 			return localize('onboarding.step.signIn.subtitle', "Sync settings, unlock AI features, and connect to GitHub");
 		case OnboardingStepId.LocalRuntime:
-			return localize('onboarding.step.localRuntime.subtitle', "Every model Onyx uses runs on this machine — there is no account to create");
+			return localize('onboarding.step.localRuntime.subtitle', "Every model Lodvane uses runs on this machine — there is no account to create");
 		case OnboardingStepId.Personalize:
 			return localize('onboarding.step.personalize.subtitle', "Choose your theme and keyboard mapping");
 		case OnboardingStepId.AiPreference:

@@ -31,7 +31,7 @@ registerAction2(class ResumeOnyxRunAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.resumeRun',
-			title: localize2('onyx.resumeRun', "Onyx: Resume an Interrupted Run"),
+			title: localize2('onyx.resumeRun', "Lodvane: Resume an Interrupted Run"),
 			f1: true,
 		});
 	}

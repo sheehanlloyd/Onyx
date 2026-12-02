@@ -114,7 +114,7 @@ console.log(`  kept (DEC-01): dataFolderName ${JSON.stringify(product.dataFolder
 
 console.log(`\nNot changed by this script; each is a step of docs/naming/RENAME-PROCEDURE.md:`);
 console.log(`  ${count(`localize2?\\('[^']+', "[^"]*${current}`, 'src/vs/workbench/contrib/onyx', 'src/vs/platform/onyxRuntime')} user-facing strings in Onyx sources that contain "${current}" (command titles, dialogs)`);
-console.log(`  ${count(current, 'extensions/theme-onyx/package.json', 'extensions/theme-onyx/package.nls.json')} occurrences in the theme extension's manifest (theme labels and ids, walkthrough text)`);
+console.log(`  ${count(current, 'extensions/theme-onyx/package.json', 'extensions/theme-onyx/package.nls.json', 'extensions/theme-touchstone/package.json', 'extensions/theme-touchstone/package.nls.json')} occurrences in the theme extensions' manifests (theme labels and ids, walkthrough text)`);
 console.log(`  ${countWord(current, 'README.md', 'SECURITY.md', 'CONTRIBUTING.md', 'ROADMAP.md', 'docs/*.md', 'docs/release', '.github')} occurrences in the README, the top-level documents, docs/*.md and .github`);
 console.log(`  the user data folder: ~/Library/Application Support/${current} becomes …/${name}; migrate or say that it is not migrated`);
 console.log(`  the icons under resources/ (docs/brand/README.md), the hygiene allowlist in test/onyx/run-hygiene.mts, the e2e and smoke harnesses' app path`);

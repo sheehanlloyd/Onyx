@@ -472,7 +472,7 @@ const SETTING_OPAQUE: ReadonlySet<string> = new Set(['onyx.speculative.pairs']);
 /** What the bundle's own README says, so that whoever receives one knows how it was made. */
 export function describeBundle(options: { readonly includeContent: boolean; readonly journalLinesOmitted: number }): string {
 	return [
-		'Onyx diagnostics bundle',
+		'Lodvane diagnostics bundle',
 		'',
 		options.includeContent
 			? 'Content: INCLUDED. The person who exported this bundle chose to include prompt text, tool parameters and results, command text and output, file paths and log messages.'
@@ -482,7 +482,7 @@ export function describeBundle(options: { readonly includeContent: boolean; read
 		`Journal lines left out because they could not be read as events: ${options.journalLinesOmitted}.`,
 		'',
 		'Kept as they are: numbers, booleans, timestamps, digests, and names (tool names, model ids, runtime names, statuses).',
-		'This bundle was written to a file the user chose. Onyx uploaded nothing.',
+		'This bundle was written to a file the user chose. Lodvane uploaded nothing.',
 		'',
 	].join('\n');
 }

@@ -85,7 +85,7 @@ suite('OnyxScorecard', () => {
 			counts: has(whole, '12 tasks: 11 from this repository\'s history, 1 from your own accepted requests.', 'Held out in time: 11 (authored after 2024-09-25', 'unknown: 1.'),
 			routing: has(whole, 'in 1 of 2 tournaments', 'in 1 of 2 runs with a recorded outcome', 'not a randomized comparison'),
 			everyAttempt: whole.split('\n').filter(line => line.startsWith('| small:1b | t') || line.startsWith('| large:7b | t')).length,
-			partial: has(partial, '# Onyx scorecard (partial)', '15 of 24 planned units ran; the measurement was stopped', '**Not ranked: this is a partial result.**', '| large:7b | t3 | the measurement was stopped before this ran |'),
+			partial: has(partial, '# Lodvane scorecard (partial)', '15 of 24 planned units ran; the measurement was stopped', '**Not ranked: this is a partial result.**', '| large:7b | t3 | the measurement was stopped before this ran |'),
 			partialIsNotRanked: partial.includes('**Ranking**'),
 			tooFew: has(few, '**Not enough tasks to rank.** A ranking needs at least 10 scored tasks for every model; the fewest here is 3.'),
 			svg: [svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"'), ...has(svg, 'Ranked by mean score', 'large:7b', '0.75 mean · 6 of 12 exact', 'onyx at cc0916dc2a19', 'small:1b aaaaaaaaaaaa', 'metric changed-line-f1-preserving/2')],

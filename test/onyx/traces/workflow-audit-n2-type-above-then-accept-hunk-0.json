@@ -7,7 +7,7 @@
 		"workflow": "audit-n2-type-above-then-accept-hunk-0",
 		"persona": "well-behaved"
 	},
-	"reason": "verification wording (workstream C): an accepted change is called verified only after a diagnostics report for the accepted content, otherwise not checked, and the note now says which",
+	"reason": "The product was renamed Lodvane: the messages the user reads in the transcript name it. The model's prompts are unchanged.",
 	"episode": {
 		"name": "workflow-audit-n2-type-above-then-accept-hunk-0",
 		"seed": 0,
@@ -111,7 +111,7 @@
 		"{\"t\":402,\"kind\":\"chunk\",\"op\":\"op#2\",\"delta\":\"done\",\"size\":0,\"finishReason\":\"stop\"}",
 		"{\"t\":402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"traceTurn\",\"label\":\"\"}",
 		"{\"t\":402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"note\",\"label\":\"Verification: not applied — src/math.ts has staged changes and none was accepted, so nothing was checked\"}",
-		"{\"t\":402,\"kind\":\"shown\",\"size\":118}",
+		"{\"t\":402,\"kind\":\"shown\",\"size\":121}",
 		"{\"t\":402,\"kind\":\"status\",\"run\":\"run#1\",\"status\":\"live:completed\"}",
 		"{\"t\":402,\"kind\":\"status\",\"run\":\"run#1\",\"status\":\"completed\"}",
 		"{\"t\":1402,\"kind\":\"userAction\",\"action\":\"typeInTarget\",\"detail\":\"2b1bfb61@1\"}",

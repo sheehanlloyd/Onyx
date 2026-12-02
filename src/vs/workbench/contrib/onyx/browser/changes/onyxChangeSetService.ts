@@ -611,7 +611,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 				// call) but say so, rather than leaving a diff against nothing.
 				this._notificationService.notify({
 					severity: Severity.Warning,
-					message: localize('onyx.changes.fileGone', "{0} no longer exists, so its staged edit cannot be applied. Reject it in Onyx Changes when you are ready.", staged.proposal.path),
+					message: localize('onyx.changes.fileGone', "{0} no longer exists, so its staged edit cannot be applied. Reject it in Lodvane Changes when you are ready.", staged.proposal.path),
 				});
 				continue;
 			}
@@ -642,7 +642,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		await this._editorService.openEditor({
 			original: { resource: uri },
 			modified: { resource: proposal },
-			label: localize('onyx.changes.diffLabel', "{0} ↔ Onyx proposal", path),
+			label: localize('onyx.changes.diffLabel', "{0} ↔ Lodvane proposal", path),
 			options: { pinned: true },
 		});
 	}
@@ -947,5 +947,5 @@ function wholeLines(text: string, start: number, length: number): string {
 
 /** The user-facing name of the review surface, shared by view, tool text and help. */
 export function onyxChangesViewTitle(): string {
-	return localize('onyx.changes.title', "Onyx Changes");
+	return localize('onyx.changes.title', "Lodvane Changes");
 }

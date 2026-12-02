@@ -6,7 +6,7 @@
 /**
  * Manual update, rollback and uninstall, as docs/UPDATING.md describes them (D3).
  *
- *   node test/onyx/run-replace-check.mts --app <path/to/Onyx.app> [--replacement <path/to/other/Onyx.app>] [--json-out <file>]
+ *   node test/onyx/run-replace-check.mts --app <path/to/Lodvane.app> [--replacement <path/to/other/Lodvane.app>] [--json-out <file>]
  *
  * 1. Installs a copy of the application into a throwaway "Applications" folder
  *    and runs the packaged smoke in release mode on it, which leaves settings
@@ -40,7 +40,7 @@ const appArg = argValue('--app') ?? process.env.ONYX_PACKAGED_APP;
 const replacementArg = argValue('--replacement') ?? appArg;
 const jsonOut = argValue('--json-out');
 if (!appArg || !replacementArg || !fs.existsSync(appArg) || !fs.existsSync(replacementArg)) {
-	console.error('usage: node test/onyx/run-replace-check.mts --app <path/to/Onyx.app> [--replacement <path/to/other/Onyx.app>] [--json-out <file>]');
+	console.error('usage: node test/onyx/run-replace-check.mts --app <path/to/Lodvane.app> [--replacement <path/to/other/Lodvane.app>] [--json-out <file>]');
 	process.exit(2);
 }
 

@@ -58,9 +58,9 @@ export class OnyxDiagnosticsExport {
 	async run(): Promise<void> {
 		const runs = await this._outcomeService.listRuns();
 		const confirmation = await this._dialogService.confirm({
-			message: localize('onyx.diagnostics.confirm', "Export Onyx diagnostics?"),
+			message: localize('onyx.diagnostics.confirm', "Export Lodvane diagnostics?"),
 			detail: localize('onyx.diagnostics.detail',
-				"The bundle contains: {0} run journals, per-model capability profiles, the machine profile, discovered runtimes, Onyx settings, and recent logs. Unless you opt in below, it holds what happened and how long it took, and none of the content: prompt text, tool parameters and results, command text and output, file paths, run titles and log messages are replaced by their lengths. Endpoint API keys and the credentials in URLs are never included. Nothing is uploaded: the zip is saved where you choose.",
+				"The bundle contains: {0} run journals, per-model capability profiles, the machine profile, discovered runtimes, Lodvane settings, and recent logs. Unless you opt in below, it holds what happened and how long it took, and none of the content: prompt text, tool parameters and results, command text and output, file paths, run titles and log messages are replaced by their lengths. Endpoint API keys and the credentials in URLs are never included. Nothing is uploaded: the zip is saved where you choose.",
 				runs.length),
 			primaryButton: localize('onyx.diagnostics.export', "Save Diagnostics…"),
 			checkbox: {
@@ -74,7 +74,7 @@ export class OnyxDiagnosticsExport {
 		const includePrompts = !!confirmation.checkboxChecked;
 
 		const target = await this._fileDialogService.showSaveDialog({
-			title: localize('onyx.diagnostics.saveTitle', "Save Onyx Diagnostics"),
+			title: localize('onyx.diagnostics.saveTitle', "Save Lodvane Diagnostics"),
 			defaultUri: joinPath(await this._fileDialogService.defaultFilePath(), `onyx-diagnostics-${new Date().toISOString().slice(0, 10)}.zip`),
 			filters: [{ name: 'Zip', extensions: ['zip'] }],
 		});

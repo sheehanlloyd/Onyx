@@ -978,7 +978,7 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 		const descriptors = this._disposables.add(this._instantiationService.createInstance(ViewDescriptorService));
 		const scoped = this._instantiationService.createChild(new ServiceCollection([IOnyxChangeSetService, observed], [IViewDescriptorService, descriptors]));
 		this._disposables.add(scoped);
-		const view = this._disposables.add(scoped.createInstance(OnyxChangesViewPane, { id: OnyxChangesViewPane.ID, title: 'Onyx Changes', expanded: true }));
+		const view = this._disposables.add(scoped.createInstance(OnyxChangesViewPane, { id: OnyxChangesViewPane.ID, title: 'Lodvane Changes', expanded: true }));
 		const root = document.createElement('div');
 		view.render();
 		root.appendChild(view.element);

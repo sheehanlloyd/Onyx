@@ -156,7 +156,7 @@ class OnyxModelsContribution extends Disposable {
 
 		// Order matters: the vendor descriptor must exist before the provider
 		// registers under it (registerLanguageModelProvider throws otherwise).
-		const vendorDescriptor = { vendor: ONYX_VENDOR, displayName: localize('onyx.vendor', "Onyx Local"), configuration: undefined, managementCommand: undefined, when: undefined };
+		const vendorDescriptor = { vendor: ONYX_VENDOR, displayName: localize('onyx.vendor', "Lodvane Local"), configuration: undefined, managementCommand: undefined, when: undefined };
 		languageModelsService.deltaLanguageModelChatProviderDescriptors([vendorDescriptor], []);
 		this._register({ dispose: () => languageModelsService.deltaLanguageModelChatProviderDescriptors([], [vendorDescriptor]) });
 		this._register(languageModelsService.registerLanguageModelProvider(ONYX_VENDOR, onyxModelService));
@@ -244,7 +244,7 @@ registerAction2(class BenchmarkOnyxModelsAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.benchmarkModels',
-			title: localize2('onyx.benchmarkModels', "Onyx: Benchmark Local Models"),
+			title: localize2('onyx.benchmarkModels', "Lodvane: Benchmark Local Models"),
 			f1: true,
 		});
 	}
@@ -259,7 +259,7 @@ registerAction2(class BenchmarkOnRepoAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.benchmarkOnRepo',
-			title: localize2('onyx.benchmarkOnRepo', "Onyx: Benchmark on This Repo"),
+			title: localize2('onyx.benchmarkOnRepo', "Lodvane: Benchmark on This Repo"),
 			f1: true,
 		});
 	}
@@ -273,7 +273,7 @@ registerAction2(class ClearOnyxMemoryAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.clearMemory',
-			title: localize2('onyx.clearMemory', "Onyx: Clear Agent Memory for This Workspace"),
+			title: localize2('onyx.clearMemory', "Lodvane: Clear Agent Memory for This Workspace"),
 			f1: true,
 		});
 	}
@@ -287,7 +287,7 @@ registerAction2(class ManageOnyxModelsAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.manageModels',
-			title: localize2('onyx.manageModels', "Onyx: Manage Models"),
+			title: localize2('onyx.manageModels', "Lodvane: Manage Models"),
 			f1: true,
 		});
 	}
@@ -301,7 +301,7 @@ registerAction2(class MeasureOnyxModelAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.measureModel',
-			title: localize2('onyx.measureModel', "Onyx: Measure This Model"),
+			title: localize2('onyx.measureModel', "Lodvane: Measure This Model"),
 			f1: true,
 		});
 	}
@@ -315,7 +315,7 @@ registerAction2(class MeasureOnyxModelsForRepositoryAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.measureRepository',
-			title: localize2('onyx.measureRepository', "Onyx: Measure Models for This Repository"),
+			title: localize2('onyx.measureRepository', "Lodvane: Measure Models for This Repository"),
 			f1: true,
 		});
 	}
@@ -329,7 +329,7 @@ registerAction2(class ShouldISwitchOnyxModelsAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.shouldISwitchModels',
-			title: localize2('onyx.shouldISwitchModels', "Onyx: Should I Switch Models?"),
+			title: localize2('onyx.shouldISwitchModels', "Lodvane: Should I Switch Models?"),
 			f1: true,
 		});
 	}
@@ -350,7 +350,7 @@ registerAction2(class RequestOnyxModelContextAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.requestModelContext',
-			title: localize2('onyx.requestModelContext', "Onyx: Request a Larger Model Context"),
+			title: localize2('onyx.requestModelContext', "Lodvane: Request a Larger Model Context"),
 			f1: true,
 		});
 	}
@@ -364,7 +364,7 @@ registerAction2(class RemoveOnyxModelContextAliasAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.removeModelContextAlias',
-			title: localize2('onyx.removeModelContextAlias', "Onyx: Remove Model Context Alias"),
+			title: localize2('onyx.removeModelContextAlias', "Lodvane: Remove Model Context Alias"),
 			f1: true,
 		});
 	}
@@ -378,7 +378,7 @@ registerAction2(class ReviewChangesWithOnyxAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.reviewChanges',
-			title: localize2('onyx.reviewChanges', "Onyx: Review My Changes"),
+			title: localize2('onyx.reviewChanges', "Lodvane: Review My Changes"),
 			f1: true,
 		});
 	}
@@ -392,7 +392,7 @@ registerAction2(class GenerateCommitMessageAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.generateCommitMessage',
-			title: localize2('onyx.generateCommitMessage', "Onyx: Generate Commit Message"),
+			title: localize2('onyx.generateCommitMessage', "Lodvane: Generate Commit Message"),
 			icon: Codicon.sparkle,
 			f1: true,
 			menu: {
@@ -412,7 +412,7 @@ registerAction2(class RunOnyxTournamentAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.runInParallel',
-			title: localize2('onyx.runInParallel', "Onyx: Run in Parallel (Tournament)"),
+			title: localize2('onyx.runInParallel', "Lodvane: Run in Parallel (Tournament)"),
 			f1: true,
 		});
 	}
@@ -426,7 +426,7 @@ registerAction2(class ShowOnyxProjectConfigAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.showProjectConfig',
-			title: localize2('onyx.showProjectConfig', "Onyx: Show Effective Project Configuration"),
+			title: localize2('onyx.showProjectConfig', "Lodvane: Show Effective Project Configuration"),
 			f1: true,
 		});
 	}
@@ -440,7 +440,7 @@ registerAction2(class ShowOnyxProjectConfigAction extends Action2 {
 		const resolved = projectConfigService.resolved.get();
 		const userVerification = configurationService.getValue<string>('onyx.verification.task');
 		const lines = [
-			'// Effective Onyx project configuration (read-only view)',
+			'// Effective Lodvane project configuration (read-only view)',
 			resolved.sources.length
 				? `// From .onyx/config.json in: ${resolved.sources.join(', ')} — per-user settings always win`
 				: '// No .onyx/config.json found in this workspace',
@@ -455,7 +455,7 @@ registerAction2(class ShowOnyxProjectConfigAction extends Action2 {
 				? [`// NOTE: verificationTask "${resolved.config.verificationTask}" is overridden by the user setting onyx.verification.task = "${userVerification}"`]
 				: []),
 			// The context each model is budgeted against and where the number came from (B15).
-			'// Model context (change with "Onyx: Request a Larger Model Context"; undo with "Onyx: Remove Model Context Alias"; setting onyx.context.requestTokens):',
+			'// Model context (change with "Lodvane: Request a Larger Model Context"; undo with "Lodvane: Remove Model Context Alias"; setting onyx.context.requestTokens):',
 			...describeModelContexts(modelService.getKnownModels(), allocationService).map(line => `//   ${line}`),
 			JSON.stringify(resolved.config, undefined, '\t'),
 		];
@@ -467,7 +467,7 @@ registerAction2(class ShowOnyxAgentToolsAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.showAgentTools',
-			title: localize2('onyx.showAgentTools', "Onyx: Show Agent Tools"),
+			title: localize2('onyx.showAgentTools', "Lodvane: Show Agent Tools"),
 			f1: true,
 		});
 	}
@@ -484,7 +484,7 @@ registerAction2(class ShowOnyxAgentToolsAction extends Action2 {
 		}));
 		const inventory = describeToolInventory(registered, { networkTools });
 		const lines = [
-			`// Onyx agent tools (read-only view). Capability contract version ${ONYX_TOOL_CONTRACT_VERSION}; ${ONYX_NETWORK_TOOLS_SETTING} is ${networkTools ? 'on' : 'off'}.`,
+			`// Lodvane agent tools (read-only view). Capability contract version ${ONYX_TOOL_CONTRACT_VERSION}; ${ONYX_NETWORK_TOOLS_SETTING} is ${networkTools ? 'on' : 'off'}.`,
 			'// A tool reaches a model only if the reviewed contract admits it. Which of the admitted tools a request',
 			'// carries then depends on the model profile\'s slot cap: the six essential tools first, then the optional ones.',
 			'',
@@ -502,7 +502,7 @@ registerAction2(class ShowOnyxInferenceLocationsAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.showInferenceLocations',
-			title: localize2('onyx.showInferenceLocations', "Onyx: Show Where Inference Happens"),
+			title: localize2('onyx.showInferenceLocations', "Lodvane: Show Where Inference Happens"),
 			f1: true,
 		});
 	}
@@ -517,7 +517,7 @@ registerAction2(class ShowOnyxInferenceLocationsAction extends Action2 {
 		const lines = [
 			localize('onyx.locations.title', "Where inference happens"),
 			'',
-			localize('onyx.locations.limits', "Two things are listed for each model, and they are different things. Where requests are sent is read off the address. Where the model runs is what the runtime reports about itself; Onyx cannot establish what a runtime does beyond that, and a runtime on this machine can forward a model elsewhere. Nothing below is verified."),
+			localize('onyx.locations.limits', "Two things are listed for each model, and they are different things. Where requests are sent is read off the address. Where the model runs is what the runtime reports about itself; Lodvane cannot establish what a runtime does beyond that, and a runtime on this machine can forward a model elsewhere. Nothing below is verified."),
 			'',
 			localize('onyx.locations.used', "Used ({0})", used.length),
 			...used.flatMap(model => [`  ${model.discovered.id}  —  ${String(shown.url(model.discovered.baseUrl))}`, `    ${describeTransport(model.location.transport)}`, `    ${describeExecution(model.location, model.discovered.runtime)}`]),
@@ -535,7 +535,7 @@ registerAction2(class SetOnyxEndpointApiKeyAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.setEndpointApiKey',
-			title: localize2('onyx.setEndpointApiKey', "Onyx: Set Endpoint API Key"),
+			title: localize2('onyx.setEndpointApiKey', "Lodvane: Set Endpoint API Key"),
 			f1: true,
 		});
 	}
@@ -578,7 +578,7 @@ registerAction2(class ExportOnyxDiagnosticsAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.exportDiagnostics',
-			title: localize2('onyx.exportDiagnostics', "Onyx: Export Diagnostics"),
+			title: localize2('onyx.exportDiagnostics', "Lodvane: Export Diagnostics"),
 			f1: true,
 		});
 	}
@@ -592,7 +592,7 @@ registerAction2(class CheckForOnyxUpdatesAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.checkForUpdates',
-			title: localize2('onyx.checkForUpdates', "Onyx: Check for Updates"),
+			title: localize2('onyx.checkForUpdates', "Lodvane: Check for Updates"),
 			f1: true,
 		});
 	}
@@ -619,8 +619,8 @@ registerAction2(class ShowOnyxAlphaNoticeAction extends Action2 {
 
 	async run(accessor: ServicesAccessor): Promise<void> {
 		await accessor.get(IDialogService).info(
-			localize('onyx.alphaNotice.message', "Onyx {0} Is an Experimental Alpha", ONYX_VERSION),
-			localize('onyx.alphaNotice.detail', "It is tested on macOS 14 or later on Apple silicon, with Ollama and the two pinned models; everything else is best effort and may not work. A model's edit is a proposal until you accept it, and a shell command runs only after you approve it. Small local models often fail at agent tasks: read what a run did before you rely on it. Onyx does not update itself; run \"Onyx: Check for Updates\" to see whether a newer release exists."));
+			localize('onyx.alphaNotice.message', "Lodvane {0} Is an Experimental Alpha", ONYX_VERSION),
+			localize('onyx.alphaNotice.detail', "It is tested on macOS 14 or later on Apple silicon, with Ollama and the two pinned models; everything else is best effort and may not work. A model's edit is a proposal until you accept it, and a shell command runs only after you approve it. Small local models often fail at agent tasks: read what a run did before you rely on it. Lodvane does not update itself; run \"Lodvane: Check for Updates\" to see whether a newer release exists."));
 	}
 });
 
@@ -628,7 +628,7 @@ registerAction2(class OpenOnyxHubAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.openHub',
-			title: localize2('onyx.openHub', "Open Onyx Hub"),
+			title: localize2('onyx.openHub', "Open Lodvane Hub"),
 			f1: true,
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
@@ -679,8 +679,8 @@ registerAction2(class OpenOnyxHubAction extends Action2 {
 			picks.push({ id: entry.id, label: entry.label, description: entry.description, commandId: entry.commandId });
 		}
 		const picked = await quickInputService.pick(picks, {
-			title: localize('onyx.hub.title', "Onyx"),
-			placeHolder: localize('onyx.hub.placeholder', "Everything Onyx, one place — models, runs, review, compute"),
+			title: localize('onyx.hub.title', "Lodvane"),
+			placeHolder: localize('onyx.hub.placeholder', "Everything Lodvane, one place — models, runs, review, compute"),
 			matchOnDescription: true,
 		});
 		if (picked?.commandId) {
@@ -693,7 +693,7 @@ registerAction2(class PinActiveFileAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.pinActiveFile',
-			title: localize2('onyx.pinActiveFile', "Onyx: Pin Active File to Context"),
+			title: localize2('onyx.pinActiveFile', "Lodvane: Pin Active File to Context"),
 			f1: true,
 		});
 	}
@@ -719,7 +719,7 @@ registerAction2(class ShowOnyxRuntimesAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.showLocalRuntimes',
-			title: localize2('onyx.showLocalRuntimes', "Onyx: Show Local Runtimes"),
+			title: localize2('onyx.showLocalRuntimes', "Lodvane: Show Local Runtimes"),
 			f1: true,
 		});
 	}

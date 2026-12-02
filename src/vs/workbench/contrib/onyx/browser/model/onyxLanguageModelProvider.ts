@@ -350,7 +350,7 @@ export class OnyxModelService extends Disposable implements IOnyxModelService {
 				vendor: ONYX_VENDOR,
 				version: '1.0',
 				family: 'onyx-auto',
-				tooltip: localize('onyx.autoModel.tooltip', "Onyx routes each request to the best of the models it uses, by performance measured on this machine. Models it found and does not use are listed below with the reason."),
+				tooltip: localize('onyx.autoModel.tooltip', "Lodvane routes each request to the best of the models it uses, by performance measured on this machine. Models it found and does not use are listed below with the reason."),
 				maxInputTokens: Math.max(8192, ...[...this._models.values()].map(m => m.profile.contextLength)),
 				maxOutputTokens: 4096,
 				isDefaultForLocation: {},
@@ -422,7 +422,7 @@ export class OnyxModelService extends Disposable implements IOnyxModelService {
 		}
 		const model = this._resolveModel(modelId, messages);
 		if (!model) {
-			throw new Error(`Onyx model not found: ${modelId}`);
+			throw new Error(`Lodvane model not found: ${modelId}`);
 		}
 		const wasCold = !this.isWarm(model.key);
 		if (wasCold) {

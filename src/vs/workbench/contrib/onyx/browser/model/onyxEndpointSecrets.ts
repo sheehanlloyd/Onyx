@@ -138,8 +138,8 @@ export class OnyxEndpointSecretService extends Disposable implements IOnyxEndpoi
 		this._notificationService.prompt(
 			Severity.Warning,
 			count === 1
-				? localize('onyx.endpointSecrets.migrationFailedOne', "Onyx could not move 1 endpoint API key out of your settings into the system's secret storage ({0}). The key is still written in plain text in \"onyx.endpoints\", and Onyx still uses it. Remove \"apiKey\" from that setting and run \"Onyx: Set Endpoint API Key\" to store it securely.", reason)
-				: localize('onyx.endpointSecrets.migrationFailedMany', "Onyx could not move {0} endpoint API keys out of your settings into the system's secret storage ({1}). The keys are still written in plain text in \"onyx.endpoints\", and Onyx still uses them. Remove \"apiKey\" from that setting and run \"Onyx: Set Endpoint API Key\" to store them securely.", count, reason),
+				? localize('onyx.endpointSecrets.migrationFailedOne', "Lodvane could not move 1 endpoint API key out of your settings into the system's secret storage ({0}). The key is still written in plain text in \"onyx.endpoints\", and Lodvane still uses it. Remove \"apiKey\" from that setting and run \"Lodvane: Set Endpoint API Key\" to store it securely.", reason)
+				: localize('onyx.endpointSecrets.migrationFailedMany', "Lodvane could not move {0} endpoint API keys out of your settings into the system's secret storage ({1}). The keys are still written in plain text in \"onyx.endpoints\", and Lodvane still uses them. Remove \"apiKey\" from that setting and run \"Lodvane: Set Endpoint API Key\" to store them securely.", count, reason),
 			[{
 				label: localize('onyx.endpointSecrets.openSettings', "Open User Settings (JSON)"),
 				run: () => this._commandService.executeCommand('workbench.action.openSettingsJson'),
