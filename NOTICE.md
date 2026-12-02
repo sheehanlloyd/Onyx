@@ -22,7 +22,9 @@ Every line of Lodvane lives in one of these paths:
 ```
 src/vs/platform/onyxRuntime/        # runtime discovery, indexing, docs, architecture scan
 src/vs/workbench/contrib/onyx/      # the entire product surface
-extensions/theme-onyx/              # the built-in Lodvane themes
+extensions/theme-onyx/              # the high-contrast themes and the walkthrough
+extensions/theme-touchstone/        # Lodvane Dark and Lodvane Light
+docs/brand/                         # the identity, its drawings and the tools that render them
 test/onyx/                          # mock runtimes, end-to-end harness, benchmarks
 .onyx/playbooks/                    # built-in playbooks
 .github/CONTRIBUTING.md  .github/SECURITY.md  .github/CODE_OF_CONDUCT.md

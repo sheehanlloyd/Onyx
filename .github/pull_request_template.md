@@ -20,7 +20,8 @@
 **Fork hygiene**
 
 - [ ] New code lives under `src/vs/platform/onyxRuntime/`,
-      `src/vs/workbench/contrib/onyx/` or `extensions/theme-onyx/`
+      `src/vs/workbench/contrib/onyx/`, `extensions/theme-onyx/`,
+      `extensions/theme-touchstone/` or `docs/brand/`
 - [ ] Any upstream file touched is listed in [REBASE.md](../REBASE.md), with
       the change described
 - [ ] No network calls to anything but a user-configured local endpoint
