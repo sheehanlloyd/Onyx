@@ -25,6 +25,7 @@
  * column with that taken off; it decides nothing.
  */
 
+import { amendment6Options, halfName, inHalf, successByTests, tasksInHalf } from './amendment6.mts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -33,7 +34,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const out = (relative: string) => pathToFileURL(path.join(repoRoot, 'out', relative)).href;
 const directory = process.argv[2] && !process.argv[2].startsWith('--') ? path.resolve(process.argv[2]) : undefined;
 if (!directory) {
-	console.error('usage: node test/onyx/lab/analyze-energy.mts <results directory> [--idle-watts <w>]');
+	console.error('usage: node test/onyx/lab/analyze-energy.mts <results directory> [--idle-watts <w>] [--success tests] [--half held-out|development]');
 	process.exit(2);
 }
 const idleFlag = process.argv.indexOf('--idle-watts');
@@ -43,8 +44,10 @@ const estimators: { seededRandom(seed: number): () => number } = await import(ou
 interface IRecord { readonly unit: string; readonly model: string; readonly task: string; readonly outcome: string; readonly durationMs: number; readonly finishedAt?: number; readonly requests?: readonly { readonly completionTokens: number | null; readonly tokensPerSecond: number | null }[] }
 interface IPower { readonly at: number; readonly count: number; readonly accumulatedLoad: number }
 const lines = <T,>(file: string): T[] => fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(line => line.trim()).map(line => JSON.parse(line)) : [];
-const records = lines<IRecord>(path.join(directory, 'traces', 'records.jsonl')).filter(record => record.outcome === 'attempted' && typeof record.finishedAt === 'number');
-const success = new Map(lines<{ unit: string; success: boolean | null }>(path.join(directory, 'results.jsonl')).map(result => [result.unit, result.success === true]));
+// Amendment 6: success may be read as solved by tests, and the tasks may be one half of the easy tier.
+const a6 = amendment6Options(process.argv);
+const records = inHalf(lines<IRecord>(path.join(directory, 'traces', 'records.jsonl')), tasksInHalf(directory, a6)).filter(record => record.outcome === 'attempted' && typeof record.finishedAt === 'number');
+const success = new Map(lines<{ unit: string; outcome: string; success: boolean | null; tests?: { solved: boolean } }>(path.join(directory, 'results.jsonl')).map(result => successByTests(result, a6)).map(result => [result.unit, result.success === true]));
 const power = lines<IPower>(path.join(directory, 'traces', 'power.jsonl')).sort((left, right) => left.at - right.at);
 const manifest: { hypotheses?: string[] } = JSON.parse(fs.readFileSync(path.join(directory, 'manifest.json'), 'utf8'));
 
@@ -149,19 +152,19 @@ const result = {
 	swaps,
 	method: 'See the head of test/onyx/lab/analyze-energy.mts and the probe output beside this file.',
 };
-fs.writeFileSync(path.join(directory, 'energy.json'), JSON.stringify(result, undefined, '\t') + '\n');
+fs.writeFileSync(path.join(directory, halfName('energy.json', a6)), JSON.stringify(result, undefined, '\t') + '\n');
 for (const entry of result.models) {
 	console.log(`${entry.model}: ${entry.joules} J over ${entry.blockSeconds} s (±${entry.boundaryJoules} J at the ends), ${entry.solved} solved of ${entry.attempts}; ${entry.joulesPerSolvedTask ?? 'no'} J a solved task, ${entry.joulesPerAttempt} J an attempt, ${entry.tokensPerSecond} tokens/s`);
 }
 if (manifest.hypotheses?.includes('H-10')) {
-	fs.writeFileSync(path.join(directory, 'outcome-H-10.json'), JSON.stringify({
+	fs.writeFileSync(path.join(directory, halfName('outcome-H-10.json', a6)), JSON.stringify({
 		hypothesis: 'H-10',
 		statement: 'Energy per solved task ranks models differently from tokens per second',
 		outcome,
 		number: ranked.length < 2 ? `${ranked.length} of ${perModel.length} models solved a task, so the rankings cannot be compared; energy an attempt: ${result.models.map(entry => `${entry.model} ${entry.joulesPerAttempt} J`).join(', ')}` : `by energy a solved task: ${byEnergy.join(' < ')}; by tokens a second: ${bySpeed.join(' > ')}; ${swaps.length} adjacent swaps, ${decisive.length} with an interval that excludes 0`,
 		thresholds: 'Supported: at least one swap whose energy difference\'s interval excludes 0. Refuted: identical rankings. Inconclusive otherwise, and when fewer than two models solved a task. Unavailable on this hardware: no telemetry without elevated privileges (PREREGISTRATION.md, H-10 and its amendments).',
-		decidedFrom: ['energy.json', 'traces/power.jsonl', 'traces/records.jsonl', 'results.jsonl'],
-		regenerate: `node test/onyx/lab/analyze-energy.mts docs/research/results/${path.basename(directory)}${idleWatts === undefined ? '' : ` --idle-watts ${idleWatts}`}`,
+		decidedFrom: [halfName('energy.json', a6), 'traces/power.jsonl', 'traces/records.jsonl', 'results.jsonl'],
+		regenerate: `node test/onyx/lab/analyze-energy.mts docs/research/results/${path.basename(directory)}${idleWatts === undefined ? '' : ` --idle-watts ${idleWatts}`}${a6.tests ? ' --success tests' : ''}${a6.half ? ` --half ${a6.half}` : ''}`,
 	}, undefined, '\t') + '\n');
 	console.log(`H-10: ${outcome}`);
 }
