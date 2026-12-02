@@ -34,8 +34,9 @@ export function isAllowedHost(phase: Phase, host: string): boolean {
 		case 'schemaOptIn':
 			return host === SCHEMA_HOST;
 		case 'packagesOptIn':
-			// The same window has json.schemaDownload.enable on, and package.json has a built-in schema.
-			return host === 'registry.npmjs.org' || host === 'registry.npmjs.com' || host === 'www.schemastore.org';
+			// The same window has json.schemaDownload.enable on, and package.json has a built-in schema on
+			// www.schemastore.org whose parts (eslintrc, prettierrc and the rest) are on json.schemastore.org.
+			return host === 'registry.npmjs.org' || host === 'registry.npmjs.com' || host === 'www.schemastore.org' || host === 'json.schemastore.org';
 		default:
 			return false;
 	}

@@ -245,7 +245,7 @@ async function screenshotViews(file: string, keepOpen: readonly string[]): Promi
 			if ((header.getAttribute('aria-expanded') === 'true') !== wanted) { header.click(); toggled.push(title); }
 		}
 		return JSON.stringify(toggled);
-	}, ${'${titles}'})`);
+	}, ${titles})`);
 	await runCommand('Maximize Secondary Side Bar');
 	await sleep(1000);
 	const before = pwValue(pw('run-code', `async (page) => page.evaluate(() => JSON.stringify(Array.from(document.querySelectorAll('.part.auxiliarybar .pane-header[aria-expanded="true"] .title')).map(el => el.textContent)))`));
