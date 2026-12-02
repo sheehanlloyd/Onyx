@@ -10,6 +10,7 @@
      and what it showed — a test name, a benchmark delta, a screenshot of the
      running app, a line from the run journal. -->
 
+- [ ] `node test/onyx/run-pr-checks.mts` (the gates CI runs, in the same order)
 - [ ] `pnpm run typecheck-client` and `pnpm run valid-layers-check`
 - [ ] `pnpm run oxlint src/vs/platform/onyxRuntime src/vs/workbench/contrib/onyx test/onyx`
 - [ ] `./scripts/test.sh --grep Onyx`

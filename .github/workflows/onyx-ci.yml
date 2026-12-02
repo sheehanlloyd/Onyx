@@ -12,7 +12,51 @@ on:
         required: false
         default: ''
 
+# Least privilege: every job reads the repository and nothing else. No job in
+# this workflow writes to the repository, a pull request or a package.
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the run it replaces. A run on main is
+# never cancelled: the release workflow needs a finished run for the exact
+# commit it builds.
+concurrency:
+  group: onyx-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # What may not enter the repository, whatever the code does: a commit that
+  # credits an AI assistant as an author, a planning or audit document that is
+  # kept out of the public tree, a merge-conflict marker, a file of 10 MB or
+  # more, or a test newly marked `.only` or `.skip`. Reads the commits of the
+  # pull request (or the pushed range), so it needs the history.
+  policy:
+    name: Commit and tree policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          lfs: false
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Policy check on the commits and files this change adds
+        run: node test/onyx/run-policy.mts --base "$BASE" --head "$HEAD"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: The policy check fails on each thing it forbids (fixtures), and the workflows keep their own rules
+        run: node --test test/onyx/checks/policy.test.mts test/onyx/checks/workflows.test.mts
+
   # Scoped hygiene (A6): NUL bytes in Onyx text files, the old repository
   # name anywhere in the tree, a developer home path in anything Onyx ships,
   # URLs outside the allowlist in the four identity files, and every file
@@ -25,12 +69,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           lfs: false
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
 
@@ -50,7 +95,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # Only the bundled Copilot test fixtures are in LFS and nothing here reads them.
           lfs: false
@@ -61,7 +106,7 @@ jobs:
           filter: blob:none
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
 
@@ -108,7 +153,7 @@ jobs:
       # lockfiles change, and pnpm fetches only what it lacks.
       - name: Cache pnpm store
         id: cache-pnpm-store
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ steps.pnpm.outputs.store }}
           key: onyx-pnpm-store-v1-${{ runner.os }}-${{ runner.arch }}-pnpm${{ steps.pnpm.outputs.version }}-${{ hashFiles('.nvmrc', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'build/pnpm-lock.yaml', 'build/pnpm-workspace.yaml', 'remote/pnpm-lock.yaml', 'remote/pnpm-workspace.yaml') }}
@@ -238,9 +283,14 @@ jobs:
           # A shared runner checks the memory targets and the hunks, not the time.
           ONYX_R29_SKIP_TIME: '1'
 
+      # Every table, number and figure of the research section regenerated from
+      # committed data and compared with what is committed. No model runs.
+      - name: Research reproduces from committed data
+        run: node test/onyx/reproduce.mts
+
       - name: Upload end-to-end diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: onyx-e2e-logs
           path: |
@@ -249,6 +299,29 @@ jobs:
             /tmp/onyx-e2e-*/user-data/User/workspaceStorage/**/onyx/journal/**
           if-no-files-found: ignore
           retention-days: 7
+
+  # The one check a branch-protection rule needs to require. It always runs,
+  # also when a job before it failed or was cancelled, and passes only when
+  # every required job succeeded. A job that was skipped fails it: nothing
+  # here is allowed to be skipped on a pull request.
+  required:
+    name: CI required
+    if: always()
+    needs: [policy, hygiene, onyx]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every required job succeeded
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          failed=$(echo "$RESULTS" | jq -r '[to_entries[] | select(.value.result != "success") | .key] | join(", ")')
+          if [ -n "$failed" ]; then
+            echo "::error::Not successful: $failed"
+            exit 1
+          fi
 
   # Module gate on demand (A12, DEC-11): one command proves a module. Runs on
   # macOS so the packaged checks are not skipped: it builds the app the way a
@@ -264,7 +337,7 @@ jobs:
       VSCODE_ARCH: arm64
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           lfs: false
           # The module gate's evidence checks read the history (see the job above).
@@ -272,7 +345,7 @@ jobs:
           filter: blob:none
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
 
@@ -307,14 +380,16 @@ jobs:
         run: node test/onyx/run-fresh.mts --stamp-only
 
       - name: Module gate
-        run: node test/onyx/run-module-gate.mts --module ${{ inputs.module }}
+        run: node test/onyx/run-module-gate.mts --module "$GATE_MODULE"
         env:
+          # Read from the environment, never pasted into the script: the module is text someone typed.
+          GATE_MODULE: ${{ inputs.module }}
           ONYX_PACKAGED_APP: ../VSCode-darwin-arm64/Onyx.app
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload gate results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: onyx-gate-module-${{ inputs.module }}
           path: docs/progress/gate-module-${{ inputs.module }}.json

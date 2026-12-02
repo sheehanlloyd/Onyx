@@ -71,6 +71,17 @@ pnpm run gulp vscode-darwin-arm64-min
 ONYX_PACKAGED_APP=../VSCode-darwin-arm64/Onyx.app node test/onyx/run-module-gate.mts --module 5
 ```
 
+What a pull request must pass in CI, and how to run the same steps before you push:
+
+```bash
+node test/onyx/run-pr-checks.mts          # policy, hygiene, types, layers, lint, unit tests, simulation smoke, trace replay, research reproduction
+node test/onyx/run-pr-checks.mts --full   # also the end-to-end suite, the benchmarks and the harness's own checks
+```
+
+Two checks are required on every pull request: `CI required` and `Packaged smoke required`. Each is the last
+job of its workflow and passes only when the jobs before it did. `test/onyx/README.md`, "Pull request gates",
+lists what they cover and the commit rules the policy job enforces.
+
 A change that fixes a defect the simulation can see adds a mutant for it under
 `test/onyx/sim/mutants/`, so that the defect cannot come back unnoticed. For a quick loop while you
 work, these are the fast subset:

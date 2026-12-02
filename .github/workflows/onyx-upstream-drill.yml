@@ -23,6 +23,13 @@ on:
       - .github/workflows/onyx-upstream-drill.yml
       - test/onyx/run-upstream-drill.mts
 
+permissions:
+  contents: read
+
+concurrency:
+  group: onyx-upstream-drill-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   drill:
     name: Merge-tree against the upstream release
@@ -30,27 +37,30 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout (full history, the merge base is months back)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
           lfs: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
 
       - name: Run the drill
+        env:
+          # Read from the environment, never pasted into the script: a ref is text someone typed.
+          DRILL_REF: ${{ inputs.ref }}
         run: |
-          if [ -n "${{ inputs.ref }}" ]; then
-            node test/onyx/run-upstream-drill.mts --ref "${{ inputs.ref }}" --out upstream-drill.md --json-out upstream-drill.json
+          if [ -n "$DRILL_REF" ]; then
+            node test/onyx/run-upstream-drill.mts --ref "$DRILL_REF" --out upstream-drill.md --json-out upstream-drill.json
           else
             node test/onyx/run-upstream-drill.mts --latest-release --out upstream-drill.md --json-out upstream-drill.json
           fi
           cat upstream-drill.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: onyx-upstream-drill
           path: |
