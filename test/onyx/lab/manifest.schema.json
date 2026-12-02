@@ -136,6 +136,16 @@
 						"datasheets": { "type": "boolean", "description": "Measure each model's datasheet in the same instance first, so that the scorecard carries it. Default true" }
 					}
 				},
+				"oracle": {
+					"type": "object",
+					"additionalProperties": false,
+					"required": ["maxRunsPerCommand", "consent"],
+					"description": "Score units by their tasks' test commands in the sandboxed oracle (PREREGISTRATION.md, Amendment 6, A6.1). The lab's consent is programmatic: each command of tasks.json may run at most maxRunsPerCommand times, and only after the sandbox probe passes in the same process",
+					"properties": {
+						"maxRunsPerCommand": { "type": "integer", "minimum": 1 },
+						"consent": { "type": "string", "minLength": 1, "description": "Where the owner's consent to run model-written code in this campaign is recorded" }
+					}
+				},
 				"estimatedSeconds": { "type": ["number", "null"], "minimum": 0, "description": "The duration estimated from the datasheets when the manifest was written; null when no model had a measured speed" }
 			}
 		},

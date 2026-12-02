@@ -43,6 +43,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadManifest, type IManifest } from './manifest.mts';
+import { consentGate, type ILabCommandRun, type ILabTestCommands, type ILabTestScore, LabTestScorer } from './test-scorer.mts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 /**
@@ -61,16 +62,18 @@ function applicationProvenance(): { readonly root: string; readonly revision: st
 }
 const out = (relative: string) => pathToFileURL(path.join(repoRoot, 'out', relative)).href;
 
-interface ILabTask { readonly id: string; readonly commit: string; readonly file: string }
+interface ILabTask { readonly id: string; readonly commit: string; readonly file: string; readonly test?: ILabTestCommands }
 interface ILabUnit { readonly id: string; readonly model: string; readonly configuration: string; readonly task: ILabTask; readonly seed: number; readonly repetition: number }
 interface ILabRecord { readonly unit: string; readonly model: string; readonly configuration: string; readonly task: string; readonly seed: number; readonly repetition: number; readonly tier: 'S' | 'A'; readonly outcome: string; readonly reply: string | null; readonly edits: readonly unknown[]; readonly events: readonly unknown[]; readonly requests: readonly unknown[]; readonly harnessHash: string | null; readonly deniedCommands: number; readonly durationMs: number; readonly finishReason?: string | null; readonly error?: string }
-interface ILabResult { readonly unit: string; readonly outcome: string; readonly score: number | null; readonly success: boolean | null }
-interface ICampaign { readonly tier: 'S' | 'A'; readonly baseUrl: string; readonly datasheetsFirst?: boolean; readonly tasks?: string; readonly unitTimeoutMs?: number; readonly maxBeforeChars?: number; readonly datasheets?: string; readonly measure?: { readonly revision: string; readonly taskCount?: number; readonly datasheets?: boolean } }
+interface ILabResult { readonly unit: string; readonly outcome: string; readonly score: number | null; readonly success: boolean | null; readonly tests?: ILabTestScore }
+interface ICampaign { readonly oracle?: { readonly maxRunsPerCommand: number; readonly consent: string }; readonly tier: 'S' | 'A'; readonly baseUrl: string; readonly datasheetsFirst?: boolean; readonly tasks?: string; readonly unitTimeoutMs?: number; readonly maxBeforeChars?: number; readonly datasheets?: string; readonly measure?: { readonly revision: string; readonly taskCount?: number; readonly datasheets?: boolean } }
 interface ILabModule {
 	planLabCampaign(spec: { tier: 'S' | 'A'; models: readonly string[]; configurations: readonly string[]; tasks: readonly ILabTask[]; seeds: readonly number[]; repetitions: number }): ILabUnit[];
 	remainingLabUnits(plan: readonly ILabUnit[], finished: ReadonlySet<string>): ILabUnit[];
 	parseLabRecords(text: string): ILabRecord[];
 	scoreLabRecord(record: ILabRecord, before: string, after: string): ILabResult;
+	labProposedFile(record: ILabRecord, before: string): string | undefined;
+	labTestOutcome(runs: object, proposed: boolean): { verdict: string; keepsPassing: boolean | null; solved: boolean; notRun: boolean };
 	summarizeLabResults(results: readonly ILabResult[]): unknown[];
 	estimateLabDuration(plan: readonly ILabUnit[], speeds: Record<string, { tokensPerSecond: number } | undefined>, shape: unknown): { seconds: number | null; unmeasuredModels: readonly string[]; units: number };
 	describeLabEstimate(estimate: { seconds: number | null; unmeasuredModels: readonly string[]; units: number }): string;
@@ -196,7 +199,32 @@ const instructionOf = (task: ILabTask): string => {
 };
 
 /** Scores every record against its task and writes results.jsonl and summary.json. Everything in them comes from the records and the repository. */
-function writeResults(): { readonly results: ILabResult[]; readonly unscorable: number } {
+/**
+ * The scorer by tests (Amendment 6): only for a task set that names test commands, and only with the manifest's
+ * programmatic consent and a sandbox probe that passed in this process. Without either, every run is refused
+ * and a unit's tests are `not-run`, never run outside the sandbox.
+ */
+async function testScorer(): Promise<LabTestScorer | undefined> {
+	if (!tasksFile.tasks.some(task => task.test)) {
+		return undefined;
+	}
+	const { OnyxCommandRunner } = await import(out('vs/platform/onyxRuntime/node/onyxCommandRunner.js'));
+	const oracleNode: { probeOracleSandbox(runner: unknown, platform: string, scratch: string): Promise<{ available: boolean; reason?: string }>; runOracleCommand(runner: unknown, worktree: string, command: string, timeoutMs: number): Promise<{ exitCode: number | undefined; timedOut: boolean; refusal: unknown; durationMs: number }> } = await import(out('vs/platform/onyxRuntime/node/onyxOracle.js'));
+	const oracleCommon: { oracleGate(probe: unknown, consent: unknown, command: string, runsSoFar: number): { allowed: boolean; reason?: string } } = await import(out('vs/platform/onyxRuntime/common/onyxOracle.js'));
+	const runner = new OnyxCommandRunner();
+	const probe = await oracleNode.probeOracleSandbox(runner, process.platform, os.tmpdir());
+	const consent = campaign!.oracle;
+	console.log(`tests: sandbox ${probe.available ? 'established' : `not established (${probe.reason})`}; ${consent ? `consent: at most ${consent.maxRunsPerCommand} runs a command (${consent.consent})` : 'no consent in the manifest: no test is run'}`);
+	const gate = consentGate((command, runs) => oracleCommon.oracleGate(probe, consent ? { command, maxRuns: consent.maxRunsPerCommand } : undefined, command, runs));
+	const sandboxed = async (worktree: string, command: string, timeoutMs: number): Promise<ILabCommandRun> => {
+		const result = await oracleNode.runOracleCommand(runner, worktree, command, timeoutMs);
+		return { exitCode: result.timedOut || result.refusal ? undefined : result.exitCode, durationMs: result.durationMs, ...(result.timedOut ? { note: 'timed out' } : result.refusal ? { note: 'refused by the runner' } : {}) };
+	};
+	const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-lab-tests-')));
+	return new LabTestScorer(repo, scratch, (runs, proposed) => lab.labTestOutcome(runs, proposed), sandboxed, gate);
+}
+
+async function writeResults(): Promise<{ readonly results: ILabResult[]; readonly unscorable: number }> {
 	if (campaign!.measure) {
 		// The command scored its own attempts; its scorecard is the record, and these two files are read out of it.
 		const cardPath = path.join(outDir, 'scorecard.json');
@@ -215,6 +243,7 @@ function writeResults(): { readonly results: ILabResult[]; readonly unscorable: 
 	const results: ILabResult[] = [];
 	let unscorable = 0;
 	const byId = new Map(tasksFile.tasks.map(task => [task.id, task]));
+	const scorer = await testScorer();
 	for (const record of readRecords()) {
 		const task = byId.get(record.task);
 		const before = task && gitShow(`${task.commit}~1`, task.file);
@@ -223,8 +252,11 @@ function writeResults(): { readonly results: ILabResult[]; readonly unscorable: 
 			unscorable++;
 			continue;
 		}
-		results.push(lab.scoreLabRecord(record, before, after));
+		const scored = lab.scoreLabRecord(record, before, after);
+		const tests = scorer && task.test && record.outcome === 'attempted' ? await scorer.score(task, lab.labProposedFile(record, before)) : undefined;
+		results.push(tests ? { ...scored, tests } : scored);
 	}
+	scorer?.dispose();
 	fs.writeFileSync(path.join(outDir, 'results.jsonl'), results.map(result => JSON.stringify(result)).join('\n') + (results.length ? '\n' : ''));
 	fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify({
 		campaign: manifest.name, tier: campaign!.tier, plannedUnits: plan.length, finishedUnits: results.length, complete: results.length === plan.length,
@@ -234,7 +266,7 @@ function writeResults(): { readonly results: ILabResult[]; readonly unscorable: 
 }
 
 if (rescoreOnly) {
-	const { results } = writeResults();
+	const { results } = await writeResults();
 	console.log(`rescored ${results.length} record${results.length === 1 ? '' : 's'} of ${plan.length} planned units`);
 	process.exit(0);
 }
@@ -654,7 +686,7 @@ try {
 evictions.push({ after: 'the campaign', ...(await evictAll() ?? { unknown: 'the runtime does not say what it holds' }) });
 const stateAfter = repositoryState();
 const unchanged = JSON.stringify(stateBefore) === JSON.stringify(stateAfter);
-const { results, unscorable } = writeResults();
+const { results, unscorable } = await writeResults();
 const seconds = Math.round((Date.now() - started) / 1000);
 const complete = campaign.measure ? measured?.complete === true : results.length + unscorable === plan.length;
 const planned = campaign.measure ? measured?.planned ?? 0 : plan.length;

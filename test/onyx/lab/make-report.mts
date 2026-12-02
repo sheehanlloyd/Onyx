@@ -566,8 +566,8 @@ function buildMethods(): void {
 	]));
 
 	const amendments = [...fs.readFileSync(path.join(repoRoot, PREREGISTRATION), 'utf8').matchAll(/^### Amendment (?<number>\d), (?<date>\d{4}-\d{2}-\d{2}): (?<title>.+)$/gm)];
-	if (amendments.length !== 5) {
-		problems.push(`${PREREGISTRATION}: expected five amendments, found ${amendments.length}`);
+	if (amendments.length !== 6) {
+		problems.push(`${PREREGISTRATION}: expected six amendments, found ${amendments.length}`);
 	}
 	blocks.set('amendments', table(['Amendment', 'Date', 'Subject, as its heading says'], amendments.map(match => [match.groups?.number ?? '', match.groups?.date ?? '', match.groups?.title ?? ''])));
 }
@@ -1146,6 +1146,7 @@ function buildData(): void {
 		['onyxSimRandom.ts', 'the seeded generator every choice is drawn from'],
 		['onyxSimFakes.ts', 'the simulated model stream, dialogs, file system and clock'],
 		['onyxSimInvariants.ts', 'the checkers of I-01 to I-14'],
+		['onyxSimInvariants.test.ts', 'tests of the checkers themselves (I-12, I-13)'],
 		['onyxSimTrace.ts', 'the canonical trace the checkers read'],
 		['onyxSimShrinker.ts', 'shrinks a failing episode to a short script'],
 		['onyxSimScenarios.ts', 'the scripted workflows'],

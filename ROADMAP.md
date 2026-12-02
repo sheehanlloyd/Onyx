@@ -2,29 +2,29 @@
 
 This replaces the status section of [ONYX.md](./ONYX.md), which listed every phase as shipped. "Shipped" there meant "the code exists and ran once in a development build". This page says what has evidence, what is waiting, and what is not planned. The record behind it is [docs/progress/STATE.md](./docs/progress/STATE.md).
 
-## Where the alpha stands (2026-11-22)
+## Where the alpha stands (2026-12-01)
 
 Not released. There is no download. `v0.1.0-alpha.1` is defined in [docs/SUPPORT.md](./docs/SUPPORT.md); these are the parts of it.
 
 | Part | State | Evidence |
 |---|---|---|
-| Authority: every shell command asks, repository content grants nothing, tools meet a reviewed contract | Done | Module 2 gate; `docs/progress/B2.md`, `B3.md` |
-| Edit integrity: exact-or-refuse matching, versioned proposals, review per hunk, stop means stop, verification of what was accepted | Done | Module 3 gate; `docs/progress/B6.md` to `B10.md`, `C1.md`, `C2.md` |
+| Authority: shell commands ask before each run, repository content grants no approval, tools meet a reviewed contract | Done at the Module 2 gate | Module 2 gate (2026-11-21); `docs/progress/B2.md`, `B3.md`; tests R-01 to R-06 |
+| Edit integrity: exact-or-refuse matching, versioned proposals, review per hunk, Stop, verification of what was accepted | Done at the Module 3 gate, corrected since by #12, #14 and #15 (Stop cancels a pending stage, conflicts survive a reload, "verified" needs fresh diagnostics) | Module 3 gate (2026-11-22); `docs/progress/B6.md` to `B10.md`, `C1.md`, `C2.md` |
 | Simulation rig, harness contract, mutation corpus | Done | 50,000 episodes with no violation on the second run; 37 of 41 mutants killed at a seed of the registered campaign and 4 only by scripted scenarios, so H-1 is not supported as registered (`docs/research/PREREGISTRATION.md`, Erratum 1); 7 later mutants have no committed campaign evidence; `docs/research/results/2026-11-22-assurance/` |
 | Measurement: model datasheets, a private benchmark from your history, Measure Models for This Repository | Done | Module 4 gate; `docs/progress/L5.md`, `L10.md`, `L11.md` |
-| Studies H-1 to H-10 | Done, each with an outcome: four supported, one refuted, five inconclusive | [docs/research/REPORT.md](./docs/research/REPORT.md) |
+| Studies H-1 to H-10 | Each has an outcome: three supported, two refuted, five inconclusive (H-1 is not supported as registered). Campaigns under Amendment 6 are running | [docs/research/REPORT.md](./docs/research/REPORT.md) |
 | Extensions from Open VSX | Done for the named set | `docs/progress/D1.md` |
 | Manual update, rollback, uninstall; update check command | Done | `docs/progress/D3.md` |
 | Production readiness pass | Done, with what it could not cover stated | `docs/progress/production-readiness.md` |
-| Signed, notarized download | **Blocked on the owner**: needs Apple Developer enrolment, a certificate and a notary key. The workflow exists and its signed path has never run | `docs/RELEASING.md` |
-| Rename and new logo | **Waiting on the owner's choice**: a shortlist and three directions are prepared, nothing is applied | `docs/naming/`, `docs/brand/` |
+| Signed, notarized download | **Blocked on the owner**: needs Apple Developer enrolment, a certificate and a notary key. The workflow exists, builds only from `main` for a commit with green CI and packaged smoke, and staples the app and the disk image; its signed path has never run | `docs/RELEASING.md` |
+| Rename and new logo | **Waiting on the owner's choice and a clearance search**: candidates and a mark are prepared, nothing in the product is renamed | `docs/naming/`, `docs/brand/` |
 | Clean-machine install run | **Waiting**: needs the signed download and a person | `docs/RUNBOOK-clean-install.md` |
 | Pilot with outside developers | **Not started**: the kit is prepared, nobody has been contacted | `docs/pilot/` |
 | Tag and publish | **Not done**, and not before everything above | |
 
 ## What the measurements say about usefulness
 
-The safety machinery is tested. The usefulness of the two pinned models as agents is not established, and the evidence so far is against it: under the product's own configuration neither got an edit as far as staging in 320 agent runs (in 18 the edit call was rejected for its arguments) on real tasks of this repository, and no model reproduced a real task exactly in 3,182 attempts across every campaign. Whether the product should keep recommending these two models for agent work is an open decision. Single-turn features (inline edit, commit message, autocomplete, review) do not depend on an agent loop and were not the subject of those campaigns.
+The safety machinery has tests, listed in [docs/SUPPORT.md](./docs/SUPPORT.md). The usefulness of the two pinned models as agents is not established, and the evidence so far is against it: in the edit-protocol comparison the constrained-envelope runs (four configurations of 80, one with the product's configuration hash) produced no edit entry in 320 agent runs (in 18 the edit call was rejected for its arguments) on real tasks of this repository, and no attempt reproduced a real task exactly in 3,739 attempts across every campaign (3,379 without superseded data). These campaigns predate the harness changes of 2026-11-26 and 2026-12-01. Whether the product should keep recommending these two models for agent work is an open decision. Single-turn features (inline edit, commit message, autocomplete, review) do not depend on an agent loop and were not the subject of those campaigns.
 
 ## After the alpha, in order
 
@@ -40,9 +40,9 @@ Mac App Store distribution (the App Sandbox blocks shells, arbitrary folders and
 
 ## Known gaps, kept visible
 
-- A clean file that stays clean after an acceptance is reported as "timed out", not "verified".
+- A clean edit to a clean file usually reads "not checked", because the marker service sends nothing when an empty set stays empty; "verified" needs diagnostics for the file that arrive after the acceptance.
 - Reasoning models are handled by code tested on constructed transcripts only.
 - H-9's token counts are estimates from timing, and its success condition was met with no eviction occurring.
-- H-2 and the injection run were made with a campaign-engine defect (a stale list of recent files) that was found afterwards; they were not run again.
+- H-2 and the injection run were made with a campaign-engine defect (a stale list of recent files) that was found afterwards; they were not run again, and every campaign predates the 2026-11-26 and 2026-12-01 changes.
 - Extension signatures are not verified.
-- The published throughput charts were measured on a busy machine and read about half of the idle figures.
+- The published throughput charts (2026-11-24) were measured with the one-minute load average at 4 rising to 19 on 14 cores, and no variance is reported.

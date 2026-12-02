@@ -110,7 +110,8 @@ export class OnyxVerificationService extends Disposable implements IOnyxVerifica
 
 	/**
 	 * What a language service answers for the file: the features registered for it that only a language
-	 * service provides. Empty when none is attached to the file's language, so nothing reports on it (C2).
+	 * service provides. Empty when none is attached to the file's language. Shown with "not checked"
+	 * as information only: being attached does not show that the accepted content was examined (IA-03).
 	 */
 	private _languageServiceFor(uri: URI): string[] {
 		const model = this._modelService.getModel(uri);
@@ -144,14 +145,15 @@ export class OnyxVerificationService extends Disposable implements IOnyxVerifica
 
 	/**
 	 * An acceptance just changed the file. Fresh diagnostics for it are
-	 * awaited: the first report for the file starts a short settling time,
-	 * and when that passes the problems are compared with those from before
-	 * the acceptance. If no report arrives in time, nothing is known and the
-	 * result says so, unless the file had no problems before and has none
-	 * now: the marker service reports nothing when an empty set stays empty,
-	 * so a clean file that stays clean never sends a report, and is verified
-	 * on that ground, saying so (C2). If the file changes meanwhile or afterwards, the
-	 * result is about content that is gone, and says that.
+	 * awaited: the first report for the file that arrives while the buffer
+	 * holds the accepted content starts a short settling time, and when that
+	 * passes the problems are compared with those from before the
+	 * acceptance. Only such a report can verify (IA-03). If none arrives in
+	 * time, nothing is known: "timed out" when the file had problems before,
+	 * "not checked" when it had none and has none now, since the marker
+	 * service sends nothing when an empty set stays empty and silence cannot
+	 * tell a clean result from no examination. If the file changes meanwhile
+	 * or afterwards, the result is about content that is gone, and says that.
 	 */
 	private _verify(path: string, generation: number, runId: string | undefined): void {
 		const uri = this._changeSetService.fileUri(path);
@@ -160,6 +162,7 @@ export class OnyxVerificationService extends Disposable implements IOnyxVerifica
 		}
 		const before = this._before.get(path) ?? [];
 		const contentHash = this._contentHash(uri);
+		const acceptedVersion = this._modelService.getModel(uri)?.getVersionId();
 		const store = new DisposableStore();
 		this._watches.set(path, store);
 		let result: IOnyxVerificationResult = { path, generation, state: 'running', contentHash, stagedHunksLeft: 0, diff: null, check: null };
@@ -186,21 +189,20 @@ export class OnyxVerificationService extends Disposable implements IOnyxVerifica
 			waiting.dispose();
 			const now = this._problems(path, uri);
 			if (state === 'timed out' && before.length === 0 && now.length === 0 && this._contentHash(uri) === contentHash) {
-				// No report, no problem before or after: "verified" only when a language service answers for the file (C2).
+				// No report, no problem before or after: nothing shows the accepted content was examined (C2, IA-03).
 				const languageService = this._languageServiceFor(uri);
-				publish(languageService.length > 0
-					? { ...result, state: 'verified', diff: diffProblems(before, now), unreported: true, languageService }
-					: { ...result, state: 'not checked', diff: diffProblems(before, now) }, true);
+				publish({ ...result, state: 'not checked', diff: diffProblems(before, now), diagnostics: 'no response', ...(languageService.length > 0 ? { languageService } : {}) }, true);
 			} else if (state === 'timed out') {
-				publish({ ...result, state: 'timed out' }, true);
+				publish({ ...result, state: 'timed out', diagnostics: 'no response' }, true);
 			} else {
 				const diff = diffProblems(before, now);
-				publish({ ...result, state: diff.introduced.length > 0 ? 'new problems' : 'verified', diff }, true);
+				publish({ ...result, state: diff.introduced.length > 0 ? 'new problems' : 'verified', diff, diagnostics: now.length > 0 ? 'problems reported' : 'no problems reported' }, true);
 			}
 			this._runCheck(path, uri, runId, store, () => result, next => publish(next, false));
 		};
 		waiting.add(this._markerService.onMarkerChanged(resources => {
-			if (resources.some(resource => isEqual(resource, uri))) {
+			// A report counts only while the buffer is the accepted content: a report about any other version says nothing about it.
+			if (resources.some(resource => isEqual(resource, uri)) && this._modelService.getModel(uri)?.getVersionId() === acceptedVersion) {
 				clearTimeout(settle);
 				settle = setTimeout(() => finish('compare'), ONYX_VERIFICATION_TIMING.settleMs);
 			}

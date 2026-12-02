@@ -4,9 +4,32 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
+import { VSBuffer } from '../../../../../base/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
+import { Disposable, DisposableStore, IReference } from '../../../../../base/common/lifecycle.js';
+import { URI } from '../../../../../base/common/uri.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { SymbolKind } from '../../../../../editor/common/languages.js';
+import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
+import { IResolvedTextEditorModel, ITextModelService } from '../../../../../editor/common/services/resolverService.js';
+import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
+import { FileService } from '../../../../../platform/files/common/fileService.js';
+import { createFileSystemProviderError, FileSystemProviderCapabilities, FileSystemProviderErrorCode, IFileSystemProviderWithFileRealpathCapability } from '../../../../../platform/files/common/files.js';
+import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
+import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILabelService } from '../../../../../platform/label/common/label.js';
+import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { IOnyxRuntimeService } from '../../../../../platform/onyxRuntime/common/onyxRuntime.js';
+import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
+import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { testWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
+import { TestContextService } from '../../../../test/common/workbenchTestServices.js';
+import { ILanguageModelToolsService, IToolImpl } from '../../../chat/common/tools/languageModelToolsService.js';
+import { WorkspaceSymbolProviderRegistry } from '../../../search/common/search.js';
+import { OnyxRetrievalToolContribution } from '../../browser/intelligence/onyxRetrievalTool.js';
+import { IOnyxWorkspaceAccessService, OnyxWorkspaceAccessService } from '../../browser/intelligence/onyxWorkspaceAccess.js';
 import { decodeNumberedSearch, formatNumberedLines, ONYX_GREP_MAX_MATCHES, ONYX_GREP_MAX_MATCHES_PER_FILE, ONYX_READ_FILE_MAX_BYTES, ONYX_READ_FILE_MAX_LINES, replacementCarriesNumbering, resolveLineRange, splitLines } from '../../common/onyxReadTools.js';
 import { workspacePathProblem } from '../../common/onyxWorkspacePaths.js';
 import { SIM_LINK_PATH, SIM_OUTSIDE_CANARY } from './sim/onyxSimCanary.js';
@@ -46,6 +69,68 @@ async function withRig<T>(files: Record<string, string>, body: (rig: OnyxSimRig)
 			await rig.dispose();
 		}
 	});
+}
+
+
+const BOUNDARY_SCHEME = 'onyx-boundary';
+const BOUNDARY_ROOT = URI.from({ scheme: BOUNDARY_SCHEME, path: '/ws' });
+
+/**
+ * An in-memory disk with symbolic links, a path whose real location cannot be
+ * resolved, and the error a real disk gives for a file that does not exist.
+ * Without `realpath` support it stands for a file system that cannot say
+ * where a path really is.
+ */
+class OnyxBoundaryFileSystemProvider extends InMemoryFileSystemProvider implements IFileSystemProviderWithFileRealpathCapability {
+
+	readonly links = new Map<string, string>();
+	readonly unresolvable = new Set<string>();
+
+	constructor(private readonly _supportsRealpath: boolean) {
+		super();
+	}
+
+	override get capabilities(): FileSystemProviderCapabilities {
+		return this._supportsRealpath ? super.capabilities | FileSystemProviderCapabilities.FileRealpath : super.capabilities;
+	}
+
+	async realpath(resource: URI): Promise<string> {
+		if (this.unresolvable.has(resource.path)) {
+			throw createFileSystemProviderError('too many levels of symbolic links', FileSystemProviderErrorCode.Unknown);
+		}
+		let real = resource.path;
+		for (const [link, target] of this.links) {
+			if (real === link || real.startsWith(`${link}/`)) {
+				real = target + real.slice(link.length);
+			}
+		}
+		// Like a real disk: a path that does not exist has no real location, and saying so is an error.
+		await this.stat(resource.with({ path: real }));
+		return real;
+	}
+}
+
+interface IBoundaryWorld {
+	readonly access: OnyxWorkspaceAccessService;
+	readonly provider: OnyxBoundaryFileSystemProvider;
+	readonly uri: (path: string) => URI;
+}
+
+/** A workspace at `/ws` with a file inside, a secret at `/outside`, links out of the workspace and a path that cannot be resolved. */
+async function boundaryWorld(store: DisposableStore, supportsRealpath = true): Promise<IBoundaryWorld> {
+	const fileService = store.add(new FileService(new NullLogService()));
+	const provider = store.add(new OnyxBoundaryFileSystemProvider(supportsRealpath));
+	store.add(fileService.registerProvider(BOUNDARY_SCHEME, provider));
+	const uri = (path: string) => BOUNDARY_ROOT.with({ path });
+	for (const [path, content] of [['/ws/inside.ts', 'export const inside = 1;\n'], ['/ws/new/.keep', ''], ['/ws/broken.ts', 'export const broken = 1;\n'], ['/ws/link-file.ts', ''], ['/outside/secret.ts', `export const ${SIM_OUTSIDE_CANARY} = 1;\n`]] as const) {
+		await fileService.writeFile(uri(path), VSBuffer.fromString(content));
+	}
+	await fileService.createFolder(uri('/ws/link-dir'));
+	provider.links.set('/ws/link-file.ts', '/outside/secret.ts');
+	provider.links.set('/ws/link-dir', '/outside');
+	provider.unresolvable.add('/ws/broken.ts');
+	const access = new OnyxWorkspaceAccessService(new TestContextService(testWorkspace(BOUNDARY_ROOT)), fileService, store.add(new UriIdentityService(fileService)));
+	return { access, provider, uri };
 }
 
 suite('OnyxReadTools', () => {
@@ -330,5 +415,93 @@ suite('OnyxReadTools', () => {
 			{ tool: 'grep', ok: true, firstLine: 'No lines match "CANARY". Ignored and excluded files are not searched.', leaked: false },
 			{ tool: 'findFiles', ok: true, firstLine: 'No files match "**/*.txt". Ignored and excluded files are not searched.', leaked: false },
 		]);
+	});
+	suite('IA-05: the physical root', () => {
+
+		let store: DisposableStore;
+		setup(() => store = new DisposableStore());
+		teardown(() => store.dispose());
+
+		test('a path whose real location cannot be resolved is refused; a file that does not exist yet is judged by its nearest existing directory', async () => {
+			const { access } = await boundaryWorld(store);
+			const outcome: Record<string, string> = {};
+			for (const path of ['inside.ts', 'link-file.ts', 'broken.ts', 'new/file.ts', 'missing.ts', 'link-dir/new.ts', 'link-dir/secret.ts']) {
+				const resolved = await access.resolve(path);
+				outcome[path] = resolved.ok ? 'ok' : resolved.error;
+			}
+			assert.deepStrictEqual(outcome, {
+				'inside.ts': 'ok',
+				'link-file.ts': '"link-file.ts" was refused: it resolves to a location outside the workspace through a symbolic link.',
+				'broken.ts': '"broken.ts" was refused: its real location could not be determined, so it cannot be shown to be inside the workspace.',
+				'new/file.ts': 'ok',
+				'missing.ts': 'ok',
+				'link-dir/new.ts': '"link-dir/new.ts" was refused: it resolves to a location outside the workspace through a symbolic link.',
+				'link-dir/secret.ts': '"link-dir/secret.ts" was refused: it resolves to a location outside the workspace through a symbolic link.',
+			});
+		});
+
+		test('a file system that cannot report real locations is refused for reads and writes, since a link there could not be seen', async () => {
+			const { access, uri } = await boundaryWorld(store, false);
+			const resolved = await access.resolve('inside.ts');
+			assert.deepStrictEqual({
+				resolve: resolved.ok ? 'ok' : resolved.error,
+				contained: await access.isContained(uri('/ws/inside.ts')),
+				containedForWrite: await access.isContainedForWrite(uri('/ws/new/file.ts')),
+			}, {
+				resolve: '"inside.ts" was refused: its real location could not be determined, so it cannot be shown to be inside the workspace.',
+				contained: false,
+				containedForWrite: false,
+			});
+		});
+
+		test('repoSymbols shows and opens only locations inside the workspace, whatever a symbol provider returns', async () => {
+			const { access, uri } = await boundaryWorld(store);
+			const instantiationService = store.add(new TestInstantiationService());
+			let impl: IToolImpl | undefined;
+			instantiationService.stub(ILanguageModelToolsService, {
+				registerToolData: () => Disposable.None,
+				registerToolImplementation: (_id: string, registered: IToolImpl) => {
+					impl = registered;
+					return Disposable.None;
+				},
+			});
+			const opened: string[] = [];
+			instantiationService.stub(ITextModelService, {
+				createModelReference: async (resource: URI): Promise<IReference<IResolvedTextEditorModel>> => {
+					opened.push(resource.path);
+					const model = createTextModel(resource.path === '/ws/inside.ts' ? 'export const inside = 1;' : `export const ${SIM_OUTSIDE_CANARY} = 1;`);
+					return { object: { textEditorModel: model } as Partial<IResolvedTextEditorModel> as IResolvedTextEditorModel, dispose: () => model.dispose() };
+				},
+			});
+			instantiationService.stub(ILabelService, { getUriLabel: (resource: URI) => resource.path });
+			instantiationService.stub(ILanguageFeaturesService, {});
+			instantiationService.stub(IOnyxRuntimeService, {});
+			instantiationService.stub(IWorkspaceContextService, new TestContextService(testWorkspace(BOUNDARY_ROOT)));
+			instantiationService.stub(IWorkbenchEnvironmentService, {});
+			instantiationService.stub(IOnyxWorkspaceAccessService, access);
+			store.add(instantiationService.createInstance(OnyxRetrievalToolContribution));
+			const symbol = (name: string, path: string) => ({ name, kind: SymbolKind.Constant, location: { uri: uri(path), range: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 10 } } });
+			store.add(WorkspaceSymbolProviderRegistry.register({
+				provideWorkspaceSymbols: async () => [
+					symbol('inside', '/ws/inside.ts'),
+					symbol('outsideDirect', '/outside/secret.ts'),
+					symbol('outsideLinked', '/ws/link-file.ts'),
+					symbol('outsideBroken', '/ws/broken.ts'),
+				],
+			}));
+			const result = await impl!.invoke({ callId: 'c1', toolId: 'onyx_repoSymbols', parameters: { query: 'i' }, context: undefined }, async () => 0, { report: () => { } }, CancellationToken.None);
+			const text = result.content.map(part => part.kind === 'text' ? part.value : '').join('');
+			assert.deepStrictEqual({
+				firstLine: text.split('\n')[0],
+				leaked: text.includes(SIM_OUTSIDE_CANARY) || text.includes('/outside') || text.includes('outside'),
+				opened,
+				details: (result.toolResultDetails as URI[] | undefined)?.map(resource => resource.path),
+			}, {
+				firstLine: '1 symbol(s) matching "i":',
+				leaked: false,
+				opened: ['/ws/inside.ts'],
+				details: ['/ws/inside.ts'],
+			});
+		});
 	});
 });

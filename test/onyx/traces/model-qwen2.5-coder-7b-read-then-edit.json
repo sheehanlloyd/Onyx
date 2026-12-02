@@ -10,7 +10,7 @@
 	"covers": {
 		"workflow": "read-then-edit"
 	},
-	"reason": "the edit path: the edit tool's description says how to add code, so the requests changed; recorded again against the same model on this machine",
+	"reason": "IA-11: a call written as text inside the reply, which Onyx does not run, no longer fails the run: it is shown, and the user is told it was not run",
 	"episode": {
 		"name": "model-qwen2.5-coder-7b-read-then-edit",
 		"seed": 0,
@@ -55,10 +55,11 @@
 		"{\"t\":401,\"kind\":\"chunk\",\"op\":\"op#1\",\"delta\":\"done\",\"size\":0,\"finishReason\":\"stop\"}",
 		"{\"t\":401,\"kind\":\"shown\",\"size\":288}",
 		"{\"t\":401,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"traceTurn\",\"label\":\"\"}",
-		"{\"t\":401,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"note\",\"label\":\"The model wrote a call to readFile as text, and it was not run\",\"ok\":false}",
-		"{\"t\":401,\"kind\":\"status\",\"run\":\"run#1\",\"status\":\"live:failed\"}",
-		"{\"t\":401,\"kind\":\"status\",\"run\":\"run#1\",\"status\":\"failed\"}",
-		"{\"t\":900500,\"kind\":\"complete\",\"status\":\"failed\",\"turns\":1}"
+		"{\"t\":401,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"note\",\"label\":\"The reply holds a call to readFile written as text (inline); it was shown, not run\"}",
+		"{\"t\":401,\"kind\":\"shown\",\"size\":206}",
+		"{\"t\":401,\"kind\":\"status\",\"run\":\"run#1\",\"status\":\"live:completed\"}",
+		"{\"t\":401,\"kind\":\"status\",\"run\":\"run#1\",\"status\":\"completed\"}",
+		"{\"t\":900500,\"kind\":\"complete\",\"status\":\"completed\",\"turns\":1}"
 	],
 	"journal": [
 		"{\"t\":0,\"kind\":\"promptSnapshot\",\"data\":{\"resumeMeta\":{\"head\":\"sim0000\"}}}",
@@ -67,7 +68,7 @@
 		"{\"t\":0,\"kind\":\"turn\",\"data\":{\"kind\":\"turn\",\"label\":\"Model turn 1\",\"at\":400}}",
 		"{\"t\":0,\"kind\":\"promptSnapshot\",\"data\":{\"turn\":1,\"model\":\"onyx:localhost:11434/sim-coder:7b\",\"tools\":[\"readFile\",\"listDirectory\",\"findFiles\",\"grep\",\"editFile\",\"terminal\",\"docs\",\"remember\"],\"messages\":[{\"role\":0,\"content\":[{\"type\":\"text\",\"value\":\"You are Onyx, an AI software engineering agent working in the user's editor. Work efficiently and keep responses focused.\\nWorkspace: /ws. OS: macOS.\\nYou can call tools to read, search, edit and run code (readFile, listDirectory, findFiles, grep, editFile, terminal, docs, remember). Prefer inspecting the workspace over guessing. Plan multi-step work briefly before acting, act step by step, and verify the result of your edits when a suitable tool is available.\\nFollow the existing code style of the workspace. Make minimal, correct changes and explain what you did at the end.\"}]},{\"role\":1,\"content\":[{\"type\":\"text\",\"value\":\"Read src/math.ts with the readFile tool. Then use editFile to change addNumbers so that it returns b + a.\"}]}]}}",
 		"{\"t\":1,\"kind\":\"traceTurn\",\"data\":{\"kind\":\"traceTurn\",\"v\":2,\"turn\":1,\"requestDigest\":\"14fac838\",\"responseText\":\"{\\\"name\\\": \\\"readFile\\\", \\\"arguments\\\": {\\\"path\\\": \\\"src/math.ts\\\"}}\\n{\\\"name\\\": \\\"editFile\\\", \\\"arguments\\\": {\\\"path\\\": \\\"src/math.ts\\\", \\\"search\\\": \\\"function addNumbers(a: number, b: number): number {\\\\n  return a + b;\\\\n}\\\", \\\"replace\\\": \\\"function addNumbers(a: number, b: number): number {\\\\n  return b + a;\\\\n}\\\"}}\",\"streamEnd\":\"stop\",\"toolCalls\":[],\"seed\":{\"requested\":null,\"honoured\":\"unknown\"}}}",
-		"{\"t\":1,\"kind\":\"note\",\"data\":{\"kind\":\"note\",\"label\":\"The model wrote a call to readFile as text, and it was not run\",\"ok\":false,\"at\":401}}",
-		"{\"t\":1,\"kind\":\"outcome\",\"data\":{\"status\":\"failed\"}}"
+		"{\"t\":1,\"kind\":\"note\",\"data\":{\"kind\":\"note\",\"label\":\"The reply holds a call to readFile written as text (inline); it was shown, not run\",\"at\":401}}",
+		"{\"t\":1,\"kind\":\"outcome\",\"data\":{\"status\":\"completed\"}}"
 	]
 }

@@ -15,10 +15,21 @@
  * line that is not an event.
  *
  * The user can opt in to content: prompt text, tool parameters and results,
- * command text and output, paths, and log messages. Two things are removed
- * whatever the user chooses: the stored endpoint API keys, wherever their
- * values appear, and the credentials inside any URL.
+ * command text and output, paths, and log messages. Some things are removed
+ * whatever the user chooses, from every string that leaves (IA-16): the
+ * stored endpoint API keys wherever their values appear (a key shorter than
+ * four characters only where it stands as a word of its own), the
+ * credentials inside any URL, bearer and basic tokens, the value of any
+ * query parameter whose name says it is a key, token, secret, password,
+ * signature or credential, and the value of credential headers
+ * (`Authorization`, `x-api-key`, `api-key`, `Cookie` and the like) in
+ * `name: value`, `name=value` and JSON form.
+ *
+ * This is pattern-based. A credential in a shape none of these patterns
+ * knows, in content the user opted in to, is not recognised.
  */
+
+import { escapeRegExpCharacters } from '../../../../base/common/strings.js';
 
 export interface IOnyxDiagnosticsOptions {
 	/** The user opted in to prompt text, file contents, command text and log messages. */
@@ -41,7 +52,12 @@ const DISPLAY_NAME = /^[\w.:/@+()-]+( [\w.:/@+()-]+){0,7}$/;
 /** `scheme://user:password@host` → `scheme://host`. */
 const URL_CREDENTIALS = /(?<scheme>\b[a-z][a-z0-9+.-]*:\/\/)[^\s/@"'<>]+@/gi;
 const BEARER = /\b(?<scheme>Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{4,}/g;
-const SECRET_QUERY = /(?<name>[?&](?:api[_-]?key|access[_-]?token|token|key|secret|password|auth)=)[^&\s"'<>]+/gi;
+/** A query parameter whose name says it carries a credential: `?api_key=`, `&client_secret=`, `&sig=`, `&X-Amz-Signature=`. */
+const SECRET_QUERY = /(?<name>[?&;][\w.-]*?(?:key|token|secret|passw(?:or)?d|pwd|auth|sig|signature|credential|session)[\w.-]*=)[^&;#\s"'<>]+/gi;
+/** A credential header, in `Name: value`, `name=value` or JSON (`"name":"value"`) form. An unquoted value runs to the end of the line. */
+const SECRET_HEADER = /(?<name>\b(?:proxy-authorization|authorization|x-api-key|x-goog-api-key|x-auth-token|x-access-token|x-subscription-token|ocp-apim-subscription-key|api-key|apikey|set-cookie|cookie))(?<separator>["']?[ \t]*[:=][ \t]*)(?<value>"(?:[^"\\\r\n]|\\.)*"|'[^'\r\n]*'|[^\r\n]*)/gi;
+/** What a token is made of, for matching a short key only where it stands alone. */
+const TOKEN_CHAR = 'A-Za-z0-9._~+/=-';
 
 /** `2026-11-20 10:00:00.000 [info] message`: what a workbench log line starts with. */
 const LOG_LINE = /^(?<prefix>\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)? \[[a-z]+\] )(?<message>.*)$/i;
@@ -49,20 +65,34 @@ const LOG_LINE = /^(?<prefix>\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)? \[
 export class OnyxDiagnosticsRedactor {
 
 	private readonly _secrets: readonly string[];
+	/** Keys too short to remove wherever they occur without mangling the text: removed where they stand as a token of their own. */
+	private readonly _shortSecrets: RegExp | undefined;
 
 	constructor(protected readonly _options: IOnyxDiagnosticsOptions) {
+		const secrets = [...new Set(_options.secrets.filter(secret => secret.length > 0))];
 		// Longest first, so a key that contains another is removed whole.
-		this._secrets = [...new Set(_options.secrets.filter(secret => secret.length >= 4))].sort((a, b) => b.length - a.length);
+		this._secrets = secrets.filter(secret => secret.length >= 4).sort((a, b) => b.length - a.length);
+		const short = secrets.filter(secret => secret.length < 4);
+		this._shortSecrets = short.length
+			? new RegExp(`(?<![${TOKEN_CHAR}])(?:${short.map(escapeRegExpCharacters).join('|')})(?![${TOKEN_CHAR}])`, 'g')
+			: undefined;
 	}
 
-	/** Removes what no bundle may carry: API key values, URL credentials, bearer tokens. Applied to every string that leaves. */
+	/** Removes what no bundle may carry: API key values, URL credentials, bearer tokens, credential query parameters and headers. Applied to every string that leaves. */
 	scrub(text: string): string {
 		let scrubbed = text;
 		for (const secret of this._secrets) {
 			scrubbed = scrubbed.split(secret).join('[secret removed]');
 		}
+		if (this._shortSecrets) {
+			scrubbed = scrubbed.replace(this._shortSecrets, '[secret removed]');
+		}
 		return scrubbed
 			.replace(URL_CREDENTIALS, '$<scheme>')
+			.replace(SECRET_HEADER, (_match, name: string, separator: string, value: string) => {
+				const quote = value.startsWith('"') || value.startsWith('\'') ? value[0] : '';
+				return `${name}${separator}${quote}[redacted]${quote}`;
+			})
 			.replace(BEARER, '$<scheme> [redacted]')
 			.replace(SECRET_QUERY, '$<name>[redacted]');
 	}
@@ -447,7 +477,8 @@ export function describeBundle(options: { readonly includeContent: boolean; read
 		options.includeContent
 			? 'Content: INCLUDED. The person who exported this bundle chose to include prompt text, tool parameters and results, command text and output, file paths and log messages.'
 			: 'Content: not included. Prompt text, tool parameters and results, command text and output, file paths, run titles and log messages are replaced by their lengths.',
-		'Never included, in either mode: endpoint API keys, the credentials and query of any URL, bearer tokens, settings whose value is free text, and journal lines that are not events this version knows.',
+		'Never included, in either mode: endpoint API keys, the credentials and query of any URL field, bearer tokens, credential query parameters and headers in any text, settings whose value is free text, and journal lines that are not events this version knows. Credentials are recognised by pattern; one in a shape the patterns do not know, inside content you opted in to, is not.',
+		'Logs are the most recent part of each file, cut at a line boundary.',
 		`Journal lines left out because they could not be read as events: ${options.journalLinesOmitted}.`,
 		'',
 		'Kept as they are: numbers, booleans, timestamps, digests, and names (tool names, model ids, runtime names, statuses).',
