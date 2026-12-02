@@ -60,23 +60,23 @@ Two product defaults were set for this rule (D1): extension update checks, auto-
 
 ## Measured budgets
 
-`node test/onyx/run-budgets.mts --app … --runtime http://127.0.0.1:11500`, 2026-11-27, 00:29:26 to 00:34:03 UTC, on the build of `5d07499ac2c`, on mains, battery 100% at the start and at the end, one-minute load 2.8 at the start and 2.1 at the end, no sleep in the window; a private Ollama 0.33.0 on that port, started for this and stopped after it. [budgets.json](./budgets.json). The adapter reported 13 W, where the run before reported 94 W; the battery stayed at 100% throughout, so the machine did not draw on it, but these figures were not taken on the higher-power adapter. The owner's other applications were open, and swap use was 9.2 GB of 10.2 GB: this is the reference machine as it is used, not an idle one. Copied into `docs/SUPPORT.md` as measurements. It replaces the measurement on the build of `7b44eaa5c38` (7B 50.8 tokens a second, 1.5B 169.1), because the application changed.
+`node test/onyx/run-budgets.mts --app … --runtime http://127.0.0.1:11500`, 2026-12-02, 22:33:25 to 22:37:58 UTC, on the packaged Lodvane build of `6d13cc12584`, on mains (the adapter reported 82 W), battery 100% at the start and at the end, one-minute load 1.6 at the start and 1.3 at the end, no sleep in the window; a private Ollama 0.33.0 on that port, started for this session. [budgets.json](./budgets.json). The owner's other applications were open; swap use was 0.85 GB of 2 GB. Both models had been used earlier the same day, so their weights were probably in the disk cache: the cold first-token figures below are a model load from memory, not from disk, which is why they are far below the 2026-11-27 run's (7B 2,749 ms, 1.5B 1,127 ms). Copied into `docs/SUPPORT.md` as measurements. It replaces the measurement on the build of `5d07499ac2c` (7B 51.2 tokens a second, 1.5B 169.0), because the application changed.
 
 | | `qwen2.5-coder:7b` | `qwen2.5-coder:1.5b` |
 |---|---|---|
-| First token, cold (model not loaded) | 2,749 ms (load 2,578 ms) | 1,127 ms (load 1,067 ms) |
-| First token, warm | 25 ms | 9 ms |
-| Tokens a second (median of 3) | 51.2 | 169.0 |
-| Model process resident memory | 5,361 MB | 1,481 MB |
+| First token, cold (model not loaded) | 954 ms (load 795 ms) | 840 ms (load 797 ms) |
+| First token, warm | 23 ms | 9 ms |
+| Tokens a second (median of 3) | 51.7 | 171.2 |
+| Model process resident memory | 4,789 MB | 1,146 MB |
 
 The warm first-token figure is for the same prompt sent again, whose prefix the runtime has cached; a new prompt of the same length waits for its evaluation. It is the floor, not the typical case.
 
 | Application | Measured |
 |---|---|
-| Start to a workbench with an editor area (fresh profile, files in the disk cache) | median 1,012 ms over 5 starts (1,008 to 1,428) |
-| Idle, two minutes after the first run, CPU (all processes, % of one core) | mean 1.5, highest sample 4.6 |
-| Idle, resident memory, all processes | median 1,347 MB (renderer 609 MB) |
-| One agent request with the 7B model ("add a multiplyNumbers function") | completed in 8 s with no proposal; application peak 1,114 MB, model process peak 5,427 MB |
+| Start to a workbench with an editor area (fresh profile, files in the disk cache) | median 954 ms over 5 starts (944 to 974) |
+| Idle, two minutes after the first run, CPU (all processes, % of one core) | mean 1.7, highest sample 4.0 |
+| Idle, resident memory, all processes | median 1,386 MB (renderer 637 MB) |
+| One agent request with the 7B model ("add a multiplyNumbers function") | completed in 6 s with no proposal; application peak 1,506 MB, model process peak 4,816 MB |
 
 Resident memory of an Electron application's processes moves a great deal on macOS (compression, the GPU process), so read those figures as a range on this machine, not a bound. An earlier attempt of this measurement had a filter that missed Ollama's runner process and reported 0 MB for it; the filter was fixed and the measurement taken again.
 
