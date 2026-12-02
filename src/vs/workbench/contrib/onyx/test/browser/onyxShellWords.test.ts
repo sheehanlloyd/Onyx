@@ -196,4 +196,16 @@ suite('OnyxShellWords', () => {
 			glued: { commands: ['start: echo ¦ x &>/dev/sda'] },
 		});
 	});
+
+	test('the body of a `case` item and of a function definition is a command of its own, not arguments of what comes before it', () => {
+		assert.deepStrictEqual({
+			casePattern: shape('case x in a) rm -rf /;; b) sudo ls;; esac'),
+			casePatternInParentheses: shape('case x in (a) rm -rf /;; esac'),
+			functionDefinition: shape('f() { rm -rf build; }'),
+		}, {
+			casePattern: { commands: ['start: x ¦ in ¦ a', ';: rm ¦ -rf ¦ /', ';: b', ';: sudo ¦ ls'] },
+			casePatternInParentheses: { commands: ['start: x ¦ in', 'start@1(): a', ';: rm ¦ -rf ¦ /'] },
+			functionDefinition: { commands: ['start: f', ';: rm ¦ -rf ¦ build'] },
+		});
+	});
 });

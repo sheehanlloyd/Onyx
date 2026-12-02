@@ -181,10 +181,17 @@ class ShellReader {
 				}
 				this.parse(text.slice(position + 1, close), depth + 1, '()', parent);
 				position = close + 1;
+				// Inside a command (`case x in (a) rm -rf /;; esac`, `f() { … }`) the parentheses end it: what follows is another command.
+				if (current && current.words.length > 0) {
+					end(';');
+				}
 				continue;
 			}
 			if (character === ')') {
-				position++; // a stray close; a matched one was consumed with its open
+				// A stray close, as after a `case` pattern (`a) rm -rf /;;`), ends the pattern: what follows is another command.
+				// A matched one was consumed with its open.
+				position++;
+				end(';');
 				continue;
 			}
 			if (character === '<' || character === '>') {
