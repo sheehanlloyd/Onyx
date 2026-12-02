@@ -560,4 +560,57 @@ suite('OnyxChangeSetService', () => {
 			],
 		});
 	});
+
+	test('operator mutation: an accepted new file never overwrites one that appeared meanwhile; an anchored edit is staged fresh with the next generation; accept-all counts what it applied; an accept is its own undo step on both sides; a restored proposal is stale until looked at, and one too large to restore is reported', async () => {
+		OnyxInterleavedChangeSet.restoreProblems.length = 0;
+		const NEW = 'src/new.ts';
+		const result = await withInterleaved(async (rig, changes) => {
+			await rig.changeSet.stageProposal(NEW, 'proposed\n');
+			changes.duringContainment = async () => rig.writeDisk(NEW, 'written meanwhile\n');
+			const meanwhile = await rig.changeSet.acceptFile(NEW);
+			const newFile = { applied: meanwhile.applied, disk: await rig.disk(NEW) };
+			rig.changeSet.rejectFile(NEW);
+
+			const anchored = await rig.changeSet.stageAnchored(PATH, '\treturn a + b;', '\treturn a + b;', '\treturn b + a;');
+			const anchoredFile = staged(rig);
+			const anchoredShown = { outcome: anchored.ok ? { ok: true, retained: anchored.retained } : anchored, stale: anchoredFile?.proposal.stale, hunks: anchoredFile?.hunks.map(hunk => hunk.id) };
+			rig.changeSet.rejectFile(PATH);
+
+			await rig.changeSet.stageProposal(PATH, FILE.replace('a - b', 'b - a'));
+			const wholeBlock = rig.changeSet.certificateFor(PATH, staged(rig)!.hunks[0].id)?.block;
+			await rig.writeDisk('src/other.ts', 'x\n');
+			await rig.changeSet.stageProposal('src/other.ts', 'y\n');
+			const acceptedAll = await rig.changeSet.acceptAll();
+
+			// Typing, then an accept, then more typing: each undo takes back one of them and no more.
+			await rig.typeInto(PATH, 1, '// typed before\n');
+			const typed = rig.buffer(PATH);
+			await rig.changeSet.stageProposal(PATH, typed!.replace('b - a', 'a * b'));
+			await rig.changeSet.acceptFile(PATH);
+			const accepted = rig.buffer(PATH);
+			await rig.typeInto(PATH, 1, '// typed after\n');
+			const model = rig.textModel(PATH)!;
+			await model.undo();
+			const firstUndo = rig.buffer(PATH) === accepted;
+			await model.undo();
+			const secondUndo = rig.buffer(PATH) === typed;
+
+			await rig.changeSet.stageProposal(PATH, rig.buffer(PATH)!.replace('a + b', 'a + b + 0'));
+			const restored = rig.reloadChangeSet().files.get().find(file => file.proposal.path === PATH)?.proposal.stale;
+			changes.storeAfterNextSave('onyx.changes.staged', JSON.stringify([{ path: 'src/huge.ts', kind: 'modify', base: 'x'.repeat(1024 * 1024), proposed: 'y', stale: false }]));
+			const huge = review(rig.reloadChangeSet(), 'src/huge.ts');
+			return { newFile, anchoredShown, wholeBlock, acceptedAll, firstUndo, secondUndo, restored, huge, problems: OnyxInterleavedChangeSet.restoreProblems };
+		});
+		assert.deepStrictEqual(result, {
+			newFile: { applied: false, disk: 'written meanwhile\n' },
+			anchoredShown: { outcome: { ok: true, retained: true }, stale: false, hunks: ['g2.h1'] },
+			wholeBlock: 0,
+			acceptedAll: 2,
+			firstUndo: true,
+			secondUndo: true,
+			restored: true,
+			huge: 'nothing',
+			problems: ['A stored proposal for src/huge.ts was not restored: the file and the proposed content together are 1048577 bytes; a proposal is reviewed up to 1048576. Your file was never changed by it.'],
+		});
+	});
 });

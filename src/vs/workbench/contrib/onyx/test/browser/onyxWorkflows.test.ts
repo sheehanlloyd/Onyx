@@ -19,8 +19,11 @@ import { buildHubEntries } from '../../common/onyxHub.js';
 import { buildComparisonDocument, decideTournamentConcurrency } from '../../common/onyxTournament.js';
 import { humanizeRuntimeError } from '../../common/onyxRuntimeErrors.js';
 import { crc32, createStoredZip } from '../../common/onyxZip.js';
-import { couldBeToolEnvelope, OnyxAssistantTextStream, parseTextToolCall } from '../../common/onyxTextToolCalls.js';
+import { couldBeToolEnvelope, findUnexecutedToolCall, OnyxAssistantTextStream, OnyxPlainTextStream, parseTextToolCall, parseTrailingToolCall } from '../../common/onyxTextToolCalls.js';
 import { shortReason } from '../../browser/agent/onyxAgentLoop.js';
+import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
+import { URI } from '../../../../../base/common/uri.js';
+import { OnyxControlPlaneService } from '../../browser/controlPlane/onyxControlPlaneService.js';
 
 suite('OnyxWorkflows', () => {
 
@@ -534,6 +537,181 @@ suite('OnyxWorkflows', () => {
 				},
 				{ fixHasLocation: true, fixHasDiagnostic: true, fixTruncates: true, explainHasRange: true, explainHasSnippet: true },
 			);
+		});
+	});
+
+	suite('text tool calls', () => {
+
+		const offered = ['readFile', 'editFile'];
+
+		test('operator mutation: every name key, argument key, wrapper and fence is read as a call where it is one, by each of the three readers, and nowhere else', () => {
+			const expected: [reply: string, readings: { whole: unknown; trailing: unknown; shown: unknown }][] = [
+				['{"name":"readFile","arguments":{"path":"a"}}', { whole: { name: 'readFile', parameters: { path: 'a' } }, trailing: { prose: '', call: { name: 'readFile', parameters: { path: 'a' } } }, shown: { name: 'readFile', shape: 'inline' } }],
+				['{"tool":"readFile","parameters":{"path":"a"}}', { whole: { name: 'readFile', parameters: { path: 'a' } }, trailing: { prose: '', call: { name: 'readFile', parameters: { path: 'a' } } }, shown: { name: 'readFile', shape: 'inline' } }],
+				['{"tool_name":"readFile","args":{"path":"a"}}', { whole: { name: 'readFile', parameters: { path: 'a' } }, trailing: { prose: '', call: { name: 'readFile', parameters: { path: 'a' } } }, shown: { name: 'readFile', shape: 'inline' } }],
+				['{"function_name":"readFile","input":{"path":"a"}}', { whole: { name: 'readFile', parameters: { path: 'a' } }, trailing: { prose: '', call: { name: 'readFile', parameters: { path: 'a' } } }, shown: { name: 'readFile', shape: 'inline' } }],
+				['{"name":"readFile","parameter":{"path":"a"}}', { whole: { name: 'readFile', parameters: { path: 'a' } }, trailing: { prose: '', call: { name: 'readFile', parameters: { path: 'a' } } }, shown: null }],
+				['{"name":"readFile","arguments":"{\\"path\\":\\"a\\"}"}', { whole: { name: 'readFile', parameters: { path: 'a' } }, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['{"name":"readFile","arguments":"not json","args":{"path":"b"}}', { whole: { name: 'readFile', parameters: { path: 'b' } }, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['{"name":"readFile","arguments":[1]}', { whole: { name: 'readFile', parameters: {} }, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['{"type":"function","function":{"name":"readFile","arguments":{"path":"a"}}}', { whole: { name: 'readFile', parameters: { path: 'a' } }, trailing: { prose: '', call: { name: 'readFile', parameters: { path: 'a' } } }, shown: { name: 'readFile', shape: 'inline' } }],
+				['{"name":"  ","tool":"readFile"}', { whole: { name: 'readFile', parameters: {} }, trailing: { prose: '', call: { name: 'readFile', parameters: {} } }, shown: null }],
+				['{"name":"other","arguments":{}}', { whole: null, trailing: null, shown: null }],
+				['```json\n{"name":"readFile","arguments":{"path":"a"}}\n```', { whole: { name: 'readFile', parameters: { path: 'a' } }, trailing: null, shown: { name: 'readFile', shape: 'trailing-fenced' } }],
+				['```\n{"name":"readFile"}\n```', { whole: { name: 'readFile', parameters: {} }, trailing: null, shown: null }],
+				['<tool_call>{"name":"readFile","arguments":{}}</tool_call>', { whole: { name: 'readFile', parameters: {} }, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['<|tool_call|>{"name":"readFile","arguments":{}}', { whole: { name: 'readFile', parameters: {} }, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['[TOOL_CALLS] {"name":"readFile","arguments":{}}', { whole: { name: 'readFile', parameters: {} }, trailing: { prose: '[TOOL_CALLS]', call: { name: 'readFile', parameters: {} } }, shown: { name: 'readFile', shape: 'inline' } }],
+				['<think>{"name":"readFile"}</think>The answer.', { whole: null, trailing: null, shown: null }],
+				['<think>{"name":"readFile"}', { whole: null, trailing: null, shown: null }],
+				['Let me read it. {"name":"readFile","arguments":{"path":"a"}}', { whole: null, trailing: { prose: 'Let me read it.', call: { name: 'readFile', parameters: { path: 'a' } } }, shown: { name: 'readFile', shape: 'inline' } }],
+				['Let me read it.\n{"tool":"readFile","parameters":{"path":"a"}}', { whole: null, trailing: { prose: 'Let me read it.', call: { name: 'readFile', parameters: { path: 'a' } } }, shown: { name: 'readFile', shape: 'inline' } }],
+				['Let me read it. {"tool_name":"readFile","args":{"path":"a"}}', { whole: null, trailing: { prose: 'Let me read it.', call: { name: 'readFile', parameters: { path: 'a' } } }, shown: { name: 'readFile', shape: 'inline' } }],
+				['Let me read it. {"function_name":"readFile","input":{"path":"a"}}', { whole: null, trailing: { prose: 'Let me read it.', call: { name: 'readFile', parameters: { path: 'a' } } }, shown: { name: 'readFile', shape: 'inline' } }],
+				['Let me read it. {"name":"readFile","parameter":{"path":"a"}}', { whole: null, trailing: { prose: 'Let me read it.', call: { name: 'readFile', parameters: { path: 'a' } } }, shown: null }],
+				['Let me read it. {"type":"function","id":"1","function":{"name":"readFile","arguments":"{\\"path\\":\\"a\\"}"}}', { whole: null, trailing: { prose: 'Let me read it.', call: { name: 'readFile', parameters: { path: 'a' } } }, shown: { name: 'readFile', shape: 'inline' } }],
+				['Let me read it. {"name":"readFile","arguments":"not json"}', { whole: null, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['Let me read it. {"name":"readFile","arguments":[1]}', { whole: null, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['Let me read it. {"name":"readFile","arguments":null}', { whole: null, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['Let me read it. {"name":"readFile","extra":1}', { whole: null, trailing: null, shown: null }],
+				['Let me read it. [{"name":"readFile"}]', { whole: null, trailing: null, shown: null }],
+				['Let me read it. {"name":"readFile"} and more', { whole: null, trailing: null, shown: null }],
+				['Let me read it.{"name":"readFile"}', { whole: null, trailing: null, shown: null }],
+				['word{"name":"readFile"}', { whole: null, trailing: null, shown: null }],
+				['Example:\n```json\n{"name":"readFile","arguments":{}}\n```', { whole: null, trailing: null, shown: { name: 'readFile', shape: 'trailing-fenced' } }],
+				['Example:\n```json\n{"name":"readFile","arguments":{}}\n```\nthen more', { whole: null, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['Text with {"name":"readFile","arguments":{}} in the middle.', { whole: null, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['Text with {"action":"tool","tool":"readFile","arguments":{}} inside.', { whole: null, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['Text with {"name":"readFile"} that is not call-shaped.', { whole: null, trailing: null, shown: null }],
+				['Text with {"name":"readFile","input":{}} and {"name":"editFile","function":{}}.', { whole: null, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['Quote {"s":"}\\"{","name":"readFile","args":{}} end.', { whole: null, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['Broken {"name":"readFile","args":{} end.', { whole: null, trailing: null, shown: null }],
+				['Not an object {"a": [1, 2} {"name":"readFile","parameters":{}}', { whole: null, trailing: { prose: 'Not an object {"a": [1, 2}', call: { name: 'readFile', parameters: {} } }, shown: { name: 'readFile', shape: 'inline' } }],
+				['{} then {"name":"readFile","arguments":{}}', { whole: null, trailing: { prose: '{} then', call: { name: 'readFile', parameters: {} } }, shown: { name: 'readFile', shape: 'inline' } }],
+				['null {"name":null,"arguments":{}}', { whole: null, trailing: null, shown: null }],
+				['{"a":"b"}', { whole: null, trailing: null, shown: null }],
+				['Prose {"a":{"b":{"name":"readFile","arguments":{}}}}', { whole: null, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['Let me read it. {"name":"readFile","arguments":"[1]"}', { whole: null, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['Let me read it. {"name":"readFile","arguments":"5"}', { whole: null, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['Let me read it. {"name":"readFile","args":[1]}', { whole: null, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['Text {"action":"tool","name":"editFile","tool":"readFile","arguments":{}} here.', { whole: null, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+				['```\na\n```\nText\n```json\n{"name":"readFile","arguments":{}}\n```', { whole: null, trailing: null, shown: { name: 'readFile', shape: 'trailing-fenced' } }],
+				['{a} b}', { whole: null, trailing: null, shown: null }],
+				['{"function":null,"arguments":{}}', { whole: null, trailing: null, shown: null }],
+				['{"name":"readFile","arguments":"5"}', { whole: { name: 'readFile', parameters: {} }, trailing: null, shown: { name: 'readFile', shape: 'inline' } }],
+			];
+			assert.deepStrictEqual(expected.map(([reply]) => [reply, { whole: parseTextToolCall(reply, offered) ?? null, trailing: parseTrailingToolCall(reply, offered) ?? null, shown: findUnexecutedToolCall(reply, offered) ?? null }]), expected);
+		});
+
+		test('operator mutation: what may still become a tool envelope while it streams, with and without the tools on offer, and when there is too much of it to wait for', () => {
+			const expected: [text: string, withOffer: boolean, withoutOffer: boolean][] = [
+				['', true, true],
+				['  ', true, true],
+				['`', true, true],
+				['``', true, true],
+				['```', true, true],
+				['```j', true, true],
+				['```js', true, true],
+				['```json', true, true],
+				['```python\n{', false, false],
+				['```json\n', true, true],
+				['```json\n{"name":"readFile"', true, true],
+				['```\n{', true, true],
+				['<tool', true, true],
+				['<tool_call>', true, true],
+				['<|tool_call|>{', true, true],
+				['[TOOL', true, true],
+				['[TOOL_CALLS]', true, true],
+				['{', true, true],
+				['{ ', true, true],
+				['{ "to', true, true],
+				['{"tool"', true, true],
+				['{"tool":', true, true],
+				['{}', false, false],
+				['{ 1', false, false],
+				['{"name":"rea', true, true],
+				['{"name":"readFile"', true, true],
+				['{"name":"other"', false, true],
+				['{"name":"oth', false, true],
+				['{"name": 1', false, false],
+				['{"tool_name":"read', true, true],
+				['{"function_name":"edit', true, true],
+				['{"action":"t', true, true],
+				['{"action":"ans', true, true],
+				['{"action":"x', false, false],
+				['{"action":', true, true],
+				['{"type":"fun', true, true],
+				['{"type":"object', false, false],
+				['{"type":', true, true],
+				['{"arguments":', true, true],
+				['{"parameters":', true, true],
+				['{"args":', true, true],
+				['{"input":', true, true],
+				['{"parameter":', true, true],
+				['{"function":', true, true],
+				['{"other":', false, false],
+				['hello', false, false],
+				['x', false, false],
+				['`ab', false, false],
+				['```jsonx', false, false],
+				['{"a\\"b":', false, false],
+				['```json\n' + ' '.repeat(400), false, false],
+				['{' + ' '.repeat(400), false, false],
+				['{"name":"readFile","arguments":{"x":"' + 'a'.repeat(32_000), false, false],
+			];
+			assert.deepStrictEqual(expected.map(([text]) => [text, couldBeToolEnvelope(text, offered), couldBeToolEnvelope(text)]), expected);
+		});
+
+		test('operator mutation: plain text streams every chunk and keeps it all; after prose that has not ended its line, a { is not a line of its own and streams', () => {
+			const run = (stream: OnyxPlainTextStream | OnyxAssistantTextStream, chunks: readonly string[], emitted: readonly string[]) => {
+				for (const chunk of chunks) {
+					stream.append(chunk);
+				}
+				return { emitted, ...stream.finish() };
+			};
+			const plain: string[] = [];
+			const assistant: string[] = [];
+			assert.deepStrictEqual({
+				plain: run(new OnyxPlainTextStream(text => plain.push(text)), ['a', 'b'], plain),
+				midLine: run(new OnyxAssistantTextStream(offered, text => assistant.push(text)), ['Hi', ' {', '"a":1}'], assistant),
+			}, {
+				plain: { emitted: ['a', 'b'], text: 'ab', toolCall: undefined, raw: 'ab' },
+				midLine: { emitted: ['Hi', ' {', '"a":1}'], text: 'Hi {"a":1}', toolCall: undefined, raw: 'Hi {"a":1}' },
+			});
+		});
+	});
+
+	suite('control plane', () => {
+
+		test('operator mutation: the newest fifty runs are kept and the newest is shown until another is chosen; a run\'s turn count and budget are what it last set; a resumed run passes its gate; a finished run lets go of its request\'s token', async () => {
+			const service = new OnyxControlPlaneService();
+			const tokens = new CancellationTokenSource();
+			try {
+				const begin = (index: number) => service.beginRun({ sessionResource: URI.parse('test:/session'), requestId: `r${index}`, title: `run ${index}`, task: 'chat', modelKey: 'm', token: tokens.token });
+				const handles = Array.from({ length: 51 }, (_, index) => begin(index));
+				const retained = service.runs.get().length;
+				const shownFirst = service.selectedRun.get()?.title;
+				service.selectRun(handles[3].runId);
+				const chosen = service.selectedRun.get()?.title;
+				const newest = handles[50];
+				newest.setTurnCount(4);
+				newest.setContextBudget([{ category: 'system', tokens: 12 }]);
+				const live = service.runs.get()[0];
+				service.pause(newest.runId);
+				const gate = newest.gate();
+				service.resume(newest.runId);
+				const passed = await gate;
+				const status = live.status.get();
+				for (const handle of handles) {
+					handle.complete('completed');
+				}
+				assert.deepStrictEqual({ retained, shownFirst, chosen, turnCount: live.turnCount.get(), budget: live.contextBudget.get(), passed, status }, {
+					retained: 50, shownFirst: 'run 50', chosen: 'run 3', turnCount: 4, budget: [{ category: 'system', tokens: 12 }], passed: { steerMessages: [] }, status: 'running',
+				});
+			} finally {
+				tokens.dispose();
+				service.dispose();
+			}
 		});
 	});
 });

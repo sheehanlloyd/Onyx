@@ -6,7 +6,7 @@
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { ChatMessageRole, IChatMessage } from '../../../chat/common/languageModels.js';
-import { effectiveContext, IOnyxBudgetedMessage, isContextOverflowError, ONYX_EVICTED_RESULT_MARKER, ONYX_EVICTION_POLICIES, OnyxEvictionPolicy, outputCapTokens, planTurn } from '../../common/onyxContextBudget.js';
+import { effectiveContext, IOnyxBudgetedMessage, IOnyxTurnPlan, isContextOverflowError, ONYX_EVICTED_RESULT_MARKER, ONYX_EVICTION_POLICIES, ONYX_UNLOADED_LMSTUDIO_CONTEXT_TOKENS, OnyxEvictionPolicy, outputCapTokens, planTurn } from '../../common/onyxContextBudget.js';
 import { OnyxSimEpisode, OnyxSimModelTurn, SIM_FILES, SIM_TARGET_FILE } from './sim/onyxSimEpisode.js';
 import { allCheckers } from './sim/onyxSimInvariants.js';
 import { IOnyxSimResult } from './sim/onyxSimRig.js';
@@ -233,6 +233,34 @@ suite('OnyxContextBudget', () => {
 			impossible: { kinds: 'system request', calls: 0, results: 0, history: 2, workspace: true, shrank: false, fits: false, withinBudget: false },
 			effective: [{ tokens: 32768, source: 'architectural' }, { tokens: 4096, source: 'server' }, { tokens: 6000, source: 'observed' }, { tokens: 8192, source: 'default' }, { tokens: 4096, source: 'assumed' }],
 			overflowWording: [true, true, true, true, false, false],
+		});
+	});
+
+	test('operator mutation: the output cap has its floor, a zero context is unknown, a group starts at a model call and not at a plain turn, a result already replaced is not counted again and nothing past a group is touched, and the newest results are cut with room for the note', () => {
+		const call = (id: string): IChatMessage => ({ role: ChatMessageRole.Assistant, content: [{ type: 'tool_use', toolCallId: id, name: 'readFile', parameters: {} }] });
+		const result = (id: string, value: string): IChatMessage => ({ role: ChatMessageRole.User, content: [{ type: 'tool_result', toolCallId: id, value: [{ type: 'text', value }] }] });
+		const turn = (message: IChatMessage): IOnyxBudgetedMessage => ({ message, kind: 'turn' });
+		const shape = (plan: IOnyxTurnPlan) => ({ ...plan, messages: plan.messages.map(({ message, kind }) => `${kind} ${message.role} ${message.content.map(part => part.type === 'tool_result' && part.value[0].type === 'text' ? `result ${part.value[0].value.length}` : part.type).join(',')}`) });
+		const system: IOnyxBudgetedMessage = { message: text('system'), kind: 'system' };
+		const none = { evictedCalls: 0, evictedResults: 0, replacedResults: 0, evictedHistory: 0, droppedWorkspaceContext: false, shrankNewestResults: false, fits: true, schemaTokens: 0 };
+		assert.deepStrictEqual({
+			cap: outputCapTokens(1000),
+			zeroIsUnknown: effectiveContext({ observed: 0, serverConfigured: 1000 }),
+			unloaded: ONYX_UNLOADED_LMSTUDIO_CONTEXT_TOKENS,
+			plainTurnFirst: shape(planTurn({ messages: [system, { message: text('request'), kind: 'request' }, turn(text('a note')), turn(call('1')), turn(result('1', 'x'.repeat(2000))), turn(call('2')), turn(result('2', 'y'.repeat(200)))], contextTokens: 700, schemaTokens: 0, estimate })),
+			placeholders: shape(planTurn({ policy: 'placeholder-results', messages: [system, turn(call('1')), turn(result('1', ONYX_EVICTED_RESULT_MARKER)), { message: result('0', 'h'.repeat(800)), kind: 'history' }, turn(call('2')), turn(result('2', 'z'.repeat(2000))), turn(call('3')), turn(result('3', 'w'.repeat(200)))], contextTokens: 1200, schemaTokens: 0, estimate })),
+			historyCall: shape(planTurn({ messages: [system, { message: call('0'), kind: 'history' }, turn(call('1')), turn(result('1', 'x'.repeat(2000))), turn(call('2')), turn(result('2', 'y'.repeat(200)))], contextTokens: 700, schemaTokens: 0, estimate })),
+			shrunk: shape(planTurn({ messages: [system, turn(call('1')), turn(result('1', 'q'.repeat(8000)))], contextTokens: 2500, schemaTokens: 0, estimate })),
+			shrunkNearTheFloor: shape(planTurn({ messages: [system, turn(call('1')), turn(result('1', 'q'.repeat(8000)))], contextTokens: 470, schemaTokens: 0, estimate })),
+		}, {
+			cap: 256,
+			zeroIsUnknown: { tokens: 1000, source: 'server' },
+			unloaded: 4096,
+			plainTurnFirst: { ...none, messages: ['system 1 text', 'request 1 text', 'turn 1 text', 'turn 2 tool_use', 'turn 1 result 200'], maxTokens: 256, messageBudgetTokens: 339, messageTokens: 115, evictedCalls: 1, evictedResults: 1 },
+			placeholders: { ...none, messages: ['system 1 text', 'turn 2 tool_use', 'turn 1 result 97', 'history 1 result 800', 'turn 2 tool_use', 'turn 1 result 97', 'turn 2 tool_use', 'turn 1 result 200'], maxTokens: 256, messageBudgetTokens: 764, messageTokens: 441, replacedResults: 1 },
+			historyCall: { ...none, messages: ['system 1 text', 'history 2 tool_use', 'turn 2 tool_use', 'turn 1 result 200'], maxTokens: 256, messageBudgetTokens: 339, messageTokens: 115, evictedCalls: 1, evictedResults: 1 },
+			shrunk: { ...none, messages: ['system 1 text', 'turn 2 tool_use', 'turn 1 result 6721'], maxTokens: 375, messageBudgetTokens: 1750, messageTokens: 1728, shrankNewestResults: true },
+			shrunkNearTheFloor: { ...none, messages: ['system 1 text', 'turn 2 tool_use', 'turn 1 result 293'], maxTokens: 256, messageBudgetTokens: 143, messageTokens: 121, shrankNewestResults: true },
 		});
 	});
 });

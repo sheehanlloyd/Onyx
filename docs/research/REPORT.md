@@ -4,15 +4,32 @@
 
 ## Abstract
 
-Onyx is a code editor whose agent runs on models served on the user's own machine. This report gives the outcome of ten hypotheses about its harness, each registered with its thresholds before its data existed. Every campaign before Amendment 6 ran before the prompt and edit-path changes of 2026-11-26 (`docs/progress/STATE.md`): its numbers describe the harness as it was then. Amendment 6 ran six of the hypotheses again on 2026-12-02, on new original tasks scored by tests (section 6.13); those reruns sit beside the verdicts, not in their place. Three facts come before any result. No model reproduced a real task in any campaign: 0 of 3,739 attempts, single-turn and agentic, on tasks from two repositories, or 3,379 attempts without the two superseded campaigns; that holds whether a reproduction is counted as the author's lines or as the author's file byte for byte. Under the constrained envelope, the tool-call protocol the product derives for its two pinned models, no run of H-2's campaign got as far as an edit entry in 320 agent runs; those runs pool four configurations of 80 runs each, and only one of the four has the product's configuration hash. In 18 of the 320 runs the smaller model called the edit tool with arguments the tool rejected. Five of the ten hypotheses are inconclusive, and three of those five (H-2, H-7, H-10) are inconclusive at a floor of zero successes, which says nothing about the question asked.
+Onyx is a code editor whose agent runs on models served on the user's own machine. This report gives the outcome of ten hypotheses about its harness, each registered with its thresholds before its data existed, and two measures of how well the harness's guarantees are tested. Every campaign before Amendment 6 ran before the prompt and edit-path changes of 2026-11-26 (`docs/progress/STATE.md`): its numbers describe the harness as it was then. Amendment 6 ran six of the hypotheses again on 2026-12-02, on new original tasks scored by tests (section 6.13); those reruns sit beside the verdicts, not in their place.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../images/research-glance-dark.svg">
+  <img alt="Each registered hypothesis with its threshold, its measured value and interval, and its verdict; below, the share of runs with a staged edit and of runs that solved the task under each tool-call protocol, for two models scored by line overlap and three scored by tests (Amendment 6)" src="../images/research-glance-light.svg">
+</picture>
 
 <!-- generated:outcome-tally -->
 Three of the ten hypotheses are supported, two are refuted and five are inconclusive. H-1 is counted as refuted under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 1).
 <!-- /generated:outcome-tally -->
 
-Refuted as registered, read strictly: the seeded simulation campaign killed 37 of 41 mutants at a seed of its registered 2,000; the other 4<!-- n:h1.mutantsKilledOnlyByAScript --> were killed only by scripted scenarios outside the registered sample, and the first run of the candidate harness printed 2<!-- n:h1.firstRun.episodesReported --> violations that were judged the rig's own. The second run had 50,000 episodes with no violation (H-1; section 6.1 and PREREGISTRATION.md, Erratum 1). Supported: a fuzzy edit applier placed 28.7 points more blocks than the product's exact-or-refuse applier, and 53.8% of attempts ended silently wrong under it (H-3). At temperature 0<!-- n:registered.temperature --> with a fixed seed, 160 of 160 repetitions of short agent trajectories were identical, in the second campaign; the earlier one was invalidated by a harness defect it found (H-6). Evicting context in blocks re-processed an estimated 0.42 of the prompt tokens that the product's policy did in a scripted run; the hypothesis's success condition was met with no eviction occurring and no run succeeding (H-9). Refuted: grounded edits scored 0.021 higher than ungrounded ones, under the registered 0.05 (H-5). Inconclusive: H-2, H-4, H-7, H-8 and H-10.
+*What the harness guarantees, and how that is checked.* The contract (section 3) says model output is a proposal: no model-written text reaches a buffer or the disk until a person accepts that hunk, and no command runs without an approval for that exact command. On its second run, a seeded simulation ran 50,000 of 50,000 episodes with no violation; the earlier run printed 2<!-- n:h1.firstRun.episodesReported --> violations that were judged the rig's own, a judgement the registration does not provide for. Of the 41 hand-written mutants, 37 of 41 were killed at a seed of the registered campaign and 4<!-- n:h1.mutantsKilledOnlyByAScript --> more by scripted scenarios outside it, so H-1 is not supported as registered (section 6.1 and PREREGISTRATION.md, Erratum 1). The same people wrote those mutants and the checkers. Operator-based mutation, a separate measure in which no person chose the mutants (section 6.12):
 
-The measurements are from one machine, one operator, one runtime, three small models and two repositories. No hypothesis campaign ran on LM Studio; it is benchmarked separately ([BENCHMARKS](../BENCHMARKS.md)). No score anywhere is a model's opinion of another model's output.
+<!-- generated:operator-mutation-summary -->
+Operator mutation of 18 guard modules, a separate measure from H-1 with mutants no person chose: 595 of 1,054 valid mutants were detected by the existing tests (56.5%), 364 more by tests added for them (91.0%); 32 survivors are argued equivalent and 63 are open gaps. A seeded sample: 1,468 of 5,731 mutants.
+<!-- /generated:operator-mutation-summary -->
+
+*The one measured effect.* The tool-call protocol changes whether a small model stages an edit. With the campaign engine fixed (Amendment 5), the 7B staged an edit in 0 of 40 runs under the product's constrained envelope, 9 of 40 under repaired text and 15 of 40 under the envelope without its answer action, 0.375 [0.225, 0.525] more of its runs than under the product's protocol (section 6.11). The limits: one machine, one repository, 40 tasks; a staged edit is not a solved task, and no run reproduced a task; the 1.5B staged an edit in at most 1 of 40 runs under any protocol.
+
+<!-- generated:protocol-by-tests -->
+Scored by running each task's tests on original tasks (Amendment 6, held-out half), the 7B solved 0, 10 and 13 of 33 under those three protocols, the 14B 14, 16 and 13, and the 1.5B 0, 0 and 1. The registered decision rule ends inconclusive at a floor, because the 1.5B solved too few, so the product keeps its default protocol (REPORT.md, section 6.13).
+<!-- /generated:protocol-by-tests -->
+
+*Negative and floored results, kept.* No model reproduced a real task: 0 of 3,739 attempts, single-turn and agentic, on tasks from two repositories, or 0 of 3,379 without the two superseded campaigns, whether a reproduction is counted as the author's lines or as the author's file byte for byte. Under the product's constrained envelope, 0 of 320 agent runs of H-2's campaign got as far as an edit entry. H-2, H-7 and H-10 are inconclusive at a floor of zero successes, which says nothing about the question asked; H-4 is inconclusive with no pair to compare; H-8 is inconclusive with 6 of 120 labelled hunks correct. H-5 is refuted: grounded edits scored 0.021 higher, under the registered 0.05. H-3 is supported: a fuzzy applier placed 28.7 points more blocks than exact-or-refuse, and 53.8% of attempts ended silently wrong under it, though 350 of 1,301 ended silently wrong under exact-or-refuse too. H-6 is supported on short runs that proposed no edit (160 of 160 identical; 104 of 108 on runs that edit, Amendment 5). H-9 is supported with its success condition met while no eviction occurred and no run succeeded.
+
+The measurements are from one machine, one operator, one runtime, three small models and two repositories. No hypothesis campaign ran on LM Studio; it is benchmarked separately ([BENCHMARKS](../BENCHMARKS.md)). No score anywhere is a model's opinion of another model's output. To check every table, number and figure here against the committed data, with no model: `node test/onyx/reproduce.mts` ([REPRODUCE.md](REPRODUCE.md)).
 
 ## 1 Thesis
 
@@ -362,6 +379,65 @@ Repaired text, both models, the first 20 of H-2's tasks, 5 repetitions: 200 runs
 <!-- generated:a5-eviction -->
 H-9's three policies with repaired text at a context of 3,584 tokens, both models, the first 20 of H-2's tasks: 120 runs, on application revision `67b0dd8263e`. Each policy evicted in 20 of its 40 runs, not in every run as the design expected: most of the others answered right after reading the file, at their second request, and the rest fitted by cutting the newest result short and dropping the workspace context, which the analysis does not count as eviction. No run of any policy reproduced a task, and each policy had 7 runs with a staged edit. On the 20 paired units that evicted under both a cache-aware policy and oldest-first, the success difference is zero, which is a floor: the registered condition holds only vacuously, as it did before, now with eviction occurring. Block eviction staged no fewer edits than oldest-first on these runs; whether it costs task success is still not measured, because nothing succeeded.
 <!-- /generated:a5-eviction -->
+
+### 6.12 Operator-based mutation of the guard modules (not a registered hypothesis)
+
+H-1's mutants were written by hand, by the people who wrote the checkers that kill them, so a high score there says as much about the authors as about the tests. This run is a separate measure, added on 2026-12-01 and registered nowhere: it decides no hypothesis and does not change H-1's outcome. Standard operators (`test/onyx/mutation/operators.mts`: a conditional boundary or its negation, a removed `!`, a flipped boolean, `&&` and `||` swapped, `??` dropped, a replaced return value, a removed statement or `throw`, a numeric literal off by one, an emptied string or regular expression, a removed `?.`, a removed parameter default) are applied to the harness's guard modules named in the table below, one mutant at a time. Each mutant is type-checked against `src/tsconfig.json`; one that does not compile counts as invalid. It is then transpiled into `out/` as `pnpm run transpile-client` does and run against every unit test file that imports the module, directly or through other modules, the nearest of them before the rest; a failing test kills it, and a run past three times its file's baseline time plus half a minute is a timeout, counted as detected. A file that no test imports is an error. Each survivor was then triaged: a test was added that kills it, or it is argued equivalent in one line, or it is left as a gap (`test/onyx/mutation/triage.json`), and the survivors were run again against the tests as they are now (`node test/onyx/mutation/run.mts --rerun-survivors`). The record is `data/operator-mutation.json`. The files were run in two batches at two commits of `main`, and the record names each file's commit: the first batch is `onyxTerminalPolicy.ts`, `onyxCommandClassifier.ts`, `onyxShellWords.ts`, `onyxInlineEdit.ts`, `onyxEditCertificate.ts`, `onyxAnchorEdit.ts`, `onyxChangeSet.ts`, `onyxChangeSetService.ts` and `onyxContextBudget.ts`, the second the other nine, and the files of the second batch changed between the two commits, those of the first did not. A file's sample does not depend on which files share its run. A defect in the tool's type check, which gave every mutant after a file's first the same version, made the first pass of the first batch mark no mutant invalid; after the fix those mutants were classified again by the type check alone, with no test run again (the record's `notes`). The second batch ran with the fix in place.
+
+<!-- generated:operator-mutation -->
+| File | Generated | Run | Invalid | Killed | Timeout | Survived | Score before, % | Killed by added tests | Equivalent | Gap | Score after, % |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `common/onyxTerminalPolicy.ts` | 46 | 25 | 2 | 18 | 0 | 5 | 78.3 | 5 | 0 | 0 | 100.0 |
+| `common/onyxCommandClassifier.ts` | 871 | 218 | 45 | 57 | 2 | 114 | 34.1 | 111 | 2 | 1 | 98.3 |
+| `common/onyxShellWords.ts` | 693 | 173 | 16 | 69 | 13 | 75 | 52.2 | 69 | 6 | 0 | 96.2 |
+| `browser/terminal/onyxTerminalTool.ts` | 265 | 66 | 24 | 17 | 0 | 25 | 40.5 | 1 | 1 | 23 | 42.9 |
+| `browser/intelligence/onyxWorkspaceAccess.ts` | 75 | 25 | 16 | 5 | 0 | 4 | 55.6 | 4 | 0 | 0 | 100.0 |
+| `common/onyxWorkspacePaths.ts` | 57 | 25 | 1 | 18 | 0 | 6 | 75.0 | 6 | 0 | 0 | 100.0 |
+| `common/onyxInlineEdit.ts` | 432 | 108 | 10 | 70 | 5 | 23 | 76.5 | 18 | 5 | 0 | 94.9 |
+| `common/onyxEditCertificate.ts` | 224 | 56 | 28 | 14 | 0 | 14 | 50.0 | 14 | 0 | 0 | 100.0 |
+| `common/onyxAnchorEdit.ts` | 166 | 42 | 18 | 13 | 0 | 11 | 54.2 | 11 | 0 | 0 | 100.0 |
+| `common/onyxChangeSet.ts` | 299 | 75 | 22 | 39 | 0 | 14 | 73.6 | 13 | 1 | 0 | 98.1 |
+| `browser/changes/onyxChangeSetService.ts` | 511 | 128 | 68 | 33 | 0 | 27 | 55.0 | 11 | 2 | 14 | 73.3 |
+| `common/onyxTextToolCalls.ts` | 387 | 97 | 16 | 50 | 1 | 30 | 63.0 | 27 | 3 | 0 | 96.3 |
+| `common/onyxToolArguments.ts` | 91 | 25 | 7 | 12 | 0 | 6 | 66.7 | 5 | 1 | 0 | 94.4 |
+| `common/onyxConstrainedToolCalls.ts` | 226 | 57 | 17 | 34 | 0 | 6 | 85.0 | 6 | 0 | 0 | 100.0 |
+| `browser/controlPlane/onyxControlPlaneService.ts` | 118 | 30 | 12 | 8 | 1 | 9 | 50.0 | 7 | 1 | 1 | 88.9 |
+| `browser/agent/onyxAgentLoop.ts` | 780 | 195 | 71 | 69 | 1 | 54 | 56.5 | 24 | 6 | 24 | 75.8 |
+| `common/onyxContextBudget.ts` | 198 | 50 | 11 | 26 | 1 | 12 | 69.2 | 8 | 4 | 0 | 89.7 |
+| `common/onyxDiagnostics.ts` | 292 | 73 | 30 | 19 | 0 | 24 | 44.2 | 24 | 0 | 0 | 100.0 |
+| **All** | 5,731 | 1,468 | 414 | 571 | 24 | 459 | 56.5 | 364 | 32 | 63 | 91.0 |
+
+A score is killed and timed-out mutants over the valid ones (run less invalid). A seeded sample of 25.0% of each file's mutants was run, at least 25 a file, seed 1: 1,468 of 5,731. With the survivors argued equivalent left out of the denominator, the score after is 93.8%.
+<!-- /generated:operator-mutation -->
+
+The survivors by operator and by what the triage found:
+
+<!-- generated:operator-mutation-survivors -->
+| Operator | Killed by a new test | Equivalent | Gap |
+|---|---|---|---|
+| boolean | 16 | 0 | 9 |
+| boundary | 16 | 5 | 1 |
+| logical | 24 | 3 | 3 |
+| negation | 28 | 3 | 4 |
+| nullish | 2 | 3 | 2 |
+| numeric | 91 | 13 | 18 |
+| regex | 9 | 0 | 0 |
+| remove-not | 3 | 0 | 2 |
+| remove-statement | 39 | 2 | 10 |
+| return | 7 | 0 | 3 |
+| string | 129 | 3 | 11 |
+<!-- /generated:operator-mutation-survivors -->
+
+Defects the survivors pointed to. Four survivors led to real misreadings in the guards. Each is fixed in a commit of its own after the run, with a regression test that fails before the fix; the scores above are those of the source before the fixes, and the files were not run again after them. Each was a missing or wrong warning, not a way past the approval: every shell invocation is still put to the user (B2).
+
+- `onyxCommandClassifier.ts:75`: `echo http://[::1]:80/x`, and `http://[::1]/x` without a port, were warned about as naming a remote host, because the loopback check stripped the brackets before the port.
+- `onyxCommandClassifier.ts:93`: nine wrappers before a delete (`env` repeated, then `rm -rf build`) hid it, because unwrapping stopped after eight. The prompt did not say the command deletes.
+- `onyxShellWords.ts:156`: in `echo x &> /dev/sda`, the space after `&>` lost the redirection's target, so the write to a raw disk was not named. Without the space it was.
+- `onyxShellWords.ts:181`: in `case x in a) rm -rf /;; esac`, the `)` of a pattern was skipped without ending a command, so the body was read as arguments of the `case` and got no warning. The fix showed the same for `case x in (a) …` and for a function definition, `f() { rm -rf build; }`.
+
+Where the gaps are. Most of the survivors left as gaps are in the agent loop, the terminal tool and the change-set service, in paths the simulation rig cannot reach or that no test reads: the risk notes collected for a turn, a verification that was not applied, models other than Onyx's own, the sanitising of tool names, the workspace context dropped to fit, the wording of notes and dialogs, and the command palette actions, which no unit test runs. One is a guard: no test asks for network approval while a campaign policy is in force, so a policy that approved instead of denying would pass the suite. Each gap's reason is in `triage.json`.
+
+What this does not show. Unit tests in one process: the simulation campaign and the end-to-end suite are not run against these mutants. The compile check covers the mutated file, not the files that import it. The operators change one token or statement at a time, so a defect that needs two changes, or a missing check rather than a wrong one, is not modelled. The tests added here were written after seeing the survivors, so the score after says how many survivors could be killed, not how good tests written without that knowledge would be. A quarter of each file's mutants was run, so a file's score is an estimate from its sample. The runs took more processor time than the three hours planned for them. The figure's H-4 row shows no pairs rather than a value, and the defects above were fixed after the scores were measured, without a run of their files again.
 
 ### 6.13 Amendment 6: the reruns on the easy tier, scored by tests (2026-12-02)
 

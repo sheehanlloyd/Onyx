@@ -72,7 +72,10 @@ function executableName(word: string): string {
 }
 
 function isLoopback(host: string): boolean {
-	const name = host.replace(/^\[|\]$/g, '').replace(/:\d+$/, '').replace(/^[^@]*@/, '').toLowerCase();
+	// The user first, then an IPv6 address's brackets with any port after them, else the port: `user@[::1]:80` is `::1`.
+	const authority = host.replace(/^[^@]*@/, '');
+	const bracketed = /^\[(?<address>[^\]]*)\](?::\d+)?$/.exec(authority);
+	const name = (bracketed?.groups ? bracketed.groups.address : authority.replace(/:\d+$/, '')).toLowerCase();
 	return name === 'localhost' || name === '127.0.0.1' || name === '::1' || name === '0.0.0.0' || name.endsWith('.localhost');
 }
 
@@ -90,7 +93,8 @@ function add(context: IClassifierContext, category: OnyxCommandCategory, reason:
 /** Strips wrappers and leading assignments: `sudo -u x env A=1 nice rm -rf .` is classified as `rm -rf .`, with the privilege noted. */
 function unwrap(words: readonly string[], context: IClassifierContext): readonly string[] {
 	let rest = [...words];
-	for (let guard = 0; guard < 8 && rest.length > 0; guard++) {
+	// No fixed number of wrappers: each pass takes off at least one word, so the words' count bounds the passes.
+	for (let guard = 0; guard <= words.length && rest.length > 0; guard++) {
 		const name = executableName(rest[0]);
 		if (PRIVILEGE.has(name)) {
 			add(context, 'privilege', `requests more privilege (${name})`);

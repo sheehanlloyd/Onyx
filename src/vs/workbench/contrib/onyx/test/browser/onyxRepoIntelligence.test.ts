@@ -8,7 +8,7 @@ import { URI } from '../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { SymbolKind } from '../../../../../editor/common/languages.js';
 import { elideMiddle } from '../../common/onyxContextCompression.js';
-import { qualifyWorkspacePath, resolveWorkspacePath } from '../../common/onyxWorkspacePaths.js';
+import { normalizeWorkspaceRelativePath, qualifyWorkspacePath, resolveWorkspacePath, workspacePathProblem } from '../../common/onyxWorkspacePaths.js';
 import { OnyxBm25Index, tokenize } from '../../../../../platform/onyxRuntime/common/onyxBm25.js';
 import { blendRetrievalSignals } from '../../common/onyxRetrievalBlend.js';
 import { applyContextSteering, mergeContextSignals } from '../../browser/intelligence/onyxContextRanker.js';
@@ -194,6 +194,22 @@ suite('OnyxRepoIntelligence', () => {
 				{ folderIndex: 0, relativePath: 'lib/util.ts' },
 				undefined,
 			]);
+		});
+	});
+
+	test('operator mutation: one folder takes a path as given even when it begins with the folder\'s name; a NUL is refused by name; a segment of one dot and spaces is allowed; every leading ./ is taken off', () => {
+		assert.deepStrictEqual({
+			oneFolderNamedLikeThePath: resolveWorkspacePath([{ index: 0, name: 'root' }], 'root/x'),
+			nul: workspacePathProblem('a\0b'),
+			oneDotAndSpaces: workspacePathProblem('a/. /b'),
+			twoDotsAndSpaces: workspacePathProblem('a/. ./b'),
+			normalized: ['./a/', '././b', '.', './'].map(normalizeWorkspaceRelativePath),
+		}, {
+			oneFolderNamedLikeThePath: { folderIndex: 0, relativePath: 'root/x' },
+			nul: 'the path contains a NUL character',
+			oneDotAndSpaces: undefined,
+			twoDotsAndSpaces: 'the path contains "..", which could leave the workspace',
+			normalized: ['a', 'b', '', ''],
 		});
 	});
 });

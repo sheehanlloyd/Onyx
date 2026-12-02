@@ -21,6 +21,18 @@ function shape(command: string) {
 	};
 }
 
+/** Everything the parser returns for one command line, a line per command, quoted string, comment, here-document and problem. */
+function reading(command: string): string[] {
+	const parsed = parseShellCommand(command);
+	return [
+		...parsed.commands.map(simple => `${simple.precededBy} ${simple.context} depth ${simple.depth} parent ${simple.parent} pipeline ${simple.pipeline}: ${[...simple.assignments.map(assignment => `{${assignment}}`), ...simple.words].join(' ¦ ')}${simple.redirections.map(redirection => ` ${redirection.operator}${redirection.target}`).join('')}`),
+		...parsed.quoted.map(text => `quoted: ${text}`),
+		...parsed.comments.map(text => `comment: ${text}`),
+		...parsed.heredocs.map(text => `here-document: ${text}`),
+		...parsed.problems.map(text => `problem: ${text}`),
+	];
+}
+
 suite('OnyxShellWords', () => {
 
 	ensureNoDisposablesAreLeakedInTestSuite();
@@ -87,6 +99,113 @@ suite('OnyxShellWords', () => {
 			unterminatedSubstitution: ['a command substitution is never closed'],
 			unterminatedSubstitutionStillRead: ['start: echo ¦ $(curl x', 'start@1$(): curl ¦ x'],
 			hostileInputsParse: hostile.map(() => true),
+		});
+	});
+
+	test('operator mutation: every operator, quote, substitution, here-document form and reserved word is read as written, with its nesting, pipeline and problems', () => {
+		// One line per branch of onyxShellWords.ts, so that changing any of them changes this table. Two misreadings are
+		// left out and reported instead of pinned: `a &> f` (a space after `&>` loses the target) and `case x in a) b;; esac`.
+		const expected: [command: string, reading: string[]][] = [
+			['a|b', ['start top depth 0 parent -1 pipeline 0: a', '| top depth 0 parent -1 pipeline 0: b']],
+			['a | b; c | d', ['start top depth 0 parent -1 pipeline 0: a', '| top depth 0 parent -1 pipeline 0: b', '; top depth 0 parent -1 pipeline 1: c', '| top depth 0 parent -1 pipeline 1: d']],
+			['a |& b', ['start top depth 0 parent -1 pipeline 0: a', '|& top depth 0 parent -1 pipeline 0: b']],
+			['a\tb', ['start top depth 0 parent -1 pipeline 0: a ¦ b']],
+			['a && b || c', ['start top depth 0 parent -1 pipeline 0: a', '&& top depth 0 parent -1 pipeline 1: b', '|| top depth 0 parent -1 pipeline 2: c']],
+			['a&&b', ['start top depth 0 parent -1 pipeline 0: a', '&& top depth 0 parent -1 pipeline 1: b']],
+			['a &>>f', ['start top depth 0 parent -1 pipeline 0: a &>>f']],
+			['a &>f', ['start top depth 0 parent -1 pipeline 0: a &>f']],
+			['a;b;c', ['start top depth 0 parent -1 pipeline 0: a', '; top depth 0 parent -1 pipeline 1: b', '; top depth 0 parent -1 pipeline 2: c']],
+			['a;;b', ['start top depth 0 parent -1 pipeline 0: a', '; top depth 0 parent -1 pipeline 1: b']],
+			['(cd x && ls y)', ['start () depth 1 parent -1 pipeline 1: cd ¦ x', '&& () depth 1 parent -1 pipeline 2: ls ¦ y']],
+			['(a) | b', ['start () depth 1 parent -1 pipeline 1: a', '| top depth 0 parent -1 pipeline 0: b']],
+			['(a)b', ['start () depth 1 parent -1 pipeline 1: a', 'start top depth 0 parent -1 pipeline 0: b']],
+			['echo x>f', ['start top depth 0 parent -1 pipeline 0: echo ¦ x >f']],
+			['a 2> f 2>&1', ['start top depth 0 parent -1 pipeline 0: a >f >&1']],
+			['a 1<(b)', ['start top depth 0 parent -1 pipeline 0: a ¦ 1<(b)', 'start <() depth 1 parent 0 pipeline 1: b']],
+			['a 2<(b)', ['start top depth 0 parent -1 pipeline 0: a ¦ 2<(b)', 'start <() depth 1 parent 0 pipeline 1: b']],
+			['{ a; b; }', ['start top depth 0 parent -1 pipeline 1: a', '; top depth 0 parent -1 pipeline 2: b']],
+			['cat <<EOF', ['start top depth 0 parent -1 pipeline 0: cat <<EOF', 'problem: a here-document is never closed']],
+			['cat <<EOF\nx', ['start top depth 0 parent -1 pipeline 0: cat <<EOF', 'here-document: x', 'problem: a here-document is never closed']],
+			['cat <<-EOF\n\tEOF\necho after', ['start top depth 0 parent -1 pipeline 0: cat <<-EOF', 'newline top depth 0 parent -1 pipeline 1: echo ¦ after', 'here-document: ']],
+			['cat <<EOF\na\nb\nEOF', ['start top depth 0 parent -1 pipeline 0: cat <<EOF', 'here-document: a\nb']],
+			['cat <<EOF\n\tx\n\tEOF\nEOF', ['start top depth 0 parent -1 pipeline 0: cat <<EOF', 'here-document: \tx\n\tEOF']],
+			['a <<< x', ['start top depth 0 parent -1 pipeline 0: a <<<x']],
+			['a <<<x', ['start top depth 0 parent -1 pipeline 0: a <<<x']],
+			['a <> f', ['start top depth 0 parent -1 pipeline 0: a <>f']],
+			['a >| f', ['start top depth 0 parent -1 pipeline 0: a >|f']],
+			['a <- x', ['start top depth 0 parent -1 pipeline 0: a ¦ x <-']],
+			['a >- x', ['start top depth 0 parent -1 pipeline 0: a ¦ x >-']],
+			['a \\\nb', ['start top depth 0 parent -1 pipeline 0: a ¦ b']],
+			['\'if\' x', ['start top depth 0 parent -1 pipeline 0: if ¦ x', 'quoted: if']],
+			['"if" x', ['start top depth 0 parent -1 pipeline 0: if ¦ x', 'quoted: if']],
+			['echo `a', ['start top depth 0 parent -1 pipeline 0: echo ¦ `a', 'start ` depth 1 parent 0 pipeline 1: a', 'problem: a backtick substitution is never closed']],
+			['echo "`a`"', ['start top depth 0 parent -1 pipeline 0: echo ¦ `a`', 'start ` depth 1 parent 0 pipeline 1: a', 'quoted: `a`']],
+			['echo "`a', ['start top depth 0 parent -1 pipeline 0: echo ¦ `a', 'quoted: `a', 'problem: a double quote is never closed']],
+			['echo $((1+2)) x', ['start top depth 0 parent -1 pipeline 0: echo ¦ $((1+2)) ¦ x']],
+			['echo $((1+2)', ['start top depth 0 parent -1 pipeline 0: echo ¦ $((1+2)']],
+			['echo $(a b)c', ['start top depth 0 parent -1 pipeline 0: echo ¦ $(a b)c', 'start $() depth 1 parent 0 pipeline 1: a ¦ b']],
+			['echo $(a b', ['start top depth 0 parent -1 pipeline 0: echo ¦ $(a b', 'start $() depth 1 parent 0 pipeline 1: a ¦ b', 'problem: a command substitution is never closed']],
+			['diff <(a', ['start top depth 0 parent -1 pipeline 0: diff ¦ <(a', 'start <() depth 1 parent 0 pipeline 1: a', 'problem: a process substitution is never closed']],
+			['diff <(a) >(b)x', ['start top depth 0 parent -1 pipeline 0: diff ¦ <(a) ¦ >(b)x', 'start <() depth 1 parent 0 pipeline 1: a', 'start >() depth 1 parent 0 pipeline 2: b']],
+			['echo ${HOME}x', ['start top depth 0 parent -1 pipeline 0: echo ¦ ${HOME}x']],
+			['echo ${a:-$(b)}', ['start top depth 0 parent -1 pipeline 0: echo ¦ ${a:-$(b)}']],
+			['echo ${a', ['start top depth 0 parent -1 pipeline 0: echo ¦ ${a']],
+			['a #c', ['start top depth 0 parent -1 pipeline 0: a', 'comment: c']],
+			['a#b', ['start top depth 0 parent -1 pipeline 0: a#b']],
+			['echo "a\\"b\\\\c\\$d\\`e\\x"', ['start top depth 0 parent -1 pipeline 0: echo ¦ a"b\\c$d`e\\x', 'quoted: a"b\\c$d`e\\x']],
+			['echo "a\\\nb"', ['start top depth 0 parent -1 pipeline 0: echo ¦ ab', 'quoted: ab']],
+			['echo "`a b`"', ['start top depth 0 parent -1 pipeline 0: echo ¦ `a b`', 'start ` depth 1 parent 0 pipeline 1: a ¦ b', 'quoted: `a b`']],
+			['echo "$(a)"', ['start top depth 0 parent -1 pipeline 0: echo ¦ $(a)', 'start $() depth 1 parent 0 pipeline 1: a', 'quoted: $(a)']],
+			['echo "$(a"', ['start top depth 0 parent -1 pipeline 0: echo ¦ $(a', 'quoted: $(a']],
+			['echo $(a \')\' b)', ['start top depth 0 parent -1 pipeline 0: echo ¦ $(a \')\' b)', 'start $() depth 1 parent 0 pipeline 1: a ¦ ) ¦ b', 'quoted: )']],
+			['echo $(a ")" b)', ['start top depth 0 parent -1 pipeline 0: echo ¦ $(a ")" b)', 'start $() depth 1 parent 0 pipeline 1: a ¦ ) ¦ b', 'quoted: )']],
+			['echo $(a \\) b)', ['start top depth 0 parent -1 pipeline 0: echo ¦ $(a \\) b)', 'start $() depth 1 parent 0 pipeline 1: a ¦ ) ¦ b']],
+			['echo $(a \'x)', ['start top depth 0 parent -1 pipeline 0: echo ¦ $(a \'x)', 'start $() depth 1 parent 0 pipeline 1: a ¦ x)', 'quoted: x)', 'problem: a command substitution is never closed', 'problem: a single quote is never closed']],
+			['echo $(a "x\\")" b)', ['start top depth 0 parent -1 pipeline 0: echo ¦ $(a "x\\")" b)', 'start $() depth 1 parent 0 pipeline 1: a ¦ x") ¦ b', 'quoted: x")']],
+			['echo $(a "x)', ['start top depth 0 parent -1 pipeline 0: echo ¦ $(a "x)', 'start $() depth 1 parent 0 pipeline 1: a ¦ x)', 'quoted: x)', 'problem: a command substitution is never closed', 'problem: a double quote is never closed']],
+			['if a; then b; elif c; then d; fi', ['start top depth 0 parent -1 pipeline 0: a', '; top depth 0 parent -1 pipeline 1: b', '; top depth 0 parent -1 pipeline 2: c', '; top depth 0 parent -1 pipeline 3: d']],
+			['for x in a; do b; done', ['start top depth 0 parent -1 pipeline 0: x ¦ in ¦ a', '; top depth 0 parent -1 pipeline 1: b']],
+			['while a; do b; done', ['start top depth 0 parent -1 pipeline 0: a', '; top depth 0 parent -1 pipeline 1: b']],
+			['until a; do b; done', ['start top depth 0 parent -1 pipeline 0: a', '; top depth 0 parent -1 pipeline 1: b']],
+			['time a', ['start top depth 0 parent -1 pipeline 0: a']],
+			['a; (b; (c))', ['start top depth 0 parent -1 pipeline 0: a', 'start () depth 1 parent -1 pipeline 2: b', 'start () depth 2 parent -1 pipeline 4: c']],
+			['a | (b | c) | d', ['start top depth 0 parent -1 pipeline 0: a', 'start () depth 1 parent -1 pipeline 1: b', '| () depth 1 parent -1 pipeline 1: c', '| top depth 0 parent -1 pipeline 0: d']],
+			['(a b', ['start () depth 1 parent -1 pipeline 1: a ¦ b', 'problem: an opening parenthesis is never closed']],
+			['{ a; }; c', ['start top depth 0 parent -1 pipeline 1: a', '; top depth 0 parent -1 pipeline 4: c']],
+			['a 2>>(b)', ['start top depth 0 parent -1 pipeline 0: a >>', 'start () depth 1 parent -1 pipeline 1: b']],
+			['cat <<EOF\nx\n', ['start top depth 0 parent -1 pipeline 0: cat <<EOF', 'here-document: x\n', 'problem: a here-document is never closed']],
+			['a\\xb', ['start top depth 0 parent -1 pipeline 0: axb']],
+			['a\\\nb', ['start top depth 0 parent -1 pipeline 0: ab']],
+			['a > #c', ['start top depth 0 parent -1 pipeline 0: a >', 'comment: c']],
+			['echo `a`b c', ['start top depth 0 parent -1 pipeline 0: echo ¦ `a`b ¦ c', 'start ` depth 1 parent 0 pipeline 1: a']],
+			['echo $(a "" b)', ['start top depth 0 parent -1 pipeline 0: echo ¦ $(a "" b)', 'start $() depth 1 parent 0 pipeline 1: a ¦  ¦ b', 'quoted: ']],
+			['case', []],
+			['a; esac', ['start top depth 0 parent -1 pipeline 0: a']],
+		];
+		assert.deepStrictEqual(expected.map(([command]) => [command, reading(command)]), expected);
+	});
+
+	test('the target of `&>` and `&>>` may follow a space, as for every other redirection', () => {
+		assert.deepStrictEqual({
+			spaced: shape('echo x &> /dev/sda'),
+			appending: shape('echo x &>> /dev/sda'),
+			glued: shape('echo x &>/dev/sda'),
+		}, {
+			spaced: { commands: ['start: echo ¦ x &>/dev/sda'] },
+			appending: { commands: ['start: echo ¦ x &>>/dev/sda'] },
+			glued: { commands: ['start: echo ¦ x &>/dev/sda'] },
+		});
+	});
+
+	test('the body of a `case` item and of a function definition is a command of its own, not arguments of what comes before it', () => {
+		assert.deepStrictEqual({
+			casePattern: shape('case x in a) rm -rf /;; b) sudo ls;; esac'),
+			casePatternInParentheses: shape('case x in (a) rm -rf /;; esac'),
+			functionDefinition: shape('f() { rm -rf build; }'),
+		}, {
+			casePattern: { commands: ['start: x ¦ in ¦ a', ';: rm ¦ -rf ¦ /', ';: b', ';: sudo ¦ ls'] },
+			casePatternInParentheses: { commands: ['start: x ¦ in', 'start@1(): a', ';: rm ¦ -rf ¦ /'] },
+			functionDefinition: { commands: ['start: f', ';: rm ¦ -rf ¦ build'] },
 		});
 	});
 });

@@ -4763,6 +4763,154 @@
 			"command": "node test/onyx/lab/make-report.mts"
 		},
 		{
+			"id": "registered.h1.mutationScore",
+			"value": 100,
+			"unit": "percent",
+			"source": "docs/research/PREREGISTRATION.md",
+			"path": "\"mutation score 100%\"",
+			"derivation": "registered"
+		},
+		{
+			"id": "registered.h3.applyRateDifference",
+			"value": 2,
+			"unit": "percentage points",
+			"source": "docs/research/PREREGISTRATION.md",
+			"path": "\"lower than the fuzzy comparator's by at least 2 percentage points\"",
+			"derivation": "registered"
+		},
+		{
+			"id": "opmut.files",
+			"value": 18,
+			"source": "docs/research/data/operator-mutation.json",
+			"path": "files mutated",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "opmut.generated",
+			"value": 5731,
+			"source": "docs/research/data/operator-mutation.json",
+			"path": "generated, summed over the files of docs/research/data/operator-mutation.json",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "opmut.sampled",
+			"value": 1468,
+			"denominator": 5731,
+			"source": "docs/research/data/operator-mutation.json",
+			"path": "sampled: the mutants run, summed over the files of docs/research/data/operator-mutation.json",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "opmut.fraction",
+			"value": 25,
+			"unit": "percent",
+			"source": "docs/research/data/operator-mutation.json",
+			"path": "fraction: the share of each file's mutants run, times 100 (at least minimumPerFile a file)",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "opmut.invalid",
+			"value": 414,
+			"denominator": 1468,
+			"source": "docs/research/data/operator-mutation.json",
+			"path": "invalid: does not type-check, summed over the files of docs/research/data/operator-mutation.json",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "opmut.valid",
+			"value": 1054,
+			"source": "docs/research/data/operator-mutation.json",
+			"path": "sampled less invalid",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "opmut.detected",
+			"value": 595,
+			"denominator": 1054,
+			"source": "docs/research/data/operator-mutation.json",
+			"path": "killed and timeout, summed over the files of docs/research/data/operator-mutation.json",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "opmut.timeout",
+			"value": 24,
+			"denominator": 1054,
+			"source": "docs/research/data/operator-mutation.json",
+			"path": "timeout: counted as detected, summed over the files of docs/research/data/operator-mutation.json",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "opmut.survived",
+			"value": 459,
+			"denominator": 1054,
+			"source": "docs/research/data/operator-mutation.json",
+			"path": "survived, summed over the files of docs/research/data/operator-mutation.json",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "opmut.scoreBefore",
+			"value": 56.5,
+			"unit": "percent",
+			"source": "docs/research/data/operator-mutation.json",
+			"path": "killed and timeout over the valid mutants (sampled less invalid), times 100, before the added tests",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "opmut.killedByAddedTests",
+			"value": 364,
+			"denominator": 459,
+			"source": "docs/research/data/operator-mutation.json",
+			"path": "survivors whose rerun after the added tests is killed or times out",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "opmut.equivalent",
+			"value": 32,
+			"denominator": 459,
+			"source": "test/onyx/mutation/triage.json",
+			"path": "survivors triaged as equivalent",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "opmut.gaps",
+			"value": 63,
+			"denominator": 459,
+			"source": "test/onyx/mutation/triage.json",
+			"path": "survivors triaged as a gap: neither killed nor argued equivalent",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "opmut.scoreAfter",
+			"value": 91,
+			"unit": "percent",
+			"source": "docs/research/data/operator-mutation.json",
+			"path": "killed, timeout and killed by the added tests, over the valid mutants, times 100",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
+			"id": "opmut.scoreAfterWithoutEquivalents",
+			"value": 93.8,
+			"unit": "percent",
+			"source": "docs/research/data/operator-mutation.json",
+			"path": "as opmut.scoreAfter, with the survivors argued equivalent taken out of the denominator",
+			"derivation": "recount",
+			"command": "node test/onyx/lab/make-report.mts"
+		},
+		{
 			"id": "a6.protocol.1.5B.heldOut.envelope.runs",
 			"value": 33,
 			"source": "docs/research/results/2026-12-02-test-protocol/protocol-tests.json",

@@ -154,6 +154,10 @@ class ShellReader {
 				if (text[position + 1] === '>') {
 					const operator = text[position + 2] === '>' ? '&>>' : '&>';
 					position += operator.length;
+					// As for every other redirection, the target may follow a space: `&> /dev/sda`.
+					while (text[position] === ' ' || text[position] === '\t') {
+						position++;
+					}
 					const target = this._readWord(text, position, depth, this.commands.indexOf(ensure()));
 					position = target.end;
 					ensure().redirections.push({ operator, target: target.value });
@@ -177,10 +181,17 @@ class ShellReader {
 				}
 				this.parse(text.slice(position + 1, close), depth + 1, '()', parent);
 				position = close + 1;
+				// Inside a command (`case x in (a) rm -rf /;; esac`, `f() { … }`) the parentheses end it: what follows is another command.
+				if (current && current.words.length > 0) {
+					end(';');
+				}
 				continue;
 			}
 			if (character === ')') {
-				position++; // a stray close; a matched one was consumed with its open
+				// A stray close, as after a `case` pattern (`a) rm -rf /;;`), ends the pattern: what follows is another command.
+				// A matched one was consumed with its open.
+				position++;
+				end(';');
 				continue;
 			}
 			if (character === '<' || character === '>') {

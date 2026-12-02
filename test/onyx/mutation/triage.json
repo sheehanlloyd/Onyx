@@ -1,0 +1,1838 @@
+{
+	"src/vs/workbench/contrib/onyx/common/onyxTerminalPolicy.ts#boundary:87:17:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxTerminalPolicy.test.ts: the approval's message, detail and timeout rounding, and output clamped exactly at its limit."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTerminalPolicy.ts#numeric:109:52:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxTerminalPolicy.test.ts: the approval's message, detail and timeout rounding, and output clamped exactly at its limit."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTerminalPolicy.ts#string:129:6:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxTerminalPolicy.test.ts: the approval's message, detail and timeout rounding, and output clamped exactly at its limit."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTerminalPolicy.ts#string:130:6:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxTerminalPolicy.test.ts: the approval's message, detail and timeout rounding, and output clamped exactly at its limit."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTerminalPolicy.ts#boundary:139:20:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxTerminalPolicy.test.ts: the approval's message, detail and timeout rounding, and output clamped exactly at its limit."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:51:46:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:51:61:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:53:45:0": {
+		"verdict": "equivalent",
+		"reason": "The inline-flag lookup strips trailing digits first (python3 → python), so the python3 entry is never read while a python entry exists."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:53:59:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:53:75:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:55:75:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:58:46:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:58:55:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:58:63:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:59:54:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:59:73:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:59:111:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:59:128:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:60:40:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:60:47:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:60:57:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:60:63:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:60:124:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:62:44:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:62:50:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:64:113:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:64:133:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:64:154:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:64:174:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:71:88:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:76:18:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#logical:80:129:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#negation:85:59:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#negation:85:91:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#numeric:93:30:0": {
+		"verdict": "gap",
+		"reason": "A defect at the measured commit: nine wrappers (env repeated) hid rm -rf from the classifier because unwrapping stopped after eight, so a test that killed this mutant would have asserted the defect. Fixed in a later commit, with its own regression test."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:127:22:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:131:49:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#boolean:132:77:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:142:33:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:146:45:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:146:111:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#logical:151:63:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#negation:151:48:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#regex:151:66:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:155:8:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:156:47:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#remove-statement:157:5:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:160:8:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:161:22:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#logical:177:122:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:179:32:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#negation:179:48:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:184:44:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:184:49:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:184:63:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#remove-statement:198:3:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#remove-statement:212:4:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:234:35:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:234:40:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:236:76:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:238:104:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:244:124:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:245:31:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:247:58:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#logical:253:55:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#negation:253:40:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:253:153:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:253:173:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:256:78:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#logical:259:23:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:259:16:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#boundary:259:105:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#logical:262:23:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#logical:262:85:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#regex:262:88:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:263:37:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#negation:265:82:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:265:111:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:266:73:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#remove-statement:280:3:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#logical:282:28:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#negation:282:12:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#logical:282:155:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#negation:282:139:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:283:31:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:285:16:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:285:66:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:286:31:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#negation:292:60:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#regex:292:80:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#nullish:292:114:0": {
+		"verdict": "equivalent",
+		"reason": "RegExp.test(undefined) tests the string \"undefined\", which ^(POST|PUT|PATCH|DELETE)$ does not match, as it does not match ''."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#remove-statement:300:3:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:302:36:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:303:50:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:305:83:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#logical:311:130:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:311:37:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#regex:311:151:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#remove-statement:312:3:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:312:102:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:314:34:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:317:35:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#logical:322:130:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#negation:322:109:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#regex:323:85:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#boolean:323:104:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:336:75:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:350:31:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#nullish:356:17:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:368:26:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#logical:370:28:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:370:44:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#numeric:371:77:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:376:90:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#boolean:377:116:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#boundary:388:12:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#string:395:120:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#logical:404:76:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxCommandClassifier.ts#numeric:404:118:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxTerminalPolicy.test.ts: one command for every list entry and rule of the classifier, with its warnings word for word and their elevation."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:70:33:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#negation:102:37:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#boundary:107:19:0": {
+		"verdict": "equivalent",
+		"reason": "One more pass at the end of the text reads no word, adds only an empty command, and empty commands are dropped before the parse is returned."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:118:43:0": {
+		"verdict": "equivalent",
+		"reason": "An unskipped tab reaches the word reader, which stops at a tab without consuming it, and the reader then skips the character: the same as skipping it here."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#remove-statement:141:6:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:150:18:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#negation:155:42:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:167:33:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:167:33:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:167:46:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#remove-statement:175:6:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:175:51:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:179:24:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#regex:206:8:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:206:104:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:219:24:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:219:46:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:227:23:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#boundary:236:20:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#regex:241:35:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:247:34:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#remove-statement:249:5:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:249:24:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#boundary:258:19:0": {
+		"verdict": "equivalent",
+		"reason": "At the end of the text the character is undefined, which equals none of the operator characters, so the extra comparison never extends the operator."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#logical:258:138:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:258:186:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:260:27:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:260:47:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:287:25:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:287:25:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#remove-statement:319:5:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:325:25:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:326:51:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:326:54:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:331:24:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:336:50:1": {
+		"verdict": "equivalent",
+		"reason": "The search for '))' after '$((' cannot match at position + 2, which holds '(', so starting there finds the same place."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:337:30:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:342:51:1": {
+		"verdict": "equivalent",
+		"reason": "Starting the bracket matcher on the '$' before '(' changes nothing: '$' is neither a quote, an escape nor a bracket."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:348:38:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#remove-statement:349:5:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:349:43:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:349:43:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:350:24:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:356:25:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#remove-statement:357:6:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:361:43:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:362:24:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:365:45:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:375:22:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:394:18:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#remove-statement:396:6:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:396:18:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#negation:399:14:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#negation:407:18:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:407:22:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:409:20:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:410:79:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:410:82:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:411:44:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:417:51:1": {
+		"verdict": "equivalent",
+		"reason": "Starting the bracket matcher on the '$' before '(' changes nothing: '$' is neither a quote, an escape nor a bracket."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:452:22:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:454:29:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:455:44:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#negation:456:13:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:460:29:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:461:23:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#negation:463:23:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#numeric:466:14:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:483:49:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:483:63:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:483:70:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:483:79:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:483:102:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:483:110:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxShellWords.ts#string:483:151:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the table added to onyxShellWords.test.ts: what the parser returns, command by command, for every operator, quote, substitution, here-document form and reserved word."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#numeric:134:37:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxTerminalExecution.test.ts: a command that exits with 1 is a failed result that names the withheld environment, and a command that prints nothing leaves nothing held."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#string:159:54:0": {
+		"verdict": "gap",
+		"reason": "The id under which the window waits for running commands at shutdown is not read by any test; that the commands are stopped is (R-18)."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#boolean:235:192:0": {
+		"verdict": "gap",
+		"reason": "The success flag of the activity note for an unsupported platform is not read; the tool result for it is (R-40)."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#string:244:152:0": {
+		"verdict": "gap",
+		"reason": "No test has a command end without an exit code other than by a timeout or a kill, so the \"exit code unknown\" wording is not checked."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#logical:245:60:0": {
+		"verdict": "equivalent",
+		"reason": "The runner reports no exit code for a command that timed out or was killed (onyxCommandRunner.ts sets it undefined), so exitCode !== 0 already makes such a command failed and the last two terms never decide."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#numeric:251:54:0": {
+		"verdict": "gap",
+		"reason": "The simulated environment always withholds two secret-looking variables, so no test has a failed command with exactly one withheld; the singular wording and the bound on the count are not checked."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#numeric:253:94:1": {
+		"verdict": "gap",
+		"reason": "The simulated environment always withholds two secret-looking variables, so no test has a failed command with exactly one withheld; the singular wording and the bound on the count are not checked."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#string:253:98:0": {
+		"verdict": "gap",
+		"reason": "The simulated environment always withholds two secret-looking variables, so no test has a failed command with exactly one withheld; the singular wording and the bound on the count are not checked."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#return:269:11:0": {
+		"verdict": "gap",
+		"reason": "No test asks for network approval while a campaign policy is in force, so a campaign that approved a network call instead of denying it would pass; the denial of commands under a campaign is tested on the command path only."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#negation:279:18:0": {
+		"verdict": "gap",
+		"reason": "No test reads the detail of the approval dialog, so swapping the \"Enabled by\" and \"Configured by\" lines between network calls and project checks is not seen."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#return:292:11:0": {
+		"verdict": "gap",
+		"reason": "No test reads what the network approval returns once Stop has closed its dialog; the run that asked stops on the same token, so the timeline the tests read is the same either way."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#boolean:292:11:0": {
+		"verdict": "gap",
+		"reason": "No test reads what the network approval returns once Stop has closed its dialog; the run that asked stops on the same token, so the timeline the tests read is the same either way."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#string:305:31:0": {
+		"verdict": "gap",
+		"reason": "No test runs a command with no workspace folder open, so the error text for it is not checked."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#numeric:347:26:0": {
+		"verdict": "gap",
+		"reason": "No test runs the kill command and reads its notification, so whether \"nothing is running\" is reported is not checked."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#numeric:362:17:0": {
+		"verdict": "gap",
+		"reason": "The number of legacy grants removed is returned to the command that shows it, and no test reads that number."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#logical:371:35:0": {
+		"verdict": "gap",
+		"reason": "No test has a project config that parses to null, where the mutant throws instead of skipping the folder."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#numeric:379:55:0": {
+		"verdict": "gap",
+		"reason": "No test has a legacy grant entry that is not an array, so how it is counted is not checked."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#boolean:450:29:0": {
+		"verdict": "gap",
+		"reason": "The tool registration flags are not read by any test."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#boolean:451:21:0": {
+		"verdict": "gap",
+		"reason": "The tool registration flags are not read by any test."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#remove-statement:503:3:0": {
+		"verdict": "gap",
+		"reason": "The command palette actions of the terminal tool are not run by any test; the kill they call is (R-18)."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#string:520:109:0": {
+		"verdict": "gap",
+		"reason": "The approval history view command is not run by any test, so its formatting is not checked."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#string:522:93:0": {
+		"verdict": "gap",
+		"reason": "The approval history view command is not run by any test, so its formatting is not checked."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#string:522:112:0": {
+		"verdict": "gap",
+		"reason": "The approval history view command is not run by any test, so its language mode is not checked."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#remove-not:543:7:0": {
+		"verdict": "gap",
+		"reason": "The clear command is not run by any test, so a version that cleared the grants after the user cancelled its confirmation would pass; the clearing itself is tested through the service."
+	},
+	"src/vs/workbench/contrib/onyx/browser/terminal/onyxTerminalTool.ts#numeric:549:25:0": {
+		"verdict": "gap",
+		"reason": "The clear command is not run by any test, so which notification follows it is not checked."
+	},
+	"src/vs/workbench/contrib/onyx/browser/intelligence/onyxWorkspaceAccess.ts#string:69:31:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxReadTools.test.ts: a bare folder name is the root only in a multi-root workspace, and with no folder the resolve says so."
+	},
+	"src/vs/workbench/contrib/onyx/browser/intelligence/onyxWorkspaceAccess.ts#logical:79:84:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxReadTools.test.ts: a bare folder name is the root only in a multi-root workspace, and with no folder the resolve says so."
+	},
+	"src/vs/workbench/contrib/onyx/browser/intelligence/onyxWorkspaceAccess.ts#numeric:79:41:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxReadTools.test.ts: a bare folder name is the root only in a multi-root workspace, and with no folder the resolve says so."
+	},
+	"src/vs/workbench/contrib/onyx/browser/intelligence/onyxWorkspaceAccess.ts#negation:79:98:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxReadTools.test.ts: a bare folder name is the root only in a multi-root workspace, and with no folder the resolve says so."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxWorkspacePaths.ts#numeric:44:25:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxRepoIntelligence.test.ts: one folder takes a path as given, a NUL is refused by name, a segment of one dot and spaces is allowed, and every leading ./ is taken off."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxWorkspacePaths.ts#return:72:10:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxRepoIntelligence.test.ts: one folder takes a path as given, a NUL is refused by name, a segment of one dot and spaces is allowed, and every leading ./ is taken off."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxWorkspacePaths.ts#string:72:10:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxRepoIntelligence.test.ts: one folder takes a path as given, a NUL is refused by name, a segment of one dot and spaces is allowed, and every leading ./ is taken off."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxWorkspacePaths.ts#regex:81:50:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxRepoIntelligence.test.ts: one folder takes a path as given, a NUL is refused by name, a segment of one dot and spaces is allowed, and every leading ./ is taken off."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxWorkspacePaths.ts#remove-statement:92:3:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxRepoIntelligence.test.ts: one folder takes a path as given, a NUL is refused by name, a segment of one dot and spaces is allowed, and every leading ./ is taken off."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxWorkspacePaths.ts#numeric:92:33:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxRepoIntelligence.test.ts: one folder takes a path as given, a NUL is refused by name, a segment of one dot and spaces is allowed, and every leading ./ is taken off."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#remove-statement:111:5:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#negation:119:14:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#numeric:130:16:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#remove-statement:131:5:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#remove-statement:144:4:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#remove-statement:146:4:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#numeric:222:72:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#numeric:247:50:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#numeric:257:152:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#numeric:257:152:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#numeric:267:73:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#string:267:94:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#string:284:42:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#string:306:11:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#numeric:313:257:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#numeric:421:32:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#numeric:421:43:1": {
+		"verdict": "equivalent",
+		"reason": "The last slot of the diagonal array is never read: reads reach offset + d at most, and the history slice is clamped to the array's end."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#numeric:423:15:1": {
+		"verdict": "equivalent",
+		"reason": "found is only ever compared with < 0, so starting it at -2 instead of -1 changes nothing."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#boundary:426:22:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#numeric:428:59:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxInlineEdit.test.ts: marker nesting, the counting limits and refusal details, and the minimal-diff property over seeded random pairs of texts."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#numeric:462:47:1": {
+		"verdict": "equivalent",
+		"reason": "On a step right, the walk back stops when py reaches previousY, at the same point as when px reaches previousX + 1, so the bound on px is never the one that stops it."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#numeric:462:78:1": {
+		"verdict": "equivalent",
+		"reason": "On a step down, the walk back stops when px reaches previousX, at the same point as when py reaches previousY + 1, so the bound on py is never the one that stops it."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxInlineEdit.ts#numeric:471:18:0": {
+		"verdict": "equivalent",
+		"reason": "removed[] is only read for truthiness, so marking a line with 2 instead of 1 changes nothing."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxEditCertificate.ts#numeric:100:82:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxEditCertificate.test.ts: anchors of one character or of blank lines, hunk attribution line by line, defensive reading of a prompt, and why a check could not recompute."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxEditCertificate.ts#boundary:147:82:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxEditCertificate.test.ts: anchors of one character or of blank lines, hunk attribution line by line, defensive reading of a prompt, and why a check could not recompute."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxEditCertificate.ts#string:201:20:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxEditCertificate.test.ts: anchors of one character or of blank lines, hunk attribution line by line, defensive reading of a prompt, and why a check could not recompute."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxEditCertificate.ts#boundary:201:60:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxEditCertificate.test.ts: anchors of one character or of blank lines, hunk attribution line by line, defensive reading of a prompt, and why a check could not recompute."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxEditCertificate.ts#negation:218:34:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxEditCertificate.test.ts: anchors of one character or of blank lines, hunk attribution line by line, defensive reading of a prompt, and why a check could not recompute."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxEditCertificate.ts#numeric:218:36:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxEditCertificate.test.ts: anchors of one character or of blank lines, hunk attribution line by line, defensive reading of a prompt, and why a check could not recompute."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxEditCertificate.ts#negation:219:30:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxEditCertificate.test.ts: anchors of one character or of blank lines, hunk attribution line by line, defensive reading of a prompt, and why a check could not recompute."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxEditCertificate.ts#logical:262:35:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxEditCertificate.test.ts: anchors of one character or of blank lines, hunk attribution line by line, defensive reading of a prompt, and why a check could not recompute."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxEditCertificate.ts#numeric:283:65:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxEditCertificate.test.ts: anchors of one character or of blank lines, hunk attribution line by line, defensive reading of a prompt, and why a check could not recompute."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxEditCertificate.ts#logical:293:53:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxEditCertificate.test.ts: anchors of one character or of blank lines, hunk attribution line by line, defensive reading of a prompt, and why a check could not recompute."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxEditCertificate.ts#remove-statement:299:5:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxEditCertificate.test.ts: anchors of one character or of blank lines, hunk attribution line by line, defensive reading of a prompt, and why a check could not recompute."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxEditCertificate.ts#remove-not:353:69:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxEditCertificate.test.ts: anchors of one character or of blank lines, hunk attribution line by line, defensive reading of a prompt, and why a check could not recompute."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxEditCertificate.ts#string:353:79:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxEditCertificate.test.ts: anchors of one character or of blank lines, hunk attribution line by line, defensive reading of a prompt, and why a check could not recompute."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxEditCertificate.ts#string:353:128:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxEditCertificate.test.ts: anchors of one character or of blank lines, hunk attribution line by line, defensive reading of a prompt, and why a check could not recompute."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxAnchorEdit.ts#numeric:31:12:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxAnchorEdit.test.ts: the offer at and one past its limits, its closed schema, duplicated anchors and a trailing newline."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxAnchorEdit.ts#numeric:31:12:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxAnchorEdit.test.ts: the offer at and one past its limits, its closed schema, duplicated anchors and a trailing newline."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxAnchorEdit.ts#boundary:116:19:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxAnchorEdit.test.ts: the offer at and one past its limits, its closed schema, duplicated anchors and a trailing newline."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxAnchorEdit.ts#string:127:18:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxAnchorEdit.test.ts: the offer at and one past its limits, its closed schema, duplicated anchors and a trailing newline."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxAnchorEdit.ts#string:129:23:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxAnchorEdit.test.ts: the offer at and one past its limits, its closed schema, duplicated anchors and a trailing newline."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxAnchorEdit.ts#boolean:133:25:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxAnchorEdit.test.ts: the offer at and one past its limits, its closed schema, duplicated anchors and a trailing newline."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxAnchorEdit.ts#numeric:183:22:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxAnchorEdit.test.ts: the offer at and one past its limits, its closed schema, duplicated anchors and a trailing newline."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxAnchorEdit.ts#numeric:184:100:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxAnchorEdit.test.ts: the offer at and one past its limits, its closed schema, duplicated anchors and a trailing newline."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxAnchorEdit.ts#numeric:184:132:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxAnchorEdit.test.ts: the offer at and one past its limits, its closed schema, duplicated anchors and a trailing newline."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxAnchorEdit.ts#numeric:184:160:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxAnchorEdit.test.ts: the offer at and one past its limits, its closed schema, duplicated anchors and a trailing newline."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxAnchorEdit.ts#regex:208:60:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxAnchorEdit.test.ts: the offer at and one past its limits, its closed schema, duplicated anchors and a trailing newline."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxChangeSet.ts#negation:100:60:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSet.test.ts: an edit without a search, the most edits a call may carry, UTF-8 widths up to the limit, an overlap found on rebase, and what a rebase or a diff reports."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxChangeSet.ts#boundary:120:85:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSet.test.ts: an edit without a search, the most edits a call may carry, UTF-8 widths up to the limit, an overlap found on rebase, and what a rebase or a diff reports."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxChangeSet.ts#numeric:184:22:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSet.test.ts: an edit without a search, the most edits a call may carry, UTF-8 widths up to the limit, an overlap found on rebase, and what a rebase or a diff reports."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxChangeSet.ts#numeric:184:22:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSet.test.ts: an edit without a search, the most edits a call may carry, UTF-8 widths up to the limit, an overlap found on rebase, and what a rebase or a diff reports."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxChangeSet.ts#negation:184:37:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSet.test.ts: an edit without a search, the most edits a call may carry, UTF-8 widths up to the limit, an overlap found on rebase, and what a rebase or a diff reports."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxChangeSet.ts#numeric:188:13:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSet.test.ts: an edit without a search, the most edits a call may carry, UTF-8 widths up to the limit, an overlap found on rebase, and what a rebase or a diff reports."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxChangeSet.ts#boundary:205:12:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSet.test.ts: an edit without a search, the most edits a call may carry, UTF-8 widths up to the limit, an overlap found on rebase, and what a rebase or a diff reports."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxChangeSet.ts#boundary:314:21:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSet.test.ts: an edit without a search, the most edits a call may carry, UTF-8 widths up to the limit, an overlap found on rebase, and what a rebase or a diff reports."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxChangeSet.ts#numeric:369:20:1": {
+		"verdict": "equivalent",
+		"reason": "findIndex returns -1 when nothing matches; comparing with -2 instead falls through to hunks[-1], which is undefined, the same result."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxChangeSet.ts#boolean:385:49:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSet.test.ts: an edit without a search, the most edits a call may carry, UTF-8 widths up to the limit, an overlap found on rebase, and what a rebase or a diff reports."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxChangeSet.ts#numeric:389:93:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSet.test.ts: an edit without a search, the most edits a call may carry, UTF-8 widths up to the limit, an overlap found on rebase, and what a rebase or a diff reports."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxChangeSet.ts#numeric:389:93:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSet.test.ts: an edit without a search, the most edits a call may carry, UTF-8 widths up to the limit, an overlap found on rebase, and what a rebase or a diff reports."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxChangeSet.ts#numeric:420:42:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSet.test.ts: an edit without a search, the most edits a call may carry, UTF-8 widths up to the limit, an overlap found on rebase, and what a rebase or a diff reports."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxChangeSet.ts#numeric:420:92:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSet.test.ts: an edit without a search, the most edits a call may carry, UTF-8 widths up to the limit, an overlap found on rebase, and what a rebase or a diff reports."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#remove-statement:262:5:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSetService.test.ts: a new file never overwrites one that appeared meanwhile, an anchored edit is staged fresh, accept-all counts, an accept is its own undo step, and how restored proposals are kept or reported."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#boolean:283:86:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSetService.test.ts: a new file never overwrites one that appeared meanwhile, an anchored edit is staged fresh, accept-all counts, an accept is its own undo step, and how restored proposals are kept or reported."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#boolean:457:119:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSetService.test.ts: a new file never overwrites one that appeared meanwhile, an anchored edit is staged fresh, accept-all counts, an accept is its own undo step, and how restored proposals are kept or reported."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#numeric:458:88:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSetService.test.ts: a new file never overwrites one that appeared meanwhile, an anchored edit is staged fresh, accept-all counts, an accept is its own undo step, and how restored proposals are kept or reported."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#remove-statement:474:3:0": {
+		"verdict": "gap",
+		"reason": "The change-risk score is advisory and asynchronous; no test drives the risk collector through the service, so whether and where a score lands is not checked."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#boolean:476:32:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSetService.test.ts: a new file never overwrites one that appeared meanwhile, an anchored edit is staged fresh, accept-all counts, an accept is its own undo step, and how restored proposals are kept or reported."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#numeric:502:156:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSetService.test.ts: a new file never overwrites one that appeared meanwhile, an anchored edit is staged fresh, accept-all counts, an accept is its own undo step, and how restored proposals are kept or reported."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#remove-statement:504:3:0": {
+		"verdict": "gap",
+		"reason": "The change-risk score is advisory and asynchronous; no test drives the risk collector through the service, so whether and where a score lands is not checked."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#negation:538:29:0": {
+		"verdict": "gap",
+		"reason": "What the control plane records as accepted when one hunk of a run is accepted is not compared with the hunk: no test accepts a single hunk of a proposal that carries a run."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#negation:572:22:0": {
+		"verdict": "gap",
+		"reason": "The base version kept after a rebase is not checked: no test reads baseVersion after the buffer changed under a proposal."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#numeric:588:17:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSetService.test.ts: a new file never overwrites one that appeared meanwhile, an anchored edit is staged fresh, accept-all counts, an accept is its own undo step, and how restored proposals are kept or reported."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#remove-statement:591:5:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSetService.test.ts: a new file never overwrites one that appeared meanwhile, an anchored edit is staged fresh, accept-all counts, an accept is its own undo step, and how restored proposals are kept or reported."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#remove-not:632:18:0": {
+		"verdict": "gap",
+		"reason": "No test opens the diff of a staged proposal, so the guard that stops openDiff for an unknown path is not exercised by a path that resolves."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#boolean:637:161:0": {
+		"verdict": "gap",
+		"reason": "Whether the proposed-new-file editor opens pinned is an editor option no test reads."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#negation:674:64:0": {
+		"verdict": "equivalent",
+		"reason": "This branch accepts a created file, whose proposal is diffed against an empty base and so is always one hunk: the length test alone picks the whole proposal."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#remove-statement:701:5:0": {
+		"verdict": "gap",
+		"reason": "The notification about conflicts found at accept time is not asserted; the conflicts themselves are (R-12)."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#remove-statement:716:4:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSetService.test.ts: a new file never overwrites one that appeared meanwhile, an anchored edit is staged fresh, accept-all counts, an accept is its own undo step, and how restored proposals are kept or reported."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#remove-statement:718:4:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSetService.test.ts: a new file never overwrites one that appeared meanwhile, an anchored edit is staged fresh, accept-all counts, an accept is its own undo step, and how restored proposals are kept or reported."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#remove-statement:730:4:0": {
+		"verdict": "gap",
+		"reason": "A text-model reference not released after an accept is not detected by the leak check of the suite, which does not track model references held by the service."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#numeric:757:68:1": {
+		"verdict": "equivalent",
+		"reason": "This is the end column of an empty insertion range: a range ending at column 0 is normalised and validated by the text model to the same empty range at column 1."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#nullish:783:16:0": {
+		"verdict": "gap",
+		"reason": "The change-risk score is advisory and asynchronous; no test drives the risk collector through the service, so whether and where a score lands is not checked."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#numeric:783:73:0": {
+		"verdict": "gap",
+		"reason": "The change-risk score is advisory and asynchronous; no test drives the risk collector through the service, so whether and where a score lands is not checked."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#negation:787:72:0": {
+		"verdict": "gap",
+		"reason": "The change-risk score is advisory and asynchronous; no test drives the risk collector through the service, so whether and where a score lands is not checked."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#boolean:875:141:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxChangeSetService.test.ts: a new file never overwrites one that appeared meanwhile, an anchored edit is staged fresh, accept-all counts, an accept is its own undo step, and how restored proposals are kept or reported."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#numeric:943:46:0": {
+		"verdict": "gap",
+		"reason": "How a quote that begins mid-line is widened to whole lines is checked only through certificate attribution, which still matched with the start shifted; no test reads the widened lines."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#numeric:943:51:1": {
+		"verdict": "gap",
+		"reason": "How a quote that begins mid-line is widened to whole lines is checked only through certificate attribution, which still matched with the search started one character later; no test reads the widened lines."
+	},
+	"src/vs/workbench/contrib/onyx/browser/changes/onyxChangeSetService.ts#return:950:9:0": {
+		"verdict": "gap",
+		"reason": "The review view title is the product name; it is left unpinned while the product rename is pending."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#string:58:57:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#string:60:53:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#logical:125:52:0": {
+		"verdict": "equivalent",
+		"reason": "The text parsed here begins with { and ends with its matching }, so JSON.parse returns an object or throws: never null or an array."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#string:132:65:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#string:134:53:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#numeric:158:48:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#logical:162:53:0": {
+		"verdict": "equivalent",
+		"reason": "The text parsed here runs from a { to its matching }, so JSON.parse returns an object or throws: never null or an array."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#string:166:34:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#numeric:171:49:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#numeric:179:53:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#logical:185:54:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#logical:185:36:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#return:187:10:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#boolean:187:10:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#numeric:196:74:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#numeric:196:79:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#string:217:28:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#remove-statement:218:4:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#boolean:218:15:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#numeric:244:25:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#boundary:254:22:0": {
+		"verdict": "equivalent",
+		"reason": "A three-character text starting with a backtick passes '```'.startsWith only when it is a whole fence, and the path for longer text then answers the same (an empty fence language is still undecided)."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#return:258:11:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#boolean:258:11:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#numeric:261:30:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#boolean:293:46:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#numeric:308:56:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#logical:341:12:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#logical:355:16:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#remove-statement:385:3:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxTextToolCalls.ts#negation:438:40:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the tests added to onyxWorkflows.test.ts: a table of replies read by each of the three call readers (every name key, argument key, wrapper and fence), and of what may still become an envelope while it streams."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxToolArguments.ts#string:42:8:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxStreamEndings.test.ts: booleans and null are checked as such, an unknown type is left to the tool, and a choice of types is named in full."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxToolArguments.ts#negation:42:39:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxStreamEndings.test.ts: booleans and null are checked as such, an unknown type is left to the tool, and a choice of types is named in full."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxToolArguments.ts#return:45:23:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxStreamEndings.test.ts: booleans and null are checked as such, an unknown type is left to the tool, and a choice of types is named in full."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxToolArguments.ts#return:46:19:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxStreamEndings.test.ts: booleans and null are checked as such, an unknown type is left to the tool, and a choice of types is named in full."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxToolArguments.ts#boundary:51:43:0": {
+		"verdict": "equivalent",
+		"reason": "Checking one more value after the limit can only add problems past the fifth, and validateToolArguments returns the first five either way."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxToolArguments.ts#string:57:47:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxStreamEndings.test.ts: booleans and null are checked as such, an unknown type is left to the tool, and a choice of types is named in full."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxConstrainedToolCalls.ts#string:42:22:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxConstrainedStreaming.test.ts: the envelope's schema exactly, an unknown escape, and characters at both edges of the high-surrogate range streamed one at a time."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxConstrainedToolCalls.ts#string:48:16:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxConstrainedStreaming.test.ts: the envelope's schema exactly, an unknown escape, and characters at both edges of the high-surrogate range streamed one at a time."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxConstrainedToolCalls.ts#nullish:269:18:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxConstrainedStreaming.test.ts: the envelope's schema exactly, an unknown escape, and characters at both edges of the high-surrogate range streamed one at a time."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxConstrainedToolCalls.ts#numeric:297:38:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxConstrainedStreaming.test.ts: the envelope's schema exactly, an unknown escape, and characters at both edges of the high-surrogate range streamed one at a time."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxConstrainedToolCalls.ts#numeric:297:38:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxConstrainedStreaming.test.ts: the envelope's schema exactly, an unknown escape, and characters at both edges of the high-surrogate range streamed one at a time."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxConstrainedToolCalls.ts#numeric:297:56:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxConstrainedStreaming.test.ts: the envelope's schema exactly, an unknown escape, and characters at both edges of the high-surrogate range streamed one at a time."
+	},
+	"src/vs/workbench/contrib/onyx/browser/controlPlane/onyxControlPlaneService.ts#numeric:137:27:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxWorkflows.test.ts: the newest fifty runs are kept, the newest is shown until another is chosen, a run keeps what it last set, and a resumed run passes its gate."
+	},
+	"src/vs/workbench/contrib/onyx/browser/controlPlane/onyxControlPlaneService.ts#negation:204:61:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxWorkflows.test.ts: the newest fifty runs are kept, the newest is shown until another is chosen, a run keeps what it last set, and a resumed run passes its gate."
+	},
+	"src/vs/workbench/contrib/onyx/browser/controlPlane/onyxControlPlaneService.ts#numeric:204:98:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxWorkflows.test.ts: the newest fifty runs are kept, the newest is shown until another is chosen, a run keeps what it last set, and a resumed run passes its gate."
+	},
+	"src/vs/workbench/contrib/onyx/browser/controlPlane/onyxControlPlaneService.ts#remove-statement:208:3:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxWorkflows.test.ts: the newest fifty runs are kept, the newest is shown until another is chosen, a run keeps what it last set, and a resumed run passes its gate."
+	},
+	"src/vs/workbench/contrib/onyx/browser/controlPlane/onyxControlPlaneService.ts#remove-statement:238:5:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxWorkflows.test.ts: the newest fifty runs are kept, the newest is shown until another is chosen, a run keeps what it last set, and a resumed run passes its gate."
+	},
+	"src/vs/workbench/contrib/onyx/browser/controlPlane/onyxControlPlaneService.ts#remove-statement:241:5:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxWorkflows.test.ts: the newest fifty runs are kept, the newest is shown until another is chosen, a run keeps what it last set, and a resumed run passes its gate."
+	},
+	"src/vs/workbench/contrib/onyx/browser/controlPlane/onyxControlPlaneService.ts#remove-statement:337:4:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxWorkflows.test.ts: the newest fifty runs are kept, the newest is shown until another is chosen, a run keeps what it last set, and a resumed run passes its gate."
+	},
+	"src/vs/workbench/contrib/onyx/browser/controlPlane/onyxControlPlaneService.ts#remove-statement:379:3:0": {
+		"verdict": "gap",
+		"reason": "A finished run that keeps its listener on the request's token is not detected: the suite's leak check sees nothing while the token is disposed with the listener."
+	},
+	"src/vs/workbench/contrib/onyx/browser/controlPlane/onyxControlPlaneService.ts#remove-statement:382:3:0": {
+		"verdict": "equivalent",
+		"reason": "After a run is finished nothing calls its resume gate again: resume acts only on a paused run, and a finished run is never paused again."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:56:12:1": {
+		"verdict": "gap",
+		"reason": "The fallback profile is for a model Onyx does not manage; every rig run uses an Onyx model, so its tool limit is never read."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#remove-statement:99:3:0": {
+		"verdict": "gap",
+		"reason": "The rig's model service lists its models without being asked; a cold window, where the call matters, is not modelled."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:117:36:1": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#remove-statement:133:42:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#remove-statement:150:4:0": {
+		"verdict": "gap",
+		"reason": "No test reads the Control Plane's compute state after a run ends."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#string:235:21:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#nullish:263:86:1": {
+		"verdict": "gap",
+		"reason": "The rig's runtime reports its context numbers whenever it reports a server context length, so the fallback to the discovered length is not exercised."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#boundary:279:33:0": {
+		"verdict": "equivalent",
+		"reason": "The builder always returns the system prompt and the request, so there are at least two messages and > 1 and >= 1 agree."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:291:20:1": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#remove-statement:316:4:0": {
+		"verdict": "gap",
+		"reason": "The live turn counter feeds only the Control Plane view; the journal index counts turns on its own, and no test reads the live counter."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:342:127:0": {
+		"verdict": "gap",
+		"reason": "No test evicts exactly one earlier conversation message, where the plural would differ."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#string:342:173:0": {
+		"verdict": "gap",
+		"reason": "No test runs a request with retrieved workspace context in a window small enough to drop it."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#string:345:41:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#remove-statement:437:6:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:439:59:1": {
+		"verdict": "equivalent",
+		"reason": "A request is planned to fit the budget with its output cap of at least one token, so the rejected size is always below the budget minus one and the min picks it either way."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#remove-statement:442:6:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#boolean:450:54:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#boolean:489:29:0": {
+		"verdict": "gap",
+		"reason": "The rig's result keeps the error message but not the responseIsIncomplete flag."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#string:510:148:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#string:510:178:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#remove-statement:527:6:0": {
+		"verdict": "equivalent",
+		"reason": "The envelope's call has just been pushed, so the only later read of textToolCall (when no tool call is pending) is false either way."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#logical:538:24:0": {
+		"verdict": "gap",
+		"reason": "No test has a constrained turn that fails the envelope after part of an answer was shown, or with no text at all."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#negation:584:62:0": {
+		"verdict": "equivalent",
+		"reason": "Both branches give a call with the unwrapped name and parameters; the copy differs from the original only in identity, which nothing compares."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#negation:584:106:0": {
+		"verdict": "equivalent",
+		"reason": "Both branches give a call with the unwrapped name and parameters; the copy differs from the original only in identity, which nothing compares."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#remove-statement:607:5:0": {
+		"verdict": "gap",
+		"reason": "No test stops the run at the gate after an answer the envelope did not offer."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#boolean:635:11:0": {
+		"verdict": "gap",
+		"reason": "No test stops a run at the gate between turns without the stop also cancelling the token, where the loop's own check would end it."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#boundary:646:104:0": {
+		"verdict": "gap",
+		"reason": "No test leaves a run with a staged file whose hunks are all gone."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#logical:682:125:0": {
+		"verdict": "gap",
+		"reason": "The rig's verification service reports no result in the not-applied state, so the verification note is never written."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:683:123:0": {
+		"verdict": "gap",
+		"reason": "The rig's verification service reports no result in the not-applied state, so the verification note is never written."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:708:73:1": {
+		"verdict": "gap",
+		"reason": "The rig has no change-risk collector, so no risk badge is written."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#string:713:25:0": {
+		"verdict": "gap",
+		"reason": "The rig has no change-risk collector, so no risk badge is written."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#boolean:713:33:0": {
+		"verdict": "gap",
+		"reason": "The rig has no change-risk collector, so no risk badge is written."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:714:41:0": {
+		"verdict": "gap",
+		"reason": "The rig has no change-risk collector, so no risk badge is written."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#string:773:66:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#string:783:156:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:787:120:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#boolean:788:179:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#string:792:19:0": {
+		"verdict": "gap",
+		"reason": "No test stops after the arguments are checked and before the dispatch is noted; the rig's stop before dispatch arrives later, in the tool."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#boolean:792:108:0": {
+		"verdict": "gap",
+		"reason": "No test stops after the arguments are checked and before the dispatch is noted; the rig's stop before dispatch arrives later, in the tool."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#string:812:80:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#string:840:80:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#boolean:841:109:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#nullish:890:37:0": {
+		"verdict": "equivalent",
+		"reason": "new Set(undefined) is an empty set, the same as new Set([])."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:953:63:0": {
+		"verdict": "gap",
+		"reason": "No test runs a request with retrieved workspace context in a window small enough for the split to matter."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#string:977:106:0": {
+		"verdict": "gap",
+		"reason": "No test reads the Control Plane's context-budget slices, where tool results are counted under the default kind."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:990:34:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:992:28:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:992:28:1": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:1003:61:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#boundary:1041:72:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:1041:74:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:1043:32:0": {
+		"verdict": "killed by a new test",
+		"reason": "onyxAgentLoop.test.ts snapshots the timeline, trace and journal index of runs with a prompt rejected twice, a stop at each point, refused calls, a cut-off reply, lab notes, edit-first answers, long thinking and a long request, and shortReason at its edges."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:1048:58:1": {
+		"verdict": "gap",
+		"reason": "The rig registers no tool whose name is longer than 59 characters."
+	},
+	"src/vs/workbench/contrib/onyx/browser/agent/onyxAgentLoop.ts#numeric:1051:24:0": {
+		"verdict": "gap",
+		"reason": "The rig registers no two tools whose names clash after sanitizing."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxContextBudget.ts#numeric:24:19:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxContextBudget.test.ts: the output-cap floor, a zero context taken as unknown, which messages start a tool group, how replaced results are counted, and how the newest results are cut."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxContextBudget.ts#numeric:80:54:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxContextBudget.test.ts: the output-cap floor, a zero context taken as unknown, which messages start a tool group, how replaced results are counted, and how the newest results are cut."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxContextBudget.ts#boundary:87:44:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxContextBudget.test.ts: the output-cap floor, a zero context taken as unknown, which messages start a tool group, how replaced results are counted, and how the newest results are cut."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxContextBudget.ts#logical:147:23:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxContextBudget.test.ts: the output-cap floor, a zero context taken as unknown, which messages start a tool group, how replaced results are counted, and how the newest results are cut."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxContextBudget.ts#numeric:176:61:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxContextBudget.test.ts: the output-cap floor, a zero context taken as unknown, which messages start a tool group, how replaced results are counted, and how the newest results are cut."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxContextBudget.ts#nullish:193:17:0": {
+		"verdict": "equivalent",
+		"reason": "Only the other two policy names are compared and the plan does not report the policy, so a missing policy behaves as the default whatever it is set to."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxContextBudget.ts#string:193:33:0": {
+		"verdict": "equivalent",
+		"reason": "Only the other two policy names are compared and the plan does not report the policy, so the default may have any other value."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxContextBudget.ts#numeric:199:95:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxContextBudget.test.ts: the output-cap floor, a zero context taken as unknown, which messages start a tool group, how replaced results are counted, and how the newest results are cut."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxContextBudget.ts#boundary:207:44:0": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxContextBudget.test.ts: the output-cap floor, a zero context taken as unknown, which messages start a tool group, how replaced results are counted, and how the newest results are cut."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxContextBudget.ts#numeric:255:37:1": {
+		"verdict": "equivalent",
+		"reason": "Starting one message early only reaches the model call that opens the group, which has no tool result for shrinkResults to cut."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxContextBudget.ts#numeric:257:128:0": {
+		"verdict": "equivalent",
+		"reason": "Results are cut only when allowedChars is at least 400, so allowedChars - 200 is at least 200 and always above a third of 400: the lower bound is never the larger."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxContextBudget.ts#numeric:257:128:1": {
+		"verdict": "killed by a new test",
+		"reason": "Killed by the test added to onyxContextBudget.test.ts: the output-cap floor, a zero context taken as unknown, which messages start a tool group, how replaced results are counted, and how the newest results are cut."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#boundary:74:58:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#string:77:110:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#logical:114:63:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#numeric:155:17:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#remove-statement:161:5:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#negation:210:88:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#string:218:12:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#return:233:12:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#logical:307:90:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#negation:307:128:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#remove-not:351:7:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#remove-not:357:8:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#remove-statement:370:6:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#remove-statement:383:5:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#numeric:386:88:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#remove-statement:391:5:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#remove-statement:397:6:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#negation:407:44:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#remove-statement:408:5:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#remove-statement:411:3:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#return:437:11:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#string:470:54:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#string:480:3:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	},
+	"src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts#string:481:3:0": {
+		"verdict": "killed by a new test",
+		"reason": "The redactor test in onyxDiagnosticsExport.test.ts snapshots scrub, content, identifier, journal, the event kinds, record, the trace switches, settings and the bundle README, so each sampled change shows in its output."
+	}
+}

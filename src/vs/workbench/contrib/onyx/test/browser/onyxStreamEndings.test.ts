@@ -114,4 +114,18 @@ suite('OnyxStreamEndings', () => {
 			streamEnds: ['stop', 'truncated', 'stalled', 'truncated', 'truncated', 'error'],
 		});
 	});
+
+	test('operator mutation: booleans and null are checked as such, a type the subset does not know is left to the tool, and a choice of types is named in full', () => {
+		assert.deepStrictEqual({
+			boolean: [validateToolArguments({ type: 'boolean' }, true), validateToolArguments({ type: 'boolean' }, 'yes')],
+			null: [validateToolArguments({ type: 'null' }, null), validateToolArguments({ type: 'null' }, 0)],
+			unknownType: validateToolArguments({ type: 'date' }, 'tomorrow'),
+			choice: validateToolArguments({ type: ['string', 'number'] }, true),
+		}, {
+			boolean: [[], ['arguments must be boolean, got string']],
+			null: [[], ['arguments must be null, got number']],
+			unknownType: [],
+			choice: ['arguments must be string or number, got boolean'],
+		});
+	});
 });

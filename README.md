@@ -66,20 +66,40 @@ Until then, [build from source](#building-from-source). Updating, rolling back a
 
 ## Research
 
-Onyx treats the model as an untrusted, measurable component, and the repository carries the measurements. Ten hypotheses were registered before their data existed ([PREREGISTRATION.md](./docs/research/PREREGISTRATION.md)):
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/research-glance-dark.svg">
+  <img alt="Each registered hypothesis with its threshold, its measured value and interval, and its verdict; below, the share of runs with a staged edit and of runs that solved the task under each tool-call protocol, for two models scored by line overlap and three scored by tests (Amendment 6)" src="docs/images/research-glance-light.svg">
+</picture>
+
+Onyx treats the model as an untrusted component and measures it. Ten hypotheses were registered with their thresholds before their data existed ([PREREGISTRATION.md](./docs/research/PREREGISTRATION.md)). The figure and every number below regenerate from committed data, and the full account, with every hypothesis, is [REPORT.md](./docs/research/REPORT.md).
 
 <!-- generated:outcome-tally -->
 Three of the ten hypotheses are supported, two are refuted and five are inconclusive. H-1 is counted as refuted under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 1).
 <!-- /generated:outcome-tally -->
 
-The full account is [docs/research/REPORT.md](./docs/research/REPORT.md); every number below regenerates from committed data with the commands in [REPRODUCE.md](./docs/research/REPRODUCE.md). One machine, three small models, two repositories. Every campaign ran before the prompt and edit-path changes of 2026-11-26, so these numbers describe the harness as it was then, not as it is now ([STATE.md](./docs/progress/STATE.md)).
+**The tool-call protocol decides whether a small model edits at all.** With the campaign engine fixed (Amendment 5), the 7B staged an edit in 0 of 40 runs under the product's constrained envelope, 9 of 40 under repaired text and 15 of 40 under the envelope with no answer until an edit is staged. A staged edit is not a solved task:
 
-1. **No model reproduced a real task.** Across every campaign, 0 of 3,739 attempts reproduced a task, or 0 of 3,379 without the two superseded campaigns, whether counted as the author's lines or as the author's file byte for byte. Under the constrained envelope, the protocol the product derives for both pinned models, no run of H-2's campaign got as far as an edit entry in 320 agent runs; those runs pool four configurations of 80 each, only one with the product's configuration hash, and in 18 the edit call was rejected for its arguments ([L13](./docs/progress/L13.md), [REPORT.md, section 8](./docs/research/REPORT.md)). Run again with the campaign engine fixed (Amendment 5), the 7B staged an edit in 0 of 40 runs under the product's protocol, 9 of 40 under repaired text and 15 of 40 under the envelope without its answer action; the 1.5B in at most 1 of 40 under any; no run reproduced a task. Which protocol the product defaults to is open for the owner ([REPORT.md, section 6.11](./docs/research/REPORT.md)).
-2. **The harness's guarantees held in simulation, and the registered mutation campaign fell short.** On the second run, 50,000 of 50,000 seeded episodes ran without a violation of the contract; the first run printed two violations, which were judged to be the rig's own and fixed in the rig, a judgement the registration did not provide for. Of 41 test-only mutants, 37 were killed at a seed of the registered 2,000-seed campaign and 4<!-- n:h1.mutantsKilledOnlyByAScript --> more only by scripted scenarios outside it, so H-1 is not supported as registered ([Erratum 1](./docs/research/PREREGISTRATION.md)). The corpus has since grown to 48 mutants, 7<!-- n:h1.descriptorsAddedAfterTheCampaign --> of them with no committed campaign evidence. The mutants and the checkers were written by the same authors ([assurance](./docs/research/results/2026-11-22-assurance/)).
-3. **A fuzzy edit applier places more edits and is often silently wrong.** It placed 28.7 points more blocks than exact-or-refuse, and 53.8% of attempts under it ended silently wrong; in 319 of its 798 placements the text it replaced was not text the model had quoted. Exact-or-refuse is not free of the problem: under the same definition 26.9% of attempts (350 of 1,301) ended silently wrong under it too, by changing a line the author had not ([edit mechanisms](./docs/research/results/2026-11-22-edit-mechanisms/)).
-4. **Agent runs on a local runtime repeated exactly.** With temperature 0<!-- n:registered.temperature --> and a fixed seed, 160 of 160 repetitions were identical, on one machine, in runs of two or three turns in which no edit was proposed; an earlier campaign, 146 of 160, was invalidated by a harness defect it found ([determinism](./docs/research/results/2026-11-22-determinism-2/)). On runs that do edit (Amendment 5), 104 of 108 repetitions repeated exactly, and the four that did not were the runtime's, all first differing at the sixth<!-- n:a5.determinism.firstDivergingTurn --> turn ([determinism with edits](./docs/research/results/2026-11-26-determinism-edits/)).
+<!-- generated:protocol-by-tests -->
+Scored by running each task's tests on original tasks (Amendment 6, held-out half), the 7B solved 0, 10 and 13 of 33 under those three protocols, the 14B 14, 16 and 13, and the 1.5B 0, 0 and 1. The registered decision rule ends inconclusive at a floor, because the 1.5B solved too few, so the product keeps its default protocol (REPORT.md, section 6.13).
+<!-- /generated:protocol-by-tests -->
 
-What these do not show: that the product is useful as an agent with small models (the first finding says it mostly is not), that the results hold on other hardware or with larger models, or anything about LM Studio for these hypotheses: every campaign ran on Ollama. LM Studio is measured in the [benchmark results](#benchmark-results) only.
+**No model reproduced a real task, and most hypotheses could not be decided.** 0 of 3,739 attempts reproduced a task, or 0 of 3,379 without the two superseded campaigns. Under the product's constrained envelope, 0 of 320 agent runs of H-2's campaign got as far as an edit entry. H-2, H-7 and H-10 are inconclusive at a floor of zero successes, H-4 has no pair to compare, and H-8 had 6 of 120 labelled hunks correct; H-5 is refuted, with grounded edits 0.021 higher where 0.05 was registered.
+
+**The harness's guarantees held in simulation; the registered mutation test fell short.** No model-written text reaches a buffer or the disk until a person accepts that hunk, and no command runs without an approval for that exact command ([HARNESS-CONTRACT.md](./docs/research/HARNESS-CONTRACT.md)). On its second run, 50,000 of 50,000 seeded episodes ran with no violation. At a seed of the registered campaign 37 of 41 hand-written mutants were killed, so **H-1 is not supported as registered** ([Erratum 1](./docs/research/PREREGISTRATION.md)); the same people wrote the mutants and the checkers. Operator mutation, in which no person chose the mutants, is scored apart ([REPORT.md, section 6.12](./docs/research/REPORT.md#612-operator-based-mutation-of-the-guard-modules-not-a-registered-hypothesis)), and found four defects in the guards, each a missing or wrong warning in an approval that is still asked, fixed after it was measured:
+
+<!-- generated:operator-mutation-summary -->
+Operator mutation of 18 guard modules, a separate measure from H-1 with mutants no person chose: 595 of 1,054 valid mutants were detected by the existing tests (56.5%), 364 more by tests added for them (91.0%); 32 survivors are argued equivalent and 63 are open gaps. A seeded sample: 1,468 of 5,731 mutants.
+<!-- /generated:operator-mutation-summary -->
+
+**What is supported comes with caveats.** H-3: a fuzzy applier placed 28.7 points more blocks than exact-or-refuse, and exact-or-refuse is not clean either, with 350 of 1,301 attempts silently wrong under it. H-6: runs repeated exactly when they proposed no edit; on runs that edit, 104 of 108. H-9: its success condition was met while no eviction occurred and no run succeeded.
+
+**Reproduce** every table, number and figure here from committed data, with no model ([REPRODUCE.md](./docs/research/REPRODUCE.md)):
+
+```bash
+node test/onyx/reproduce.mts
+```
+
+These results come from one laptop, Ollama, three small models and two repositories, and every campaign before Amendment 6 ran before the prompt and edit-path changes of 2026-11-26 ([STATE.md](./docs/progress/STATE.md)). They do not show that the agent is useful with small models, that they hold on other hardware or larger models, or anything about LM Studio, which is measured in the [benchmark results](#benchmark-results).
 
 ---
 

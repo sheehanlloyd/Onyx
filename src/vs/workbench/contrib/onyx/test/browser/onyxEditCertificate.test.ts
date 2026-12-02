@@ -7,7 +7,7 @@ import assert from 'assert';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { describeCertificate } from '../../browser/changes/onyxChangesView.js';
-import { certificateForHunk, certifiedEdit, certifyEdit, checkCertificates, groundAnchor, IOnyxEditCertificate, IOnyxPromptEvidence, IOnyxTraceCertificate, sealCertificate } from '../../common/onyxEditCertificate.js';
+import { certificateForHunk, certifiedEdit, certifyEdit, checkCertificates, groundAnchor, IOnyxEditCertificate, IOnyxPromptEvidence, IOnyxTraceCertificate, readPromptMessages, sealCertificate } from '../../common/onyxEditCertificate.js';
 import { OnyxSimEpisode, SIM_FILES, SIM_TARGET_FILE } from './sim/onyxSimEpisode.js';
 import { IOnyxSimResult, OnyxSimRig } from './sim/onyxSimRig.js';
 
@@ -191,6 +191,51 @@ suite('OnyxEditCertificate', () => {
 			tampered: ['differs: the certificate is not the one that was sealed'],
 			resealed: ['differs: grounding: the journal shows ungrounded, the certificate says grounded'],
 			violations: [],
+		});
+	});
+
+	test('operator mutation: a one-character anchor counts and a blank one does not; a hunk is matched by what it took out or put in, line by line; a prompt is read defensively; a check says why it could not recompute', () => {
+		const input = { path: 'a.ts', protocol: 'search-replace' as const, call: 'c1', block: 0, base: 'x\n}\n', baseVersionId: 1, matchCount: 1, evidence: evidence([{ index: 0, source: 'tool-result', tool: 'readFile', text: '}' }]) };
+		const oneCharacter = certifyEdit({ ...input, search: '}' });
+		const blank = certifyEdit({ ...input, search: '  \n ' });
+		const certificate = certifyEdit({ ...input, search: 'x' });
+		const edits = [certifiedEdit(certificate, 'ab\ncd', 'ef\ngh')];
+		const read = readPromptMessages(4, [
+			null,
+			'text',
+			{ role: 2, content: [null, { type: 'text', value: 'from the model' }, { type: 'tool_use', name: 'editFile', toolCallId: 'e1', parameters: { edits: [{ search: 5 }, 'x', { search: 'a' }] } }] },
+			{ role: 1, content: [{ type: 'tool_result', toolCallId: 'e1', value: 'cut … [truncated]' }] },
+		]);
+		const journal = (...events: object[]) => events.map(event => JSON.stringify(event)).join('\n');
+		const traced = { kind: 'editCertificate', data: { kind: 'editCertificate', certificate: { ...certificate, turn: 0 }, seal: sealCertificate({ ...certificate, turn: 0 }), generation: 1, hunks: [] } };
+		assert.deepStrictEqual({
+			oneCharacter: [oneCharacter.grounding, oneCharacter.anchor?.lines],
+			blank: [blank.grounding, blank.anchor],
+			wholeLines: certificateForHunk(edits, { originalLines: ['ab'], newLines: [] }) === certificate,
+			blankLinesDoNotCount: certificateForHunk(edits, { originalLines: ['', 'cd'], newLines: ['zz'] }) === certificate,
+			tookOutOnly: certificateForHunk(edits, { originalLines: ['cd'], newLines: ['zz'] }) === certificate,
+			putInOnly: certificateForHunk(edits, { originalLines: ['zz'], newLines: ['gh'] }) === certificate,
+			neither: certificateForHunk(edits, { originalLines: [], newLines: [] }),
+			charactersAreNotLines: certificateForHunk(edits, { originalLines: ['ba'], newLines: [] }),
+			segments: read.evidence.segments,
+			truncated: read.evidence.truncated,
+			edits: [...read.editsByCall],
+			noPrompt: checkCertificates(journal(traced)).map(check => check.detail),
+			noArguments: checkCertificates(journal({ kind: 'promptSnapshot', data: { turn: 0, messages: [] } }, traced)).map(check => check.detail),
+		}, {
+			oneCharacter: ['grounded', 1],
+			blank: ['not-applicable', null],
+			wholeLines: true,
+			blankLinesDoNotCount: true,
+			tookOutOnly: true,
+			putInOnly: true,
+			neither: undefined,
+			charactersAreNotLines: undefined,
+			segments: [{ index: 2, source: 'assistant', text: 'from the model' }, { index: 3, source: 'tool-result', tool: 'editFile', text: 'cut … [truncated]' }],
+			truncated: true,
+			edits: [['e1', ['', '', 'a']]],
+			noPrompt: ['the prompt of the turn is not in the journal'],
+			noArguments: ['the edit\'s arguments are not in the journal: the run ended with this turn'],
 		});
 	});
 });

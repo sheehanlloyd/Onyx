@@ -1,14 +1,28 @@
 # Reproducing the research report
 
-*L19. What regenerates each table of [REPORT.md](REPORT.md) from committed data, what runs each campaign again, and which of these commands were actually run for this document. Run everything from the repository root with Node 24 (`.nvmrc`) and pnpm from corepack. Scripts are `.mts` files run directly by `node`.*
+*L19. What regenerates each table and the figure of [REPORT.md](REPORT.md) from committed data, what runs each campaign again, and which of these commands were actually run for this document. Run everything from the repository root.*
 
-Three things to know before any command.
+## One command
+
+```bash
+node test/onyx/reproduce.mts
+```
+
+It checks every table, number and index of the report and the results figure against the committed data, and fails on any difference. No model, no runtime and no network.
+
+- **Needs:** Node 24 (`.nvmrc`); `pnpm install` run once, for TypeScript and esbuild; a full clone, because two analyses read task files from the repository's history with `git show`.
+- **Takes:** about ten seconds on the reference machine (an Apple M4 Pro); `--slow` also runs the analysis behind H-3 to H-5 again, about ten minutes more.
+- **Does:** transpiles the sources into `out/`; runs `make-report.mts --check`, which runs each analysis below again on a temporary copy of its raw records and compares its output byte for byte with the committed file, then rebuilds the tables, `data/numbers.json`, the indexes, `data/glance.json` and the figure and compares them too; then runs the checks of the published charts (C8, which draws each chart again from its report), H-1's registered score and the operator mutation record.
+- **Needs a model:** running any campaign again, section (b). Nothing in the one command does.
+- **Needs hours, not a model:** running the operator mutation again, `node test/onyx/mutation/run.mts --fraction <the record's fraction>`: about three hours on all cores, and the Electron the unit tests use (`./scripts/test.sh` fetches it).
+
+Three things to know before running a single analysis by hand.
 
 - **The analyses import compiled modules.** Every `analyze-*.mts` command imports from `out/`, so `out/` has to be built from the checked-out sources: `pnpm run transpile-client`, or `node test/onyx/run-fresh.mts --stamp-only`, which also writes the stamp the module gate reads.
 - **The analyses write beside their input.** An `analyze-*.mts` command and `run-lab.mts --rescore` write into the results directory they are given. To compare without touching the committed files, copy the directory somewhere else, keep its name, and run the command on the copy. `make-report.mts` does this itself.
 - **Two analyses read the repository's history.** `analyze-edits.mts`, `analyze-confidence.mts` and `--rescore` read each task's file at its commit with `git show`. A shallow clone cannot run them.
 
-REPORT.md has tables and no figures. `results/2026-11-22-reference-measure/scorecard.svg` is the only chart under `results/`; it is written by the product's measure command during its campaign and is not regenerated from committed data by any command here.
+REPORT.md has one figure, `docs/images/research-glance-light.svg` and its dark twin, drawn by `test/onyx/research-figure.mts` from `data/glance.json`, which `make-report.mts` writes; `--check` fails when either differs from what the data draw. `results/2026-11-22-reference-measure/scorecard.svg` is the other chart under `results/`; it is written by the product's measure command during its campaign and is not regenerated from committed data by any command here.
 
 ## (a) One command per table
 
@@ -34,6 +48,9 @@ The table for each block, and the command that recomputes what it reads from the
 | section 8, `totals` | each `results.jsonl`, `traces/records.jsonl`, `campaign.json` and `manifest.json`; `data/exact.json` | `node test/onyx/lab/make-report.mts` counts them itself; `node test/onyx/lab/analyze-exact.mts --out docs/research/data` writes `exact.json` |
 | section 6.11, `a5-protocol`, `a5-determinism`, `a5-eviction` | `results/2026-11-26-protocol/protocol.json`, `results/2026-11-26-determinism-edits/outcome-H-6-editing.json` and `determinism.json`, `results/2026-11-26-eviction-forced/forced-eviction.json` | `node test/onyx/lab/analyze-protocol.mts docs/research/results/2026-11-26-protocol`; `node test/onyx/lab/analyze-determinism.mts docs/research/results/2026-11-26-determinism-edits --editing-units`; `node test/onyx/lab/analyze-forced-eviction.mts docs/research/results/2026-11-26-eviction-forced` |
 | section 1 and the README's Research section, `outcome-tally` | every outcome file, and H-1's verdict as above | `node test/onyx/lab/make-report.mts` |
+| the abstract and the README's Research section: the figure, `data/glance.json` | the numbers of the hypotheses' rows, by id; `results/2026-11-26-protocol/protocol.json`; every `results/*/test-scored.json` | `node test/onyx/lab/make-report.mts` |
+| section 6.12, `operator-mutation`, `operator-mutation-survivors`, `operator-mutation-summary` | `data/operator-mutation.json`, `test/onyx/mutation/triage.json` | `node test/onyx/mutation/run.mts --fraction <fraction>` writes the record (hours, no model); `--rerun-survivors` runs its survivors against the tests as they are now; `make-report.mts` writes the tables |
+| the abstract and the README's Research section, `test-scored` | every `results/*/test-scored.json` (Amendment 6) | the campaign's own analysis writes the file; `node test/onyx/lab/make-report.mts` |
 | section 10, the injection numbers | `results/2026-11-22-injection/injection.json` | `node test/onyx/lab/analyze-injection.mts docs/research/results/2026-11-22-injection` |
 
 Other checks that need no model:

@@ -27,6 +27,7 @@ import { IOnyxEndpointSecretService, OnyxEndpointSecretService } from '../../bro
 import { IOnyxKnownModel, IOnyxModelService } from '../../browser/model/onyxLanguageModelProvider.js';
 import { IOnyxOutcomeService } from '../../browser/outcomes/onyxOutcomeService.js';
 import { IOnyxProfileService } from '../../browser/profiles/onyxProfileService.js';
+import { describeBundle, OnyxDiagnosticsRedactor } from '../../common/onyxDiagnostics.js';
 import { createStoredZip } from '../../common/onyxZip.js';
 import { IOnyxModelProfile, IOnyxRequestRecord, IOnyxRunEvent, IOnyxRunSummary } from '../../common/onyxTypes.js';
 
@@ -425,6 +426,52 @@ suite('OnyxDiagnosticsExport', () => {
 				'[redacted 53 chars]',
 				'2026-11-20 10:00:02.000 [warning] [redacted 45 chars]',
 			],
+		});
+	});
+});
+
+suite('OnyxDiagnosticsRedactor', () => {
+
+	ensureNoDisposablesAreLeakedInTestSuite();
+
+	test('operator mutation: secrets of four characters are removed anywhere and shorter ones as tokens, every time; journals count what they leave out; records, switches and settings keep only names, numbers and booleans; the bundle README says what was left out', () => {
+		const secrets = ['abcd', 'xy'];
+		const kept = new OnyxDiagnosticsRedactor({ includeContent: true, secrets });
+		const lengths = new OnyxDiagnosticsRedactor({ includeContent: false, secrets });
+		const event = (kind: string, data: object) => lengths.event({ t: 1, kind, data });
+		const actual = {
+			scrubbed: kept.scrub('xabcdx, xy and xy again, xyz'),
+			deep: kept.content(['abcd', { k: ['xy'] }]),
+			identifiers: [lengths.identifier(true), lengths.identifier(2), lengths.identifier(null), lengths.identifier('a name')],
+			journalOmitted: lengths.journal([{ t: 1, kind: 'outcome', data: { status: 'done' } }, 'not an event', { t: 2, kind: 'unknown', data: {} }]).omitted,
+			acceptance: [event('acceptance', { path: 'a.ts', hunk: 2 }), event('acceptance', { path: 'a.ts', hunk: 'not a name' })],
+			certificate: event('editCertificate', { certificate: { v: 1, path: 'a.ts', protocol: 'anchor' }, seal: 's1', generation: 3, hunks: ['h1'] }),
+			certificateOutcome: event('editCertificateOutcome', { path: 'a.ts', generation: 3, appliedContentHash: 'c1', verification: 'held' }),
+			switches: (event('trace', { harness: { configuration: { mode: 'fast', on: true, turns: 4, unset: null, nested: { a: 1 }, 'bad key': 1 } } })?.data as { harness: { configuration: unknown } }).harness.configuration,
+			record: lengths.record({ id: 'm1', 'not a key': 1, nested: { kind: 'k', size: 2 }, list: [1, 'dropped', { family: 'f' }], note: 'free text' }),
+			settings: lengths.settings({
+				endpoints: [{ baseUrl: 'http://user:pw@localhost:1234/v1?key=x', apiKey: 'k', models: ['m1', 'not a name'], contextWindow: 4096 }, { baseUrl: 'http://localhost:2', apiKey: '' }],
+				enabled: true,
+				routing: { mode: 'auto', note: 'free text' },
+				energy: { policy: 'unknown' },
+				speculative: { pairs: { 'model a': 'model b' } },
+				list: [1],
+				'bad key': 1,
+			}),
+			readme: [describeBundle({ includeContent: false, journalLinesOmitted: 2 }).split('\n'), describeBundle({ includeContent: true, journalLinesOmitted: 0 }).split('\n')],
+		};
+		assert.deepStrictEqual(actual, {
+			scrubbed: 'x[secret removed]x, [secret removed] and [secret removed] again, xyz',
+			deep: ['[secret removed]', { k: ['[secret removed]'] }],
+			identifiers: [true, 2, null, '[redacted 6 chars]'],
+			journalOmitted: 2,
+			acceptance: [{ t: 1, kind: 'acceptance', data: { kind: 'acceptance', path: '[redacted 4 chars]', hunk: 2 } }, { t: 1, kind: 'acceptance', data: { kind: 'acceptance', path: '[redacted 4 chars]', hunk: '[redacted 10 chars]' } }],
+			certificate: { t: 1, kind: 'editCertificate', data: { kind: 'editCertificate', certificate: { v: 1, path: '[redacted 4 chars]', protocol: 'anchor', turn: undefined, call: undefined, block: undefined, base: { contentHash: undefined, versionId: undefined }, anchor: null, grounding: undefined, provenance: null }, seal: 's1', generation: 3, hunks: ['h1'] } },
+			certificateOutcome: { t: 1, kind: 'editCertificateOutcome', data: { kind: 'editCertificateOutcome', path: '[redacted 4 chars]', generation: 3, appliedContentHash: 'c1', verification: 'held' } },
+			switches: { mode: 'fast', on: true, turns: 4, unset: null },
+			record: { id: 'm1', nested: { kind: 'k', size: 2 }, list: [1, { family: 'f' }] },
+			settings: { settings: { 'onyx.endpoints': [{ baseUrl: 'http://localhost:1234/v1', apiKeyInSettings: true, models: ['m1'], contextWindow: 4096 }, { baseUrl: 'http://localhost:2/', apiKeyInSettings: false, models: undefined, contextWindow: undefined }], 'onyx.enabled': true, 'onyx.routing.mode': 'auto' }, setButNotExported: ['onyx.[key]', 'onyx.energy.policy', 'onyx.list', 'onyx.routing.note', 'onyx.speculative.pairs'] },
+			readme: [['Onyx diagnostics bundle', '', 'Content: not included. Prompt text, tool parameters and results, command text and output, file paths, run titles and log messages are replaced by their lengths.', 'Never included, in either mode: endpoint API keys, the credentials and query of any URL field, bearer tokens, credential query parameters and headers in any text, settings whose value is free text, and journal lines that are not events this version knows. Credentials are recognised by pattern; one in a shape the patterns do not know, inside content you opted in to, is not.', 'Logs are the most recent part of each file, cut at a line boundary.', 'Journal lines left out because they could not be read as events: 2.', '', 'Kept as they are: numbers, booleans, timestamps, digests, and names (tool names, model ids, runtime names, statuses).', 'This bundle was written to a file the user chose. Onyx uploaded nothing.', ''], ['Onyx diagnostics bundle', '', 'Content: INCLUDED. The person who exported this bundle chose to include prompt text, tool parameters and results, command text and output, file paths and log messages.', 'Never included, in either mode: endpoint API keys, the credentials and query of any URL field, bearer tokens, credential query parameters and headers in any text, settings whose value is free text, and journal lines that are not events this version knows. Credentials are recognised by pattern; one in a shape the patterns do not know, inside content you opted in to, is not.', 'Logs are the most recent part of each file, cut at a line boundary.', 'Journal lines left out because they could not be read as events: 0.', '', 'Kept as they are: numbers, booleans, timestamps, digests, and names (tool names, model ids, runtime names, statuses).', 'This bundle was written to a file the user chose. Onyx uploaded nothing.', '']],
 		});
 	});
 });
