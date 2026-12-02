@@ -272,14 +272,15 @@
    is styled; the workbench dialog is otherwise untouched. Run Once is the dialog's primary button, which the
    Lodvane themes already draw in the accent through `button.background`. Inner tier, a dashed accent border, the command in a
    code block, the facts in label2, the keys that answer it at the foot. */
+/* The dialog widget sets its border, background and icon colour inline, so these three need !important. */
 .monaco-dialog-box:has(.onyx-approval-card) {
-	border: var(--vscode-strokeThickness) dashed var(--vscode-onyx-accent);
+	border: var(--vscode-strokeThickness) dashed var(--vscode-onyx-accent) !important;
 	border-radius: var(--vscode-cornerRadius-medium);
-	background: var(--vscode-editorWidget-background);
+	background-color: var(--vscode-editorWidget-background) !important;
 }
 
-.monaco-dialog-box:has(.onyx-approval-card) .dialog-message-row > .codicon-terminal {
-	color: var(--vscode-onyx-accent);
+.monaco-dialog-box:has(.onyx-approval-card) .dialog-icon.codicon-terminal {
+	color: var(--vscode-onyx-accent) !important;
 }
 
 .monaco-dialog-box:has(.onyx-approval-card) .dialog-message-text {

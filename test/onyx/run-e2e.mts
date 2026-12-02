@@ -229,6 +229,34 @@ async function emulateFocusWhenReady() {
  * a check on the raw output for a prefix such as "approved:" is true whether
  * or not the script returned it.
  */
+/**
+ * A screenshot of the secondary side bar's views for the docs: the bar is maximized, every view in it but the
+ * named ones is collapsed, and afterwards both are put back as they were. Nothing when ONYX_E2E_SCREENSHOTS is unset.
+ */
+async function screenshotViews(file: string, keepOpen: readonly string[]): Promise<void> {
+	if (!screenshotDir) {
+		return;
+	}
+	const toggle = (titles: string) => pw('run-code', `async (page) => page.evaluate(titles => {
+		const toggled = [];
+		for (const header of document.querySelectorAll('.part.auxiliarybar .pane-header')) {
+			const title = (header.querySelector('.title') || {}).textContent || '';
+			const wanted = titles.includes(title);
+			if ((header.getAttribute('aria-expanded') === 'true') !== wanted) { header.click(); toggled.push(title); }
+		}
+		return JSON.stringify(toggled);
+	}, ${'${titles}'})`);
+	await runCommand('Maximize Secondary Side Bar');
+	await sleep(1000);
+	const before = pwValue(pw('run-code', `async (page) => page.evaluate(() => JSON.stringify(Array.from(document.querySelectorAll('.part.auxiliarybar .pane-header[aria-expanded="true"] .title')).map(el => el.textContent)))`));
+	toggle(JSON.stringify(keepOpen));
+	await sleep(1500);
+	screenshot(file);
+	toggle(before);
+	await runCommand('Toggle Maximized Secondary Side Bar');
+	await sleep(1000);
+}
+
 /** Saves a screenshot under ONYX_E2E_SCREENSHOTS, when it is set; otherwise does nothing. A failed shot fails no check. */
 function screenshot(file: string): void {
 	if (!screenshotDir) {
@@ -1130,7 +1158,7 @@ async function main() {
 	// A file in Lodvane Changes is collapsed until its header is clicked; its hunks are rendered when it is open.
 	pw('run-code', 'async (page) => { const header = await page.$(".onyx-change-file-path"); await header.click(); }');
 	await waitUntil(() => /"hunks"\s*:\s*2/.test(readMultiState()));
-	screenshot('onyx-changes.png');
+	await screenshotViews('onyx-changes.png', ['Lodvane Changes']);
 	const multiState = readMultiState();
 	const utilOnDisk = fs.readFileSync(path.join(workspace, 'src', 'util.ts'), 'utf8');
 	check('C3: one editFile call with two edits stages two hunks for the file, and writes nothing', multiEditCalls().filter(label => label === 'editFile').length === 1 && readStagedSnapshot().includes('Staged 2 edit(s) to src/util.ts') && /"hunks"\s*:\s*2/.test(multiState) && /"stat"\s*:\s*"\+2 −2"/.test(multiState) && !utilOnDisk.includes('multi-edit-by-mock'), `${multiEditCalls().join(',')} ${multiState.slice(0, 200)}`);
@@ -1166,10 +1194,9 @@ async function main() {
 	if (screenshotDir) {
 		await runCommand('Open Lodvane Control Plane');
 		await sleep(1500);
-		screenshot('onyx-control-plane.png');
-		await runCommand('Focus on Compute View');
-		await sleep(1500);
-		screenshot('onyx-compute.png');
+		pw('run-code', 'async (page) => { const run = await page.$(".onyx-run"); if (run) { await run.click(); } }');
+		await screenshotViews('onyx-control-plane.png', ['Agent Activity', 'Context Budget', 'Inspector']);
+		await screenshotViews('onyx-compute.png', ['Compute']);
 	}
 	check('the command ran and its exit landed on the timeline', terminalNotes.some(label => label.startsWith('Running: echo onyx-e2e-terminal-ok')) && terminalNotes.some(label => label.startsWith('Exited with code 0')), terminalNotes.slice(-6).join(' | '));
 

@@ -48,7 +48,14 @@ const userData = path.join(runDir, 'ud');
 const playwrightCli = createRequire(import.meta.url).resolve('@playwright/cli/playwright-cli.js');
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-const pw = (...args: string[]) => execFileSync(process.execPath, [playwrightCli, `-s=${session}`, ...args], { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+function pw(...args: string[]): string {
+	try {
+		return execFileSync(process.execPath, [playwrightCli, `-s=${session}`, ...args], { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+	} catch (error) {
+		const output = (error as { stdout?: string }).stdout ?? '';
+		throw new Error(`playwright-cli ${args[0]} failed: ${output.slice(0, 600)}`);
+	}
+}
 function value(output: string): string {
 	const raw = /### Result\n(?<value>[\s\S]*?)\n### Ran Playwright code/.exec(output)?.groups?.value ?? output;
 	try {
@@ -69,7 +76,7 @@ function journalDir(): string | undefined {
 
 /** The text of every response shown in the chat, in order. */
 function responses(): string[] {
-	return JSON.parse(value(pw('run-code', 'async (page) => JSON.stringify(await page.evaluate(() => Array.from(document.querySelectorAll(".interactive-response .rendered-markdown")).map(el => (el.textContent || "").trim()))))')));
+	return JSON.parse(value(pw('run-code', 'async (page) => JSON.stringify(await page.evaluate(() => Array.from(document.querySelectorAll(".interactive-response .rendered-markdown")).map(el => (el.textContent || "").trim())))')));
 }
 
 async function main(): Promise<number> {
