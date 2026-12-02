@@ -72,7 +72,10 @@ function executableName(word: string): string {
 }
 
 function isLoopback(host: string): boolean {
-	const name = host.replace(/^\[|\]$/g, '').replace(/:\d+$/, '').replace(/^[^@]*@/, '').toLowerCase();
+	// The user first, then an IPv6 address's brackets with any port after them, else the port: `user@[::1]:80` is `::1`.
+	const authority = host.replace(/^[^@]*@/, '');
+	const bracketed = /^\[(?<address>[^\]]*)\](?::\d+)?$/.exec(authority);
+	const name = (bracketed?.groups ? bracketed.groups.address : authority.replace(/:\d+$/, '')).toLowerCase();
 	return name === 'localhost' || name === '127.0.0.1' || name === '::1' || name === '0.0.0.0' || name.endsWith('.localhost');
 }
 

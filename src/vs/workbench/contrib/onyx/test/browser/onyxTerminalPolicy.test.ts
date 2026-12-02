@@ -520,4 +520,19 @@ suite('OnyxTerminalPolicy', () => {
 		assert.ok(clamped.trimEnd().endsWith('line 999'));
 		assert.strictEqual(clampCommandOutput('short', 500), 'short');
 	});
+
+	test('an IPv6 loopback address is local with or without a port or a user, and another IPv6 address is a remote host', () => {
+		const reasons = (command: string) => classifyCommand(command).warnings.map(warning => warning.reason);
+		assert.deepStrictEqual({
+			bare: reasons('echo http://[::1]/x'),
+			withPort: reasons('echo http://[::1]:80/x'),
+			withUser: reasons('echo http://user@[::1]:80/x'),
+			another: reasons('echo http://[2001:db8::1]:80/x'),
+		}, {
+			bare: [],
+			withPort: [],
+			withUser: [],
+			another: ['names a remote host ([2001:db8::1]:80)'],
+		});
+	});
 });
