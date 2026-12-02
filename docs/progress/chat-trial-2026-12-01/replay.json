@@ -1,0 +1,69 @@
+{
+	"journal": "run-1796174540086-2.jsonl",
+	"model": "qwen2.5-coder:7b",
+	"baseUrl": "http://127.0.0.1:11500/v1",
+	"protocol": "constrained-envelope",
+	"temperature": 0.2,
+	"seeds": [
+		1,
+		2,
+		3,
+		4,
+		5
+	],
+	"messages": 7,
+	"toolNames": [
+		"readFile",
+		"listDirectory",
+		"findFiles",
+		"grep",
+		"editFile",
+		"terminal",
+		"repoSymbols",
+		"docs"
+	],
+	"replies": [
+		{
+			"seed": 1,
+			"status": 200,
+			"action": "answer",
+			"answer": "You're welcome! If you have any more questions or need further assistance, feel free to ask.",
+			"callsATool": false,
+			"acknowledges": true
+		},
+		{
+			"seed": 2,
+			"status": 200,
+			"action": "answer",
+			"answer": "You're welcome! If you have any more questions or need further assistance, feel free to ask.",
+			"callsATool": false,
+			"acknowledges": true
+		},
+		{
+			"seed": 3,
+			"status": 200,
+			"action": "answer",
+			"answer": "You're welcome! If you have any more questions or need further assistance, feel free to ask.",
+			"callsATool": false,
+			"acknowledges": true
+		},
+		{
+			"seed": 4,
+			"status": 200,
+			"action": "answer",
+			"answer": "You're welcome! If you have any more questions or need further assistance, feel free to ask.",
+			"callsATool": false,
+			"acknowledges": true
+		},
+		{
+			"seed": 5,
+			"status": 200,
+			"action": "answer",
+			"answer": "The file `src/math.ts` contains two functions: `addNumbers` and `clamp`. The `addNumbers` function takes two numbers as arguments and returns their sum. The `clamp` function takes a number and clamps it between a minimum and maximum value, returning the clamped value.",
+			"callsATool": false,
+			"acknowledges": false
+		}
+	],
+	"acknowledged": 4,
+	"calledATool": 0
+}
