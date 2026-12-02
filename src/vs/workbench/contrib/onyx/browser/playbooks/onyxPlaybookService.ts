@@ -97,7 +97,7 @@ export class OnyxPlaybookService extends Disposable implements IOnyxPlaybookServ
 					if (parsed.problems.length > 0) {
 						this._markerService.changeOne(MARKER_OWNER, entry.resource, parsed.problems.map(problem => ({
 							severity: parsed.playbook ? MarkerSeverity.Warning : MarkerSeverity.Error,
-							message: localize('onyx.playbook.problem', "Onyx playbook: {0}", problem),
+							message: localize('onyx.playbook.problem', "Lodvane playbook: {0}", problem),
 							startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 4,
 						})));
 					}
@@ -105,7 +105,7 @@ export class OnyxPlaybookService extends Disposable implements IOnyxPlaybookServ
 						if (seenNames.has(parsed.playbook.name)) {
 							this._markerService.changeOne(MARKER_OWNER, entry.resource, [{
 								severity: MarkerSeverity.Error,
-								message: localize('onyx.playbook.duplicate', "Onyx playbook: a playbook named \"{0}\" already exists", parsed.playbook.name),
+								message: localize('onyx.playbook.duplicate', "Lodvane playbook: a playbook named \"{0}\" already exists", parsed.playbook.name),
 								startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 4,
 							}]);
 							continue;

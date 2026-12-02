@@ -21,7 +21,7 @@ import { OnyxArchitectureViewPane } from './onyxArchitectureView.js';
  */
 export const ONYX_ARCHITECTURE_CONTAINER_ID = 'workbench.panel.onyxArchitecture';
 
-const architectureIcon = registerIcon('onyx-architecture-icon', Codicon.typeHierarchySub, localize('onyxArchitectureIcon', "Icon of the Onyx architecture map view."));
+const architectureIcon = registerIcon('onyx-architecture-icon', Codicon.typeHierarchySub, localize('onyxArchitectureIcon', "Icon of the Lodvane architecture map view."));
 
 const container: ViewContainer = Registry.as<IViewContainersRegistry>(ViewExtensions.ViewContainersRegistry).registerViewContainer({
 	id: ONYX_ARCHITECTURE_CONTAINER_ID,

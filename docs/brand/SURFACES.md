@@ -1,6 +1,13 @@
 # Surfaces: what changed in CSS, and the markup changes still wanted
 
-Part of the signature identity ([IDENTITY.md](IDENTITY.md)). This branch changed CSS only. Everything that needs a change in a view's TypeScript is written down here as a spec for the rename session or a later one; nothing in this file is implemented yet.
+Part of the signature identity ([IDENTITY.md](IDENTITY.md)). The design branch changed CSS only and wrote the markup changes below as a spec.
+
+**Status after the rename (2026-12-02).** Implemented: items 1 (`onyx.accentForeground` and the Touchstone defaults in `onyxColors.ts`), 2 (Accept All carries `primary`), 3 (`renderOnyxGem()` draws the Streak glyph), 4 (the empty Changes view leads with the glyph) and the first half of 7 (a status item "N files to review" in `onyx.accentForeground`, shown only while edits are staged). Not implemented:
+- item 5, the acceptance moment: holding the accept for 160 ms changes when the accept happens, and the simulation rig and the recorded trace corpus depend on it happening on the click. Doing it means re-recording the corpus with a reason (R-48);
+- item 6, the approval card;
+- the second half of item 7 ("1 command waiting for you"; the terminal tool has no observable for a pending approval) and the "measured / not measured" model item;
+- item 8, the datasheet marks;
+- the first-run welcome page and the empty chat panel below, beyond the glyph the shared empty state now draws.
 
 All pictures are **static mockups**: HTML pages in `mockups/` that load the product's real Onyx CSS files and the Touchstone theme colours, rendered by headless Chromium (`node docs/brand/tools/render-identity.mts mockups`). They are not screenshots of a running build. The chat panel, approval card and welcome page in them are mockups of the specs below (classes `mk-*`), not existing UI.
 

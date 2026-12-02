@@ -82,7 +82,7 @@ export const ONYX_MODEL_CATALOG: readonly IOnyxCatalogModel[] = [
 		parameterB: 7,
 		downloadGb: 4.7,
 		quantization: 'Q4_K_M',
-		note: localize('onyx.catalog.qwen7', "The everyday agent model for a 16 to 24 GB Mac. On Ollama it writes its tool calls as text, which Onyx reads. Measure it on your repository before you rely on its edits."),
+		note: localize('onyx.catalog.qwen7', "The everyday agent model for a 16 to 24 GB Mac. On Ollama it writes its tool calls as text, which Lodvane reads. Measure it on your repository before you rely on its edits."),
 	},
 	{
 		id: 'qwen2.5-coder:14b',

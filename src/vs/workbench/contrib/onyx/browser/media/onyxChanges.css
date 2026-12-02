@@ -44,15 +44,14 @@
 	outline-offset: 2px;
 }
 
-/* Accept All is the view's one primary decision: the only filled control.
-   (Selected by position until the markup gives it a class; docs/brand/SURFACES.md.) */
-.onyx-changes .onyx-changes-summary .onyx-run-actions .onyx-text-button:first-child {
+/* Accept All is the view's one primary decision: the only filled control. */
+.onyx-changes .onyx-text-button.primary {
 	border-color: transparent;
 	background: var(--vscode-button-background);
 	color: var(--vscode-button-foreground);
 }
 
-.onyx-changes .onyx-changes-summary .onyx-run-actions .onyx-text-button:first-child:hover {
+.onyx-changes .onyx-text-button.primary:hover {
 	background: var(--vscode-button-hoverBackground);
 }
 

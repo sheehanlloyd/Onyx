@@ -1,6 +1,8 @@
 # Rebrand checklist: every asset and colour to swap
 
-For the rename session. This branch added new files only. It replaced no product icon, renamed nothing, and changed no default theme. Every row below is a swap still to do. Paths are from the repository root. Markup changes are specified in [SURFACES.md](SURFACES.md); the design is in [IDENTITY.md](IDENTITY.md).
+**Applied on 2026-12-02 in the rename to Lodvane** (branch `rename-lodvane`): sections 1 to 6, with these differences from the rows below. The icons were written over the existing file names and the `streak*` copies under `resources/` were removed (`package-icons.py` now writes the upstream names). The DMG background was made (`tools/dmg-background.py`); the Windows installer bitmaps were not (Windows is not a shipped platform). The sessions-window icons and `vscodeLogoPath.ts` were left: that window cannot be opened in this product (`windowsMainService.ts`). The old violet Onyx Dark and Onyx Light themes were removed; the high-contrast themes stayed and were relabelled. Section 7's packaged-app look was done on the rename's own build. The text below is the checklist as it was written for that change.
+
+For the rename session. The design branch added new files only. Paths are from the repository root. Markup changes are specified in [SURFACES.md](SURFACES.md); the design is in [IDENTITY.md](IDENTITY.md).
 
 Order: pick the name first (wordmark), then do sections 1 to 7, then rebuild and look at a packaged build on light and dark (Dock, Finder, app switcher, menu bar, first-run dialog). Nothing below has been tested in a packaged build.
 

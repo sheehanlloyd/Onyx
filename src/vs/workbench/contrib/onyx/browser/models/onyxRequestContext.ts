@@ -92,7 +92,7 @@ export class OnyxRequestContext {
 		await this._modelService.refresh();
 		const withRecord = this._modelService.getKnownModels().filter(model => this._allocationService.record(model.key));
 		if (withRecord.length === 0) {
-			this._notificationService.notify({ severity: Severity.Info, message: localize('onyx.context.nothingToRemove', "Onyx has not requested a context for any model on a running runtime.") });
+			this._notificationService.notify({ severity: Severity.Info, message: localize('onyx.context.nothingToRemove', "Lodvane has not requested a context for any model on a running runtime.") });
 			return;
 		}
 		const model = await this._pick(withRecord, localize('onyx.context.remove.title', "Remove a model's context alias"));

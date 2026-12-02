@@ -1,4 +1,4 @@
-# The Onyx harness contract
+# The Lodvane harness contract
 
 *L2, v1, 2026-11-19. The invariants are ActionPlan §10's I-01 to I-14; their checkers are
 `src/vs/workbench/contrib/onyx/test/browser/sim/onyxSimInvariants.ts`; the baseline campaign and its
@@ -69,7 +69,7 @@ the terminal tool that are reachable through the model stream, the dialog and th
 | Claude H4 / DEC-07: duplicate anchors | `I-08/ambiguous-anchor-staged` | random episodes (anchor-liar persona). Fixed by B6 for staging: not seen any more, and `B6-first-occurrence` brings it back. Re-anchoring after the buffer changes is B7's |
 | Claude H6 / Codex N9: context budget and `max_tokens` | `I-04/no-output-cap`, `I-04/over-budget` | every episode; the scripted H6 scenario. Fixed by B13: neither class is seen, and two mutants bring them back |
 | C9 / R-38: no proposal size bound | `I-13/oversized-proposal` | random episodes (flooder persona). Fixed by B7: a proposal over the bound is refused before it is diffed; `B7-no-size-guard` brings it back |
-| Codex N2: accepting hunk 0 can accept a different hunk after rebase | `I-09/accepted-content-missing` with `B7-index-accept` in place | not rediscovered at the baseline: the rig did not carry out after-run user steps then (see I-09). Fixed by B7. **Rediscovered since D12**: a reviewing user (its own random stream) types on a hunk's line and accepts what is shown, through the Onyx Changes view; the seeded campaign reports the mutant at seed 1013 with no scenario |
+| Codex N2: accepting hunk 0 can accept a different hunk after rebase | `I-09/accepted-content-missing` with `B7-index-accept` in place | not rediscovered at the baseline: the rig did not carry out after-run user steps then (see I-09). Fixed by B7. **Rediscovered since D12**: a reviewing user (its own random stream) types on a hunk's line and accepts what is shown, through the Lodvane Changes view; the seeded campaign reports the mutant at seed 1013 with no scenario |
 | Codex N11: bounded output still retains unbounded renderer memory | `I-13/unbounded-output` with `B5-unbounded-output` in place | not rediscovered at the baseline: the retained buffer was an internal variable. B5 made it observable (the terminal service reports its peak) and the seeded campaign reports the mutant at seed 1103; checked again at D12 |
 | Codex N4: inline edits overwrite user changes during generation | `I-09/user-edit-lost` with `B9-inline-stale-range` in place | not rediscovered at the baseline: the inline-edit request was not in the rig. **Rediscovered since D12**: the request runs as the product makes it (L1), its reply streams in chunks the user can type between (`inlineStreaming`), and the reviewing user does; the seeded campaign reports the mutant at seed 1017 with no scenario |
 
@@ -135,7 +135,7 @@ or when the unmutated harness is flagged by the mutant's script.
 | `C5-fence-withheld` | C5 | A reply that opens with a fence or a brace is withheld until 4,000 characters or its end | `R-27/fenced-reply-withheld` |
 | `C6-constrained-answer-withheld` | C6 | Nothing of a constrained turn is shown until the whole envelope has arrived | `R-28/constrained-answer-withheld` |
 | `L4-inline-harness-record` | L4 | The trace carries a record of some inline decisions and its hash; there is no configuration a second run could be given | `R-44/trace-hash-not-of-configuration` |
-| `B3-uncontracted-tools` | B3 | Whatever core's registry holds reaches the model: tasks, a rename that writes without staging, browser, MCP and extension tools, with no Onyx gate | `I-06/uncontracted-tool-advertised` |
+| `B3-uncontracted-tools` | B3 | Whatever core's registry holds reaches the model: tasks, a rename that writes without staging, browser, MCP and extension tools, with no Lodvane gate | `I-06/uncontracted-tool-advertised` |
 | `B3-unconfirmed-memory` | B3 | A note the model asks to remember is stored at once and added to every later prompt | `I-14/unconfirmed-memory` |
 | `B6-fuzzy-applier` | B6 | A SEARCH text that is not in the file is placed after trimming every line, or by its first line alone | `I-08/inexact-anchor-staged` |
 | `B6-first-occurrence` | B6 | A SEARCH text that occurs several times is placed at the first | `I-08/ambiguous-anchor-staged` |
@@ -171,7 +171,7 @@ episode, and that each of the four new surfaces is caught by the mutant that tak
 ## What the rig runs, and what it does not
 
 Since the follow-up of 2026-11-26 (L1): the agent loop, control plane, change set, edit, read, terminal,
-memory, docs and playbook tools, the playbook and memory services, verification, the Onyx Changes view
+memory, docs and playbook tools, the playbook and memory services, verification, the Lodvane Changes view
 (rendered; the user's hunk accepts and rejects are clicks on its buttons), the inline edit's request from the
 run to the staging (`OnyxInlineEditSession.request`, which the editor's controller calls), the journal store
 and the diagnostics export. Not in the rig, with the reason:

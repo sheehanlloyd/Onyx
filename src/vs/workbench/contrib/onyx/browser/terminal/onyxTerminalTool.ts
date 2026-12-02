@@ -272,7 +272,7 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 			type: request.kind === 'network' ? Severity.Warning : Severity.Info,
 			message: request.kind === 'network'
 				? localize('onyx.terminal.approveNetwork', "The agent wants to use the network")
-				: localize('onyx.terminal.approveCheck', "Onyx wants to run a project check"),
+				: localize('onyx.terminal.approveCheck', "Lodvane wants to run a project check"),
 			detail: [
 				request.subject,
 				'',
@@ -495,7 +495,7 @@ registerAction2(class KillOnyxTerminalCommandAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.terminal.killRunning',
-			title: localize2('onyx.terminal.killRunning', "Onyx: Kill Running Terminal Command"),
+			title: localize2('onyx.terminal.killRunning', "Lodvane: Kill Running Terminal Command"),
 			f1: true,
 		});
 	}
@@ -508,7 +508,7 @@ registerAction2(class ShowOnyxApprovalHistoryAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.terminal.showApprovalHistory',
-			title: localize2('onyx.terminal.showApprovalHistory', "Onyx: Show Terminal Approval History"),
+			title: localize2('onyx.terminal.showApprovalHistory', "Lodvane: Show Terminal Approval History"),
 			f1: true,
 		});
 	}
@@ -527,7 +527,7 @@ registerAction2(class ClearOnyxLegacyGrantsAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.terminal.clearLegacyGrants',
-			title: localize2('onyx.terminal.clearLegacyGrants', "Onyx: Clear Legacy Terminal Grants"),
+			title: localize2('onyx.terminal.clearLegacyGrants', "Lodvane: Clear Legacy Terminal Grants"),
 			f1: true,
 		});
 	}

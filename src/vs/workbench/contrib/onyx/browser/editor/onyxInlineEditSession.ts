@@ -173,7 +173,7 @@ export class OnyxInlineEditSession {
 			return { kind: 'refused', message: localize('onyx.inlineEdit.outside', "Inline edits are staged for review, and only files in the workspace can be. Nothing was changed.") };
 		}
 		if (this._changeSetService.files.get().some(file => file.proposal.path === this.path)) {
-			return { kind: 'refused', message: localize('onyx.inlineEdit.alreadyStaged', "This file already has changes waiting in Onyx Changes. Accept or reject them first; nothing was changed.") };
+			return { kind: 'refused', message: localize('onyx.inlineEdit.alreadyStaged', "This file already has changes waiting in Lodvane Changes. Accept or reject them first; nothing was changed.") };
 		}
 		// The whole file as it would be: the text the request was made from, with the selected lines replaced.
 		const lines = this._baseText.split('\n');

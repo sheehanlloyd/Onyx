@@ -1,6 +1,6 @@
 {
 	"$schema": "vscode://schemas/color-theme",
-	"name": "Onyx Light High Contrast",
+	"name": "Lodvane Light High Contrast",
 	"semanticHighlighting": true,
 	"colors": {
 		"foreground": "#000000",

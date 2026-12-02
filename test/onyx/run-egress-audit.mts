@@ -6,7 +6,7 @@
 /**
  * Egress audit of the packaged application (D8, R-60).
  *
- *   node test/onyx/run-egress-audit.mts --app <path/to/Onyx.app> --json-out <file> [--idle-minutes 10]
+ *   node test/onyx/run-egress-audit.mts --app <path/to/Lodvane.app> --json-out <file> [--idle-minutes 10]
  *
  * Seven phases (the first three are on a profile of their own, the rest run in the window of the third):
  *   workflow   the whole end-to-end suite on the packaged application: first launch, the first-run
@@ -61,7 +61,7 @@ const appArg = argValue('--app') ?? process.env.ONYX_PACKAGED_APP;
 const jsonOut = argValue('--json-out');
 const idleMinutes = Number(argValue('--idle-minutes') ?? 10);
 if (!appArg || !fs.existsSync(appArg) || !jsonOut) {
-	console.error('usage: node test/onyx/run-egress-audit.mts --app <path/to/Onyx.app> --json-out <file> [--idle-minutes 10]');
+	console.error('usage: node test/onyx/run-egress-audit.mts --app <path/to/Lodvane.app> --json-out <file> [--idle-minutes 10]');
 	process.exit(2);
 }
 
@@ -285,7 +285,7 @@ async function main(): Promise<number> {
 		console.log('\nphase asked: the Extensions view, a search, the update check');
 		pw('run-code', 'async (page) => { await page.keyboard.press("Meta+Shift+X"); await page.waitForTimeout(3000); await page.keyboard.type("prettier"); await page.waitForTimeout(8000); }');
 		const galleryRows = pw('run-code', 'async (page) => String(await page.locator(".extensions-list .monaco-list-row").count())');
-		await runCommand('Onyx: Check for Updates');
+		await runCommand('Lodvane: Check for Updates');
 		await sleep(8000);
 		const dialog = pw('run-code', 'async (page) => (await page.locator(".monaco-dialog-box .dialog-message-text").first().textContent().catch(() => "")) ?? ""');
 		pw('press', 'Escape');

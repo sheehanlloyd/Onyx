@@ -115,7 +115,7 @@ export const PROBE_MANIFEST = {
 	name: 'onyx-extension-smoke-probe',
 	publisher: 'onyx-smoke',
 	version: '0.0.0',
-	engines: { vscode: '*' },
+	engines: { vscode: '^1.0.0' },
 	main: './extension.js',
 	activationEvents: ['onStartupFinished'],
 };

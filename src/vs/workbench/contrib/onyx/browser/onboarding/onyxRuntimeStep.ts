@@ -65,7 +65,7 @@ export function renderOnyxRuntimeOnboardingStep(
 			ordinal: '3',
 			title: localize('onyx.onboarding.pull', "Pull a coding model"),
 			command: 'ollama pull qwen2.5-coder:7b',
-			detail: localize('onyx.onboarding.pull.detail', "Onyx picks the right model per request and measures how each one performs on this Mac."),
+			detail: localize('onyx.onboarding.pull.detail', "Lodvane picks the right model per request and measures how each one performs on this Mac."),
 		},
 	];
 
@@ -75,7 +75,7 @@ export function renderOnyxRuntimeOnboardingStep(
 	}
 
 	const note = append(wrapper, $('p.onyx-onboarding-note'));
-	note.textContent = localize('onyx.onboarding.note', "Nothing you type leaves this machine. Onyx has no account and makes no network calls beyond the endpoints you point it at.");
+	note.textContent = localize('onyx.onboarding.note', "Nothing you type leaves this machine. Lodvane has no account and makes no network calls beyond the endpoints you point it at.");
 
 	// Live confirmation: the step is only really done when a runtime answers.
 	if (CommandsRegistry.getCommand(ONYX_DETECT_RUNTIMES_COMMAND_ID)) {
@@ -125,7 +125,7 @@ export function runtimesFoundHeadline(runtimes: readonly IOnyxDetectedRuntime[])
 
 /** What a first-time user is told about context: the server's default is small, and how to ask for more. Pure, for tests. */
 export function runtimeContextHint(): string {
-	return localize('onyx.onboarding.contextHint', "A runtime gives each model a context of its own choosing, often far less than the model can use. Onyx budgets against what the runtime reports. To ask for more, run \"Onyx: Request a Larger Model Context\": it asks before it changes anything and checks the result.");
+	return localize('onyx.onboarding.contextHint', "A runtime gives each model a context of its own choosing, often far less than the model can use. Lodvane budgets against what the runtime reports. To ask for more, run \"Lodvane: Request a Larger Model Context\": it asks before it changes anything and checks the result.");
 }
 
 function renderStatus(status: HTMLElement, state: 'probing' | 'found' | 'none', runtimes: readonly IOnyxDetectedRuntime[]): void {
@@ -141,7 +141,7 @@ function renderStatus(status: HTMLElement, state: 'probing' | 'found' | 'none', 
 	switch (state) {
 		case 'probing':
 			text.textContent = localize('onyx.onboarding.probing', "Looking for a local runtime…");
-			detail.textContent = localize('onyx.onboarding.probing.detail', "Onyx checks the ports Ollama, LM Studio, llama.cpp and vLLM listen on.");
+			detail.textContent = localize('onyx.onboarding.probing.detail', "Lodvane checks the ports Ollama, LM Studio, llama.cpp and vLLM listen on.");
 			break;
 		case 'found':
 			text.textContent = runtimesFoundHeadline(runtimes);
@@ -151,7 +151,7 @@ function renderStatus(status: HTMLElement, state: 'probing' | 'found' | 'none', 
 			break;
 		case 'none':
 			text.textContent = localize('onyx.onboarding.none', "No local runtime yet");
-			detail.textContent = localize('onyx.onboarding.none.detail', "Run the three commands below, then reopen Onyx — models appear on their own.");
+			detail.textContent = localize('onyx.onboarding.none.detail', "Run the three commands below, then reopen Lodvane — models appear on their own.");
 			break;
 	}
 }

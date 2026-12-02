@@ -914,7 +914,7 @@ async function main() {
 	await sleep(8000); // let the TS server produce the diagnostic
 	pw('press', `${mod}+.`);
 	await sleep(2500);
-	const fixPicked = pickCodeAction('Fix with Onyx');
+	const fixPicked = pickCodeAction('Fix with Lodvane');
 	await waitUntil(() => readRunIndex().some(run => run.title.startsWith('Fix this problem')));
 	check('Fix with Onyx routed into a chat run', readRunIndex().some(run => run.title.startsWith('Fix this problem')), fixPicked.includes('picked:') ? 'no run titled "Fix this problem…"' : `code action not found in the action widget: ${fixPicked.slice(0, 160)}`);
 
@@ -924,12 +924,12 @@ async function main() {
 	pw('press', `${mod}+a`);
 	pw('press', `${mod}+.`);
 	await sleep(2500);
-	const explainPicked = pickCodeAction('Explain with Onyx');
+	const explainPicked = pickCodeAction('Explain with Lodvane');
 	await waitUntil(() => readRunIndex().some(run => run.title.startsWith('Explain this code')));
 	check('Explain with Onyx routed into a chat run', readRunIndex().some(run => run.title.startsWith('Explain this code')), explainPicked.includes('picked:') ? 'no run titled "Explain this code…"' : `code action not found in the action widget: ${explainPicked.slice(0, 160)}`);
 
 	// --- Model library: the quick pick opens with the machine-sized catalog.
-	await runCommand('Onyx: Manage Models');
+	await runCommand('Lodvane: Manage Models');
 	await sleep(3000);
 	const libraryState = pw('run-code', `async (page) => {
 		const title = await page.$('.quick-input-titlebar');
@@ -938,7 +938,7 @@ async function main() {
 		for (const row of rows.slice(0, 12)) { texts.push(await row.textContent()); }
 		return JSON.stringify({ title: title ? await title.textContent() : '', rows: texts.join(' | ') });
 	}`);
-	check('the model library opens', libraryState.includes('Onyx model library'), libraryState.slice(0, 160));
+	check('the model library opens', libraryState.includes('Lodvane model library'), libraryState.slice(0, 160));
 	check('the library lists installed mock models', libraryState.includes('mock-coder'), 'installed models missing from the pick');
 	pw('press', 'Escape');
 	await sleep(1000);
@@ -946,7 +946,7 @@ async function main() {
 	// --- Commit message: staged diff → routed one-shot → SCM input + journal.
 	fs.appendFileSync(path.join(workspace, 'src', 'util.ts'), '\nexport function double(value: number): number {\n\treturn value * 2;\n}\n');
 	git('add', '-A');
-	await runCommand('Onyx: Generate Commit Message');
+	await runCommand('Lodvane: Generate Commit Message');
 	await sleep(9000);
 	const commitRun = readRunIndex().find(run => run.title.startsWith('Commit message'));
 	check('the commit-message run was journaled', !!commitRun && commitRun.status === 'completed', JSON.stringify(readRunIndex().map(run => run.title)));
@@ -994,7 +994,7 @@ async function main() {
 
 	// --- Review: staged + unstaged changes reviewed, journaled with a snapshot.
 	fs.appendFileSync(path.join(workspace, 'src', 'util.ts'), '\nexport function triple(value: number): number {\n\treturn value * 3;\n}\n');
-	await runCommand('Onyx: Review My Changes');
+	await runCommand('Lodvane: Review My Changes');
 	await sleep(10000);
 	const reviewRun = readRunIndex().find(run => run.task === 'review');
 	check('the review run was journaled', !!reviewRun && reviewRun.status === 'completed', JSON.stringify(readRunIndex().map(run => run.task)));
@@ -1018,7 +1018,7 @@ async function main() {
 	const mathOnDisk = fs.readFileSync(path.join(workspace, 'src', 'math.ts'), 'utf8');
 	check('agent edits stage instead of writing the file', !mathOnDisk.includes('edited-by-mock'), 'the tool wrote into the file without review');
 	check('the edit tool reported the staged review to the model', readStagedSnapshot().includes('reviews them in Onyx Changes'), 'no staging summary in the tool result');
-	await runCommand('Open Onyx Control Plane');
+	await runCommand('Open Lodvane Control Plane');
 	const readChangesState = () => pw('run-code', `async (page) => page.evaluate(() => ({
 		files: Array.from(document.querySelectorAll('.onyx-change-file-path')).map(el => el.textContent),
 	}))`);
@@ -1055,7 +1055,7 @@ async function main() {
 	pw('run-code', `async (page) => { await page.fill('.quick-input-box input', ':2'); }`);
 	pw('press', 'Enter');
 	await sleep(800);
-	await runCommand('Onyx: Accept Hunk at Cursor');
+	await runCommand('Lodvane: Accept Hunk at Cursor');
 	await waitUntil(() => /"fileHasFirst"\s*:\s*true/.test(readDiffState()));
 	const acceptedHunkState = readDiffState();
 	check('R-25: accepting one hunk from the editor puts that hunk in the file and not the other, and the side bar shows one hunk left', /"fileHasFirst"\s*:\s*true/.test(acceptedHunkState) && /"fileHasSecond"\s*:\s*false/.test(acceptedHunkState) && /"stat"\s*:\s*"\+1 −1"/.test(acceptedHunkState), acceptedHunkState.slice(0, 260));
@@ -1092,7 +1092,7 @@ async function main() {
 	const readEditCalls = () => readRuns().flatMap(run => run.events).filter(event => event.kind === 'toolCall').slice(toolCallsBeforeRead).map(event => String(event.data?.label ?? ''));
 	await waitUntil(() => readEditCalls().includes('editFile'), 40_000);
 	// Sending focused the chat, which hides the Control Plane and its Changes view.
-	await runCommand('Open Onyx Control Plane');
+	await runCommand('Open Lodvane Control Plane');
 	await waitUntil(() => readChangesState().includes('src/math.ts'));
 	const readResult = JSON.stringify(readRuns().flatMap(run => run.events).filter(event => event.kind === 'promptSnapshot').slice(-2));
 	check('R-31: the model read the file through Onyx\'s own readFile tool, as numbered lines', readEditCalls()[0] === 'readFile' && /src\/math\.ts \(lines 1-\d+ of \d+/.test(readResult) && readResult.includes('1| export function addNumbers'), `tool calls: ${readEditCalls().join(', ') || 'none'}`);
@@ -1105,7 +1105,7 @@ async function main() {
 	await send('MULTIEDITTEST src/util.ts two edits in one call');
 	const multiEditCalls = () => readRuns().flatMap(run => run.events).filter(event => event.kind === 'toolCall').slice(toolCallsBeforeMulti).map(event => String(event.data?.label ?? ''));
 	await waitUntil(() => multiEditCalls().includes('editFile') && readStagedSnapshot().includes('Staged 2 edit(s) to src/util.ts'), 40_000);
-	await runCommand('Open Onyx Control Plane');
+	await runCommand('Open Lodvane Control Plane');
 	await waitUntil(() => readChangesState().includes('src/util.ts'));
 	const readMultiState = () => pw('run-code', `async (page) => page.evaluate(() => ({
 		stat: (document.querySelector('.onyx-change-file-stat') || {}).textContent || '',
@@ -1198,7 +1198,7 @@ async function main() {
 	await send('SLOWTOOLTEST think slowly, then list the folder');
 	await waitUntil(() => readRunIndex().some(run => run.title.startsWith('SLOWTOOLTEST') && run.status === 'running'), 15_000, 250);
 	await sleep(2500);
-	await runCommand('Open Onyx Control Plane');
+	await runCommand('Open Lodvane Control Plane');
 	await sleep(1500);
 	const slowStop = pwValue(pw('run-code', `async (page) => {
 		const stop = await page.$('.onyx-run.running .codicon-debug-stop');
@@ -1221,7 +1221,7 @@ async function main() {
 	await send('SLOWTEST take your time with this one');
 	await sleep(4000);
 	// Sending focused the chat, which hides the Control Plane; the Stop button lives on its run list.
-	await runCommand('Open Onyx Control Plane');
+	await runCommand('Open Lodvane Control Plane');
 	await sleep(1500);
 	const stopClicked = pwValue(pw('run-code', `async (page) => {
 		const stop = await page.$('.onyx-run.running .codicon-debug-stop');
@@ -1230,7 +1230,7 @@ async function main() {
 	}`));
 	await sleep(3000);
 	check('a streaming run can be stopped from the control plane', stopClicked === 'stopped', stopClicked);
-	await runCommand('Onyx: Resume an Interrupted Run');
+	await runCommand('Lodvane: Resume an Interrupted Run');
 	await sleep(2500);
 	pw('press', 'Enter'); // pick the stopped run
 	await sleep(8000);
@@ -1244,7 +1244,7 @@ async function main() {
 	pw('run-code', `async (page) => { await page.fill('.quick-input-box input', ':3:20'); }`);
 	pw('press', 'Enter');
 	await sleep(1000);
-	await runCommand('Onyx: Rename Symbol');
+	await runCommand('Lodvane: Rename Symbol');
 	await sleep(9000);
 	const renamePick = pwValue(pw('run-code', `async (page) => {
 		const rows = await page.$$('.quick-input-widget .monaco-list-row');
@@ -1257,7 +1257,7 @@ async function main() {
 	await sleep(4000);
 	// The rename routed a naming run through chat, which swapped the aux bar
 	// away from the control plane — bring it back before reading the view.
-	await runCommand('Open Onyx Control Plane');
+	await runCommand('Open Lodvane Control Plane');
 	await sleep(1500);
 	const renameStaged = pw('run-code', `async (page) => page.evaluate(() => ({
 		files: Array.from(document.querySelectorAll('.onyx-change-file-path')).map(el => el.textContent),
@@ -1268,14 +1268,14 @@ async function main() {
 	await sleep(1500);
 
 	// --- Repo benchmark: history-derived tasks, scored, results doc.
-	await runCommand('Onyx: Benchmark on This Repo');
+	await runCommand('Lodvane: Benchmark on This Repo');
 	await sleep(3000);
 	pw('press', 'Enter'); // accept the preselected models
 	await sleep(15000);
 	const benchRun = readRunIndex().find(run => run.title.startsWith('Repo benchmark'));
 	check('the repo benchmark journaled a run', !!benchRun && benchRun.status === 'completed', JSON.stringify(readRunIndex().map(run => run.title).slice(0, 4)));
 	const benchDoc = pw('run-code', `async (page) => page.evaluate(() => Array.from(document.querySelectorAll('.editor-instance .view-line')).map(l => l.textContent).join('\\n').slice(0, 400))`);
-	check('the benchmark opened its evidence document', benchDoc.includes('Onyx repo benchmark'), benchDoc.slice(0, 160));
+	check('the benchmark opened its evidence document', benchDoc.includes('Lodvane repo benchmark'), benchDoc.slice(0, 160));
 
 	// --- R-51 (L11): Measure Models for This Repository, against the mock. The estimate is shown before it starts;
 	// the scorecard carries provenance, each model's datasheet where there is one, and counts; below the minimum
@@ -1294,7 +1294,7 @@ async function main() {
 		return 'no-button';
 	}`));
 	const quickPickShows = (text: string) => pwValue(pw('run-code', `async (page) => { const widget = await page.$('.quick-input-widget'); const shown = widget && await widget.isVisible(); return shown && ((await widget.textContent()) || '').includes(${JSON.stringify(text)}) ? 'yes' : 'no'; }`)) === 'yes';
-	await runCommand('Onyx: Measure Models for This Repository');
+	await runCommand('Lodvane: Measure Models for This Repository');
 	await waitUntil(() => quickPickShows('mock-coder'), 15_000, 500);
 	pw('press', 'Enter'); // accept the preselected models
 	let measureDialog = 'no-dialog';
@@ -1331,7 +1331,7 @@ async function main() {
 	fs.appendFileSync(path.join(workspace, 'src', 'math.ts'), ['export function halveAll(values: number[]): number[] {', '\treturn values.map(value => value / 2);', '}', ''].join('\n'));
 	git('add', '-A');
 	git('commit', '-qm', 'Add halveAll helper');
-	await runCommand('Onyx: Measure Models for This Repository');
+	await runCommand('Lodvane: Measure Models for This Repository');
 	await waitUntil(() => quickPickShows('mock-coder'), 15_000, 500);
 	pw('press', 'Enter');
 	await waitUntil(() => dialogText() !== 'no-dialog', 30_000, 500);
@@ -1342,7 +1342,7 @@ async function main() {
 	await waitUntil(() => measureRuns().length > runsBefore && measureRuns().some(run => run.status === 'running'), 30_000, 250);
 	// The newest commit is answered at once; the slow one is then in flight for many seconds.
 	await sleep(4000);
-	await runCommand('Open Onyx Control Plane');
+	await runCommand('Open Lodvane Control Plane');
 	await sleep(1500);
 	const measureStop = pwValue(pw('run-code', `async (page) => {
 		const stop = await page.$('.onyx-run.running .codicon-debug-stop');
@@ -1355,12 +1355,12 @@ async function main() {
 	await waitUntil(() => scorecardDirs().length > beforeCancel && fs.existsSync(path.join(scorecardDirs().at(-1)!, 'scorecard.json')), 20_000, 250);
 	const stopped = readCard(scorecardDirs().length > beforeCancel ? scorecardDirs().at(-1) : undefined);
 	check('R-51: a measurement stopped midway is labelled partial, lists what did not run, and is not ranked', measureStop === 'stopped' && measureRuns().some(run => run.status === 'cancelled') && !!stopped.json && stopped.json.partial && stopped.json.attempts.length >= 1 && stopped.json.attempts.length < stopped.json.plannedUnits && stopped.json.skips.length === stopped.json.plannedUnits - stopped.json.attempts.length
-		&& stopped.markdown.startsWith('# Onyx scorecard (partial)') && stopped.markdown.includes('**Not ranked: this is a partial result.**') && stopped.json.ranking.reason === 'partial', `${measureStop}; ${stopped.json?.attempts.length} of ${stopped.json?.plannedUnits}; skips ${stopped.json?.skips.length}`);
+		&& stopped.markdown.startsWith('# Lodvane scorecard (partial)') && stopped.markdown.includes('**Not ranked: this is a partial result.**') && stopped.json.ranking.reason === 'partial', `${measureStop}; ${stopped.json?.attempts.length} of ${stopped.json?.plannedUnits}; skips ${stopped.json?.skips.length}`);
 
 	// --- Speculative decoding: the pairing flow reaches the "enable it on your
 	// runtime, then measure again" gate. Onyx never puts a draft on the wire —
 	// every runtime that supports this configures it at model load time.
-	await runCommand('Onyx: Measure Speculative Decoding');
+	await runCommand('Lodvane: Measure Speculative Decoding');
 	await sleep(2500);
 	pw('run-code', `async (page) => { const rows = await page.$$('.quick-input-widget .monaco-list-row'); for (const row of rows) { if ((await row.getAttribute('aria-label'))?.includes('32b')) { await row.click(); return; } } }`);
 	await sleep(1500);
@@ -1392,7 +1392,7 @@ async function main() {
 	check('hot modules get a local-model summary', archState.includes('Mock summary'), archState.slice(0, 240));
 
 	// --- Debug assistant: without a paused session the designed message shows.
-	await runCommand('Onyx: Explain This Failure');
+	await runCommand('Lodvane: Explain This Failure');
 	await sleep(2500);
 	const debugNotification = pw('run-code', `async (page) => page.evaluate(() => Array.from(document.querySelectorAll('.notifications-toasts .notification-list-item-message')).map(el => el.textContent).join(' | '))`);
 	check('explain-failure explains when no session is paused', debugNotification.includes('No debug session is running'), debugNotification.slice(0, 160));

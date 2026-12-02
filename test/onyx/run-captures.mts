@@ -6,7 +6,7 @@
 /**
  * Screenshots for the README from the packaged build, with a real runtime and the pinned models (D6).
  *
- *   node test/onyx/run-captures.mts --app <path/to/Onyx.app> --runtime http://127.0.0.1:11500 --out <dir> [--gif]
+ *   node test/onyx/run-captures.mts --app <path/to/Lodvane.app> --runtime http://127.0.0.1:11500 --out <dir> [--gif]
  *
  * A small demo repository is created, the application is started on a fresh profile that names the
  * runtime, and these are captured, each only if what it shows actually happened:
@@ -40,7 +40,7 @@ const runtime = argValue('--runtime')?.replace(/\/$/, '');
 const outDir = argValue('--out');
 const gif = process.argv.includes('--gif');
 if (!appArg || !fs.existsSync(appArg) || !runtime || !outDir) {
-	console.error('usage: node test/onyx/run-captures.mts --app <path/to/Onyx.app> --runtime http://127.0.0.1:11500 --out <dir> [--gif]');
+	console.error('usage: node test/onyx/run-captures.mts --app <path/to/Lodvane.app> --runtime http://127.0.0.1:11500 --out <dir> [--gif]');
 	process.exit(2);
 }
 
@@ -167,7 +167,7 @@ async function main(): Promise<number> {
 		await sleep(3000);
 		shoot('onyx-workbench.png', 'the window after the first run, with the demo repository open', MODEL);
 
-		await command('Onyx: Manage Models');
+		await command('Lodvane: Manage Models');
 		await sleep(4000);
 		shoot('onyx-model-library.png', 'Onyx: Manage Models on this Mac');
 		pw('press', 'Escape');
@@ -227,7 +227,7 @@ async function main(): Promise<number> {
 		// Commit message from a staged change.
 		fs.appendFileSync(path.join(workspace, 'src', 'invoice.js'), '\n/** Applies a percentage discount to an amount in cents. */\nexport function discount(cents, percent) {\n\treturn Math.round(cents * (1 - percent / 100));\n}\n');
 		git('add', '-A');
-		await command('Onyx: Generate Commit Message');
+		await command('Lodvane: Generate Commit Message');
 		await sleep(2000);
 		pw('press', `${mod}+Shift+g`);
 		let message = '';
@@ -247,7 +247,7 @@ async function main(): Promise<number> {
 		execFileSync(path.join(repoRoot, '.agents', 'skills', 'launch', 'scripts', 'monaco-paste.sh'), ['--session', session, 'In src/invoice.js, make invoiceTotal ignore items whose quantity is not a positive number, and add a test for it.'], { cwd: repoRoot, encoding: 'utf8' });
 		pw('press', 'Enter');
 		await sleep(2000);
-		await command('Open Onyx Control Plane');
+		await command('Open Lodvane Control Plane');
 		let staged = 0;
 		const agentBegan = Date.now();
 		while (Date.now() - agentBegan < 240_000) {

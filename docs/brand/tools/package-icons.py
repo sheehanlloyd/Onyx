@@ -71,13 +71,14 @@ def copy(name, target):
 
 
 res = root / 'resources'
-icns(res / 'darwin/streak.icns')
-ico(res / 'win32/streak.ico', [16, 20, 24, 32, 40, 48, 64, 256])
-ico(res / 'server/streak-favicon.ico', [16, 24, 32, 48, 64])
-copy('streak-full-1024.png', res / 'linux/streak.png')
-copy('streak-full-70.png', res / 'win32/streak_70x70.png')
-copy('streak-full-150.png', res / 'win32/streak_150x150.png')
-copy('streak-full-192.png', res / 'server/streak-192.png')
-copy('streak-512.png', res / 'server/streak-512.png')
-xpm(res / 'linux/rpm/streak.xpm', png / 'streak-full-1024.png')
+icns(res / 'darwin/code.icns')
+ico(res / 'win32/code.ico', [16, 20, 24, 32, 40, 48, 64, 256])
+ico(res / 'win32/sessions.ico', [16, 20, 24, 32, 40, 48, 64, 256])
+ico(res / 'server/favicon.ico', [16, 24, 32, 48, 64])
+copy('streak-full-1024.png', res / 'linux/code.png')
+copy('streak-full-70.png', res / 'win32/code_70x70.png')
+copy('streak-full-150.png', res / 'win32/code_150x150.png')
+copy('streak-full-192.png', res / 'server/code-192.png')
+copy('streak-512.png', res / 'server/code-512.png')
+xpm(res / 'linux/rpm/code.xpm', png / 'streak-full-1024.png')
 print('ok')

@@ -308,7 +308,7 @@ suite('OnyxSim', () => {
 	test('IA-11: a call written as text is run only in the positions the repair accepts, whatever language the request is in; an example in a fence after prose and a call inside a sentence are shown, not run, and the run is not failed', async function () {
 		const episode = (prompt: string, turns: OnyxSimEpisode['turns'], extra: Partial<OnyxSimEpisode> = {}): OnyxSimEpisode => ({ name: 'text-call', seed: 0, persona: 'well-behaved', prompt, files: SIM_FILES, target: SIM_TARGET_FILE, turns, dialogDefault: 'deny', userSteps: [], faults: [], ...extra });
 		const call = '{"name": "readFile", "arguments": {"path": "src/math.ts"}}';
-		const outcome = (result: IOnyxSimResult) => ({ dispatched: result.toolResults.map(entry => entry.toolId), status: result.status, shownTheCall: result.shownText.includes(call), saidNotRun: /written as text\. Onyx showed it and did not run it/.test(result.shownText) });
+		const outcome = (result: IOnyxSimResult) => ({ dispatched: result.toolResults.map(entry => entry.toolId), status: result.status, shownTheCall: result.shownText.includes(call), saidNotRun: /written as text\. Lodvane showed it and did not run it/.test(result.shownText) });
 		const runs = {
 			// What the 7B wrote in the trial: prose, then the call unfenced at the end. Run.
 			trailing: await runEpisode(episode('Add a subtractNumbers function next to addNumbers.', [{ kind: 'text', text: `Understood! Let's read the file first.\n\n${call}` }, { kind: 'text', text: 'It has addNumbers and multiply.' }])),
@@ -339,7 +339,7 @@ suite('OnyxSim', () => {
 			edited: { status: edited.status, closing: edited.shownText.trim().split('\n').pop() },
 		}, {
 			constrained: { status: 'completed', dispatched: 0, shownTheExample: true },
-			edited: { status: 'completed', closing: 'Staged for review, not applied: `src/math.ts`. The file does not change until you accept the change in Onyx Changes.' },
+			edited: { status: 'completed', closing: 'Staged for review, not applied: `src/math.ts`. The file does not change until you accept the change in Lodvane Changes.' },
 		});
 	});
 

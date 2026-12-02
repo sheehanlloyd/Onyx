@@ -16,7 +16,17 @@ Built from commit `{{COMMIT}}`. The disk image and the application inside it are
 shasum -a 256 -c {{DMG}}.sha256
 ```
 
-Install by opening the disk image and dragging {{PRODUCT}} to Applications. Updating, rolling back and uninstalling are manual: [docs/UPDATING.md](https://github.com/{{REPOSITORY}}/blob/v{{VERSION}}/docs/UPDATING.md). `Onyx: Check for Updates` tells you whether a newer release exists; it downloads nothing.
+Install by opening the disk image and dragging {{PRODUCT}} to Applications. Updating, rolling back and uninstalling are manual: [docs/UPDATING.md](https://github.com/{{REPOSITORY}}/blob/v{{VERSION}}/docs/UPDATING.md). `{{PRODUCT}}: Check for Updates` tells you whether a newer release exists; it downloads nothing.
+
+## Formerly Onyx
+
+The product was called Onyx before this release; nothing was published under that name. The rename changed the data folder and the bundle identifier (`com.lodvane.editor`), and there is no migration. If you ran a build named Onyx, copy its data once, before the first launch, with both applications quit:
+
+```bash
+cp -R ~/Library/Application\ Support/Onyx ~/Library/Application\ Support/{{PRODUCT}}
+```
+
+Endpoint API keys were kept in the keychain under the old name and must be entered again. Details: [docs/UPDATING.md](https://github.com/{{REPOSITORY}}/blob/v{{VERSION}}/docs/UPDATING.md#coming-from-a-build-named-onyx).
 
 ## Supported
 
@@ -56,7 +66,7 @@ What this means in use: the review, approval and verification machinery is what 
 
 - Extension packages from Open VSX are not signature-verified: this build cannot run the verifier. They are fetched over HTTPS from open-vsx.org and nothing else is checked.
 - No automatic updates, by design.
-- Where a model runs is what the runtime reports. A runtime on this machine can forward a request elsewhere, and Onyx cannot see that; it says what it knows and what it does not.
+- Where a model runs is what the runtime reports. A runtime on this machine can forward a request elsewhere, and Lodvane cannot see that; it says what it knows and what it does not.
 - Extension update checks and recommendations are off by default, so that nothing asks the network unless you do. Turn `extensions.autoCheckUpdates` on if you want them.
 - A clean file that stays clean after you accept a change is reported as "timed out", not "verified".
 - An approval dialog that is open when you press Stop stays on screen; its answer is ignored.
@@ -80,4 +90,4 @@ Shipped, labelled, and outside the supported workflow: tournament, architecture 
 
 ## Reporting a problem
 
-Open an issue at https://github.com/{{REPOSITORY}}/issues. For a security problem use the private advisory form linked from SECURITY.md, not an issue. `Onyx: Export Diagnostics` writes a bundle that by default holds no prompt text, file content, command or path.
+Open an issue at https://github.com/{{REPOSITORY}}/issues. For a security problem use the private advisory form linked from SECURITY.md, not an issue. `Lodvane: Export Diagnostics` writes a bundle that by default holds no prompt text, file content, command or path.

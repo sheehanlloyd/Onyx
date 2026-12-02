@@ -40,8 +40,8 @@ export enum ThemeSettings {
 }
 
 export namespace ThemeSettingDefaults {
-	export const COLOR_THEME_DARK = 'Onyx Dark';
-	export const COLOR_THEME_LIGHT = 'Light 2026';
+	export const COLOR_THEME_DARK = 'Touchstone Dark';
+	export const COLOR_THEME_LIGHT = 'Touchstone Light';
 	export const COLOR_THEME_HC_DARK = 'Onyx Dark High Contrast';
 	export const COLOR_THEME_HC_LIGHT = 'Onyx Light High Contrast';
 

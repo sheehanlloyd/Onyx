@@ -1,19 +1,19 @@
 # What is in `.github/`, and what can run
 
-Onyx is a rebaseable fork of microsoft/vscode. This directory holds two kinds of things: **Onyx's own
+Lodvane is a rebaseable fork of microsoft/vscode. This directory holds two kinds of things: **Lodvane's own
 automation and community files**, which are the only workflows that can execute, and **upstream's
 instruction trees and skills**, kept so contributors can use them and so merges stay small.
 
-## Onyx-owned, active
+## Lodvane-owned, active
 
 | File | Trigger | Purpose |
 |---|---|---|
-| `workflows/onyx-ci.yml` | push to `main`, pull requests into `main`, manual | Hygiene; a frozen pnpm install, typecheck, layers, lint (oxlint), stylelint, compile, Onyx unit tests, the 2,000-episode simulation smoke, the end-to-end suite under Xvfb, the asserting benchmarks, the harness self-checks |
+| `workflows/onyx-ci.yml` | push to `main`, pull requests into `main`, manual | Hygiene; a frozen pnpm install, typecheck, layers, lint (oxlint), stylelint, compile, Lodvane unit tests, the 2,000-episode simulation smoke, the end-to-end suite under Xvfb, the asserting benchmarks, the harness self-checks |
 | `workflows/onyx-packaged.yml` | manual, `release/**` pushes, PRs that change the harness | Builds the macOS app and runs the packaged smoke (A8); release mode is the named baseline exception until B1/B3 |
 | `workflows/onyx-nightly.yml` | nightly, manual | The full simulation campaign (L12, R-52): 50,000 seeded episodes, the scripted workflows and the injection corpus against every invariant checker, then every mutant against the first 2,000 seeds; the results are uploaded as an artifact. No model, no runtime |
 | `workflows/onyx-upstream-drill.yml` | weekly, manual, PRs that change the drill | Merge-tree against the latest upstream release: conflicts, consumed API symbols, build-infrastructure drift (A9) |
-| `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` | — | Onyx's community files; they shadow upstream's root copies (see `REBASE.md`) |
-| `ISSUE_TEMPLATE/`, `pull_request_template.md` | — | Onyx's issue forms and PR checklist |
+| `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` | — | Lodvane's community files; they shadow upstream's root copies (see `REBASE.md`) |
+| `ISSUE_TEMPLATE/`, `pull_request_template.md` | — | Lodvane's issue forms and PR checklist |
 | `copilot-instructions.md`, `instructions/`, `skills/`, `prompts/`, `agents/`, `learnings/` | — | Upstream's agent instruction trees, kept for contributors who use them; they run nothing |
 
 ## Inherited from upstream, inert by trigger
@@ -22,7 +22,7 @@ Upstream's fifteen workflows were "disabled manually" in this repository's Actio
 lived only in GitHub's settings, so A11 made it true in the tree: the files are deleted, together with the
 bot and ownership configurations that upstream's services read. The hygiene check
 (`inherited-automation`) fails if any of them comes back, so an upstream merge cannot quietly re-enable
-them. On a merge, take the Onyx side ("deleted") for every path below; `REBASE.md` lists them.
+them. On a merge, take the Lodvane side ("deleted") for every path below; `REBASE.md` lists them.
 
 A workflow that upstream **adds** merges without a conflict, so no conflict list will name it. The move to
 upstream 1.147.0 (DEC-05) brought five; they are deleted too, and the hygiene check is what catches the
@@ -42,4 +42,4 @@ next one: it fails on any workflow file that is not `onyx-*.yml`.
 | `rulesets/`, `codeql/`, `sandbox.yml`, `hooks/` | kept | Inputs of the deleted workflows and of upstream's hosted agent sandbox (ruleset definitions, a code-scanning configuration, a sandbox size, a session hook that runs only inside that sandbox). Nothing in this repository reads them, and they run nothing on their own |
 
 Old disabled entries in GitHub's Actions history are not a failed gate (ActionPlan A11). On an upstream
-merge, take the Onyx side for every file in the second table; `REBASE.md` lists each one.
+merge, take the Lodvane side for every file in the second table; `REBASE.md` lists each one.

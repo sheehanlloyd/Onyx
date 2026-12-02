@@ -75,11 +75,11 @@ export const ONYX_TOOL_CONTRACT_VERSION = 1;
 /** The setting that opts in to the reviewed network tools. Off by default. */
 export const ONYX_NETWORK_TOOLS_SETTING = 'onyx.agent.networkTools';
 
-const EXECUTES_WITHOUT_ONYX_APPROVAL = 'executes without the Onyx approval dialog; the alpha asks for every shell invocation (DEC-03, B2)';
-const WRITES_WITHOUT_ONYX_CHANGES = 'writes without staging in Onyx Changes (DEC-03)';
+const EXECUTES_WITHOUT_ONYX_APPROVAL = 'executes without the Lodvane approval dialog; the alpha asks for every shell invocation (DEC-03, B2)';
+const WRITES_WITHOUT_ONYX_CHANGES = 'writes without staging in Lodvane Changes (DEC-03)';
 const NOT_PART_OF_THE_WORKFLOW = 'chat-stack plumbing, not part of the supported workflow';
 const READS_OUTSIDE_THE_WORKSPACE_FILES = 'reads terminal or task output, which is outside the workspace files and may hold secrets';
-const DRIVES_A_BROWSER_PAGE = 'acts on a web page (clicks, types, runs script) with no Onyx gate per action';
+const DRIVES_A_BROWSER_PAGE = 'acts on a web page (clicks, types, runs script) with no Lodvane gate per action';
 
 export const ONYX_TOOL_CONTRACT: readonly IOnyxToolContractEntry[] = [
 	// --- Onyx's own tools ---------------------------------------------------
@@ -119,8 +119,8 @@ export const ONYX_TOOL_CONTRACT: readonly IOnyxToolContractEntry[] = [
 	// --- excluded: writes outside Onyx Changes ------------------------------
 	{ id: 'vscode_renameSymbol', name: 'rename', capabilities: ['write'], gates: {}, availability: 'excluded', reason: WRITES_WITHOUT_ONYX_CHANGES },
 	{ id: 'vscode_editFile_internal', name: 'vscode_editFile_internal', capabilities: ['write'], gates: {}, availability: 'excluded', reason: WRITES_WITHOUT_ONYX_CHANGES },
-	{ id: 'setArtifacts', name: 'artifacts', capabilities: ['persist'], gates: {}, availability: 'excluded', reason: 'writes session state with no Onyx confirmation' },
-	{ id: 'setArtifactRules', name: 'artifactRules', capabilities: ['persist'], gates: {}, availability: 'excluded', reason: 'writes session state with no Onyx confirmation' },
+	{ id: 'setArtifacts', name: 'artifacts', capabilities: ['persist'], gates: {}, availability: 'excluded', reason: 'writes session state with no Lodvane confirmation' },
+	{ id: 'setArtifactRules', name: 'artifactRules', capabilities: ['persist'], gates: {}, availability: 'excluded', reason: 'writes session state with no Lodvane confirmation' },
 
 	// --- excluded: network without a gate Onyx owns --------------------------
 	{ id: 'vscode_searchExtensions_internal', name: 'extensions', capabilities: ['network', 'read'], gates: {}, availability: 'excluded', reason: 'queries an extension marketplace' },
@@ -186,7 +186,7 @@ export function admitTool(tool: IOnyxRegisteredTool, options: IOnyxToolGateOptio
 	const entry = BY_ID.get(tool.id);
 	if (!entry) {
 		const kind = tool.source === 'mcp'
-			? 'an MCP tool; MCP tools cannot be classified and one that writes would bypass Onyx Changes, so they are unavailable in the alpha'
+			? 'an MCP tool; MCP tools cannot be classified and one that writes would bypass Lodvane Changes, so they are unavailable in the alpha'
 			: tool.source === 'extension'
 				? 'contributed by an extension and not in the reviewed tool contract'
 				: 'not in the reviewed tool contract';

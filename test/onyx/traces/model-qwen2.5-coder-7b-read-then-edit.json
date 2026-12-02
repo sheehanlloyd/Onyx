@@ -10,7 +10,7 @@
 	"covers": {
 		"workflow": "read-then-edit"
 	},
-	"reason": "IA-11: a call written as text inside the reply, which Onyx does not run, no longer fails the run: it is shown, and the user is told it was not run",
+	"reason": "The product was renamed Lodvane: the messages the user reads in the transcript name it. The model's prompts are unchanged.",
 	"episode": {
 		"name": "model-qwen2.5-coder-7b-read-then-edit",
 		"seed": 0,
@@ -56,7 +56,7 @@
 		"{\"t\":401,\"kind\":\"shown\",\"size\":288}",
 		"{\"t\":401,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"traceTurn\",\"label\":\"\"}",
 		"{\"t\":401,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"note\",\"label\":\"The reply holds a call to readFile written as text (inline); it was shown, not run\"}",
-		"{\"t\":401,\"kind\":\"shown\",\"size\":206}",
+		"{\"t\":401,\"kind\":\"shown\",\"size\":209}",
 		"{\"t\":401,\"kind\":\"status\",\"run\":\"run#1\",\"status\":\"live:completed\"}",
 		"{\"t\":401,\"kind\":\"status\",\"run\":\"run#1\",\"status\":\"completed\"}",
 		"{\"t\":900500,\"kind\":\"complete\",\"status\":\"completed\",\"turns\":1}"

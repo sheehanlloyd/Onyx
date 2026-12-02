@@ -22,11 +22,11 @@ import { OnyxInspectorViewPane } from './onyxInspectorView.js';
 
 export const ONYX_CONTROL_PLANE_CONTAINER_ID = 'workbench.panel.onyxControlPlane';
 
-const onyxViewIcon = registerIcon('onyx-control-plane-icon', Codicon.pulse, localize('onyxViewIcon', "Icon of the Onyx control plane view."));
+const onyxViewIcon = registerIcon('onyx-control-plane-icon', Codicon.pulse, localize('onyxViewIcon', "Icon of the Lodvane control plane view."));
 
 const container: ViewContainer = Registry.as<IViewContainersRegistry>(ViewExtensions.ViewContainersRegistry).registerViewContainer({
 	id: ONYX_CONTROL_PLANE_CONTAINER_ID,
-	title: localize2('onyx.controlPlane.title', "Onyx Control Plane"),
+	title: localize2('onyx.controlPlane.title', "Lodvane Control Plane"),
 	icon: onyxViewIcon,
 	ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [ONYX_CONTROL_PLANE_CONTAINER_ID, { mergeViewWithContainerWhenSingleView: false }]),
 	storageId: ONYX_CONTROL_PLANE_CONTAINER_ID,
@@ -46,14 +46,14 @@ Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry).registerViews([
 		weight: 60,
 		openCommandActionDescriptor: {
 			id: 'onyx.openControlPlane',
-			title: localize2('onyx.openControlPlane', "Open Onyx Control Plane"),
+			title: localize2('onyx.openControlPlane', "Open Lodvane Control Plane"),
 			keybindings: { primary: KeyMod.CtrlCmd | KeyMod.WinCtrl | KeyCode.KeyO },
 			order: 2,
 		},
 	},
 	{
 		id: OnyxChangesViewPane.ID,
-		name: localize2('onyx.changes.name', "Onyx Changes"),
+		name: localize2('onyx.changes.name', "Lodvane Changes"),
 		containerIcon: onyxViewIcon,
 		ctorDescriptor: new SyncDescriptor(OnyxChangesViewPane),
 		canToggleVisibility: true,

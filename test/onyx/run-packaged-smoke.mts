@@ -6,7 +6,7 @@
 /**
  * Packaged-app smoke harness (A8, R-31).
  *
- *   node test/onyx/run-packaged-smoke.mts --app <path/to/Onyx.app> [--mode baseline|release] [--json-out <file>] [--keep]
+ *   node test/onyx/run-packaged-smoke.mts --app <path/to/Lodvane.app> [--mode baseline|release] [--json-out <file>] [--keep]
  *
  * Launches the packaged app (not the dev workbench) with a throwaway profile
  * and workspace against the mock runtime, drives it through CDP with
@@ -46,7 +46,7 @@ const mode = (argValue('--mode') ?? 'release') as 'baseline' | 'release';
 const jsonOut = argValue('--json-out');
 const keep = process.argv.includes('--keep');
 if (!appPath || !['baseline', 'release'].includes(mode)) {
-	console.error('usage: node test/onyx/run-packaged-smoke.mts --app <path/to/Onyx.app> [--mode baseline|release] [--json-out <file>] [--keep]');
+	console.error('usage: node test/onyx/run-packaged-smoke.mts --app <path/to/Lodvane.app> [--mode baseline|release] [--json-out <file>] [--keep]');
 	process.exit(2);
 }
 const app = path.resolve(appPath);
@@ -375,7 +375,7 @@ async function main() {
 			pw('press', 'Escape');
 			pw('press', 'F1');
 			await sleep(800 + attempt * 800);
-			pw('run-code', 'async (page) => { await page.fill(".quick-input-box input", ">Open Onyx Control Plane"); }');
+			pw('run-code', 'async (page) => { await page.fill(".quick-input-box input", ">Open Lodvane Control Plane"); }');
 			await sleep(800 + attempt * 800);
 			pw('press', 'Enter');
 			await waitUntil(changesOnScreen, 8000);

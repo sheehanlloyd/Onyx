@@ -1,7 +1,7 @@
 ---
 name: new-control-plane-view
-description: Add a new view to the Onyx control plane correctly
-when-to-use: When adding any new Onyx view or panel to the workbench
+description: Add a new view to the Lodvane control plane correctly
+when-to-use: When adding any new Lodvane view or panel to the workbench
 tools: editFile, repoSymbols
 ---
 

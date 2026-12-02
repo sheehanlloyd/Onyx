@@ -6,7 +6,7 @@
 /**
  * Named extension set from Open VSX, in the packaged app (D1, R-32).
  *
- *   node test/onyx/run-extension-smoke.mts --app <path/to/Onyx.app> [--json-out <file>] [--screenshot <file>] [--keep]
+ *   node test/onyx/run-extension-smoke.mts --app <path/to/Lodvane.app> [--json-out <file>] [--screenshot <file>] [--keep]
  *
  * Installs each extension of the supported set (Section 2 of the release
  * definition: Python, ESLint, Prettier, GitLens) through the packaged app's
@@ -44,7 +44,7 @@ const jsonOut = argValue('--json-out');
 const screenshot = argValue('--screenshot');
 const keep = process.argv.includes('--keep');
 if (!appPath || !fs.existsSync(appPath)) {
-	console.error('usage: node test/onyx/run-extension-smoke.mts --app <path/to/Onyx.app> [--json-out <file>] [--screenshot <file>] [--keep]');
+	console.error('usage: node test/onyx/run-extension-smoke.mts --app <path/to/Lodvane.app> [--json-out <file>] [--screenshot <file>] [--keep]');
 	process.exit(2);
 }
 

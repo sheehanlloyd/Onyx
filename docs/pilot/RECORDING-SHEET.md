@@ -8,7 +8,7 @@ One sheet a session. Fill it in during the session. Copy this file, name it `<da
 |---|---|
 | Participant code (not a name) | |
 | Date | |
-| Tool and version (Onyx / Cline / Zed) | |
+| Tool and version (Lodvane / Cline / Zed) | |
 | Protocol version, task list version | 1, 1 |
 | Mac model, memory, macOS | |
 | On charger | yes / no |

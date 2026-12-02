@@ -2,13 +2,13 @@
 
 Draft, not approved (`docs/progress/owner-decisions.json`). Post only after the signed release is published and the links resolve.
 
-**Title:** Show HN: Onyx, an experimental local-model code editor, and 0 of 3,739 task attempts that reproduced the author's change
+**Title:** Show HN: Lodvane, an experimental local-model code editor, and 0 of 3,739 task attempts that reproduced the author's change
 
 **URL:** the repository
 
 **Text:**
 
-Onyx is a fork of Code - OSS (the open-source base of VS Code) for Apple-silicon Macs that uses coding models through local runtimes, Ollama being the supported one. The design premise is that a small local model is an untrusted component (docs/DESIGN.md). I then measured it, and the headline measurement is not flattering, so I will lead with it:
+Lodvane is a fork of Code - OSS (the open-source base of VS Code) for Apple-silicon Macs that uses coding models through local runtimes, Ollama being the supported one. The design premise is that a small local model is an untrusted component (docs/DESIGN.md). I then measured it, and the headline measurement is not flattering, so I will lead with it:
 
 On tasks taken from real commits of two repositories, no attempt reproduced the author's change in any campaign: 0 of 3,739 attempts (0 of 3,379 without two superseded campaigns), across three models of 7B and under. In the campaign that compared edit protocols, the constrained-envelope runs (four configurations of 80 runs each, one with the product's configuration hash) produced no edit entry in 320 runs, and in 18 the edit call was rejected for its arguments. These figures predate harness changes of 2026-11-26 and 2026-12-01, and new campaigns are running. You can check the numbers in the report against the committed raw data:
 
