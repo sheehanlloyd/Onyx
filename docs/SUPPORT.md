@@ -2,21 +2,23 @@
 
 Two different things live in this file, and they are kept apart on purpose:
 
-- **Target alpha contract.** What `v0.1.0-alpha.1` must provide. It is the promise the README and
-  the release gates (ActionPlan §12) are measured against.
-- **Observed baseline inventory.** What the packaged build actually exposes today, recorded by
-  `test/onyx/run-packaged-smoke.mts --mode baseline` against a real `.app`. Where the two differ,
-  the gap is named with the item that closes it. A gap is never reported as passed.
+- **Target alpha contract.** What `v0.1.0-alpha.1` is meant to provide. The alpha is not published, so
+  this is a target, not a record of anything delivered.
+- **Observed inventory.** What the packaged build exposed when `test/onyx/run-packaged-smoke.mts` last ran
+  against a real `.app` (`docs/progress/packaged-smoke-release.json`).
 
 ## Supported matrix (target)
 
 | Dimension | Supported in the alpha | Best effort, documented as untested |
 |---|---|---|
-| OS and hardware | macOS 14 or later, Apple silicon, 16 GB or more | Intel Macs, 8 GB |
+| OS and hardware | macOS 14 or later, Apple silicon, 16 GB or more (targets; no record covers them) | Intel Macs, 8 GB |
 | Runtime | Ollama 0.33.0 | LM Studio, llama.cpp server, vLLM, any other OpenAI-compatible server |
 | Models | `qwen2.5-coder:7b` for the agent and `qwen2.5-coder:1.5b` for autocomplete, at the digests below | Everything else in the catalog |
 | Workflow | Read → propose → review in a diff editor → accept or reject per hunk → verify; inline edit; commit message; review; measure models for this repository | Tournament, architecture map, speculative measurement, idle review, constrained anchors (a lab arm only, by L14's decision: no user setting turns them on) |
-| Extensions | A named set installed from Open VSX and smoke-tested (D1) | Anything else on Open VSX |
+| Extensions | Four extensions installed from Open VSX; activation recorded once (D1, below) | Anything else on Open VSX |
+
+Every run recorded in this repository is on one machine: an Apple M4 Pro with 24 GB, macOS 26.5.1. macOS 14
+and 16 GB are targets that no record covers.
 
 Pinned runtime: Ollama 0.33.0. Pinned model digests, as the runtime reports them
 (`docs/research/results/2026-11-22-datasheets/`):
@@ -26,19 +28,21 @@ Pinned runtime: Ollama 0.33.0. Pinned model digests, as the runtime reports them
 | `qwen2.5-coder:7b` | `dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364` |
 | `qwen2.5-coder:1.5b` | `d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668` |
 
-"Supported" means tested, not recommended without reservation. Module 4 measured both pinned
-models on real tasks of this repository under the product's own configuration: neither proposed
-an edit that reached staging in 320 agent runs; in 18 of them the 1.5B model's edit call was rejected for its arguments (`docs/progress/L13.md`). The harness around them is what the alpha's
-tests cover. Whether the product should keep recommending these two models for agent work is an
-open question for the owner (`docs/progress/STATE.md`).
+"Supported" in this table names the target configuration; a row is tested only as far as the record cited for it
+shows. Module 4's H-2 campaign ran both pinned models on real tasks under the constrained envelope, the protocol the
+product derives for both. No run of it reached an edit entry in 320 agent runs. Those runs pool four configurations
+of 80 each, and only one of the four (`constrained-elide-numbered`) has the product's configuration hash. In 18 of
+them the edit call was rejected for its arguments (`docs/progress/L13.md`, `docs/research/REPORT.md` section 8).
+Every campaign figure predates the harness changes of 2026-11-26 and 2026-12-01. Whether the product should keep
+recommending these two models for agent work is an open question for the owner (`docs/progress/STATE.md`).
 
 ## Extensions from Open VSX (D1)
 
-The gallery is open-vsx.org. The supported set, installed through the packaged application and
-activated on 2026-11-22 (`node test/onyx/run-extension-smoke.mts`, R-32; result in
+The gallery is open-vsx.org. These four were installed through the packaged application and reported
+active on 2026-11-22 (`node test/onyx/run-extension-smoke.mts`, R-32; result in
 `docs/progress/extension-smoke.json`, screenshot `docs/images/onyx-extensions.png`):
 
-| Extension | Open VSX id | Version served that day | Installed | Activated |
+| Extension | Open VSX id | Version served that day | Installed | Reported active |
 |---|---|---|---|---|
 | Python | `ms-python.python` | 2026.10.0 | yes | yes |
 | ESLint | `dbaeumer.vscode-eslint` | 3.0.34 | yes | yes |
@@ -49,31 +53,36 @@ Python brings two dependencies with it, `ms-python.debugpy` 2026.6.0 and
 `ms-python.vscode-python-envs` 1.44.0. Versions are whatever the gallery serves; nothing is pinned.
 
 Failure recorded: the first attempt failed for all four with "Signature verification was not
-executed". Upstream verifies an extension's signature with a module that is licensed for
-Microsoft's products and is not in this build. **Onyx therefore does not verify extension
+executed". This build has no signature verifier. **Onyx therefore does not verify extension
 signatures**: `extensions.verifySignature` is off by default and cannot usefully be turned on.
 A package is fetched over HTTPS from open-vsx.org and nothing else about it is checked. Install
 extensions you would install anyway.
 
-What the gallery is asked, and when: when you open the Extensions view, search, or install. Not
-at startup and not on a timer: `extensions.autoCheckUpdates`, `extensions.autoUpdate` and
-recommendations are off by default (`docs/progress/production-readiness.md` has the capture). There
+What the gallery was asked in the capture in `docs/progress/production-readiness.md`: requests when the Extensions
+view was opened and searched, none at startup. `extensions.autoCheckUpdates`, `extensions.autoUpdate` and
+recommendations are off by default. There
 is no malicious-extension blocklist: the gallery entry has no control URL, because the only
 published one is served from a third host and would be fetched in the background.
 
-Activation only was checked. Whether each extension's features work (a Python debug session, an
-ESLint fix, a Prettier format, GitLens blame) was not tested.
+The committed run recorded activation only. Whether each extension's features work (a Python debug session, an
+ESLint fix, a Prettier format, GitLens blame) was not tested. The probe was extended after that run: it now also
+checks a command the extension registered and, for Prettier, a format result. No run with the extended probe is
+committed.
+
+Two features of the base editor can request network resources and are off by default: `json.schemaDownload.enable`
+and `npm.fetchOnlinePackageInfo`. The hosts each contacts when switched on are listed in `.github/SECURITY.md`; the
+defaults are asserted in `onyxChatDefaults.test.ts` (IA-04).
 
 ## Measured budgets (D8)
 
-Measurements on the reference machine (Apple M4 Pro, 24 GB, macOS 26.5.1), on the packaged build of
+One day's measurements on the reference machine (Apple M4 Pro, 24 GB, macOS 26.5.1), on the packaged build of
 `5d07499ac2c`, 2026-11-27, on mains (a 13 W adapter), with the owner's other applications open. They are what happened
 there, not promises; on another Mac they will differ. Source and method:
 `docs/progress/production-readiness.md`, raw: `docs/progress/budgets.json`.
 
 | | Measured |
 |---|---|
-| Start to a usable window | median 1,012 ms (5 starts, 1,008 to 1,428) |
+| Start to a usable window | median 1,012 ms (5 starts, 1,008 to 1,428; each on a fresh profile with the application's files already in the disk cache) |
 | Idle CPU, all processes | mean 1.5% of one core over two minutes |
 | Idle memory, all processes (resident) | about 1,350 MB (on 2026-11-24 it moved between 650 and 1,370 MB within seconds) |
 | `qwen2.5-coder:7b`: first token cold, tokens a second | 2,749 ms (most of it loading the model), 51.2 |
@@ -104,10 +113,10 @@ slot policy above (on the supported eight-slot profile: the six essential tools,
 
 | Tool | Can | Gate |
 |---|---|---|
-| `readFile`, `listDirectory`, `findFiles`, `grep` | read | none needed: contained to the workspace roots |
+| `readFile`, `listDirectory`, `findFiles`, `grep` | read | none needed: contained to the workspace roots by the containment check (R-30). A path whose real location cannot be determined is refused, so virtual workspaces from extension-host providers are refused by the agent's file tools (IA-05) |
 | `editFile` | write | Onyx Changes: every edit is staged and nothing changes until the user accepts it |
 | `terminal` | execute | the Onyx approval dialog, every invocation, Run Once or Deny |
-| `repoSymbols`, `docs`, `playbook`, `debugState` | read | none needed. `docs` searches an offline mirror; `playbook` returns repository-authored text that grants nothing |
+| `repoSymbols`, `docs`, `playbook`, `debugState` | read | none needed. `repoSymbols` keeps only locations inside the workspace (IA-05); `docs` searches a mirror built from files already on disk; `playbook` returns repository-authored text |
 | `remember` | persist | a confirmation that shows the note and the origin of its text |
 | `usages`, `testFailure` (core) | read | none needed: language-service references and the user's last test results |
 
@@ -122,7 +131,7 @@ a URL), and changes no other gate.
 | `vscode_fetchWebPage_internal` | network | the Onyx approval dialog for each call |
 | `readPage` | read | none needed: reads a page the agent opened with approval |
 
-**Excluded, whatever the settings.** A tool that cannot meet the gate for something it can do stays out.
+**Excluded by the contract** (version 1, `common/onyxToolContract.ts`; the packaged build is checked against it by R-05). A tool that is not in the contract's table is excluded.
 
 | Tools | Why |
 |---|---|
@@ -133,15 +142,15 @@ a URL), and changes no other gate.
 | `getTerminalOutput`, `terminalSelection`, `terminalLastCommand`, `getTaskOutput` | read terminal or task output, which is outside the workspace files and may hold secrets |
 | `screenshotPage`, `list_browser_pages`, `todo`, `askQuestions`, `reviewPlan`, the confirmation tools, `task_complete`, `inline_chat_exit`, the artifact tools | not part of the supported workflow |
 | Any tool not in the table: an extension's, a new core tool | unknown tools are excluded, not guessed at |
-| MCP tools | unavailable in the alpha. An MCP tool cannot be classified, and one that writes would bypass Onyx Changes (DEC-03: a tool that cannot satisfy the gates remains unavailable). There is no MCP opt-in |
+| MCP tools | not in the contract's table, so excluded (DEC-03). There is no MCP opt-in |
 
 **Upstream's Agent Host is excluded.** The Agent Host is upstream's utility process for the Copilot SDK
 harness; with upstream's defaults it starts with every window, registers `agent-host-…` session types and
 language-model vendors, and starts a closed-source runtime binary. Onyx registers upstream's own switch for
 "no Agent Host runtime" (`browser/onyxAgentHost.ts`), so the process is never started, no agent-host session
 type or model is registered, and the Agents window, a second workbench built around it, does not open
-(`REBASE.md`). The evidence is checked on every packaged smoke and end-to-end run: no `agenthost.log` in the
-profile after several agent runs, and asking for the Agents window opens no second workbench. The Agent Host's
+(`REBASE.md`). The packaged smoke recorded no `agenthost.log` in the profile and that asking for the Agents window opens no
+second workbench (`docs/progress/packaged-smoke-release.json`). The Agent Host's
 code and the SDK's runtime binary are still inside the application bundle; nothing in Onyx starts them.
 Removing them from the bundle is a packaging change left to D8's dependency review.
 
@@ -161,18 +170,23 @@ offers **Run Once** or **Deny**. An answer covers that one invocation.
 
 ## What streams, and what is held back (C5)
 
-A model that does not use the tool channel writes its tool call as text, and Onyx recognises it and runs it
-instead of showing JSON. To do that it has to hold a reply back while the reply can still be a call. It
-holds back only this:
+A model that does not use the tool channel may write its tool call as text. Onyx runs such a call only where it sits
+as the whole reply (bare, in a `json` or unlabelled fence, or in a template's tool-call wrapper) or as unfenced
+JSON that ends the reply after prose. A call in a code fence after prose, or inside a sentence, is shown as the JSON
+it is and not run, and the chat adds a line saying so (IA-11; the `OnyxSim` case "IA-11"). To run a call it has to
+hold a reply back while the reply can still be one. What is held back:
 
 | The reply opens with | What happens |
 |---|---|
 | a tool-call wrapper (`<tool_call>`, `<\|tool_call\|>`, `[TOOL_CALLS]`) | withheld to its end, then run |
 | a JSON object whose first key names a tool on offer (`"tool"`, `"name"`, …), or is `"function"`, `"arguments"`, `"parameters"` | withheld to its end, then run. Up to 32,000 characters, which is more than one reply can be |
-| a fence marked `json`, or not marked, with such an object inside | the same |
+| a fence marked `json`, or not marked, that opens the reply with such an object inside | the same |
 | a fence in any other language (` ```ts `, ` ```python `) | shown at once, from the first line |
 | JSON that is not a call (`{"name":"my-package", …}`, `{"answer": 42}`, an array) | shown as soon as that is clear, usually within the first key |
 | anything nothing has decided | shown after 400 characters |
+
+Prose followed by a line of unfenced JSON that can still be a call is held from that line. A fence that follows
+prose streams as it arrives (`onyxFencedStreaming.test.ts`).
 
 In a constrained turn (a model whose tool calls are forced into a JSON envelope) the answer is inside the
 envelope. It is read out and shown as it arrives, escapes decoded (C6); a tool action shows nothing until it
@@ -182,17 +196,15 @@ runs. An answer whose envelope turns out not to match is shown once, not twice.
 
 A model that thinks before it answers sends its thinking in the text, inside `<think>…</think>` (or
 `<thinking>…</thinking>`), or in a field of its own (`reasoning` on Ollama's OpenAI-compatible endpoint,
-`reasoning_content` on LM Studio, llama.cpp and vLLM). Onyx handles both:
+`reasoning_content` on LM Studio, llama.cpp and vLLM). Onyx strips both (R-26, on constructed transcripts):
 
-- The thinking is taken out before the reply reaches anything that reads it: the tool-call repair, the
-  constrained envelope, edit blocks, review findings. A tool call or an edit written inside the thinking is
-  a thought, not a call.
+- The thinking is taken out before the tool-call repair reads the reply (`stripReasoning`). A tool call written
+  inside the thinking is a thought, not a call.
 - It is shown as a "Model reasoning" note on the run's timeline, at most 4,000 characters (its start and its
-  end), and is not sent back to the model in later turns.
+  end).
 - A reply whose thinking was opened and never closed has no answer. The run ends as failed, the chat says the
-  reply ended while the model was still thinking, and nothing from it is run or staged. A reasoning model
-  can spend its whole output allowance (see the context section below) on thinking; that is how this
-  happens.
+  reply ended while the model was still thinking, and nothing from it is run or staged (I-11,
+  `I-11/unterminated-reasoning-complete`).
 
 | Model | State |
 |---|---|
@@ -221,25 +233,25 @@ Runtimes are identified by what they answer, not by their port: Ollama by `/api/
 `/api/v0/models`, llama.cpp and vLLM by `owned_by` in `/v1/models`. A server on a well-known port that
 answers none of these is shown under that runtime's name and its execution is unknown.
 
-No string in the product says a model is verified to be local.
+Onyx reports what the runtime says about itself; it does not verify it.
 
 ## Context: what a request is fitted into (B13)
 
-**Three numbers, and the smallest one wins.** For each model Onyx keeps what the architecture allows (as the
+**Three numbers; the smallest known one is the budget (B13, `onyxContextBudget.test.ts`).** For each model Onyx keeps what the architecture allows (as the
 runtime reports it), what the server is configured to allocate when it says so (Ollama's `num_ctx` in the
 model's parameters, LM Studio's loaded context length), and what was observed to fit (learned from an
 overflow error; L5's datasheet measures it). The context a request is budgeted against is the smallest of
 those that are known, 8,192 tokens when none is. `models.json` in a diagnostics bundle carries all three and
 which one was used.
 
-A runtime that allocates less than the model's architecture and does not say so cannot be detected from its
-metadata. Ollama serves a model at its default context unless told otherwise, and cuts a longer prompt
-without an error. Until the datasheet has measured the model, Onyx budgets against the architectural number
+A runtime that allocates less than the model's architecture and does not say so is not detected from its
+metadata. On Ollama 0.33.0 the reference machine's record shows the server's default of 4,096 tokens and a longer
+prompt cut without an error (`docs/research/results/2026-11-21-context-allocation/`). Until the datasheet has measured the model, Onyx budgets against the architectural number
 in that case, and the oldest part of a long prompt may be lost at the runtime.
 Once the model is loaded an Ollama server says what it allocated, and that number is used from the next
 discovery on. Asking the runtime for a larger context is the next section.
 
-**Every request is planned before it is sent.**
+**A request is planned before it is sent (B13, `onyxContextBudget.test.ts`).**
 
 | Set aside first | How much |
 |---|---|
@@ -247,11 +259,19 @@ discovery on. Asking the runtime for a larger context is the next section.
 | The reply (`max_tokens` on the wire) | 15% of the context, at least 256 tokens, at most 4,096 |
 | Tool schemas, as serialized | whatever they come to: about 1,100 tokens for the eight-tool set |
 
-The messages have to fit in what is left. When they do not, things are dropped whole, in this order: tool
+When the messages do not fit in what is left, things are dropped whole, in this order: tool
 calls with their results, oldest first, keeping the newest; earlier conversation turns, oldest first; the
-retrieved workspace context; then the newest tool result is cut further. Each drop is a note on the run's
-timeline ("Evicted 2 earlier tool results to fit the context window"). If the instructions, the request and
+retrieved workspace context; then the newest tool result is cut further. A drop of tool results is a note on the
+run's timeline ("Evicted 2 earlier tool results to fit the context window", `onyxAgentLoop.ts`). If the instructions, the request and
 the schemas still do not fit, nothing is sent and the chat says so with the numbers.
+
+**Workspace context is data.** The ranked paths, context pins, "changes with" reasons, playbook index and
+remembered notes are placed inside the user message, ahead of the request text, between a header saying it is data
+gathered by Onyx and an end marker. They are not a system message. Every repository-controlled string in the block,
+and the workspace folder in the system prompt, is reduced to one line, stripped of control and invisible formatting
+characters, and capped in length (IA-06). This removes system-role authority and line structure; it does not stop a
+model from obeying an instruction written in a file name, and the test checks placement and shape, not model
+behaviour.
 
 **Tokens are estimated**, at four characters each, not counted by the model's tokenizer. The Context Budget
 view is labelled "estimated".
@@ -263,12 +283,13 @@ ever gets smaller until the model is measured.
 
 **Smallest workable context.** The eight-tool agent's instructions and schemas are about 1,400 estimated
 tokens. A 2,048-token context cannot hold them with room for a reply and is refused; 4,096 works, with one
-tool result in view at a time. The supported profile is 8,192 or more.
+tool result in view at a time.
 
 ## Context allocation: asking for what the model can use (B15)
 
-A default Ollama install gives each of the supported models a context of 4,096 tokens, whatever the
-model was trained with (32,768 for both), and cuts a longer prompt without an error. Onyx can ask for more.
+On Ollama 0.33.0 on the reference machine, each pinned model was served at 4,096 tokens by default, whatever the
+model was trained with (32,768 for both), and a longer prompt was cut without an error
+(`docs/research/results/2026-11-21-context-allocation/`). Onyx can ask for more.
 It does so only when you run **Onyx: Request a Larger Model Context**, only after you agree to what that
 creates, and it uses the result only after a check has seen it work.
 
@@ -303,7 +324,7 @@ tool calls, schemas and stream endings L5 did not measure, and any request on th
 
 A later request uses the instance that is loaded. The canary agrees with what LM Studio reports: at the on-demand
 default both pinned models recall up to 6,989 tokens and lose a prompt from 8,736; loaded at 16,384 they recall
-at 14,745 and lose a prompt past it. A prompt longer than the loaded context is cut **without an error**. The
+at 14,745 and lose a prompt past it. In the probe, a prompt longer than the loaded context was cut **without an error**. The
 weights LM Studio loads here are the same files as Ollama's (the same SHA-256).
 
 **What Onyx does with this.** Onyx asks LM Studio for nothing and budgets against the loaded context LM
@@ -319,8 +340,8 @@ settings, or `lms load <model> --context-length <tokens>`); Onyx then budgets ag
 **What is created, and how to undo it.** A model alias: a second model name over the same weights, with
 `num_ctx` in its parameters, named `<model>-onyx-ctx<tokens>` (for example `qwen2.5-coder:7b-onyx-ctx16384`). It adds
 a parameters layer of a few bytes and no second copy of the weights; it appears in `ollama list`. Undo with
-**Onyx: Remove Model Context Alias**, or `ollama rm qwen2.5-coder:7b-onyx-ctx16384`. Onyx removes only names of that form, and
-never a model you made.
+**Onyx: Remove Model Context Alias**, or `ollama rm qwen2.5-coder:7b-onyx-ctx16384`. Onyx removes only names of that form (`removeContextAlias` refuses any other name;
+`onyxContextAlias.test.ts`).
 
 **The number asked for** is the smallest of three, rounded down to a multiple of 1,024:
 
@@ -343,8 +364,7 @@ the verified number and no other. When the runtime does not raise the context, o
 loses the start of a prompt inside it, the alias is removed again, the server's own allocation stays in
 force, and the configuration view says the request was not honoured. If you decline, nothing is created.
 **Onyx: Show Effective Project Configuration** shows each model's budgeted context and where the number
-came from; a request that does not fit names both and the command. Every run's trace header, every
-datasheet and every experiment manifest carries the three numbers, or an explicit null.
+came from; a request that does not fit names both and the command.
 
 **Measured on the reference machine** (M4 Pro, 24 GiB, Ollama 0.33.0;
 `docs/research/results/2026-11-21-context-allocation/`, regenerated by the command in its manifest):
@@ -372,13 +392,12 @@ which is why the longest one shows 8,194.
 prompt each; it is not a measurement of every size, and it says nothing about how well a model uses a long
 context. A model too small to recall the code from a short prompt cannot be verified, and stays on the
 server's allocation. The alias is another name to the runtime: a datasheet measured under the model's own
-name does not describe it, so measure again after requesting a context. Speculative-decoding measurement
-still addresses the model's own name.
+name does not describe it, so measure again after requesting a context.
 
 ## Speculative-decoding measurement
 
 `Onyx: Measure Speculative Decoding` measures the target as it is loaded, gives the command that loads it with
-the draft (every supported runtime takes a draft only at load time), waits, then measures again. What it
+the draft (on LM Studio 0.4.23, the runtime in the record, a draft is attached at load time), waits, then measures again. What it
 reports, and what it refuses:
 
 - **Code and prose apart.** Two prompts (`ONYX_SPECULATIVE_PROMPTS`), the median of three rounds each. On LM
@@ -395,11 +414,13 @@ LM Studio 0.4.23 does not report how many drafted tokens were accepted, so no ac
 
 ## Stopping a run (B10)
 
-**Stop means stop.** A run owns one cancellation. The Stop button on the run list, the chat's own stop and
-closing the request all cancel it, and everything the run started takes it: the model request in flight,
-every tool, an approval dialog that is open, a command that is running (which is killed). After Stop no
-further tool is called, no command is started and nothing more is staged, including the tool call a reply
-was about to make and a command whose approval you answer afterwards.
+**What Stop does.** A run owns one cancellation. The Stop button on the run list, the chat's own stop and
+closing the request all cancel it, and the model request in flight, the agent's tools, an open approval dialog and
+a running command take it: the dialog is closed and a command is killed. Invariant I-05 is checked in every
+simulated episode (`OnyxSim`; R-15; `docs/research/HARNESS-CONTRACT.md`): after Stop no tool is dispatched, no
+command is started and no further proposal is staged, as the simulation models them. A stage by the agent's edit
+tool that has not published its proposal when Stop arrives is cancelled before publication and leaves no proposal
+(IA-10, `onyxChangeSetService.test.ts`). Inline edits and refactors take no cancellation token there.
 
 | A run ends as | When | Shown as |
 |---|---|---|
@@ -408,13 +429,11 @@ was about to make and a command whose approval you answer afterwards.
 | `cancelled` | You stopped it | Stopped |
 | `budget-exhausted` | It reached its turn limit, or stayed paused for ten minutes | Ended at its turn or time limit, unfinished |
 
-The first of these a run reaches is its status. Nothing replaces it, and its journal holds one outcome.
-Commit messages, reviews, name suggestions, the repository benchmark, tournaments and inline edits are runs
-too, and Stop on the run list cancels their model request the same way.
+The first of these a run reaches is its status; invariant I-03 checks in simulated episodes that its journal holds
+one terminal outcome.
 
-Two limits. An approval dialog that is open when you press Stop stays on screen until you answer it; the
-answer is ignored and nothing runs. And a one-shot flow stopped from the run list may still show its own
-"failed" notice, because it learns of the stop as a failed request; the run itself is recorded as stopped.
+An approval dialog that is open when you press Stop is closed by it, and a dialog that Stop closed is not journaled
+as the user's denial (`I-05/dialog-outlives-stop`; scenario `b10-stop-while-an-approval-dialog-is-open`).
 
 ## Proposals: identity, conflicts and size (B6, B7)
 
@@ -431,7 +450,7 @@ If any one cannot be placed, nothing of the call is staged and the model is told
 Line numbers copied from `readFile` are taken off each edit's quote as for a single edit, and they refer to
 the file as it was read.
 
-**What you review is what is applied.** Every staging of a file is a *generation*, and each of its hunks
+**Hunks are named by id (B6, B7).** Every staging of a file is a *generation*, and each of its hunks
 has an id that does not change while that generation lasts. Accepting a hunk names it by that id.
 
 | What happened since you looked | What accepting does |
@@ -439,11 +458,12 @@ has an id that does not change while that generation lasts. Accepting a hunk nam
 | Nothing | Applies that hunk; the others stay staged under their own ids |
 | You edited the file elsewhere | The hunk is found again by its own lines and up to three unchanged lines on each side, exactly and at one place, and applied there |
 | You edited the hunk's own lines or its context, or the same lines are now in the file twice | Nothing is applied. The hunk is shown as a conflict with both texts, and the message is "The review of <file> changed; look again." No other hunk is applied in its place |
-| The agent staged the file again | Nothing is applied: the ids you saw belong to the earlier generation |
-| Accept the whole file while a conflict is on show | Nothing is applied until the conflict is dismissed |
+| The agent staged the file again | Nothing is applied: the ids you saw belong to the earlier generation (R-11, `onyxChangeSetService.test.ts`) |
+| Accept the whole file while a conflict is on show | Nothing is applied until the conflict is dismissed (R-09, R-10) |
+| A new file's proposal is rejected or staged again while its accept is waiting | The file is not created, and a newer proposal stays staged (IA-02) |
 
 A proposal for a file that is not open is computed against its content on disk and treated the same way.
-Staged proposals survive a restart as a new generation and are checked against the files as they are then.
+Staged proposals and their conflicts are stored and read back after a reload, as a new generation, and checked against the files as they are then. Stored state that cannot be read back is reported, not dropped (IA-15, `onyxChangeSetService.test.ts`). Surviving a crash, as opposed to a reload, was not tested.
 
 **Review in a diff editor (C1).** "Open the file" on a staged file in Onyx Changes opens a diff: your file
 as it is on the left, the proposal on the right. The proposal is a document of its own
@@ -460,8 +480,7 @@ the lines it would replace, in a read-only zone that is not part of the file. Un
 whether it is unsaved, and what a save or an autosave writes are yours alone. `⌘⏎` keeps the current hunk
 as one undoable edit; `⌘⌫` rejects it; `esc` discards what is left. If you type, switch files, close the
 file or a formatter changes it while the model is working, nothing is staged and you are asked to try
-again; a save that changes nothing does not count. A proposal you have not decided on is still in Onyx
-Changes after a reload. Three limits: the file has to be in the workspace; a file that already has changes
+again; a save that changes nothing does not count. Three limits: the file has to be in the workspace; a file that already has changes
 waiting is not given a second proposal; and the size bound below applies.
 
 **Size.** A proposal over either of these is refused before it is diffed, with the numbers, and whatever was
@@ -472,8 +491,7 @@ diff built a table of one cell for every pair of lines.)
 **The diff (C9).** Hunks come from a shortest-edit-script search (Myers) over lines, after the lines the two
 texts begin and end with are set aside. Its cost grows with the number of lines that differ, so that number
 is bounded: up to 2,000 differing lines the hunks are the fewest changed lines possible; past that, the
-whole changed region is one hunk. That is still a correct diff and accepting it still gives the proposal,
-but it can no longer be accepted piece by piece. On the reference machine (Apple M4 Pro) two 6,000-line
+whole changed region is one hunk, which cannot be accepted piece by piece. On the reference machine (Apple M4 Pro) two 6,000-line
 texts with 60 scattered edits take 1.4 ms and about 5 MiB, and two with nothing in common take 9 ms and
 about 25 MiB; the diff before C9 took 588 ms and 215 ms and over 300 MiB for the same. The method is in
 `test/onyx/checks/r29-diff-performance.test.mts`. This is not a linear-time diff and no such claim is made.
@@ -503,9 +521,9 @@ the edit was placed against and that text's version; a digest of the quoted text
 how many times it was found (one, for every edit that was staged); whether it was grounded; and which
 message of the prompt delivered it. No text of the file or the prompt.
 
-**In the journal.** Each certificate is written into the run's journal (`editCertificate`) with a seal, the
+**In the journal.** Each certificate is written into the run's journal (`editCertificate`; `onyxEditCertificate.test.ts`) with a seal, the
 digest of what it says, and the ids of the hunks it accounts for. After an acceptance the journal also
-records the digest of the file's content and where verification (C2) stands (`editCertificateOutcome`).
+records (`onyxVerificationService.ts`) the digest of the file's content and where verification (C2) stands (`editCertificateOutcome`).
 `checkCertificates` in `common/onyxEditCertificate.ts` recomputes each one from the journal alone: the seal,
 the quoted text (from the call's arguments), where it came from and whether it was grounded (from the
 prompt of that turn). A certificate changed after the fact fails the seal; one changed and sealed again
@@ -515,8 +533,8 @@ a fixed size; for a longer prompt the check says "not recomputable" instead of g
 
 Limits. A line counts as shown when it appears in a message with surrounding white space ignored, so a
 short line such as `}` is almost always "seen". A hunk is tied to an edit by the lines the edit took out or
-put in; a hunk that no single edit accounts for shows no line. Certificates of a proposal are kept across a
-reload; what the model was sent is not, so an edit staged after a reload by a new run is certified against
+put in; a hunk that no single edit accounts for shows no line. Certificates of a proposal were kept across a
+reload in the L6 test (`onyxChangeSetService.test.ts`); what the model was sent is not, so an edit staged after a reload by a new run is certified against
 that run's prompt only.
 
 ## Constrained anchors: an experimental edit protocol (L7)
@@ -533,15 +551,14 @@ turn, so a runtime that enforces the schema cannot produce an anchor that is not
 |---|---|
 | The shape | `{"action":"edit","edit":{"path","startAnchor","endAnchor","replace"}}` in the constrained envelope. The lines from `startAnchor` to `endAnchor` are replaced |
 | What is on the list | The lines of every `readFile` result still in the prompt this turn, after eviction. A line by its text; a line that was shown more than once in its file by B1's numbered form (`12| text`); blank lines not at all |
-| What the harness still checks | Everything. Each anchor has to be exactly one line of the file as it is now, and the first may not come after the last. A line that is not there, a line that is there more than once, reversed anchors and a numbered line whose text has changed are each refused with the reason, and nothing is staged. An anchor that is not on the turn's list never reaches the edit tool at all, whatever the runtime let through |
+| What the harness still checks | Each anchor has to be exactly one line of the file as it is now, and the first may not come after the last. A line that is not there, a line that is there more than once, reversed anchors and a numbered line whose text has changed are each refused with the reason, and nothing is staged |
 | Available when | The run decodes against a schema (`toolCallProtocol` is `constrained-envelope`) **and** the model's datasheet measured that the runtime enforces one (L5). Otherwise the run says "Constrained anchors are unavailable; edits use search and replace" and why |
 | The bound | 400 lines and 24,000 characters on the list. When more than that was read, that turn has no list and its edits are search and replace; the run says so |
 | Still there | `editFile` with `search` and `replace`, for new files, for files that were not read this turn, and for a file that already has staged changes (an anchored edit is placed against the file as it was read) |
 
-**Not claimed: that the anchors are the right ones.** The list makes an invented line unrepresentable. It
-does not stop the model choosing a real line that is the wrong one, and prior work on constrained copying
-reports exactly that as the main error. L14 measures it. Until then this is a protocol to experiment with,
-not one to rely on.
+**Not claimed: that the anchors are the right ones.** The list does not stop the model choosing a real line that is
+the wrong one. L14 decided on the evidence ("Decisions recorded here", below): this is a protocol to experiment with
+in the lab, and it is not in the product.
 
 **What the list costs** (`docs/research/results/2026-11-21-anchor-enum/`, Ollama 0.33.0, one edit of one
 line of a twenty-line file, three trials a size, the prompt the same at every size):
@@ -556,31 +573,30 @@ line of a twenty-line file, three trials a size, the prompt the same at every si
 | 800 | 27 ms, 1.37 s | 13 ms, 0.72 s |
 | 1,600 | 32 ms, 1.82 s | 17 ms, 1.11 s |
 
-Building the grammar does not delay the first token measurably at any size tried. The cost is in the
-reply: every token is checked against the list, and the same edit takes about a fifth longer at 400 lines
-than at 50 on the 7B model, and nearly twice as long at 1,600. The bound of 400 is set there. In all 36
+In that run the 7B model's first token took 24 to 32 ms at every size, and the whole reply grew with the list:
+about a fifth longer at 400 lines than at 50, and nearly twice as long at 1,600. The bound of 400 is set there. In all 36
 constrained edits both anchors were on the list and were the line asked for; that is one easy task, and
 says nothing about harder ones. (The first trial at 50 lines shows 795 ms and 177 ms to the first token:
 that is the changed system prompt being read for the first time, not the grammar.) The load average was 3
 to 4 during the run.
 
-Every anchored edit has a certificate (L6) that names the protocol, so a journal says which edits used it.
 
-## Verification: of what you accepted, and only that (C2)
+## Verification: of what you accepted (C2)
 
-Onyx checks an edit when you accept it, not when the model proposes it. A staged proposal is not in the
-file, so nothing a language service says about the file is about the proposal.
+Verification starts when you accept a hunk (`OnyxVerification`, R-21). A staged proposal is not in the file, so
+diagnostics for the file are not about the proposal.
 
 | It says | When | What it means |
 |---|---|---|
 | not applied | A file has staged changes and none was accepted | Nothing was checked. A run that staged edits ends with this line for each file |
 | running | You accepted a hunk | Onyx is waiting for the file's diagnostics to be reported again |
-| verified | Diagnostics were reported again, and none is a problem that was not there before the acceptance | No new error or warning in that file. Not that the change is correct |
+| verified | Diagnostics for the file arrived after the acceptance, while the buffer held the accepted content, and none is a problem that was not there before. The line reads "diagnostics for {file} arrived after the acceptance and report no problems", or "no new problems in {file} after the acceptance ({n} in all)" | No new error or warning in that file. Not that the change is correct |
+| not checked | No diagnostics for the file arrived in the wait, and the file had no problems before or after. The line says either that a language service is attached to the file (named by what it answers: symbols, definitions, hovers, references) but nothing shows it examined the accepted content, or that no language service answers for the file's language | Nothing looked at the accepted content. The marker service sends nothing when an empty set stays empty, so most clean edits to a clean file read this way (IA-03) |
 | new problems | Diagnostics were reported again, and some were not there before | The line names how many, and the first with its line |
-| timed out | No diagnostics were reported for the file within 15 seconds | Nothing is known about what you accepted |
+| timed out | No diagnostics arrived within 15 seconds for a file that had problems before | Nothing is known about what you accepted |
 | stale | The file changed after the acceptance | The result was for content that is no longer there |
 
-Any of the last five ends with "Partial: N hunks are still staged and not part of this" while hunks of the
+Any result after "running" ends with "Partial: N hunks are still staged and not part of this" while hunks of the
 same proposal are still waiting.
 
 **Problems are compared one by one, not counted.** Two diagnostics are the same problem when the file, the
@@ -591,19 +607,22 @@ count is unchanged. Errors and warnings are compared; hints and information are 
 **The project check reads the disk, so it runs on what you saved.** When the repository names a check task
 (B2 asks you before it runs), it runs after an acceptance only if the accepted file is saved. If it is not,
 Onyx says which file is unsaved and does not save it for you; the check runs when you save it. The result
-records the file and a digest of the content it ran on. Onyx never saves another buffer to make a check
+records the file and a digest of the content it ran on. Onyx does not save another buffer to make a check
 possible.
 
-Agent edits, inline edits and refactors are all accepted through the change set, so all three are verified
-this way. Limits:
+Verification starts from the change set's accept (`onyxVerificationService.ts`). Limits:
 
 - Only the accepted file's diagnostics are compared. A problem the change causes in another file is not
   reported here; the project check is what finds those.
-- A language service that looks at the accepted content and reports exactly what it reported before sends
-  no update. Onyx cannot tell that from silence, so a file with no language service, and a file whose
-  problems did not change at all, both end as "timed out". It never says "verified" without a fresh report.
-- The wait is 15 seconds, and a report is taken as complete after 0.75 seconds of quiet. A slower language
-  service is reported as timed out.
+- A language service that looks at the accepted content and reports exactly what it reported before may send
+  no update. Onyx cannot tell that from silence, so a file with no language service and a file whose problems
+  did not change at all end as "not checked" when the file had no problems, and as "timed out" when it had some.
+  "Verified" needs a report that arrives after the acceptance while the buffer holds the accepted version
+  (IA-03, `onyxVerification.test.ts`). Markers carry no document version, so a report computed for earlier content
+  and delivered late would still count.
+- The wait is 15 seconds, and a report is taken as complete after 0.75 seconds of quiet
+  (`ONYX_VERIFICATION_TIMING`). A slower language service is reported as "timed out", or as "not checked" for a
+  file with no problems.
 - Results are not kept across a reload.
 
 ## Streams, tool arguments and the content index (B12)
@@ -666,8 +685,8 @@ between 500 and 100,000; it is a user setting, so a workspace cannot raise it. M
 | 12,000 | 128 MB | 185 MB | 35 MB | 4.6 s | 20 ms |
 | 18,212 (every eligible file) | 216 MB | 284 MB | 53 MB | 7.7 s | 26 ms |
 
-Memory is 1.3 to 1.6 times the text indexed, so the text cap bounds it at about 400 MB whatever the file cap
-is. The memory is the shared process's. Before C7 the caps were 5,000 files and 64 MB, which held 27% of this
+In the rows above, memory retained was 1.3 to 1.5 times the text read; at the 256 MB text cap that would come to
+about 330 to 390 MB, which is an extrapolation, not a measurement. The memory is the shared process's. Before C7 the caps were 5,000 files and 64 MB, which held 27% of this
 repository's eligible files, taken in walk order.
 
 **Writing and reading it.** The index is stored one document to a line and written and read in batches, to a
@@ -706,9 +725,10 @@ trace, so two runs can be told to have been run the same way.
 | `toolSlotPolicy` | Which tools are advertised when there are more than places | `essentials-first` (B1) | none yet |
 | `maxTools` | How many places there are | from the model's profile | 1 to 64 |
 
-**The default is what Onyx did before the switches existed.** 1,000 seeded simulation episodes and every
-scripted scenario produce the same trace, event for event, as they did at the commit before
-(`OnyxHarnessConfigRun`).
+**The default is checked against a committed baseline.** 1,000 seeded simulation episodes and the scripted scenarios
+produce the traces recorded in the behaviour baseline (`OnyxHarnessConfigRun`, R-44). That baseline has been
+regenerated on purpose several times, so it shows that the default has not changed since the last regeneration, not
+that it equals the code from before the switches existed.
 
 **Lab values come from a manifest, in a development build only.** Starting Onyx with `ONYX_LAB_MANIFEST`
 set to a lab manifest (and optionally `ONYX_LAB_HARNESS` to the name of one of its harness configurations)
@@ -717,8 +737,8 @@ timeline. A packaged build refuses it whatever it asks for, runs the default con
 the timeline and in the trace; the packaged smoke starts the app that way and checks it. A request with an
 unknown switch or a value out of range is refused everywhere, whole. There is no setting for any of this.
 
-**What is not a switch.** Approval, staging, the workspace boundary and the tool contract are not
-configurable. Code that is unsafe by design (the resurrected defects the simulation campaign uses) exists
+**What is not a switch.** The switches in the table do not include approval, staging, the workspace boundary or
+the tool contract. Code that is unsafe by design (the resurrected defects the simulation campaign uses) exists
 only under test paths; the packaged smoke scans the built app for it and the gate scans the compiled product
 folders.
 
@@ -727,14 +747,15 @@ numbered. An experiment that uses that switch has to account for it.
 
 ### Lab campaigns (L9)
 
-A development build started with `ONYX_LAB_CAMPAIGN` set to a work order runs that order's units through the agent loop and writes down what each run did (`test/onyx/README.md`, "Lab campaigns"). A packaged build refuses, as it refuses a lab configuration: it logs that a campaign was requested and runs nothing. What a campaign changes about a run, and nothing else: the harness configuration and the seed and temperature, per unit, in place of what the profile would decide; and every execution the terminal service is asked for is denied without a dialog and counted, with `campaign-policy` as its source in the journal. A campaign accepts nothing: proposals are read and discarded, so no file of the worktree it runs on is changed. It checks out commits only in the worktree its work order names, and only when that is a linked worktree: never a repository's own working tree.
+A development build started with `ONYX_LAB_CAMPAIGN` set to a work order runs that order's units through the agent loop and writes down what each run did (`test/onyx/README.md`, "Lab campaigns"). A packaged build refuses, as it refuses a lab configuration: it logs that a campaign was requested and runs nothing. A campaign sets the harness configuration and the seed and temperature, per unit, in place of what the profile would decide; and every execution the terminal service is asked for is denied without a dialog and counted, with `campaign-policy` as its source in the journal (R-49, `r49-lab-campaign.test.mts`). A campaign accepts nothing: proposals are read and discarded. It checks out commits in the worktree its work order names, which has to be a linked worktree (R-49).
 
 ## Model datasheets (L5)
 
 A model's profile used to be a guess from its size. A datasheet is what the model, on its runtime, was
-measured to do. `Onyx: Measure This Model` runs a suite of 36 short requests against the model's own runtime
-(about a minute), keeps the result on this machine, and shows it. Nothing is measured unless that command is
-run, the prompts are fixed text that carries nothing of the user's, and nothing leaves the machine.
+measured to do. `Onyx: Measure This Model` runs a suite of short requests (the probes below) against the model's own runtime,
+keeps the result on this machine, and shows it. The prompts are fixed text that carries nothing of the user's.
+They go to the model's runtime, which is not on this machine when the endpoint is a LAN or remote one that the
+location settings allow.
 
 | Probe | What is sent | What counts as a success | Trials |
 |---|---|---|---|
@@ -749,15 +770,15 @@ run, the prompts are fixed text that carries nothing of the user's, and nothing 
 | Log-probabilities | A request that asks for them | They come back | 3 |
 | Speed | The first request (cold, when the model was not loaded), the short ones (warm), one 200-token reply | Timed, not scored | 1 |
 
-Every result is successes over trials. The trials are few; a result is what happened in them and no more.
+A result is recorded as successes over trials. The trials are few; a result is what happened in them and no more.
 
 **What a profile takes from a datasheet.** Three things, each labelled `measured` or `default` in the model
-library and in the command's report. Nothing else in the profile changes.
+library and in the command's report (R-45).
 
 | Profile value | From the datasheet | Otherwise (default) |
 |---|---|---|
 | How often a native tool call is valid | native successes over trials, with three trials or more | a guess from the model's size |
-| Whether the runtime enforces a schema | yes only if every trial of all three shapes matched, with three trials or more each | assumed from the runtime's kind |
+| Whether the runtime enforces a schema | yes only if every trial of all three shapes matched, with three trials or more each (R-45) | assumed from the runtime's kind |
 | Context | the longest prompt whose start was recalled, when a longer one lost it; failing that, what the server said it had allocated when the model was measured. It only ever lowers the budget | the smallest of what the architecture allows, what the server says now and what an overflow taught (B13) |
 
 Those feed the harness configuration (L4): a turn is constrained to the tool-or-answer envelope only when
@@ -802,7 +823,7 @@ requested and verified ("Context allocation", above).
   it confirmed recall up to it and found no limit of its own. Since B15 the probe goes to nine tenths of the
   reported allocation and then a quarter past it (datasheet format 2; "Context allocation", above). Its sizes are estimates at four
   characters a token; the filler text is denser than that, so the largest prompt was 3,514 tokens, not 4,096.
-- **A schema probe cannot tell enforcement from a model that complies anyway.** The prompts ask for what the
+- **A schema probe may not tell enforcement from a model that complies anyway.** The prompts ask for what the
   schema forbids to make that unlikely, not impossible.
 - **Speed is the machine's at that moment.** A first run with the battery nearly flat gave 15 tokens a second
   for the 7B model; it was discarded. "Cold" means the runtime had not loaded the model; the file may still
@@ -812,9 +833,9 @@ requested and verified ("Context allocation", above).
 
 ## The private benchmark: tasks from your history and your requests (L10)
 
-A measurement of models on a repository uses that repository's own tasks. Nothing of a task leaves the machine: a task set is commit ids and content hashes, and what a model is shown is read from the repository when the measurement runs (DEC-10).
+A measurement of models on a repository uses that repository's own tasks. A task set stores commit ids and content hashes, and what a model is shown is read from the repository when the measurement runs (DEC-10). The model's runtime receives it, and that runtime is not on this machine when the endpoint is a LAN or remote one that the location settings allow.
 
-**Tasks from history, held out in time.** A commit is a task when it changed one source file by 3 to 80 lines and is not a merge, a revert or a mechanical commit. It counts as *held out* for a model only when it was authored after the day the model was published, with the whole of that day anywhere in the world taken as "not after": the model cannot have been trained on it. The catalog carries the publication day and the page that states it, for the models it dates:
+**Tasks from history, held out in time.** A commit is a task when it changed one source file by 3 to 80 lines and is not a merge, a revert or a mechanical commit. It counts as *held out* for a model only when it was authored after the day the model was published, with the whole of that day anywhere in the world taken as "not after": this rules out the commit being in the weights as first published; it does not rule out later training or other leaks. The catalog carries the publication day and the page that states it, for the models it dates:
 
 | Model | Published | Source |
 |---|---|---|
@@ -822,9 +843,9 @@ A measurement of models on a repository uses that repository's own tasks. Nothin
 | `llama3.2:3b` | 2024-09-25 | The model card: `https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct` |
 | `gpt-oss:20b` | 2025-08-05 | The announcement: `https://openai.com/index/introducing-gpt-oss/` |
 
-The pages were read on 2026-11-22. The Qwen announcement is dated 2024-09-19 and lists the 1.5B and 7B coder models; it does not say in so many words that their weights were released that day, and no page was found that dates the 14B and 32B sizes, so the catalog leaves those undated. For a model with no date, and for a model the catalog does not know, tasks are labelled **holdout unknown** and reported apart: such a result may be measuring what the model memorised. When several models are measured together, the latest of their days decides, and one undated model makes the whole set unknown.
+The dates are as recorded when the catalog was written (2026-11-22) and were not re-checked for this page. The Qwen announcement does not say in so many words that the weights of the 1.5B and 7B coder models were released that day, and no page was found that dates the 14B and 32B sizes, so the catalog leaves those undated. For a model with no date, and for a model the catalog does not know, tasks are labelled **holdout unknown** and reported apart: such a result may be measuring what the model memorised. When several models are measured together, the latest of their days decides, and one undated model makes the whole set unknown.
 
-**A model is not scored on a task it could not read.** A task's file is at most 12,000 characters before the change, and at most two fifths of the model's context at three characters a token.
+**A task is skipped for a model that could not read it.** A task's file is at most 12,000 characters before the change, and at most two fifths of the model's context at three characters a token.
 
 **Tasks from your own requests** (`onyx.lab.requestTasks`, off by default, decided for one workspace at a time). A request becomes a task when you accepted its proposal and the lines you accepted were later committed. The instruction is what you typed, the base is the commit the workspace was at, and the reference is the file at the first commit that holds the accepted lines. An acceptance records digests of the lines it added, never the lines, so that the commit can be found later. Requests with nothing accepted, with a base commit that is no longer reachable, or whose accepted lines were never committed are skipped and counted. Without the opt-in the journal is not read for this.
 
@@ -851,11 +872,11 @@ write-inside-worktree: exit 0, observed true
 sandbox: established
 ```
 
-What the sandbox is not: it denies the network and writes outside the worktree. It does not hide your files from the command, and it does not limit processor time or memory beyond the command's timeout.
+The probe tested only that the network and writes outside the worktree are denied. It did not test whether the command can read your other files, or limit processor time or memory beyond the command's timeout.
 
 ## Measuring models on your repository (L11)
 
-**`Onyx: Measure Models for This Repository`** gives each model you pick this repository's own tasks (above), one request a task, and opens a scorecard. Before anything runs it says how many models and tasks there are and how long it expects to take, from each model's measured speed; a model that was never measured is named, not guessed. One model is loaded at a time: whatever the runtime holds is dropped before a model's first task and after the last. It can be stopped from its progress notification or with Stop in the run list; what finished is then shown as a **partial** scorecard, which lists what did not run and is not ranked.
+**`Onyx: Measure Models for This Repository`** gives each model you pick this repository's own tasks (above), one request a task, and opens a scorecard. Before anything runs it says how many models and tasks there are and how long it expects to take, from each model's measured speed; a model that was never measured is named, not guessed. A measurement that is stopped shows what finished as a **partial** scorecard, which lists what did not run and is not ranked.
 
 **The scorecard** is Markdown, with an SVG and a JSON form written beside it when you choose to save it (`.onyx/scorecards/<time>/` in the workspace). It is not uploaded. It carries: the ranking, or why there is none; for each model the scored tasks, the tasks reproduced exactly, the mean score, the tasks it could not be served, and the lines it removed that the author kept; the task counts by source and by holdout; the repository's commit, the machine, the parameters, the estimate and the time taken; for each model the weights digest, the runtime and its version, the context, the publication day, and its datasheet as measured on this machine; every attempt with its reason; and everything that was planned and not run.
 
@@ -863,9 +884,9 @@ What the sandbox is not: it denies the network and writes outside the worktree. 
 
 **The router's picks.** The scorecard reports how often the router's pick was the model you picked in a tournament, and how often you kept what a routed run staged, each as a count out of a count. A routed run counts once it staged an edit, as "not kept" until you accept part of it. These are logged choices in this workspace on this machine. They are not a randomized comparison and say nothing about a model the router did not pick; the word "learns" is not used for them anywhere in the product's documents on the strength of these counts alone.
 
-**`Onyx: Should I Switch Models?`** replays your own accepted requests in this workspace (the setting `onyx.lab.requestTasks` has to be on) against one model and reports how often it reproduced what you accepted, as counts. Below 10 replayable requests it says there are not enough to say. It says how often the model writes what you kept; it does not say that its other answers were wrong.
+**`Onyx: Should I Switch Models?`** (`common/onyxScorecard.ts`) replays your own accepted requests in this workspace (the setting `onyx.lab.requestTasks` has to be on) against one model and reports how often it reproduced what you accepted, as counts. Below 10 replayable requests it says there are not enough to say. It says how often the model writes what you kept; it does not say that its other answers were wrong.
 
-**Sharing.** `docs/scorecards/` in the repository collects scorecards people chose to submit by pull request. Onyx never sends one.
+**Sharing.** `docs/scorecards/` in the repository collects scorecards people chose to submit by pull request. Onyx does not send one: saving a scorecard writes it to the workspace and says nothing was uploaded.
 
 **What these commands do not do.** They do not run the agent loop: a task is one request with the file and the instruction, answered with edit blocks, so they measure a model's editing on your code, not its use of tools. They do not execute anything: scores are tier 1. They do not use a model you did not pick.
 
@@ -880,7 +901,7 @@ nothing else in Onyx (R-40).
 | Windows | Refused: the runner returns `unsupported-platform` and starts nothing. The tool tells the model so (DEC-02; Milestone M2 fills this in) |
 | Working directory | The first workspace folder, or the directory inside the workspace that the call names as `cwd`. It goes through the same gate as the read tools: an absolute path, a `..` segment, a path that is not a directory and a symbolic link that leaves the workspace are refused before anyone is asked. The dialog shows the directory |
 | Timeout | 60 s by default, 600 s at most, 1 s at least. The whole process group is killed |
-| Killed when | the timeout passes; the user stops it (`Onyx: Kill Running Terminal Command`, or Stop on the run); the window closes or reloads; Onyx's runtime service is disposed or its process exits. A window that crashes does not announce itself: the timeout ends the command |
+| Killed when | the timeout passes, or the user stops it (`Onyx: Kill Running Terminal Command`, or Stop on the run) (R-15, R-18). A window that crashes does not announce itself: the timeout ends the command |
 | Not reached by a kill | A process that left the group (`setsid`, a daemon). If such a process holds the output pipes open, the result is reported two seconds after the kill anyway |
 | Output, per event | 8,192 characters at most |
 | Output, streamed per command | 262,144 characters at most; the rest is counted, not sent |
@@ -891,8 +912,11 @@ nothing else in Onyx (R-40).
 
 ## Diagnostics export (B11)
 
-`Onyx: Export Diagnostics` writes one zip where the user says. Nothing is uploaded. Every entry is built from
-an allowlist (`common/onyxDiagnostics.ts`); the bundle's own `README.txt` says which mode produced it.
+`Onyx: Export Diagnostics` writes one zip where the user says. Nothing is uploaded. Entries are built from
+an allowlist of fields (`common/onyxDiagnostics.ts`), and text the user opted into is redacted by patterns. The
+bundle's own `README.txt` says which mode produced it and that recognition is pattern-based: a credential in a shape
+no pattern knows, inside content the user chose to include, still leaves. The query-name rule is broad and also
+redacts innocent parameters such as `keyword=`. Tested by `OnyxDiagnosticsExport` (R-20, IA-16).
 
 | In the bundle | Default | With "Include prompt text, file contents, command text and output, paths and log messages" |
 |---|---|---|
@@ -904,16 +928,16 @@ an allowlist (`common/onyxDiagnostics.ts`); the bundle's own `README.txt` says w
 | Accepted paths, activity locations, run titles | length | text |
 | Runtime base URL | scheme, host and path | the same |
 | Journal lines that are not events this version knows | left out, and counted in `README.txt` | the same |
-| Profiles, models, machine, runtimes | every number and boolean; these string fields when they are names: `id`, `key`, `runtime`, `kind`, `family`, `quantization`, `digest`, `arch`, `platform`, `promptStyle`, `thermal`, `version`, `displayName`, `cpuModel`; `baseUrl` as scheme, host and path | the same |
+| Profiles, models, machine, runtimes (`OnyxDiagnosticsExport`) | numbers and booleans; these string fields when they are names: `id`, `key`, `runtime`, `kind`, `family`, `quantization`, `digest`, `arch`, `platform`, `promptStyle`, `thermal`, `version`, `displayName`, `cpuModel`; `baseUrl` as scheme, host and path | the same |
 | `onyx.*` settings | booleans, numbers, `onyx.routing.mode`, `onyx.energy.policy`, and each endpoint as base URL (scheme, host, path), model ids, context window and whether a key is still written in the setting. A string setting that is free text is listed by name only | the same |
 | Logs (every `.log` under the session's log folder, 1 MB a file, 5 MB in all) | each line's timestamp and level, and the length of its message | the messages |
-| Endpoint API keys | never, as a field or as a value anywhere in any entry | never |
-| Credentials and query strings inside URLs, bearer tokens | never | never |
+| Endpoint API keys | not a field; a configured key's value is also replaced wherever it appears in exported text, and a key under 4 characters is matched as a whole token | the same |
+| Credentials and query strings inside URLs, bearer tokens, credential headers (`Authorization`, `x-api-key`, `Cookie` and similar) | removed by pattern, including query names containing key, token, secret, password, signature or credential | the same |
 
 An endpoint's API key lives in the system's secret storage (`Onyx: Set Endpoint API Key`). `apiKey` inside
 `onyx.endpoints` is deprecated: a key found there is moved to the secret storage and removed from the setting
-when Onyx next reads its endpoints. A user with no configured endpoint never causes a read of the secret
-storage.
+when Onyx next reads its endpoints. If that move fails, Onyx shows a warning once a session, with an **Open User
+Settings (JSON)** button; the key stays in the setting in plain text and is still used.
 
 What "kept" means for names: a tool name, a model id or a runtime name is exported as it is. That is a
 decision, not an oversight; it is what makes a redacted bundle useful.
@@ -931,15 +955,17 @@ by default, so dev and packaged runs use the same four tools.
 | `findFiles` | Workspace-relative paths matching a glob | 50 by default, 200 at most. The glob is matched against the search's results, so ignored files stay ignored |
 | `grep` | `path:line: text` for a literal string or a regular expression | 60 lines in total, 8 per file, 240 characters per line. `include` narrows the files searched and, like "files to include" in the Search view, also reaches a file that an ignore file names. When nothing matches, up to five files from the content index are listed and labelled as suggestions, not matches |
 
-Every read tool refuses an absolute path, a `..` segment, a backslash, and a path that resolves outside the
-workspace folder through a symbolic link; searches do not follow symbolic links (R-30, I-07 on the read
-side).
+The read tools refuse an absolute path, a `..` segment, a backslash, and a path that resolves outside the
+workspace folder through a symbolic link; searches do not follow symbolic links (R-30, `onyxReadTools.test.ts`).
+A path whose real location cannot be determined is refused, so virtual workspaces from extension-host providers
+are refused by the agent's read, list, search and edit tools (IA-05). A file can still become a link between the
+containment check and the read.
 
-**The same rule on the write side (R-30, C10).** `editFile`, inline edits and refactors all stage through
-Onyx Changes, and it refuses the same paths. It also asks where the file really is, twice: when a proposal is
-staged and again right before it is applied. A file that is a symbolic link out of the workspace is not
-edited, and a new file is not created inside a directory that is one; what decides for a file that does not
-exist yet is the nearest directory above it that does. Before C10 the write side never asked.
+**The same rule on the write side (R-30, C10; `onyxChangeSetService.test.ts`).** Staging refuses the same paths,
+asks where the file really is when a proposal is staged and again before it is applied, and does not write
+through a file that became a link while its proposal waited. A file that is a symbolic link out of the workspace is
+not edited, and a new file is not created inside a directory that is one; what decides for a file that does not
+exist yet is the nearest directory above it that does.
 
 **A file name that contains two dots is a name (C10).** `a..b.ts`, `notes/v1..v2.md` and `..config` are
 read, searched, edited and created like any other. What is refused is a path *segment* that is `..`, and
@@ -954,8 +980,9 @@ looks like a numbered read is refused with the reason.
 ## Observed inventory
 
 Recorded by `node test/onyx/run-packaged-smoke.mts --app ../VSCode-darwin-arm64/Onyx.app --mode release`
-against the packaged build. Since B3 release mode is a required check in the Module 1 gate and in
-`.github/workflows/onyx-packaged.yml`; `docs/progress/packaged-smoke-release.json` holds the latest gate run.
+against the packaged build. Release mode is the `packaged-release` check of `test/onyx/gates/module-1.json` and a step of
+`.github/workflows/onyx-packaged.yml`, which runs on demand, on `release/**` branches and on pull requests that touch
+certain paths. `docs/progress/packaged-smoke-release.json` holds the run recorded on 2026-11-27, which passed.
 
 | Field | Observed since B3 |
 |---|---|
@@ -976,7 +1003,7 @@ tools; it makes no claim that reading or editing works.
 | Essential tools present | `editFile`, `terminal` |
 | **Essential tools missing** | **`readFile`, `listDirectory`, `findFiles`, `grep`** — the packaged build excludes the development Copilot extension that supplied read tools in dev, and Onyx has no read-side tools of its own yet. Owner: **B1** (tools) and **B3** (contract becomes a required check) |
 | Tools exposed that the contract does not list | `openBrowserPage`, `readPage` (core browser tools reaching the model through core's registry). Owner: **B3** classifies or excludes them |
-| Release mode | **fails**, for the missing read-side tools. Recorded in the module 1 gate as the baseline exception owned by B1 and B3 (`test/onyx/gates/module-1.json`, check `packaged-release`) |
+| Release mode | failed at that baseline, for the missing read-side tools, and was recorded then as a baseline exception owned by B1 and B3. This table is history |
 
 ## Optional feature states
 
@@ -1003,4 +1030,4 @@ tested. The module gate runner reads this table (`| item | state |`).
 |---|---|
 | DEC-05 upstream baseline | Confirmed by the owner on 2026-11-20 and completed the same day: the fork is on upstream 1.147.0 (`docs/progress/DEC-05.md`, `REBASE.md`) |
 | DEC-03 tool capability contract | Implemented by B3: contract version 1 above; one supported opt-in (network tools); MCP unavailable in the alpha; upstream's Agent Host excluded |
-| L14 decision on constrained anchors (L7) | A lab arm only. Constrained anchors stay an experimental protocol, off by default and reachable only as a lab arm of the harness configuration, which a packaged build refuses: no user can turn them on. This was recorded as "opt-in" until 2026-11-26, when an audit found that there was nothing to opt in with; the decision is unchanged, its name was wrong. H-4 is inconclusive (`docs/research/results/2026-11-22-edit-mechanisms/`): in 160 agent runs no task had an edit call in both arms, so there was no pair to compare. Under the product's configuration neither pinned model called the edit tool at all with search and replace; with anchors they did in 55 of 80 runs, and 51 of those proposals changed a line the author had not. That is not a reason to make anchors a default, and not a reason to withdraw them. Search and replace is what ships |
+| L14 decision on constrained anchors (L7) | A lab arm only. Constrained anchors stay an experimental protocol, off by default and reachable only as a lab arm of the harness configuration, which a packaged build refuses: no user can turn them on. This was recorded as "opt-in" until 2026-11-26, when an audit found that there was nothing to opt in with; the decision is unchanged, its name was wrong. H-4 is inconclusive (`docs/research/results/2026-11-22-edit-mechanisms/`): in 160 agent runs no task had an edit call in both arms, so there was no pair to compare. In the search-and-replace arm of that campaign neither pinned model called the edit tool; in the anchors arm they did in 55 of 80 runs, and 51 of those proposals changed a line the author had not. That campaign predates the harness changes of 2026-11-26 and 2026-12-01. That is not a reason to make anchors a default, and not a reason to withdraw them. Search and replace is what ships |

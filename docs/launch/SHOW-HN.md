@@ -1,31 +1,33 @@
 # Show HN (draft)
 
-Not posted. Post only after the signed release is published and the links resolve.
+Draft, not approved (`docs/progress/owner-decisions.json`). Post only after the signed release is published and the links resolve.
 
-**Title:** Show HN: Onyx, a local-model code editor whose own benchmarks say 0 of 3,182
+**Title:** Show HN: Onyx, an experimental local-model code editor, and 0 of 3,739 task attempts that reproduced the author's change
 
 **URL:** the repository
 
 **Text:**
 
-Onyx is a fork of Code - OSS (the open-source base of VS Code) for Apple-silicon Macs that runs coding models locally through Ollama. I built it on the premise that a small local model is an untrusted component, and then I measured the result. The headline measurement is not flattering, so I will lead with it:
+Onyx is a fork of Code - OSS (the open-source base of VS Code) for Apple-silicon Macs that uses coding models through local runtimes, Ollama being the supported one. The design premise is that a small local model is an untrusted component (docs/DESIGN.md). I then measured it, and the headline measurement is not flattering, so I will lead with it:
 
-On tasks taken from real commits of two repositories, no model reproduced a task exactly in any campaign: 0 of 3,182 attempts, across three models of 7B and under. Under the product's own configuration, the two models it is tested with did not get an edit as far as staging in 320 agent runs (in 18, the edit call was rejected for malformed arguments). You can regenerate those numbers from the committed raw data:
+On tasks taken from real commits of two repositories, no attempt reproduced the author's change in any campaign: 0 of 3,739 attempts (0 of 3,379 without two superseded campaigns), across three models of 7B and under. In the campaign that compared edit protocols, the constrained-envelope runs (four configurations of 80 runs each, one with the product's configuration hash) produced no edit entry in 320 runs, and in 18 the edit call was rejected for its arguments. These figures predate harness changes of 2026-11-26 and 2026-12-01, and new campaigns are running. You can check the numbers in the report against the committed raw data:
 
     node test/onyx/lab/make-report.mts --check
 
-What the editor does guarantee is narrower, and it is the part I can stand behind:
+[Placeholder: results of the Amendment 6 campaigns. Nothing is written here until they are in docs/research/REPORT.md.]
 
-- A model's edit is a proposal until you accept it, per hunk, and is placed only where its quoted text matches your file exactly and once. I compared that with a fuzzy applier on the same model output: the fuzzy one placed 28.7 points more edits, and 53.8% of attempts under it ended silently wrong.
-- Every shell command asks, every time. No "always allow"; nothing in a repository can grant it.
-- The agent loop has a written contract of fourteen invariants and a deterministic simulator with an adversarial model, a user who edits mid-run and a faulty environment. 50,000 of 50,000 seeded episodes ran without a violation, and each of 41 test-only mutants (36 of them defects I had fixed, put back) was detected.
-- With temperature 0 and a fixed seed, 160 of 160 repeated agent runs on Ollama were identical. The first run of that study got 146 of 160, and the cause was a defect in my harness that the study found.
+What the editor does is narrower:
 
-Ten hypotheses were registered before their data existed. Four are supported, one is refuted, five are inconclusive, mostly at a floor of zero successes. The report gives each the same space: docs/research/REPORT.md. Related work, read at its source and dated, is in docs/research/RELATED.md; close prior work exists for each technique, and what is here is a setting and a set of replications, not an invention.
+- A model's edit is a proposal until you accept it, per hunk, and is placed only where its quoted text matches your file exactly and once. I compared that with a fuzzy applier on the same model output: the fuzzy one placed 28.7 points more edits, and 53.8% of attempts under it ended silently wrong. Exact-or-refuse had 26.9% (350 of 1,301) silently wrong under the same definition (docs/research/results/2026-11-22-edit-mechanisms/).
+- Every shell command asks before it runs, with Run Once or Deny. There is no "always allow", and a repository file cannot grant one (tests R-01 to R-04 in docs/SUPPORT.md).
+- The agent loop has a written contract of fourteen invariants and a deterministic simulator with an adversarial model, a user who edits mid-run and a faulty environment. On its second run, 50,000 of 50,000 seeded episodes ran without a violation; the first run printed two, which I judged to be the rig's. Of 41 test-only mutants, 37 were killed at a seed of the registered campaign and 4 only by scripted scenarios, so H-1 is not supported as registered. The mutants and the checkers were written by the same person.
+- With temperature 0 and a fixed seed, 160 of 160 repeated agent runs on Ollama were identical, on one machine, in runs of two or three turns in which no edit was proposed. The first run of that study got 146 of 160, and the cause was a defect in my harness that the study found.
 
-Limits you should know before trying it: one machine (an M4 Pro with 24 GB), one person, three small models, two repositories. Larger local models may do far better and I have not measured them. LM Studio is benchmarked but was in none of the research campaigns. macOS on Apple silicon only. It is an experimental alpha and says so in its title bar. There is no telemetry, and the repository has a capture of what the application sends over the network and what that capture could not see.
+Ten hypotheses are registered in docs/research/PREREGISTRATION.md, with its amendments. Three are supported, two are refuted and five are inconclusive, several at a floor of zero successes. The outcomes are in docs/research/REPORT.md. Related work, with the sources read and the dates, is in docs/research/RELATED.md; some entries were read as abstracts only and are marked.
 
-Being a fork has real costs (monthly upstream merges, no Microsoft marketplace, no extension signature verification), and docs/DESIGN.md lists them. If the host exposed staging and per-command approval as extension points, most of the fork would be unnecessary.
+Limits you should know before trying it: one machine (an M4 Pro with 24 GB), one person, three small models, two repositories. I have not measured models larger than 7B. LM Studio is benchmarked but was in none of the research campaigns. macOS on Apple silicon only. It is an experimental alpha and says so in its title bar. The repository has a capture of what the application sent over the network on the reference machine and what that capture could not see (docs/progress/production-readiness.md); .github/SECURITY.md lists the hosts the application can contact and the opt-ins.
+
+Being a fork has costs, listed in docs/DESIGN.md, among them that extensions come from Open VSX and that extension signatures are not verified (docs/SUPPORT.md).
 
 I would most like to hear from people who run local models daily: where the method is wrong, and what happens with a model I could not fit.
 
