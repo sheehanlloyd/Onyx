@@ -1,0 +1,1286 @@
+{
+	"name": "the easy tier: original single-file tasks with tests (Amendment 6)",
+	"hash": "360930e8c7fdb364",
+	"builtBy": "node test/onyx/lab/make-easy-tier.mts --seed 1",
+	"seed": 1,
+	"head": "db0a6bb6f00bccb7f93291c121024a7ccbb4a49a",
+	"halves": "by family, before any model saw a task: within each band, families ordered by sha256 of \"<seed>:<family>\"; the first four of bands 1 and 3 and the first three of band 2 are held out",
+	"counts": {
+		"total": 63,
+		"byBand": {
+			"1": 21,
+			"2": 21,
+			"3": 21
+		},
+		"byLanguage": {
+			"typescript": 42,
+			"python": 21
+		},
+		"byHalf": {
+			"development": 30,
+			"held-out": 33
+		}
+	},
+	"tasks": [
+		{
+			"id": "inclusive-range-1",
+			"commit": "0c3fb3771182358654764062ce5cc6c0b1e31c4c",
+			"file": "ts/inclusive-range-1/numbersFromTo.ts",
+			"source": "easy-tier",
+			"family": "inclusive-range",
+			"band": 1,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "quick-edit",
+			"beforeHash": "60642ba65223787b61f5d6bdb9490db8261599a5ebdd60dcf488ad811e199863",
+			"afterHash": "8491025aa69f1e5d381a2be2894db86971c573a082293ccb18eb58f3b32f7369",
+			"beforeChars": 388,
+			"changedLines": 1,
+			"test": {
+				"failToPass": "node --test ts/inclusive-range-1/numbersFromTo.change.test.ts",
+				"passToPass": "node --test ts/inclusive-range-1/numbersFromTo.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "inclusive-range-2",
+			"commit": "4100bb57b255d6ac25e2439c442525dd045b675d",
+			"file": "ts/inclusive-range-2/spanInclusive.ts",
+			"source": "easy-tier",
+			"family": "inclusive-range",
+			"band": 1,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "quick-edit",
+			"beforeHash": "828cd5e463945f63498407c04c4797019656b7358127d3c1040cffa90a243845",
+			"afterHash": "1e4c3f25d56a8430f76e08b21a4209bec805a913193daa20ff9dde01933b10b0",
+			"beforeChars": 385,
+			"changedLines": 1,
+			"test": {
+				"failToPass": "node --test ts/inclusive-range-2/spanInclusive.change.test.ts",
+				"passToPass": "node --test ts/inclusive-range-2/spanInclusive.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "inclusive-range-3",
+			"commit": "1fbfcb26967f7bfcef95269487f66b718f408ad5",
+			"file": "ts/inclusive-range-3/stepsBetween.ts",
+			"source": "easy-tier",
+			"family": "inclusive-range",
+			"band": 1,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "quick-edit",
+			"beforeHash": "ce20eed2a64567c5316c1e12f15b28840dbb9928f5e9766b82b1e0f2e26aa76f",
+			"afterHash": "19803a2626e57dafac76eaa643aa39293cf5f4a18489bcac095e892d09d0c1b6",
+			"beforeChars": 382,
+			"changedLines": 1,
+			"test": {
+				"failToPass": "node --test ts/inclusive-range-3/stepsBetween.change.test.ts",
+				"passToPass": "node --test ts/inclusive-range-3/stepsBetween.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "discount-threshold-1",
+			"commit": "49da4e8981566fa061946f4a43b317360f09bf6b",
+			"file": "ts/discount-threshold-1/checkoutTotal.ts",
+			"source": "easy-tier",
+			"family": "discount-threshold",
+			"band": 1,
+			"language": "typescript",
+			"half": "development",
+			"kind": "quick-edit",
+			"beforeHash": "3aa7578671b2e2912eadfe3e8754520064f757bb608eca07af6d22b7ac3c8fd8",
+			"afterHash": "ec73b59d6858c3dcc28338441562445453c958242196750878d556f43454ef1e",
+			"beforeChars": 414,
+			"changedLines": 2,
+			"test": {
+				"failToPass": "node --test ts/discount-threshold-1/checkoutTotal.change.test.ts",
+				"passToPass": "node --test ts/discount-threshold-1/checkoutTotal.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "discount-threshold-2",
+			"commit": "cacac5c7c5d599cd74573deef83eeac59d8150fd",
+			"file": "ts/discount-threshold-2/priceAfterDiscount.ts",
+			"source": "easy-tier",
+			"family": "discount-threshold",
+			"band": 1,
+			"language": "typescript",
+			"half": "development",
+			"kind": "quick-edit",
+			"beforeHash": "5a839dccf5473d95d53456ee89f7991ec91cc978734c807265fb38e38ede47f1",
+			"afterHash": "82fac35ff77a9be94cbde18310247d9b3738b34fbc5348a609c0cae37a0a310d",
+			"beforeChars": 418,
+			"changedLines": 2,
+			"test": {
+				"failToPass": "node --test ts/discount-threshold-2/priceAfterDiscount.change.test.ts",
+				"passToPass": "node --test ts/discount-threshold-2/priceAfterDiscount.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "discount-threshold-3",
+			"commit": "7dfea602f84f36aa2aa452b884aee095568e671c",
+			"file": "ts/discount-threshold-3/orderPrice.ts",
+			"source": "easy-tier",
+			"family": "discount-threshold",
+			"band": 1,
+			"language": "typescript",
+			"half": "development",
+			"kind": "quick-edit",
+			"beforeHash": "cb89793d7109c34f64fc10c264e381e6b86ce084223cdbcab004e75820be66ec",
+			"afterHash": "49513cb0e7cc007af70ca9983b4b82d4311b3ee7a48028cf898d323ebb4b6a41",
+			"beforeChars": 411,
+			"changedLines": 2,
+			"test": {
+				"failToPass": "node --test ts/discount-threshold-3/orderPrice.change.test.ts",
+				"passToPass": "node --test ts/discount-threshold-3/orderPrice.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "empty-average-1",
+			"commit": "841933b45152750fc3a7d1fed497824ee8a16cc0",
+			"file": "ts/empty-average-1/meanOf.ts",
+			"source": "easy-tier",
+			"family": "empty-average",
+			"band": 1,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "quick-edit",
+			"beforeHash": "21c8ae8baf0ca337e39fb4c9760f30532f5e1cfbe727372b8da1b20613d1177a",
+			"afterHash": "d4aea006d9135b34b92cd1c6f62e0479487d12cb4c6d0303e697bb15c1a881cb",
+			"beforeChars": 381,
+			"changedLines": 3,
+			"test": {
+				"failToPass": "node --test ts/empty-average-1/meanOf.change.test.ts",
+				"passToPass": "node --test ts/empty-average-1/meanOf.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "empty-average-2",
+			"commit": "6e656df64f973ca20b84b719e88240ba4b2a0881",
+			"file": "ts/empty-average-2/average.ts",
+			"source": "easy-tier",
+			"family": "empty-average",
+			"band": 1,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "quick-edit",
+			"beforeHash": "4451785c08bd4f47f204081d1163c112e2a8053e86dc923e5f11bd0f0c877a9a",
+			"afterHash": "8215e49959a025fa5a2d6fe1234dff814fb0b8333e9d1fe7084de10ead8de59b",
+			"beforeChars": 382,
+			"changedLines": 3,
+			"test": {
+				"failToPass": "node --test ts/empty-average-2/average.change.test.ts",
+				"passToPass": "node --test ts/empty-average-2/average.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "empty-average-3",
+			"commit": "b032cfe0cacd655cc4f2a5c95b6087d00b566c67",
+			"file": "ts/empty-average-3/averageScore.ts",
+			"source": "easy-tier",
+			"family": "empty-average",
+			"band": 1,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "quick-edit",
+			"beforeHash": "23ccb28282c3f7073c95ef153b1812702a75320d4e7b05b6333e169e4ba09200",
+			"afterHash": "463d033862ba05c713d3254a2baaecc14ffb0f84f95623844ef7a9de0c615bf3",
+			"beforeChars": 389,
+			"changedLines": 3,
+			"test": {
+				"failToPass": "node --test ts/empty-average-3/averageScore.change.test.ts",
+				"passToPass": "node --test ts/empty-average-3/averageScore.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "title-words-1",
+			"commit": "c0ebdc65f2603b066bb63764f6830eec2ba970d9",
+			"file": "py/title-words-1/captions.py",
+			"source": "easy-tier",
+			"family": "title-words",
+			"band": 1,
+			"language": "python",
+			"half": "development",
+			"kind": "quick-edit",
+			"beforeHash": "034abf4435c4a8955861edf64aa98c89b3f4605a34782d283dfc0d8091da56c2",
+			"afterHash": "5c668c4a7c1b74af844ef5c43c025f9ff00fbaf5579b15eb3b43495e75aec328",
+			"beforeChars": 230,
+			"changedLines": 1,
+			"test": {
+				"failToPass": "cd py/title-words-1 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/title-words-1 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "title-words-2",
+			"commit": "2afc1e8d7019f0210e39bc0806d0ad2d08f32c97",
+			"file": "py/title-words-2/headings.py",
+			"source": "easy-tier",
+			"family": "title-words",
+			"band": 1,
+			"language": "python",
+			"half": "development",
+			"kind": "quick-edit",
+			"beforeHash": "25debb74405ae87421d8c0dc51669743db1ec0f248b14a4c305fc0d0edd59e48",
+			"afterHash": "aeb5475180b3547def859f8ccf0b71f34082b145dcc592fce5e7300c5da1f302",
+			"beforeChars": 229,
+			"changedLines": 1,
+			"test": {
+				"failToPass": "cd py/title-words-2 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/title-words-2 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "title-words-3",
+			"commit": "af66cca770d5528f3aed2c5a7426e91150ca7e1b",
+			"file": "py/title-words-3/labels.py",
+			"source": "easy-tier",
+			"family": "title-words",
+			"band": 1,
+			"language": "python",
+			"half": "development",
+			"kind": "quick-edit",
+			"beforeHash": "fc7c9de34cd17237cc98478b096c75cbaabbce931ec65002c42e46290de8d610",
+			"afterHash": "4512676bb325d3efd638449409f31c9bf4e95f9fef6f634b879f6eb84f6c239e",
+			"beforeChars": 233,
+			"changedLines": 1,
+			"test": {
+				"failToPass": "cd py/title-words-3 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/title-words-3 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "clamp-bounds-1",
+			"commit": "92e9a83845f4a5591fc879dee158305cf41e5bd9",
+			"file": "py/clamp-bounds-1/ranges.py",
+			"source": "easy-tier",
+			"family": "clamp-bounds",
+			"band": 1,
+			"language": "python",
+			"half": "held-out",
+			"kind": "quick-edit",
+			"beforeHash": "0555d677aeabd70b69f1fcbba8adba3c026963e289f910ea67fe627b3eae3ed8",
+			"afterHash": "07c96ce6e17033502ef38148b8259608f8a0037d5d310146fa9dfd4a2bc9530e",
+			"beforeChars": 202,
+			"changedLines": 1,
+			"test": {
+				"failToPass": "cd py/clamp-bounds-1 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/clamp-bounds-1 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "clamp-bounds-2",
+			"commit": "6788127c6c17ee11ac4031f94402198802c84b92",
+			"file": "py/clamp-bounds-2/span.py",
+			"source": "easy-tier",
+			"family": "clamp-bounds",
+			"band": 1,
+			"language": "python",
+			"half": "held-out",
+			"kind": "quick-edit",
+			"beforeHash": "85a69e00d848c4d8261d82a2af112dd4836ec0b17c22b5d86491d4d61d2b40a6",
+			"afterHash": "a70356b1844d072137e7854e6becdff8c0684dca35570404544afaba23e604a0",
+			"beforeChars": 211,
+			"changedLines": 1,
+			"test": {
+				"failToPass": "cd py/clamp-bounds-2 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/clamp-bounds-2 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "clamp-bounds-3",
+			"commit": "0ff0b9e56695b657358d2efffea81737e872bc8f",
+			"file": "py/clamp-bounds-3/limits.py",
+			"source": "easy-tier",
+			"family": "clamp-bounds",
+			"band": 1,
+			"language": "python",
+			"half": "held-out",
+			"kind": "quick-edit",
+			"beforeHash": "5d145f4651cad3392aefef0e34020b8ffc3205ca79a182c26ed99612e4107e83",
+			"afterHash": "0241c178b8bdef0c53319187a03a08bfabc355c71a7095c7b4f81253331b5b90",
+			"beforeChars": 208,
+			"changedLines": 1,
+			"test": {
+				"failToPass": "cd py/clamp-bounds-3 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/clamp-bounds-3 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "last-item-1",
+			"commit": "49037234bc33cfe82759093ed2798429edf73985",
+			"file": "ts/last-item-1/tail.ts",
+			"source": "easy-tier",
+			"family": "last-item",
+			"band": 1,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "quick-edit",
+			"beforeHash": "a61b5c2503785df8bc85eedcf14423177b58b9172910000bfdab3111e1c084ad",
+			"afterHash": "40dac7fb2e8dda15a8443391decf5fc4ded7cab60d82c9581e8d58afddb518c7",
+			"beforeChars": 228,
+			"changedLines": 1,
+			"test": {
+				"failToPass": "node --test ts/last-item-1/tail.change.test.ts",
+				"passToPass": "node --test ts/last-item-1/tail.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "last-item-2",
+			"commit": "b11d619b5292395af53e4c995ea33fb29536fda4",
+			"file": "ts/last-item-2/newest.ts",
+			"source": "easy-tier",
+			"family": "last-item",
+			"band": 1,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "quick-edit",
+			"beforeHash": "c4861fb759f8a69912e69e4a3fb684c5d64ac47635ae8c9a672f4e52eb72a56c",
+			"afterHash": "15d50245eae2ca0a9248cb0a3f57bd5ddb5f189cd711fa39937a1ae30c13a06e",
+			"beforeChars": 232,
+			"changedLines": 1,
+			"test": {
+				"failToPass": "node --test ts/last-item-2/newest.change.test.ts",
+				"passToPass": "node --test ts/last-item-2/newest.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "last-item-3",
+			"commit": "42e9f6bd63e71144715d0f279eef5a9a596efb1b",
+			"file": "ts/last-item-3/finalEntry.ts",
+			"source": "easy-tier",
+			"family": "last-item",
+			"band": 1,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "quick-edit",
+			"beforeHash": "f68c38ad9019d2fb295decaec163cb94a3feeb9affd65deff0b9952be2d51b6a",
+			"afterHash": "a44a85ba0f5fead3b5613172ffae6ba30dc173bd460b55976f79af300be5b078",
+			"beforeChars": 242,
+			"changedLines": 1,
+			"test": {
+				"failToPass": "node --test ts/last-item-3/finalEntry.change.test.ts",
+				"passToPass": "node --test ts/last-item-3/finalEntry.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "percent-text-1",
+			"commit": "6e8ca719c7cfbbce332d0c1a07b723a6775f8d94",
+			"file": "py/percent-text-1/display.py",
+			"source": "easy-tier",
+			"family": "percent-text",
+			"band": 1,
+			"language": "python",
+			"half": "development",
+			"kind": "quick-edit",
+			"beforeHash": "628485ebf0b39fa02adfcee8acff9c334933dd8fb9f8a54f4b72f89789d22ab3",
+			"afterHash": "4a0de610c5fb0bbb317a8b9f0eefc9604db188070073354f1b7fc3c7a2fe01a7",
+			"beforeChars": 240,
+			"changedLines": 1,
+			"test": {
+				"failToPass": "cd py/percent-text-1 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/percent-text-1 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "percent-text-2",
+			"commit": "585269ea3ab83c2794c148020a2f88cbbbf1e79c",
+			"file": "py/percent-text-2/report.py",
+			"source": "easy-tier",
+			"family": "percent-text",
+			"band": 1,
+			"language": "python",
+			"half": "development",
+			"kind": "quick-edit",
+			"beforeHash": "fe24e086aceb64d8cf67d58d68c7640ec50b995244c6987d26ad3fb2fbcd4a2b",
+			"afterHash": "e4a64b6c458edbfb390369c6b3773a8b85271391198c79d2e95382c701dca1f5",
+			"beforeChars": 237,
+			"changedLines": 1,
+			"test": {
+				"failToPass": "cd py/percent-text-2 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/percent-text-2 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "percent-text-3",
+			"commit": "56049d9952646ce52ee097dff99b6c07682967f7",
+			"file": "py/percent-text-3/summary.py",
+			"source": "easy-tier",
+			"family": "percent-text",
+			"band": 1,
+			"language": "python",
+			"half": "development",
+			"kind": "quick-edit",
+			"beforeHash": "5718f6f2d6190e2a7894ed7c1fca68cf0841256a239fbfea9fb3338ff37b0ba6",
+			"afterHash": "1f4eeb90d913e137631a81ff0b465a238cfa3887682dbaf4322ec0ef1d4519b9",
+			"beforeChars": 239,
+			"changedLines": 1,
+			"test": {
+				"failToPass": "cd py/percent-text-3 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/percent-text-3 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "chunk-list-1",
+			"commit": "330644d7c2c373d4ad3c2d7420e40effc4a2c654",
+			"file": "ts/chunk-list-1/inGroupsOf.ts",
+			"source": "easy-tier",
+			"family": "chunk-list",
+			"band": 2,
+			"language": "typescript",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "8dff0adfea070533826d061b027700d600446c1d278c6d4b14a9e404a28499b7",
+			"afterHash": "ccc73568bc9ee7b5f3016d5cfe685680f459543088bf3cc825bb7caa788f0913",
+			"beforeChars": 365,
+			"changedLines": 8,
+			"test": {
+				"failToPass": "node --test ts/chunk-list-1/inGroupsOf.change.test.ts",
+				"passToPass": "node --test ts/chunk-list-1/inGroupsOf.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "chunk-list-2",
+			"commit": "1b9ff90780c877d829467e482f3a57f859599553",
+			"file": "ts/chunk-list-2/batches.ts",
+			"source": "easy-tier",
+			"family": "chunk-list",
+			"band": 2,
+			"language": "typescript",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "cc386744be1dc24efa9f7f387673d9fcfff5c55fb9a9ba56e38de9375a135978",
+			"afterHash": "d10bf5aad899fff871e4dcf564891a0b2076cd9b920e2265231ef48c0c5a9b4f",
+			"beforeChars": 359,
+			"changedLines": 8,
+			"test": {
+				"failToPass": "node --test ts/chunk-list-2/batches.change.test.ts",
+				"passToPass": "node --test ts/chunk-list-2/batches.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "chunk-list-3",
+			"commit": "027f312718518590880fc62a333bad3a17bb0a85",
+			"file": "ts/chunk-list-3/splitEvery.ts",
+			"source": "easy-tier",
+			"family": "chunk-list",
+			"band": 2,
+			"language": "typescript",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "8d457b38abcd8703bb01d02ea9678c2aea529e01e26ee8d8462e0fafd91013cc",
+			"afterHash": "3ec6a9a0a4d0bb3ce6e479668c3712b5ff86ae49ce560afac70ffd854aa0b8b7",
+			"beforeChars": 364,
+			"changedLines": 8,
+			"test": {
+				"failToPass": "node --test ts/chunk-list-3/splitEvery.change.test.ts",
+				"passToPass": "node --test ts/chunk-list-3/splitEvery.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "duration-text-1",
+			"commit": "7ac4f526f4bbef585c134f788a2b4561fdfa37ef",
+			"file": "ts/duration-text-1/durationSeconds.ts",
+			"source": "easy-tier",
+			"family": "duration-text",
+			"band": 2,
+			"language": "typescript",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "96dd4de3c8bcf819b215ced458e81dcb39bc43f164b178d3fb2ec5d8bb0f2433",
+			"afterHash": "fd1df594889e1d95499b997c2a7f5bee64d7b59c70a1fc0be572507ca550584d",
+			"beforeChars": 533,
+			"changedLines": 6,
+			"test": {
+				"failToPass": "node --test ts/duration-text-1/durationSeconds.change.test.ts",
+				"passToPass": "node --test ts/duration-text-1/durationSeconds.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "duration-text-2",
+			"commit": "1ac3d0516b14851e42f43549abc46fb801fec542",
+			"file": "ts/duration-text-2/parseDuration.ts",
+			"source": "easy-tier",
+			"family": "duration-text",
+			"band": 2,
+			"language": "typescript",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "4a9dd8423b56484d144f7cc8d0d2a17faf374f5f3895070aa86edf617bccdf6f",
+			"afterHash": "94f4043be3a31f71a93b963dd8cc8d2aa82f06a7dd438a16fe5de23bfdfe5fa4",
+			"beforeChars": 533,
+			"changedLines": 6,
+			"test": {
+				"failToPass": "node --test ts/duration-text-2/parseDuration.change.test.ts",
+				"passToPass": "node --test ts/duration-text-2/parseDuration.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "duration-text-3",
+			"commit": "dee1b8cd6d9a41e222e3a6fe6ca70b01377a8042",
+			"file": "ts/duration-text-3/readDuration.ts",
+			"source": "easy-tier",
+			"family": "duration-text",
+			"band": 2,
+			"language": "typescript",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "e1c65246f6cb8348f604582780d2fd69ad427b58d28159c84ac62c2fca44b83f",
+			"afterHash": "98d992986dee98318c54ca4057646f494a1de809e1fe02dc51c75afe576017ce",
+			"beforeChars": 532,
+			"changedLines": 6,
+			"test": {
+				"failToPass": "node --test ts/duration-text-3/readDuration.change.test.ts",
+				"passToPass": "node --test ts/duration-text-3/readDuration.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "run-length-1",
+			"commit": "4d9de75797fb8ca7e5dde82a6e22aaf19f39fd5e",
+			"file": "py/run-length-1/codec.py",
+			"source": "easy-tier",
+			"family": "run-length",
+			"band": 2,
+			"language": "python",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "4d8369c1948bec6ce0f539471cb4a960184378704a5d9bcb5a09c4115bbc8142",
+			"afterHash": "d1ab236a563626957df30ed56d39d9ce360726be1d2c96e611284d78383254f9",
+			"beforeChars": 539,
+			"changedLines": 10,
+			"test": {
+				"failToPass": "cd py/run-length-1 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/run-length-1 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "run-length-2",
+			"commit": "2e0a1abe111195327f2c851a7a3a2782d2c7f65f",
+			"file": "py/run-length-2/runs.py",
+			"source": "easy-tier",
+			"family": "run-length",
+			"band": 2,
+			"language": "python",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "a2767ca83160469c76978c8ea4f85201a1f440a3e4725809d13cf3988769e9c8",
+			"afterHash": "309118becaf29b2fa9058092361d6ca0f36e4b244830010ec04800db09c15233",
+			"beforeChars": 545,
+			"changedLines": 10,
+			"test": {
+				"failToPass": "cd py/run-length-2 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/run-length-2 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "run-length-3",
+			"commit": "6b083a75da63504d9e70f4eee4d63fe9b311191a",
+			"file": "py/run-length-3/compress.py",
+			"source": "easy-tier",
+			"family": "run-length",
+			"band": 2,
+			"language": "python",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "2188fca2aabc91f7743a94c0f2dc7b9d62fe9e621e99340aee5a90d1068f69b7",
+			"afterHash": "98962a92bbba87fc137dac27bbf5d9b632d955752ee9a77e885057ee35bf5e34",
+			"beforeChars": 542,
+			"changedLines": 10,
+			"test": {
+				"failToPass": "cd py/run-length-3 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/run-length-3 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "top-words-1",
+			"commit": "af5cc28f4e62f0daf5721fe68b37a914befdd75c",
+			"file": "ts/top-words-1/commonWords.ts",
+			"source": "easy-tier",
+			"family": "top-words",
+			"band": 2,
+			"language": "typescript",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "eaa00e3ccf41147f86d176334799dce94094c4b7fafb01fe0021473dfee6be5e",
+			"afterHash": "b5f1950a3a9a25ebf8e573eeca437c9942a78430e76b8cc74d3ceb29700e3f59",
+			"beforeChars": 367,
+			"changedLines": 8,
+			"test": {
+				"failToPass": "node --test ts/top-words-1/commonWords.change.test.ts",
+				"passToPass": "node --test ts/top-words-1/commonWords.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "top-words-2",
+			"commit": "f5b3d3827e6b1a64d72bc13d86864e31e9a8bbb9",
+			"file": "ts/top-words-2/mostFrequent.ts",
+			"source": "easy-tier",
+			"family": "top-words",
+			"band": 2,
+			"language": "typescript",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "f45e3da8d0fcb1808d3b7db2fee1ffb8b7f9e5e14fcb7520ac8f759c1bb8e544",
+			"afterHash": "3bb86a62320a815546e9e742a9e52a3156d48567b946a7c3ed82bc2ab4f388db",
+			"beforeChars": 370,
+			"changedLines": 8,
+			"test": {
+				"failToPass": "node --test ts/top-words-2/mostFrequent.change.test.ts",
+				"passToPass": "node --test ts/top-words-2/mostFrequent.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "top-words-3",
+			"commit": "fbbb1507139a021ffad194e482fe13be024eb83b",
+			"file": "ts/top-words-3/topWords.ts",
+			"source": "easy-tier",
+			"family": "top-words",
+			"band": 2,
+			"language": "typescript",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "c2a450c68e8275f59fa5a4558759c4a561b5813809467d213fdc504252b8280b",
+			"afterHash": "4b06ed7fb4d746d035dd2dce78e9582eec5cf87040b336caa54fd8ec9c4f2b4c",
+			"beforeChars": 363,
+			"changedLines": 8,
+			"test": {
+				"failToPass": "node --test ts/top-words-3/topWords.change.test.ts",
+				"passToPass": "node --test ts/top-words-3/topWords.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "median-value-1",
+			"commit": "978c267ab55cc95cdef7b6f8c1c6e7abc46331a3",
+			"file": "py/median-value-1/center.py",
+			"source": "easy-tier",
+			"family": "median-value",
+			"band": 2,
+			"language": "python",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "bfa52bd332593f9d0c30df19b650c6bd4dd5edb08bfe7cbea0f272476cf35dee",
+			"afterHash": "44b94deb971e0d5cb721612972d42b03bb63cbdf1f0683bd41ebf30ba3544cda",
+			"beforeChars": 249,
+			"changedLines": 7,
+			"test": {
+				"failToPass": "cd py/median-value-1 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/median-value-1 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "median-value-2",
+			"commit": "400a85a2f860b7e124778d302cf763709527dc9a",
+			"file": "py/median-value-2/measures.py",
+			"source": "easy-tier",
+			"family": "median-value",
+			"band": 2,
+			"language": "python",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "4ac14c374f03612840182f333283aadac5f498a26f555bfc7ba37b71d2347269",
+			"afterHash": "62d77782e2c1c862f92ab2b6f1260d9a8bcdaa3d4cf69fede991cc9f850d1ea1",
+			"beforeChars": 263,
+			"changedLines": 7,
+			"test": {
+				"failToPass": "cd py/median-value-2 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/median-value-2 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "median-value-3",
+			"commit": "61663e15eb275854a5fb4eefe0714e97ce90c4d2",
+			"file": "py/median-value-3/statistics_lite.py",
+			"source": "easy-tier",
+			"family": "median-value",
+			"band": 2,
+			"language": "python",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "bf2c24014e37318462b04aa09e85276a179e4f31f8e9a8a77aaa5b98a6a857af",
+			"afterHash": "2a1b9f446d6666b96a11d89e72a8e4c9962d5f0ac8139cadc24705d79b26fc81",
+			"beforeChars": 255,
+			"changedLines": 7,
+			"test": {
+				"failToPass": "cd py/median-value-3 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/median-value-3 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "roman-numerals-1",
+			"commit": "0d3b20752d247264051a1a72b398f40ba404b8a1",
+			"file": "ts/roman-numerals-1/romanOf.ts",
+			"source": "easy-tier",
+			"family": "roman-numerals",
+			"band": 2,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "36fee460d53eea00041dcb89ae617de0e15724b0689d88924c8a687694b908a6",
+			"afterHash": "3537b0e9aec40800fce522b32cd004375bdb8fe3f992d1a1d74fba00dc5bc389",
+			"beforeChars": 588,
+			"changedLines": 12,
+			"test": {
+				"failToPass": "node --test ts/roman-numerals-1/romanOf.change.test.ts",
+				"passToPass": "node --test ts/roman-numerals-1/romanOf.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "roman-numerals-2",
+			"commit": "6d38094faf505bfc0fd442fd48b7bf4b6904be7c",
+			"file": "ts/roman-numerals-2/asRomanNumeral.ts",
+			"source": "easy-tier",
+			"family": "roman-numerals",
+			"band": 2,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "dba8bfb31401c00a3153566090ad28adc81fdf7cf9000c9ec37d70c67a48473f",
+			"afterHash": "76882b609c70199062ba47d74ae41398dba7460ac31770a4ff9a8826f660266a",
+			"beforeChars": 600,
+			"changedLines": 12,
+			"test": {
+				"failToPass": "node --test ts/roman-numerals-2/asRomanNumeral.change.test.ts",
+				"passToPass": "node --test ts/roman-numerals-2/asRomanNumeral.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "roman-numerals-3",
+			"commit": "30c6663358b598e7a27fe43061e65a210e3d5f39",
+			"file": "ts/roman-numerals-3/writeRoman.ts",
+			"source": "easy-tier",
+			"family": "roman-numerals",
+			"band": 2,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "d0addedb8d4b757e539f5d52c292b43cf695d2067d2cac8a045871b08ac2254c",
+			"afterHash": "0ef0588443ccfe380a9fffb20e287f7a64953bf3d6755fb94d01f0ba16ba2d22",
+			"beforeChars": 588,
+			"changedLines": 12,
+			"test": {
+				"failToPass": "node --test ts/roman-numerals-3/writeRoman.change.test.ts",
+				"passToPass": "node --test ts/roman-numerals-3/writeRoman.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "slug-text-1",
+			"commit": "e0f740c8d548a9224aad7cf6bafebe763f8962cc",
+			"file": "ts/slug-text-1/urlName.ts",
+			"source": "easy-tier",
+			"family": "slug-text",
+			"band": 2,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "6bdc527874183bbf4bd91b267ac10a277a74da64f1ccf96bf2de406f9e971fe8",
+			"afterHash": "52be5ad88bced0b24e91a01bd8a6d66fd13268450bbc4278ce1a0e4b7eace49e",
+			"beforeChars": 390,
+			"changedLines": 4,
+			"test": {
+				"failToPass": "node --test ts/slug-text-1/urlName.change.test.ts",
+				"passToPass": "node --test ts/slug-text-1/urlName.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "slug-text-2",
+			"commit": "fa653d643b9bb68748a0f5573c3c9e9153cb5927",
+			"file": "ts/slug-text-2/slugify.ts",
+			"source": "easy-tier",
+			"family": "slug-text",
+			"band": 2,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "a4016fbf61ca2c5a812ab8b41fccd581660b19a826bb6febd53a1c8810f86373",
+			"afterHash": "bbb3a769d997c2f0b7adf04c3be92d5bbe2aec0808b4faa4359cacf4928b2766",
+			"beforeChars": 394,
+			"changedLines": 4,
+			"test": {
+				"failToPass": "node --test ts/slug-text-2/slugify.change.test.ts",
+				"passToPass": "node --test ts/slug-text-2/slugify.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "slug-text-3",
+			"commit": "89d1bf4a4a4c4f66e558d0ad32f55e9ae737b549",
+			"file": "ts/slug-text-3/pathSegment.ts",
+			"source": "easy-tier",
+			"family": "slug-text",
+			"band": 2,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "560a33d724b76977bcb5b713cfe68c2f9ee8eb05ecb556133095819d70b09d8b",
+			"afterHash": "9abeb2092ac5bebccba705befc8d1dec2d88abc44e3978128c2f998e3032c7ce",
+			"beforeChars": 395,
+			"changedLines": 4,
+			"test": {
+				"failToPass": "node --test ts/slug-text-3/pathSegment.change.test.ts",
+				"passToPass": "node --test ts/slug-text-3/pathSegment.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "stock-book-1",
+			"commit": "e7aca4b84ca5891ca31ae2eef39897b7b661f922",
+			"file": "ts/stock-book-1/warehouse.ts",
+			"source": "easy-tier",
+			"family": "stock-book",
+			"band": 3,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "5f14785a09cf4fc92eed11838a545da8ca87f1f1f67aecdab9204b311d4496c6",
+			"afterHash": "13b2dd8211e0c991a54e3fc12f0c5a4cc6463f5751cc3e65d7d25b5b592a1949",
+			"beforeChars": 426,
+			"changedLines": 22,
+			"test": {
+				"failToPass": "node --test ts/stock-book-1/warehouse.change.test.ts",
+				"passToPass": "node --test ts/stock-book-1/warehouse.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "stock-book-2",
+			"commit": "acdf16d446a2a2f7ef3db5d4751c1be044c5998a",
+			"file": "ts/stock-book-2/stockbook.ts",
+			"source": "easy-tier",
+			"family": "stock-book",
+			"band": 3,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "0b5af35f04d3c737a1cf103c259827dd8d73f8487e7a0489bbaa6871b7b23747",
+			"afterHash": "489bc715899f15b70d1e8c1f6365e2e12cf2f98b01cdff5370d1529b026efaa3",
+			"beforeChars": 426,
+			"changedLines": 22,
+			"test": {
+				"failToPass": "node --test ts/stock-book-2/stockbook.change.test.ts",
+				"passToPass": "node --test ts/stock-book-2/stockbook.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "stock-book-3",
+			"commit": "ccfbc970f975a9bb543570a1b396faccefddff73",
+			"file": "ts/stock-book-3/pantry.ts",
+			"source": "easy-tier",
+			"family": "stock-book",
+			"band": 3,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "1ae877b67799dc91e88981f3f22145f967fe929d13ce808f3086f1a9018a029c",
+			"afterHash": "1d520fa4bae7a8d1a3d761ad3d5f60601477cc0895db9544dd6dde95cbc6fa66",
+			"beforeChars": 423,
+			"changedLines": 22,
+			"test": {
+				"failToPass": "node --test ts/stock-book-3/pantry.change.test.ts",
+				"passToPass": "node --test ts/stock-book-3/pantry.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "interval-set-1",
+			"commit": "3ae31d8b0f7691a0e9c93c468f6f1590372def5d",
+			"file": "ts/interval-set-1/unionOf.ts",
+			"source": "easy-tier",
+			"family": "interval-set",
+			"band": 3,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "6bc7c6252c844b0c805eeab744fd632641a92c175670db9134b09f8b56763b55",
+			"afterHash": "834640839a364f4405c4f5212786f6fc82fda4f5ad0907242819eb561226b898",
+			"beforeChars": 803,
+			"changedLines": 17,
+			"test": {
+				"failToPass": "node --test ts/interval-set-1/unionOf.change.test.ts",
+				"passToPass": "node --test ts/interval-set-1/unionOf.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "interval-set-2",
+			"commit": "3fd9863d95780f9150f242029b139dd10068a318",
+			"file": "ts/interval-set-2/combineRanges.ts",
+			"source": "easy-tier",
+			"family": "interval-set",
+			"band": 3,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "69ce77a1a558c1ccf1e89b51f2e0488cae9fdeb1d44c1a8ecc7604b5cff2ab86",
+			"afterHash": "bba120f693602fe8a5ca2bb035a1977dca22260dfcd1d1ed150c5d44ae6cb64b",
+			"beforeChars": 818,
+			"changedLines": 17,
+			"test": {
+				"failToPass": "node --test ts/interval-set-2/combineRanges.change.test.ts",
+				"passToPass": "node --test ts/interval-set-2/combineRanges.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "interval-set-3",
+			"commit": "8aba653b2b82d11a4f1de23278c448dc54e9f343",
+			"file": "ts/interval-set-3/joinSpans.ts",
+			"source": "easy-tier",
+			"family": "interval-set",
+			"band": 3,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "607a8d4f79f48d140994248a51ae24e4304643fc542ae476c15101a687588372",
+			"afterHash": "eb83a7f4b607df4aba956a8fbd156e31949516f0420bbf3be20630c2736215be",
+			"beforeChars": 807,
+			"changedLines": 17,
+			"test": {
+				"failToPass": "node --test ts/interval-set-3/joinSpans.change.test.ts",
+				"passToPass": "node --test ts/interval-set-3/joinSpans.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "ledger-book-1",
+			"commit": "172800942d3721c7c0dddd3c610e183a39ff924d",
+			"file": "py/ledger-book-1/wallet.py",
+			"source": "easy-tier",
+			"family": "ledger-book",
+			"band": 3,
+			"language": "python",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "e5cc86487346a115b3f56760a604eee7309c5bb9ee15f5fd19a145343b98fac6",
+			"afterHash": "4404fa36d5ac7c263c750ed98e079ebc08ef56c7582640138b9d22ce134c7ebb",
+			"beforeChars": 256,
+			"changedLines": 25,
+			"test": {
+				"failToPass": "cd py/ledger-book-1 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/ledger-book-1 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "ledger-book-2",
+			"commit": "22d6d12d1cb9cc2d453c3dc7bf071d1c931b47c6",
+			"file": "py/ledger-book-2/ledger.py",
+			"source": "easy-tier",
+			"family": "ledger-book",
+			"band": 3,
+			"language": "python",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "ca181bc6e6bd46ed716ffd4edfbae2c2373e1ff3938b3e588926e11c5b441018",
+			"afterHash": "21aa323c0e1cc08e3db393c91ef6abaf2a292f7a5f4c23e538c9b2797ead29fd",
+			"beforeChars": 256,
+			"changedLines": 25,
+			"test": {
+				"failToPass": "cd py/ledger-book-2 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/ledger-book-2 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "ledger-book-3",
+			"commit": "33d2c9dbc74f83f10238647310db3d8faeb8e208",
+			"file": "py/ledger-book-3/purse.py",
+			"source": "easy-tier",
+			"family": "ledger-book",
+			"band": 3,
+			"language": "python",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "ad4a90ae7f126e83bf9f50281305837ae2b594751c80814796642fdac4bfb4dd",
+			"afterHash": "1fae600b81c936dc63cd0a64be3460c916dd37cf891e5dd37fc8e63190d54b45",
+			"beforeChars": 255,
+			"changedLines": 25,
+			"test": {
+				"failToPass": "cd py/ledger-book-3 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/ledger-book-3 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "recent-cache-1",
+			"commit": "7a5ebc4bb0ff2f81f65ab9616f04d30c92d393bf",
+			"file": "ts/recent-cache-1/leastRecentCache.ts",
+			"source": "easy-tier",
+			"family": "recent-cache",
+			"band": 3,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "5400215197a7a52cda9a8658ff45c933bb01ba533907df71d27acaeaeb44e97e",
+			"afterHash": "775e0687e0a8ee173340947f37b4268d965b7ba433ed7e687e9728615f32b8ce",
+			"beforeChars": 646,
+			"changedLines": 16,
+			"test": {
+				"failToPass": "node --test ts/recent-cache-1/leastRecentCache.change.test.ts",
+				"passToPass": "node --test ts/recent-cache-1/leastRecentCache.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "recent-cache-2",
+			"commit": "7fa87aed7bc50d274739b359c2456fc853e6d8a4",
+			"file": "ts/recent-cache-2/recentCache.ts",
+			"source": "easy-tier",
+			"family": "recent-cache",
+			"band": 3,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "e01cda87b0fa16518b702fc148d0c5b4b11c3c0e1f4e45339d26e019fabcacef",
+			"afterHash": "217de73c7bb148980a234505c9055df779d791d1cd2c2902b0604f1666e2fa3e",
+			"beforeChars": 641,
+			"changedLines": 16,
+			"test": {
+				"failToPass": "node --test ts/recent-cache-2/recentCache.change.test.ts",
+				"passToPass": "node --test ts/recent-cache-2/recentCache.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "recent-cache-3",
+			"commit": "53156f38411aa906e9d97abf44f5ab77afb6a91e",
+			"file": "ts/recent-cache-3/boundedCache.ts",
+			"source": "easy-tier",
+			"family": "recent-cache",
+			"band": 3,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "9288f72a45878ae9f61d06f830b3574ec44bb20c33bc5e31dd0756ab8e290caf",
+			"afterHash": "802768773fea6dd5e69bdfa5881695353d291b0727b7becba9505f614a862c3d",
+			"beforeChars": 642,
+			"changedLines": 16,
+			"test": {
+				"failToPass": "node --test ts/recent-cache-3/boundedCache.change.test.ts",
+				"passToPass": "node --test ts/recent-cache-3/boundedCache.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "csv-line-1",
+			"commit": "34e966a8cbf61de291ab45e9a9febc1e999e2c1a",
+			"file": "ts/csv-line-1/parseCsvLine.ts",
+			"source": "easy-tier",
+			"family": "csv-line",
+			"band": 3,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "7b15f1ff3e41f99b2af0dea9cc140db4c982cee0c64ae462357d68240c8a88b5",
+			"afterHash": "1620e89da7766eb041ce302ef66652b790a9450a1c06526beda3464b2fde773d",
+			"beforeChars": 290,
+			"changedLines": 31,
+			"test": {
+				"failToPass": "node --test ts/csv-line-1/parseCsvLine.change.test.ts",
+				"passToPass": "node --test ts/csv-line-1/parseCsvLine.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "csv-line-2",
+			"commit": "e242d38d71f5c3a0fade22885e10e4ab287668b0",
+			"file": "ts/csv-line-2/decodeLine.ts",
+			"source": "easy-tier",
+			"family": "csv-line",
+			"band": 3,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "af0196d469b620fe1b4c2ba732b94bbc04a3e2c91caaaf94bc7f06a1cf6e5e4c",
+			"afterHash": "2f4932ffee5637a0f426fda197fc93cdfc92e759c48146a4867e568e51bff74f",
+			"beforeChars": 285,
+			"changedLines": 31,
+			"test": {
+				"failToPass": "node --test ts/csv-line-2/decodeLine.change.test.ts",
+				"passToPass": "node --test ts/csv-line-2/decodeLine.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "csv-line-3",
+			"commit": "c9a697a41bda2a52d11f99ef2f3119ae466dff57",
+			"file": "ts/csv-line-3/splitRecord.ts",
+			"source": "easy-tier",
+			"family": "csv-line",
+			"band": 3,
+			"language": "typescript",
+			"half": "held-out",
+			"kind": "implement",
+			"beforeHash": "215f929d825fa6040ff4794037f2cd9e5423486ea22569fcb01ed11510eaf626",
+			"afterHash": "ca8c88154b7d2b9f980939eba67b55b6af9d0ff7cf18f9e36877087c6b9910ca",
+			"beforeChars": 286,
+			"changedLines": 31,
+			"test": {
+				"failToPass": "node --test ts/csv-line-3/splitRecord.change.test.ts",
+				"passToPass": "node --test ts/csv-line-3/splitRecord.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "small-matrix-1",
+			"commit": "b91bb2ceb26d9d368ae78e303ae9779170c069b3",
+			"file": "py/small-matrix-1/matrix.py",
+			"source": "easy-tier",
+			"family": "small-matrix",
+			"band": 3,
+			"language": "python",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "b5ba547524b0d8f115de544200a55ad49c8c6af4cd7acb0579a0cb16da7b0b11",
+			"afterHash": "2aafa6dd741fcfb8a72d2de25af78750a993c38edc3154f66e5ab2423332d23f",
+			"beforeChars": 411,
+			"changedLines": 18,
+			"test": {
+				"failToPass": "cd py/small-matrix-1 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/small-matrix-1 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "small-matrix-2",
+			"commit": "396d6835724c4ba61d7b9f7613795721b253872a",
+			"file": "py/small-matrix-2/grids.py",
+			"source": "easy-tier",
+			"family": "small-matrix",
+			"band": 3,
+			"language": "python",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "b5ba547524b0d8f115de544200a55ad49c8c6af4cd7acb0579a0cb16da7b0b11",
+			"afterHash": "2aafa6dd741fcfb8a72d2de25af78750a993c38edc3154f66e5ab2423332d23f",
+			"beforeChars": 411,
+			"changedLines": 18,
+			"test": {
+				"failToPass": "cd py/small-matrix-2 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/small-matrix-2 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "small-matrix-3",
+			"commit": "e6d90826c65a4ca759196e154dfe58ad2c1d920f",
+			"file": "py/small-matrix-3/tables2d.py",
+			"source": "easy-tier",
+			"family": "small-matrix",
+			"band": 3,
+			"language": "python",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "b5ba547524b0d8f115de544200a55ad49c8c6af4cd7acb0579a0cb16da7b0b11",
+			"afterHash": "2aafa6dd741fcfb8a72d2de25af78750a993c38edc3154f66e5ab2423332d23f",
+			"beforeChars": 411,
+			"changedLines": 18,
+			"test": {
+				"failToPass": "cd py/small-matrix-3 && python3 -B -m unittest -q test_change",
+				"passToPass": "cd py/small-matrix-3 && python3 -B -m unittest -q test_keep",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "arithmetic-1",
+			"commit": "e34cf5d6e80062f15b653335620f9c3d623353f7",
+			"file": "ts/arithmetic-1/calculate.ts",
+			"source": "easy-tier",
+			"family": "arithmetic",
+			"band": 3,
+			"language": "typescript",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "b485e17b34a10582b7cd51861a37105217eeafb008c86aca65cf145266f51f0e",
+			"afterHash": "f21c483b38916261faf0c3ccb21d6ad7b01a894212febac019de971dfb3deb0e",
+			"beforeChars": 923,
+			"changedLines": 40,
+			"test": {
+				"failToPass": "node --test ts/arithmetic-1/calculate.change.test.ts",
+				"passToPass": "node --test ts/arithmetic-1/calculate.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "arithmetic-2",
+			"commit": "5bfa19b1bc42b82052d8eb2a5083ac1a4e83cce3",
+			"file": "ts/arithmetic-2/evaluate.ts",
+			"source": "easy-tier",
+			"family": "arithmetic",
+			"band": 3,
+			"language": "typescript",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "a66706fe8e42a97deb15b4b2ad3af408edbf185b1931ef3fd39db480ff8632fe",
+			"afterHash": "e60abc770deae04a7d78fff2473edff1c72b19dd7bc51d39f033b34cac6af088",
+			"beforeChars": 922,
+			"changedLines": 40,
+			"test": {
+				"failToPass": "node --test ts/arithmetic-2/evaluate.change.test.ts",
+				"passToPass": "node --test ts/arithmetic-2/evaluate.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		},
+		{
+			"id": "arithmetic-3",
+			"commit": "db0a6bb6f00bccb7f93291c121024a7ccbb4a49a",
+			"file": "ts/arithmetic-3/compute.ts",
+			"source": "easy-tier",
+			"family": "arithmetic",
+			"band": 3,
+			"language": "typescript",
+			"half": "development",
+			"kind": "implement",
+			"beforeHash": "7809e2eb8f6872ae8bf2e289ffb8430a4a975af3a4b46a796d74f46fc9d93c49",
+			"afterHash": "c7e75326297d176792702853006e63ec0c328db1e45f9d9ffd0c44e3aa4a106a",
+			"beforeChars": 921,
+			"changedLines": 40,
+			"test": {
+				"failToPass": "node --test ts/arithmetic-3/compute.change.test.ts",
+				"passToPass": "node --test ts/arithmetic-3/compute.keep.test.ts",
+				"timeoutMs": 60000
+			}
+		}
+	]
+}
