@@ -1512,6 +1512,19 @@ function buildAmendment6(): void {
 		`Paired differences in the share of runs solved, by task (bootstrap, 1,000 resamples, seed 1). The 7B, held out: repaired text less the product's protocol ${pairText('a6.protocol.7B.heldOut.repairedLessEnvelope')}, the envelope with no answer until an edit is staged less the product's ${pairText('a6.protocol.7B.heldOut.editFirstLessEnvelope')}; development: ${pairText('a6.protocol.7B.development.repairedLessEnvelope')} and ${pairText('a6.protocol.7B.development.editFirstLessEnvelope')}. The 1.5B, held out: ${pairText('a6.protocol.1.5B.heldOut.repairedLessEnvelope')} and ${pairText('a6.protocol.1.5B.heldOut.editFirstLessEnvelope')}. The 14B, held out: ${pairText('a6.protocol.14B.heldOut.repairedLessEnvelope')} and ${pairText('a6.protocol.14B.heldOut.editFirstLessEnvelope')}. By A6.6: ${recommendation}.`,
 	].join('\n'));
 
+	// The lead finding's second half, in the abstract and the README: the protocol scored by tests on the held-out half (A6.6).
+	const decisionFile = '2026-12-02-test-protocol/outcome-A6.6.json';
+	const decision = outcomeOf(decisionFile);
+	if (!/keep the default/.test(decision)) {
+		problems.push(`${RESULTS}/${decisionFile}: the protocol finding says the default is kept, and the outcome is now "${decision}"`);
+	}
+	const heldOut = (model: string) => (['envelope', 'repaired', 'editFirst'] as const).map(arm => int(value(`a6.protocol.${model}.heldOut.${arm}.solved`)));
+	const heldOutRuns = int(numbers.find(entry => entry.id === 'a6.protocol.7B.heldOut.envelope.solved')?.denominator ?? NaN);
+	const [sevenEnvelope, sevenRepaired, sevenEditFirst] = heldOut('7B');
+	const [fourteenEnvelope, fourteenRepaired, fourteenEditFirst] = heldOut('14B');
+	const [smallEnvelope, smallRepaired, smallEditFirst] = heldOut('1.5B');
+	blocks.set('protocol-by-tests', `Scored by running each task's tests on original tasks (Amendment 6, held-out half), the 7B solved ${sevenEnvelope}, ${sevenRepaired} and ${sevenEditFirst} of ${heldOutRuns} under those three protocols, the 14B ${fourteenEnvelope}, ${fourteenRepaired} and ${fourteenEditFirst}, and the 1.5B ${smallEnvelope}, ${smallRepaired} and ${smallEditFirst}. The registered decision rule ends ${decision.split(':')[0]}, because the 1.5B solved too few, so the product keeps its default protocol (REPORT.md, section 6.13).`);
+
 	// Every rerun's verdict beside the earlier one.
 	const verdicts: [string, string, string, string, string][] = [
 		['A6.6, the protocol decision', 'none (Amendment 5 counted staged edits: keep the default)', '2026-12-02-test-protocol/outcome-A6.6.json', '', 'not decided on that half'],
