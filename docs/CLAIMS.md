@@ -1,0 +1,457 @@
+# Claims ledger
+
+Each entry is a strong public statement that remains in a document, the sentence as it appears there, and the record or test that supports it. `test/onyx/checks/claims-ledger.test.mts` fails when a listed sentence no longer appears in its file, or when a path named under Support does not exist. It compares sentences after collapsing runs of white space, so a line wrap does not matter, and it matches the sentence as a substring of the file.
+
+What the check does not do: it does not run the named test or read the named record, and it does not decide whether the record supports the sentence. A sentence that changes wording must be changed here too, and the support re-read by a person. Statements in the research section of the README and in `docs/research/` are not listed here; the report checker (`test/onyx/lab/make-report.mts --check`) covers the generated numbers there.
+
+Format: a heading `C-nn`, a `File:` line, a `Support:` line of backticked repository paths, and the sentence in a `text` fence.
+
+## C-01
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts`, `docs/SUPPORT.md`
+
+```text
+Every shell command the agent proposes asks before it runs, with Run Once or Deny.
+```
+
+## C-02
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSet.test.ts`
+
+```text
+It is placed only where its quoted text matches your file exactly, once; otherwise it is refused and your file is untouched.
+```
+
+## C-03
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSet.test.ts`
+
+```text
+A model's edit is staged in Onyx Changes and is written to your file only when you accept a hunk.
+```
+
+## C-04
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts`
+
+```text
+There is no "for this session" and no "always" in this release, and nothing a repository contains can run a command
+```
+
+## C-05
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts`
+
+```text
+`Onyx: Show Terminal Approval History` lists past decisions, which are a record and never a permission.
+```
+
+## C-06
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/sim/onyxSim.test.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts`
+
+```text
+Stop cancels a pending stage, and a dialog that Stop closed is not recorded as a denial.
+```
+
+## C-07
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxToolContract.test.ts`, `docs/progress/packaged-smoke-release.json`
+
+```text
+Core's own `editFile` and `rename` write without staging and are excluded from the agent
+```
+
+## C-08
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
+
+```text
+By default (`onyx.inference.strictLocal`) Onyx uses a model only when the runtime identified itself and reports that it runs the model itself, and the address is this machine.
+```
+
+## C-09
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
+
+```text
+It does not use a cloud-backed model even through a runtime on this machine, a server that does not say what it is, or an endpoint on the internet.
+```
+
+## C-10
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
+
+```text
+An endpoint on your network needs its own opt-in (`onyx.inference.allowLan`)
+```
+
+## C-11
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
+
+```text
+Onyx reports what it is told: its labels say what the runtime reported, not that the location was verified.
+```
+
+## C-12
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxVerification.test.ts`
+
+```text
+A clean edit to a clean file usually reads "not checked"
+```
+
+## C-13
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxVerification.test.ts`
+
+```text
+only when diagnostics for the file arrive after the acceptance and report no problems, or no new ones.
+```
+
+## C-14
+
+File: `README.md`
+
+Support: `src/vs/platform/onyxRuntime/test/node/onyxDocsIndexer.test.ts`
+
+```text
+The mirror is built from files already on disk; the tool makes no network request
+```
+
+## C-15
+
+File: `README.md`
+
+Support: `test/onyx/sim/baseline-exceptions.json`, `test/onyx/checks/module3-gate.test.mts`
+
+```text
+The table of baseline exceptions, `test/onyx/sim/baseline-exceptions.json`, is empty
+```
+
+## C-16
+
+File: `README.md`
+
+Support: `docs/benchmarks/2026-11-24/report.json`
+
+```text
+used the native tool-call channel in 0 of 6 requests
+```
+
+## C-17
+
+File: `README.md`
+
+Support: `docs/benchmarks/2026-11-24/report.json`, `docs/research/data/exact.json`
+
+```text
+No model reproduced a commit exactly.
+```
+
+## C-18
+
+File: `README.md`
+
+Support: `docs/benchmarks/2026-11-24/speculative.json`
+
+```text
+code went from 47.3 to 70.4 tok/s, **1.49x**
+```
+
+## C-19
+
+File: `README.md`
+
+Support: `docs/benchmarks/2026-11-24/report.json`
+
+```text
+the second runtime's version is null in the main report
+```
+
+## C-20
+
+File: `README.md`
+
+Support: `test/onyx/checks/c8-published-charts.test.mts`
+
+```text
+it does not check the plotted values, so a chart could disagree with its report without failing it.
+```
+
+## C-21
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxRepoBench.test.ts`, `docs/research/data/exact.json`
+
+```text
+Since 2026-12-01 a score of 1.0 means the proposed file equals the author's file once line endings are normalised, and any other proposal scores at most 0.99.
+```
+
+## C-22
+
+File: `README.md`
+
+Support: `test/onyx/checks/r43-provenance.test.mts`
+
+```text
+Each agent run journals a versioned trace header with the harness configuration hash
+```
+
+## C-23
+
+File: `README.md`
+
+Support: `NOTICE.md`, `REBASE.md`
+
+```text
+Onyx added no third-party dependency to the upstream set.
+```
+
+## C-24
+
+File: `README.md`
+
+Support: `REBASE.md`
+
+```text
+Onyx is a fork of [Code - OSS](https://github.com/microsoft/vscode) with the upstream history preserved.
+```
+
+## C-25
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxChatDefaults.test.ts`
+
+```text
+Both themes ship with high-contrast variants, pinned as the product defaults.
+```
+
+## C-26
+
+File: `docs/SUPPORT.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts`
+
+```text
+Every shell invocation asks.
+```
+
+## C-27
+
+File: `docs/SUPPORT.md`
+
+Support: `docs/progress/packaged-smoke-release.json`
+
+```text
+Upstream's Agent Host is excluded.
+```
+
+## C-28
+
+File: `docs/SUPPORT.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
+
+```text
+Onyx reports what the runtime says about itself; it does not verify it.
+```
+
+## C-29
+
+File: `docs/SUPPORT.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxContextBudget.test.ts`
+
+```text
+at four characters each, not counted by the model's tokenizer.
+```
+
+## C-30
+
+File: `docs/SUPPORT.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSet.test.ts`
+
+```text
+An edit is placed exactly or not at all.
+```
+
+## C-31
+
+File: `docs/SUPPORT.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts`
+
+```text
+Several edits in one call are one proposal or none (C3).
+```
+
+## C-32
+
+File: `docs/SUPPORT.md`
+
+Support: `test/onyx/checks/r29-diff-performance.test.mts`
+
+```text
+This is not a linear-time diff and no such claim is made.
+```
+
+## C-33
+
+File: `docs/SUPPORT.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxEditCertificate.test.ts`
+
+```text
+A certificate says what was checked. It does not say the edit is right.
+```
+
+## C-34
+
+File: `docs/SUPPORT.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxVerification.test.ts`
+
+```text
+Results are not kept across a reload.
+```
+
+## C-35
+
+File: `docs/SUPPORT.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxStreamEndings.test.ts`
+
+```text
+Tool arguments are checked before the tool is called.
+```
+
+## C-36
+
+File: `docs/SUPPORT.md`
+
+Support: `test/onyx/checks/r49-lab-campaign-app.test.mts`
+
+```text
+A packaged build refuses it whatever it asks for
+```
+
+## C-37
+
+File: `.github/SECURITY.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxDiagnosticsExport.test.ts`
+
+```text
+`Onyx: Export Diagnostics` writes a file and uploads nothing.
+```
+
+## C-38
+
+File: `.github/SECURITY.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxChatDefaults.test.ts`
+
+```text
+Both ship in upstream VS Code, and Onyx changes their defaults to off
+```
+
+## C-39
+
+File: `.github/SECURITY.md`
+
+Support: `extensions/npm/src/test/packageJSONContribution.test.ts`
+
+```text
+every online path now checks the setting
+```
+
+## C-40
+
+File: `.github/SECURITY.md`
+
+Support: `src/vs/platform/onyxRuntime/test/node/onyxCommandRunner.test.ts`
+
+```text
+A process that deliberately leaves its group (`setsid`, a daemon) is not reached.
+```
+
+## C-41
+
+File: `.github/SECURITY.md`
+
+Support: `docs/progress/D1.md`
+
+```text
+there is no malicious-extension blocklist
+```
+
+## C-42
+
+File: `docs/UPDATING.md`
+
+Support: `docs/progress/D3.md`
+
+```text
+It downloads nothing and installs nothing
+```
+
+## C-43
+
+File: `docs/UPDATING.md`
+
+Support: `test/onyx/run-replace-check.mts`
+
+```text
+Only a replacement and a rollback between two copies of the same build
+```
+
+## C-44
+
+File: `ROADMAP.md`
+
+Support: `docs/research/PREREGISTRATION.md`, `test/onyx/sim/mutation-score.mts`
+
+```text
+37 of 41 mutants killed at a seed of the registered campaign and 4 only by scripted scenarios, so H-1 is not supported as registered
+```
+
+## C-45
+
+File: `docs/progress/STATE.md`
+
+Support: `docs/progress/gate-module-5.json`
+
+```text
+the Module 5 gate does not pass.
+```

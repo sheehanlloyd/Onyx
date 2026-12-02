@@ -37,8 +37,8 @@ jobs:
       - name: Hygiene check
         run: node test/onyx/run-hygiene.mts
 
-      - name: Hygiene check fails on injected defects (fixtures)
-        run: node --test test/onyx/checks/hygiene.test.mts
+      - name: Hygiene check fails on injected defects (fixtures), and the claims ledger matches the documents
+        run: node --test test/onyx/checks/hygiene.test.mts test/onyx/checks/claims-ledger.test.mts
 
   onyx:
     name: Typecheck, layers, lint, Onyx unit tests

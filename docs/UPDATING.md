@@ -1,8 +1,8 @@
 # Updating, rolling back and uninstalling
 
-Onyx does not update itself. There is no background updater and no update server; the build has no update address at all. You replace the application by hand, and this page is the whole procedure.
+Onyx has no background updater: `product.json` sets no `updateUrl`, and `Onyx: Check for Updates` is the only update check. You replace the application by hand, and this page is the procedure.
 
-`Onyx: Check for Updates` (Command Palette) asks the project's public release list on GitHub whether a newer release exists, once, when you run it. It tells you one of three things: a newer release exists (with links to the disk image, its checksum and the notes), no newer release exists, or it could not find out. It downloads nothing and installs nothing.
+`Onyx: Check for Updates` (Command Palette) asks the project's public release list on GitHub whether a newer release exists, once, when you run it. It tells you one of three things: a newer release exists (with links to the disk image, its checksum and the notes), no newer release exists, or it could not find out. It downloads nothing and installs nothing (the `D3-update-check` gate check).
 
 ## Where your data is
 
@@ -27,10 +27,10 @@ Replacing or deleting the application never touches any of this. It is all outsi
    shasum -a 256 -c Onyx-<version>-darwin-arm64.dmg.sha256
    ```
    It must print `OK`. If it does not, delete the download.
-3. Quit Onyx (Cmd+Q). Accept or reject any proposals you care about first: a proposal that is still waiting is kept across a restart, but finishing the review before you swap the application is the safer habit.
+3. Quit Onyx (Cmd+Q). Accept or reject any proposals you care about first: a proposal that is still waiting is restored after a reload (that path is tested; a crash is not), but finishing the review before you swap the application is the safer habit.
 4. Optional, and what makes rolling back possible: rename the current application instead of deleting it, for example `Onyx.app` to `Onyx-previous.app`, in `/Applications`.
 5. Open the disk image and drag Onyx to Applications. If Finder asks, choose Replace.
-6. Open Onyx. The first launch of a downloaded application shows macOS's standard confirmation, once. If macOS shows any other warning, stop: do not look for a way around it. The file is damaged or is not the release. Report it.
+6. Open Onyx. The first launch of a downloaded application shows macOS's standard confirmation, once. If macOS shows any other warning, stop and report it; do not bypass it. It can mean the file is damaged or is not the release.
 
 Your settings, journals, profiles and extensions are where they were.
 
@@ -40,7 +40,7 @@ Your settings, journals, profiles and extensions are where they were.
 2. Move the newer `Onyx.app` to the Trash and rename `Onyx-previous.app` back to `Onyx.app`, or drag the older release's application out of its disk image again.
 3. Open Onyx.
 
-**What has been checked so far.** Only a replacement and a rollback between two copies of the same build: `run-replace-check.mts` uses the same application on both sides unless it is given a second one, and no run so far has been given one. Nothing has shown that an older release reads the state a newer release wrote, because no two different releases exist yet. A rollback across versions is therefore untested. Checking one needs two real builds with different commits (the older one the previous release, signed or not), a task run in the newer one so that its journal and settings exist, the older one started on that data, and the same byte-for-byte comparison and a task in the older one afterwards; pass the older build as the check's replacement argument and read what it prints about the two commits.
+**What has been checked so far.** Only a replacement and a rollback between two copies of the same build: `run-replace-check.mts` uses the same application on both sides unless it is given a second one, and no run so far has been given one. Nothing has shown that an older release reads the state a newer release wrote, because no two different releases exist yet. A rollback across versions is therefore untested.. Checking one needs two real builds with different commits (the older one the previous release, signed or not), a task run in the newer one so that its journal and settings exist, the older one started on that data, and the same byte-for-byte comparison and a task in the older one afterwards; pass the older build as the check's replacement argument and read what it prints about the two commits.
 
 The data folder is shared between versions and is not rolled back with the application. A newer version may have written state that an older one ignores or reads as missing. During the alpha, treat a rollback as "the older application on the current data", and keep a copy of the data folder if that worries you:
 
@@ -50,7 +50,7 @@ cp -R ~/Library/Application\ Support/Onyx ~/Onyx-data-backup
 
 ## Uninstalling
 
-Moving `Onyx.app` to the Trash removes the application and nothing else. Everything in the table above stays on disk until you remove it. That is deliberate: deleting an application should not delete your work history.
+Moving `Onyx.app` to the Trash removes the application. The data in the table above stays on disk until you remove it, which is deliberate: deleting an application should not delete your work history.
 
 To remove the data as well, quit Onyx and delete what you no longer want:
 

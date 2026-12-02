@@ -1,30 +1,33 @@
 # Thread (draft)
 
-Not posted. Seven posts. Every number links to a committed file; the base for the links is the repository at the release tag.
+Draft, not approved. Seven posts and a placeholder. Numbers point to committed files; the base for the links is the repository at the release tag. Check each number against `docs/research/data/numbers.json` before use.
 
 **1.**
-I spent months building a local-model code editor, then measured it properly. On real tasks from its own git history, no model reproduced a single one: 0 of 3,182 attempts. Here is what I built, what I measured, and why I am publishing it anyway.
+I built a local-model code editor and then measured it. On real tasks from its own git history, no attempt reproduced the author's change: 0 of 3,739 attempts across every campaign (0 of 3,379 without two superseded campaigns). Here is what I built, what I measured, and why I am publishing it anyway.
 → docs/research/REPORT.md
 
 **2.**
-It is a fork of Code - OSS (the open-source base of VS Code) for Apple-silicon Macs. Models run on your machine through Ollama. The premise: a small local model is an untrusted component, so the editor around it has to be the part you can rely on.
+It is a fork of Code - OSS (the open-source base of VS Code) for Apple-silicon Macs. By default models run through a local runtime; Ollama is the supported one. The premise: a small local model is an untrusted component, so the editor around it has to be the part you can check.
 
 **3.**
-So an edit is a proposal until you accept it, per hunk, and it is placed only where its quoted text matches your file exactly, once. I tested the usual alternative, a fuzzy applier: it placed 28.7 points more edits, and 53.8% of attempts under it ended silently wrong.
+So an edit is a proposal until you accept it, per hunk, and it is placed only where its quoted text matches your file exactly, once. I tested the alternative, a fuzzy applier: it placed 28.7 points more edits, and 53.8% of attempts under it ended silently wrong. Exact-or-refuse had 26.9% silently wrong under the same definition.
 → docs/research/results/2026-11-22-edit-mechanisms/
 
 **4.**
-Every shell command asks, every time. There is no "always allow", and nothing a repository contains can grant it. The harness has a written contract of fourteen invariants and a simulator that attacks them: 50,000 of 50,000 seeded episodes without a violation, and 41 of 41 test-only mutants caught (36 of them my own fixed defects put back).
+Every shell command asks before it runs. There is no "always allow", and a repository file cannot grant one. The harness has a written contract of fourteen invariants and a simulator that attacks them: 50,000 of 50,000 seeded episodes without a violation on the second run, and 37 of 41 test-only mutants killed at a seed, 4 only by scripted scenarios, so H-1 is not supported as registered.
 → docs/research/results/2026-11-22-assurance/
 
 **5.**
-The unflattering part, in full. Under the product's own settings, neither of the two models I ship it tested with got an edit as far as staging in 320 agent runs on real tasks (in 18 the edit call was malformed and rejected). Of ten hypotheses I registered in advance, four are supported, one is refuted and five are inconclusive, mostly because nothing succeeded often enough to compare.
-→ docs/progress/L13.md
+The unflattering part. In the campaign that compared edit protocols, the constrained-envelope runs (four configurations of 80, one with the product's configuration hash) produced no edit entry in 320 agent runs on real tasks; in 18 the edit call was rejected for its arguments. Of the ten registered hypotheses, three are supported, two are refuted and five are inconclusive. These figures predate harness changes of 2026-11-26 and 2026-12-01.
+→ docs/progress/L13.md · docs/research/REPORT.md
 
 **6.**
-One thing did surprise me in the other direction: with temperature 0 and a fixed seed, 160 of 160 repeated agent runs on a local runtime were identical. The first attempt at that study failed, 146 of 160, and the cause was a bug in my own harness that the study found.
+With temperature 0 and a fixed seed, 160 of 160 repeated agent runs on a local runtime were identical, on one machine, in runs of two or three turns with no edit proposed. The first attempt at that study failed, 146 of 160, and the cause was a bug in my own harness that the study found.
 → docs/research/results/2026-11-22-determinism-2/
 
 **7.**
-One machine, three small models, two repositories, one person. Bigger models may do much better; I have not measured them. If you run local models on a Mac and want to try it or tear the method apart: the signed build, what is supported, and one command per number are here.
+One machine, three small models, two repositories, one person. I have not measured models larger than 7B. If you run local models on a Mac and want to try it or tear the method apart: the supported matrix and the commands for the report's numbers are here.
 → [release link] · docs/SUPPORT.md · docs/research/REPRODUCE.md
+
+**8. (placeholder)**
+Results of the Amendment 6 campaigns, from docs/research/REPORT.md, when they exist. No result is written here until then.
