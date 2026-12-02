@@ -1,0 +1,34 @@
+[
+	{
+		"name": "search-replace",
+		"configuration": {
+			"editProtocol": "search-replace",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "constrained-envelope",
+			"toolResultChars": 4000,
+			"readToolLineNumbering": true
+		}
+	},
+	{
+		"name": "constrained-anchors",
+		"configuration": {
+			"editProtocol": "constrained-anchors",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "constrained-envelope",
+			"toolResultChars": 4000,
+			"readToolLineNumbering": true
+		}
+	}
+]

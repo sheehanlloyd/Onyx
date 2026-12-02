@@ -26,6 +26,7 @@
  * compiled output.
  */
 
+import { amendment6Options, halfName, inHalf, tasksInHalf } from './amendment6.mts';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -56,7 +57,9 @@ const calibration: {
 interface ITask { readonly id: string; readonly commit: string; readonly file: string }
 interface IRecord { readonly model: string; readonly task: string; readonly seed: number; readonly outcome: string; readonly reply: string | null; readonly tokens?: readonly (readonly [string, number])[] }
 const tasks = new Map((JSON.parse(fs.readFileSync(path.join(directory, 'tasks.json'), 'utf8')) as { tasks: ITask[] }).tasks.map(task => [task.id, task]));
-const records: IRecord[] = fs.readFileSync(path.join(directory, 'traces', 'records.jsonl'), 'utf8').split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
+// Amendment 6: the hunks of one half of the easy tier, when asked for.
+const a6 = amendment6Options(process.argv);
+const records: IRecord[] = inHalf(fs.readFileSync(path.join(directory, 'traces', 'records.jsonl'), 'utf8').split('\n').filter(line => line.trim()).map(line => JSON.parse(line) as IRecord), tasksInHalf(directory, a6));
 const manifest: { hypotheses?: string[]; seeds: number[] } = JSON.parse(fs.readFileSync(path.join(directory, 'manifest.json'), 'utf8'));
 
 const shown = new Map<string, string | undefined>();
@@ -209,7 +212,7 @@ const result = {
 	byModel: models.map(model => ({ model, estimators: both(labelled.filter(hunk => hunk.model === model)) })),
 	hunks: labelled,
 };
-fs.writeFileSync(path.join(directory, 'confidence.json'), JSON.stringify(result, undefined, '\t') + '\n');
+fs.writeFileSync(path.join(directory, halfName('confidence.json', a6)), JSON.stringify(result, undefined, '\t') + '\n');
 console.log(`${labelled.length} labelled hunks, ${result.correctHunks} correct`);
 for (const entry of pooled) {
 	console.log(`  ${entry.estimator}: ${entry.hunks} hunks, AUROC ${entry.auroc.value.toFixed(3)} [${entry.auroc.low.toFixed(3)}, ${entry.auroc.high.toFixed(3)}], ECE ${entry.ece.toFixed(3)}: ${entry.decision.outcome}${entry.decision.badge ? ', badge' : ', no badge'} (${entry.decision.reason})`);
@@ -218,7 +221,7 @@ if (manifest.hypotheses?.includes('H-8')) {
 	const outcomes = pooled.map(entry => entry.decision.outcome);
 	const outcome = outcomes.includes('supported') ? 'supported' : outcomes.every(value => value === 'refuted') ? 'refuted' : 'inconclusive';
 	const badge = pooled.find(entry => entry.decision.badge)?.estimator ?? null;
-	fs.writeFileSync(path.join(directory, 'outcome-H-8.json'), JSON.stringify({
+	fs.writeFileSync(path.join(directory, halfName('outcome-H-8.json', a6)), JSON.stringify({
 		hypothesis: 'H-8',
 		statement: 'Sample agreement or token probability predicts hunk correctness better than chance by a pre-registered margin',
 		outcome,
@@ -226,8 +229,8 @@ if (manifest.hypotheses?.includes('H-8')) {
 		badge: badge === null ? 'no badge ships' : `a badge may ship for ${badge}`,
 		byEstimator: pooled.map(entry => ({ estimator: entry.estimator, outcome: entry.decision.outcome, badge: entry.decision.badge, reason: entry.decision.reason })),
 		thresholds: 'Supported for an estimator: AUROC lower bound at least 0.65. Refuted: upper bound below 0.60. Inconclusive otherwise, and when fewer than 20 labelled hunks are correct or fewer than 20 incorrect. A badge ships only for a supported estimator whose ECE is at most 0.10 (PREREGISTRATION.md, H-8 and Amendment 2).',
-		decidedFrom: ['confidence.json', 'traces/records.jsonl'],
-		regenerate: `node test/onyx/lab/analyze-confidence.mts docs/research/results/${path.basename(directory)}`,
+		decidedFrom: [halfName('confidence.json', a6), 'traces/records.jsonl'],
+		regenerate: `node test/onyx/lab/analyze-confidence.mts docs/research/results/${path.basename(directory)}${repoFlag === -1 ? '' : ' --repo <the rebuilt repository>'}${a6.half ? ` --half ${a6.half}` : ''}`,
 	}, undefined, '\t') + '\n');
 	console.log(`H-8: ${outcome}; ${badge === null ? 'no badge ships' : `badge: ${badge}`}`);
 }

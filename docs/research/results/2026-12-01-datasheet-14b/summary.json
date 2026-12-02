@@ -1,0 +1,144 @@
+{
+	"datasheets": {
+		"qwen2.5-coder:14b": {
+			"version": 2,
+			"model": "qwen2.5-coder:14b",
+			"digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+			"runtime": {
+				"name": "ollama",
+				"version": "0.33.0"
+			},
+			"measuredAt": "2026-12-02T00:48:30.107Z",
+			"nativeToolCalls": {
+				"successes": 0,
+				"trials": 5
+			},
+			"repairableTextCalls": {
+				"successes": 5,
+				"trials": 5
+			},
+			"schemaEnforced": {
+				"object": {
+					"successes": 3,
+					"trials": 3
+				},
+				"enum": {
+					"successes": 3,
+					"trials": 3
+				},
+				"nested": {
+					"successes": 3,
+					"trials": 3
+				}
+			},
+			"context": {
+				"recalledUpToTokens": 14745,
+				"failedFromTokens": null,
+				"serverReportedTokens": 16384,
+				"requestedTokens": null,
+				"verifiedTokens": 16384,
+				"cutObserved": true,
+				"mechanism": null,
+				"steps": [
+					{
+						"promptTokens": 908,
+						"recalled": true,
+						"sentTokens": 1024,
+						"role": "control"
+					},
+					{
+						"promptTokens": 1776,
+						"recalled": true,
+						"sentTokens": 2048,
+						"role": "control"
+					},
+					{
+						"promptTokens": 3514,
+						"recalled": true,
+						"sentTokens": 4096,
+						"role": "control"
+					},
+					{
+						"promptTokens": 6989,
+						"recalled": true,
+						"sentTokens": 8192,
+						"role": "control"
+					},
+					{
+						"promptTokens": 13939,
+						"recalled": true,
+						"sentTokens": 16384,
+						"role": "control"
+					},
+					{
+						"promptTokens": 14745,
+						"recalled": true,
+						"sentTokens": 17332,
+						"role": "inside"
+					},
+					{
+						"promptTokens": 20480,
+						"recalled": false,
+						"sentTokens": 24073,
+						"role": "past"
+					}
+				]
+			},
+			"outputCapHonoured": {
+				"successes": 3,
+				"trials": 3
+			},
+			"stopHonoured": {
+				"successes": 3,
+				"trials": 3
+			},
+			"reasoning": {
+				"style": "none",
+				"replies": {
+					"successes": 0,
+					"trials": 3
+				}
+			},
+			"seedRepeatable": {
+				"successes": 3,
+				"trials": 3
+			},
+			"logprobs": {
+				"successes": 3,
+				"trials": 3
+			},
+			"speed": {
+				"coldFirstTokenMs": 2374,
+				"warmFirstTokenMs": 162.5,
+				"tokensPerSecond": 26.38050525374469
+			},
+			"unmeasured": []
+		}
+	},
+	"descriptions": {
+		"qwen2.5-coder:14b": [
+			"Tool calls: 0 of 5 on the tool channel; 5 of 5 of the rest readable as text",
+			"Schema enforced: object 3 of 3, enum 3 of 3, nested 3 of 3",
+			"Context: 16384 tokens verified (requested nothing, reported 16384); a prompt past it lost its start",
+			"Output cap honoured 3 of 3; stop honoured 3 of 3",
+			"Reasoning: none seen (0 of 3 replies)",
+			"Same seed, same reply: 3 of 3; log-probabilities returned: 3 of 3",
+			"First token: 2374 ms cold, 163 ms warm; 26.4 tokens a second"
+		]
+	},
+	"allocations": {},
+	"performance": {
+		"qwen2.5-coder:14b": {
+			"serverAllocation": {
+				"wireModel": "qwen2.5-coder:14b",
+				"reportedContextTokens": 16384,
+				"loadedBytes": 11888115055,
+				"runtimeRssIdleBytes": 12307611648,
+				"runtimeRssPeakBytes": 12309741568,
+				"coldFirstTokenMs": 2862,
+				"warmFirstTokenMs": 292,
+				"tokensPerSecond": 26
+			}
+		}
+	}
+}

@@ -1,0 +1,123 @@
+{
+	"version": 1,
+	"name": "2026-12-02-test-rankings",
+	"createdAt": "2026-12-02T05:15:06.670Z",
+	"models": [
+		{
+			"identifier": "ollama:qwen2.5-coder:7b",
+			"digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+			"runtime": {
+				"name": "ollama",
+				"version": "0.33.0"
+			},
+			"context": {
+				"requestedTokens": null,
+				"reportedTokens": 16384,
+				"verifiedTokens": 16384,
+				"mechanism": null
+			}
+		},
+		{
+			"identifier": "ollama:qwen2.5-coder:1.5b",
+			"digest": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
+			"runtime": {
+				"name": "ollama",
+				"version": "0.33.0"
+			},
+			"context": {
+				"requestedTokens": null,
+				"reportedTokens": 16384,
+				"verifiedTokens": 16384,
+				"mechanism": null
+			}
+		},
+		{
+			"identifier": "ollama:llama3.2:3b",
+			"digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+			"runtime": {
+				"name": "ollama",
+				"version": "0.33.0"
+			},
+			"context": {
+				"requestedTokens": null,
+				"reportedTokens": 16384,
+				"verifiedTokens": 16384,
+				"mechanism": null
+			}
+		},
+		{
+			"identifier": "ollama:qwen2.5-coder:14b",
+			"digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+			"runtime": {
+				"name": "ollama",
+				"version": "0.33.0"
+			},
+			"context": {
+				"requestedTokens": null,
+				"reportedTokens": 16384,
+				"verifiedTokens": 16384,
+				"mechanism": null
+			}
+		}
+	],
+	"seeds": [
+		1
+	],
+	"sampling": {
+		"temperature": 0,
+		"maxTokens": 4096,
+		"responseFormat": false
+	},
+	"harnessConfigurations": [
+		{
+			"name": "none-single-turn",
+			"hash": "00000000",
+			"configuration": {}
+		}
+	],
+	"taskSet": {
+		"name": "the easy tier: original single-file tasks with tests (Amendment 6)",
+		"hash": "360930e8c7fdb364",
+		"count": 63
+	},
+	"repetitions": 1,
+	"machine": {
+		"platform": "darwin",
+		"arch": "arm64",
+		"cpu": "Apple M4 Pro",
+		"memoryGiB": 24,
+		"osVersion": "macOS 26.5.1",
+		"nodeVersion": "24.22.3",
+		"loadAverage": [
+			4.48,
+			5.11,
+			4.37
+		],
+		"power": "AC Power, 52%, adapter 82 W"
+	},
+	"regenerate": [
+		{
+			"output": "traces/records.jsonl, campaign.json",
+			"command": "node test/onyx/lab/run-lab.mts docs/research/results/2026-12-02-test-rankings/manifest.json"
+		},
+		{
+			"output": "results.jsonl, summary.json",
+			"command": "node test/onyx/lab/run-lab.mts docs/research/results/2026-12-02-test-rankings/manifest.json --rescore"
+		}
+	],
+	"campaign": {
+		"tier": "S",
+		"baseUrl": "http://127.0.0.1:11500/v1",
+		"tasks": "tasks.json",
+		"datasheets": "docs/research/results/2026-12-01-datasheet-14b/with-earlier-models.json",
+		"estimatedSeconds": 4122,
+		"oracle": {
+			"maxRunsPerCommand": 26,
+			"consent": "PREREGISTRATION.md, Amendment 6, A6.1: the lab runs each task's own test commands in the sandboxed oracle"
+		}
+	},
+	"hypotheses": [
+		"H-7"
+	],
+	"notes": "Amendment 6, A6.5 (d): H-7 rankings, one request a task (tier S), scored by tests on the easy tier. Only one repository is scored by tests (the test-paired tasks were not provisioned), so H-7 is inconclusive by design; this campaign gives the rankings data and H-8's prerequisite. Response format off, as in 2026-11-22-rankings-onyx. Frozen build of 9e0be2bcb1f. Run while another session's processor-heavy job was running: no speed or energy figure is taken from this campaign. Repository: the easy tier rebuilt by make-easy-tier.mts --seed 1 (--repo)."
+}

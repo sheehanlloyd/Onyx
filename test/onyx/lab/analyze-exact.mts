@@ -18,6 +18,9 @@
  * The task files come from this repository's history, and the injection fixture's from its
  * repository, which `make-injection-fixture.mts` rebuilds byte for byte (fixed authors and dates) in
  * a temporary directory; its commit hashes are checked against the task set. No model, no network.
+ * A campaign on the easy tier of Amendment 6 is left out and named: its tasks are original files in a
+ * repository `make-easy-tier.mts` builds, not this repository's history, and each of its results already
+ * carries `exact`, scored when the campaign ran.
  *
  * Writes `<directory>/exact.json`. Needs `pnpm run transpile-client` (it imports from `out/`).
  */
@@ -72,6 +75,13 @@ function proposedFile(record: IRecordRow, before: string): string | undefined {
 	return undefined;
 }
 
+/** Whether every task of a campaign's tasks.json is of the easy tier (Amendment 6). */
+function isEasyTier(directory: string): boolean {
+	const tasksFile = path.join(directory, 'tasks.json');
+	const tasks: { source?: string }[] = fs.existsSync(tasksFile) ? JSON.parse(fs.readFileSync(tasksFile, 'utf8')).tasks : [];
+	return tasks.length > 0 && tasks.every(task => task.source === 'easy-tier');
+}
+
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-exact-'));
 try {
 	// The injection fixture, rebuilt: its tasks name commits of a repository that is not committed.
@@ -81,8 +91,13 @@ try {
 	const campaigns = fs.readdirSync(path.join(repoRoot, RESULTS)).filter(name => fs.existsSync(path.join(repoRoot, RESULTS, name, 'results.jsonl'))).sort();
 	const rows = [];
 	const units = [];
+	const leftOut = [];
 	for (const campaign of campaigns) {
 		const directory = path.join(repoRoot, RESULTS, campaign);
+		if (isEasyTier(directory)) {
+			leftOut.push({ campaign, why: 'the easy tier of Amendment 6: its results carry exact, scored when the campaign ran' });
+			continue;
+		}
 		// Read only when a unit has to be scored again: a campaign whose every unit scored under 1 needs neither.
 		const tasksFile = path.join(directory, 'tasks.json');
 		const recordsFile = path.join(directory, 'traces', 'records.jsonl');
@@ -121,6 +136,7 @@ try {
 		what: 'Per campaign: attempted units; those whose committed score is 1 and those whose committed success (the multiset comparison) is true; and those whose proposed file is the author\'s exactly after normalising line endings. A unit not read again scored under 1 and did not succeed, so it is not exact.',
 		metricNow: bench.ONYX_BENCH_METRIC,
 		campaigns: rows,
+		leftOut,
 		totals: { attempted: sum('attempted'), committedScoreOfOne: sum('committedScoreOfOne'), committedSuccess: sum('committedSuccess'), exact: sum('exact'), changed: units.filter(unit => !unit.exact).length },
 		units,
 	};

@@ -1,0 +1,100 @@
+{
+	"version": 1,
+	"name": "2026-12-02-test-confidence",
+	"createdAt": "2026-12-02T05:33:54.720Z",
+	"models": [
+		{
+			"identifier": "ollama:qwen2.5-coder:7b",
+			"digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+			"runtime": {
+				"name": "ollama",
+				"version": "0.33.0"
+			},
+			"context": {
+				"requestedTokens": null,
+				"reportedTokens": 16384,
+				"verifiedTokens": 16384,
+				"mechanism": null
+			}
+		},
+		{
+			"identifier": "ollama:qwen2.5-coder:1.5b",
+			"digest": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
+			"runtime": {
+				"name": "ollama",
+				"version": "0.33.0"
+			},
+			"context": {
+				"requestedTokens": null,
+				"reportedTokens": 16384,
+				"verifiedTokens": 16384,
+				"mechanism": null
+			}
+		}
+	],
+	"seeds": [
+		1,
+		2,
+		3,
+		4,
+		5
+	],
+	"sampling": {
+		"temperature": 0.2,
+		"maxTokens": 4096,
+		"logprobs": true,
+		"responseFormat": false
+	},
+	"harnessConfigurations": [
+		{
+			"name": "none-single-turn",
+			"hash": "00000000",
+			"configuration": {}
+		}
+	],
+	"taskSet": {
+		"name": "the easy tier: original single-file tasks with tests (Amendment 6)",
+		"hash": "360930e8c7fdb364",
+		"count": 63
+	},
+	"repetitions": 1,
+	"machine": {
+		"platform": "darwin",
+		"arch": "arm64",
+		"cpu": "Apple M4 Pro",
+		"memoryGiB": 24,
+		"osVersion": "macOS 26.5.1",
+		"nodeVersion": "24.22.3",
+		"loadAverage": [
+			3.64,
+			3.94,
+			4.35
+		],
+		"power": "AC Power, 50%, adapter 82 W"
+	},
+	"regenerate": [
+		{
+			"output": "traces/records.jsonl, campaign.json",
+			"command": "node test/onyx/lab/run-lab.mts docs/research/results/2026-12-02-test-confidence/manifest.json"
+		},
+		{
+			"output": "results.jsonl, summary.json",
+			"command": "node test/onyx/lab/run-lab.mts docs/research/results/2026-12-02-test-confidence/manifest.json --rescore"
+		}
+	],
+	"campaign": {
+		"tier": "S",
+		"baseUrl": "http://127.0.0.1:11500/v1",
+		"tasks": "tasks.json",
+		"datasheets": "docs/research/results/2026-12-01-datasheet-14b/with-earlier-models.json",
+		"estimatedSeconds": 9850,
+		"oracle": {
+			"maxRunsPerCommand": 26,
+			"consent": "PREREGISTRATION.md, Amendment 6, A6.1: the lab runs each task's own test commands in the sandboxed oracle"
+		}
+	},
+	"hypotheses": [
+		"H-8"
+	],
+	"notes": "Amendment 6, A6.5 (e): H-8 confidence on the easy tier. Gate of A6.5 (e) met: in 2026-12-02-test-rankings the two pinned models' replies gave 169 labelled hunks by Amendment 3's labelling, 35 correct and 134 incorrect (analyze-confidence.mts on that campaign's 1.5B and 7B records). Frozen build of 9e0be2bcb1f. Run while another session's processor-heavy job was running: no speed or energy figure is taken from this campaign. Repository: the easy tier rebuilt by make-easy-tier.mts --seed 1 (--repo)."
+}

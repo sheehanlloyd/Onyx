@@ -165,6 +165,32 @@
 			"inexactByImplication": 237
 		}
 	],
+	"leftOut": [
+		{
+			"campaign": "2026-12-02-test-anchors",
+			"why": "the easy tier of Amendment 6: its results carry exact, scored when the campaign ran"
+		},
+		{
+			"campaign": "2026-12-02-test-attribution",
+			"why": "the easy tier of Amendment 6: its results carry exact, scored when the campaign ran"
+		},
+		{
+			"campaign": "2026-12-02-test-confidence",
+			"why": "the easy tier of Amendment 6: its results carry exact, scored when the campaign ran"
+		},
+		{
+			"campaign": "2026-12-02-test-energy",
+			"why": "the easy tier of Amendment 6: its results carry exact, scored when the campaign ran"
+		},
+		{
+			"campaign": "2026-12-02-test-protocol",
+			"why": "the easy tier of Amendment 6: its results carry exact, scored when the campaign ran"
+		},
+		{
+			"campaign": "2026-12-02-test-rankings",
+			"why": "the easy tier of Amendment 6: its results carry exact, scored when the campaign ran"
+		}
+	],
 	"totals": {
 		"attempted": 3831,
 		"committedScoreOfOne": 3,

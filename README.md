@@ -68,7 +68,7 @@ Until then, [build from source](#building-from-source). Updating, rolling back a
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/research-glance-dark.svg">
-  <img alt="Each registered hypothesis with its threshold, its measured value and interval, and its verdict; below, the share of runs with a staged edit under each tool-call protocol for two models" src="docs/images/research-glance-light.svg">
+  <img alt="Each registered hypothesis with its threshold, its measured value and interval, and its verdict; below, the share of runs with a staged edit and of runs that solved the task under each tool-call protocol, for two models scored by line overlap and three scored by tests (Amendment 6)" src="docs/images/research-glance-light.svg">
 </picture>
 
 Onyx treats the model as an untrusted component and measures it. Ten hypotheses were registered with their thresholds before their data existed ([PREREGISTRATION.md](./docs/research/PREREGISTRATION.md)). The figure and every number below regenerate from committed data ([REPORT.md](./docs/research/REPORT.md)).
@@ -105,11 +105,7 @@ The same run found four defects in the guards, each a wrong or missing warning i
 - H-6 is supported on runs that proposed no edit; on runs that edit, 104 of 108 repetitions repeated exactly.
 - H-9 is supported, with its success condition met while no eviction occurred and no run succeeded.
 
-**Scored by running tests (Amendment 6).**
-
-<!-- generated:test-scored -->
-No campaign has been scored by running tests yet (Amendment 6). Its results will be written here from each campaign's `test-scored.json`.
-<!-- /generated:test-scored -->
+**Scored by running tests (Amendment 6).** Six of the hypotheses were run again on 2026-12-02 on original tasks scored by their tests; the reruns sit beside the verdicts above, not in their place ([REPORT.md, section 6.13](./docs/research/REPORT.md#613-amendment-6-the-reruns-on-the-easy-tier-scored-by-tests-2026-12-02)).
 
 **Reproduce** every table, number and figure here from committed data, with no model ([REPRODUCE.md](./docs/research/REPRODUCE.md)):
 

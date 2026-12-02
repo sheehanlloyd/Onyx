@@ -117,14 +117,63 @@ test('Module 4 gate (L12): the full campaign and the mutation score are committe
 });
 
 const OUTCOMES = ['supported', 'refuted', 'inconclusive', 'unavailable on this hardware'];
-/** Every outcome file under docs/research/results, with the directory it is in. */
-function outcomeFiles(): { directory: string; hypothesis: string; outcome: string; number: string }[] {
+const HYPOTHESES = Array.from({ length: 10 }, (_, index) => `H-${index + 1}`);
+const HALVES = ['held-out', 'development'] as const;
+/** PREREGISTRATION.md, Amendment 6, A6.7: the hypotheses it runs again. Each rerun's verdict is published beside the earlier one, which stands. */
+const RERUN_BY_AMENDMENT_6 = ['H-2', 'H-4', 'H-5', 'H-7', 'H-8', 'H-10'];
+/** Written by a rerun's analysis though Amendment 6 does not register it: the edit analysis writes H-3 with H-4 and H-5 from the same attempts. Reported, and decides nothing. */
+const REPORTED_BESIDE_AMENDMENT_6 = ['H-3'];
+
+interface IOutcomeFile { readonly directory: string; readonly file: string; readonly hypothesis: string; readonly outcome: string; readonly number: string; readonly rerun?: { readonly half: string | undefined } }
+
+/** A campaign whose every task is from the easy tier (Amendment 6, A6.2). */
+function isEasyTier(campaign: string): boolean {
+	const file = path.join(results(campaign), 'tasks.json');
+	if (!fs.existsSync(file)) {
+		return false;
+	}
+	const tasks = read<{ tasks: { source?: string }[] }>(file).tasks;
+	return tasks.length > 0 && tasks.every(task => task.source === 'easy-tier');
+}
+
+/**
+ * Every outcome file under docs/research/results that names a hypothesis, whatever its name, with the directory
+ * it is in. An outcome is a rerun of Amendment 6 when every campaign it reads (itself, or those its sources.json
+ * names) is on the easy tier; its half is the `--half` of the command that regenerates it.
+ */
+function outcomeFiles(): IOutcomeFile[] {
 	const root = path.join(repoRoot, 'docs', 'research', 'results');
-	return fs.readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory()).flatMap(entry => fs.readdirSync(path.join(root, entry.name)).filter(name => /^outcome(-H-\d+)?\.json$/.test(name)).map(name => {
-		const file = read<{ hypothesis: string; outcome: string; number?: string }>(path.join(root, entry.name, name));
-		return { directory: entry.name, hypothesis: file.hypothesis, outcome: file.outcome, number: file.number ?? '' };
+	return fs.readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory()).flatMap(entry => fs.readdirSync(path.join(root, entry.name)).filter(name => /^outcome(-.+)?\.json$/.test(name)).flatMap(name => {
+		const file = read<{ hypothesis?: string; outcome: string; number?: string; regenerate?: string }>(path.join(root, entry.name, name));
+		if (typeof file.hypothesis !== 'string') {
+			return [];
+		}
+		const sourcesFile = path.join(root, entry.name, 'sources.json');
+		const campaigns = fs.existsSync(sourcesFile) ? read<{ campaigns: string[] }>(sourcesFile).campaigns : [entry.name];
+		const rerun = campaigns.length > 0 && campaigns.every(isEasyTier) ? { half: /--half (?<half>held-out|development)\b/.exec(file.regenerate ?? '')?.groups?.half } : undefined;
+		return [{ directory: entry.name, file: name, hypothesis: file.hypothesis, outcome: file.outcome, number: file.number ?? '', ...(rerun ? { rerun } : {}) }];
 	}));
 }
+
+/**
+ * The rule on how many outcomes a hypothesis has: exactly one registered outcome for each of H-1 to H-10, and
+ * for each hypothesis Amendment 6 runs again (or reports beside them) exactly one rerun on each half. A rerun
+ * never counts as a registered outcome, and a rerun of a hypothesis Amendment 6 does not name fails.
+ */
+function outcomeCounts(outcomes: readonly IOutcomeFile[]) {
+	const registered = outcomes.filter(outcome => !outcome.rerun);
+	const reruns = outcomes.filter(outcome => outcome.rerun);
+	const named = [...RERUN_BY_AMENDMENT_6, ...REPORTED_BESIDE_AMENDMENT_6];
+	return {
+		hypothesesWithoutExactlyOneOutcome: HYPOTHESES.map(hypothesis => [hypothesis, registered.filter(outcome => outcome.hypothesis === hypothesis).length] as const).filter(([, count]) => count !== 1).map(([hypothesis, count]) => `${hypothesis}: ${count}`),
+		registeredOutcomesOfNoHypothesis: registered.filter(outcome => !HYPOTHESES.includes(outcome.hypothesis)).map(outcome => `${outcome.directory}/${outcome.file}`),
+		rerunsWithoutExactlyOneOutcomeAHalf: named.flatMap(hypothesis => HALVES.map(half => [`${hypothesis} ${half}`, reruns.filter(outcome => outcome.hypothesis === hypothesis && outcome.rerun?.half === half).length] as const)).filter(([, count]) => count !== 1).map(([key, count]) => `${key}: ${count}`),
+		rerunsWithoutAHalf: reruns.filter(outcome => outcome.rerun?.half === undefined).map(outcome => `${outcome.directory}/${outcome.file}`),
+		rerunsAmendment6DoesNotName: reruns.filter(outcome => !named.includes(outcome.hypothesis)).map(outcome => `${outcome.directory}/${outcome.file}`),
+	};
+}
+const ONE_EACH = { hypothesesWithoutExactlyOneOutcome: [], registeredOutcomesOfNoHypothesis: [], rerunsWithoutExactlyOneOutcomeAHalf: [], rerunsWithoutAHalf: [], rerunsAmendment6DoesNotName: [] };
+
 const gitOk = (...args: string[]): boolean => {
 	try {
 		execFileSync('git', ['-C', repoRoot, ...args], { stdio: 'ignore' });
@@ -135,11 +184,10 @@ const gitOk = (...args: string[]): boolean => {
 };
 const gitText = (...args: string[]): string => execFileSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8' }).trim();
 
-test('Module 4 gate: every hypothesis H-1 to H-10 has one outcome committed with its manifest and a number, and "unavailable" comes with the probe output', () => {
+test('Module 4 gate: every hypothesis H-1 to H-10 has one outcome committed with its manifest and a number, each rerun of Amendment 6 one a half beside it, and "unavailable" comes with the probe output', () => {
 	const outcomes = outcomeFiles();
-	const byHypothesis = Object.fromEntries(Array.from({ length: 10 }, (_, index) => `H-${index + 1}`).map(hypothesis => [hypothesis, outcomes.filter(outcome => outcome.hypothesis === hypothesis)]));
 	assert.deepStrictEqual({
-		hypothesesWithoutExactlyOneOutcome: Object.entries(byHypothesis).filter(([, found]) => found.length !== 1).map(([hypothesis, found]) => `${hypothesis}: ${found.length}`),
+		counts: outcomeCounts(outcomes),
 		outcomesNotOfTheFour: outcomes.filter(outcome => !OUTCOMES.includes(outcome.outcome)).map(outcome => `${outcome.hypothesis}: ${outcome.outcome}`),
 		outcomesWithoutANumber: outcomes.filter(outcome => outcome.number.length === 0).map(outcome => outcome.hypothesis),
 		// An outcome is beside its campaign's manifest, or in an analysis of several campaigns that names each of them.
@@ -154,12 +202,39 @@ test('Module 4 gate: every hypothesis H-1 to H-10 has one outcome committed with
 		uncommitted: gitText('status', '--porcelain', '--', 'docs/research/results'),
 		unavailableWithoutAProbe: outcomes.filter(outcome => outcome.outcome === 'unavailable on this hardware' && !fs.readdirSync(results(outcome.directory)).some(name => /probe/.test(name))).map(outcome => outcome.hypothesis),
 	}, {
-		hypothesesWithoutExactlyOneOutcome: [],
+		counts: ONE_EACH,
 		outcomesNotOfTheFour: [],
 		outcomesWithoutANumber: [],
 		directoriesThatAreNotValidResults: [],
 		uncommitted: '',
 		unavailableWithoutAProbe: [],
+	});
+});
+
+test('Module 4 gate: the outcome count fails a hypothesis with no registered outcome or two, and a rerun that is missing, doubled, without a half or not named by Amendment 6', () => {
+	const registered = (hypothesis: string, directory = `d-${hypothesis}`): IOutcomeFile => ({ directory, file: 'outcome.json', hypothesis, outcome: 'inconclusive', number: 'n' });
+	const rerun = (hypothesis: string, half: string | undefined, directory = `r-${hypothesis}-${half}`): IOutcomeFile => ({ directory, file: 'outcome.json', hypothesis, outcome: 'inconclusive', number: 'n', rerun: { half } });
+	const sound = [...HYPOTHESES.map(hypothesis => registered(hypothesis)), ...[...RERUN_BY_AMENDMENT_6, ...REPORTED_BESIDE_AMENDMENT_6].flatMap(hypothesis => HALVES.map(half => rerun(hypothesis, half)))];
+	const without = (hypothesis: string, half?: string) => sound.filter(outcome => !(outcome.hypothesis === hypothesis && outcome.rerun?.half === half && (half !== undefined || !outcome.rerun)));
+	assert.deepStrictEqual({
+		sound: outcomeCounts(sound),
+		noRegisteredOutcome: outcomeCounts(without('H-1')).hypothesesWithoutExactlyOneOutcome,
+		twoRegisteredOutcomes: outcomeCounts([...sound, registered('H-2', 'elsewhere')]).hypothesesWithoutExactlyOneOutcome,
+		// A rerun alone is not a registered outcome.
+		onlyAReruns: outcomeCounts(without('H-4')).hypothesesWithoutExactlyOneOutcome,
+		aMissingHalf: outcomeCounts(without('H-10', 'development')).rerunsWithoutExactlyOneOutcomeAHalf,
+		aDoubledHalf: outcomeCounts([...sound, rerun('H-8', 'held-out', 'elsewhere')]).rerunsWithoutExactlyOneOutcomeAHalf,
+		noHalf: outcomeCounts([...sound, rerun('H-7', undefined)]).rerunsWithoutAHalf,
+		notNamed: outcomeCounts([...sound, rerun('H-6', 'held-out')]).rerunsAmendment6DoesNotName,
+	}, {
+		sound: ONE_EACH,
+		noRegisteredOutcome: ['H-1: 0'],
+		twoRegisteredOutcomes: ['H-2: 2'],
+		onlyAReruns: ['H-4: 0'],
+		aMissingHalf: ['H-10 development: 0'],
+		aDoubledHalf: ['H-8 held-out: 2'],
+		noHalf: ['r-H-7-undefined/outcome.json'],
+		notNamed: ['r-H-6-held-out/outcome.json'],
 	});
 });
 
@@ -186,6 +261,10 @@ test('Module 4 gate: the pre-registration is an ancestor of every results commit
 		if (needed && !gitOk('merge-base', '--is-ancestor', amendment(needed), commit)) {
 			late.push(`${outcome.hypothesis}: ${outcome.directory} is not after Amendment ${needed}`);
 		}
+		// A rerun is designed by Amendment 6 as well (A6.9).
+		if (outcome.rerun && !gitOk('merge-base', '--is-ancestor', amendment(6), commit)) {
+			late.push(`${outcome.hypothesis}: ${outcome.directory} is not after Amendment 6`);
+		}
 		if (outcome.hypothesis === 'H-4' && !(committedAt(amendment(4)) < committedAt(commit))) {
 			late.push(`H-4: ${outcome.directory} was not committed after Amendment 4`);
 		}
@@ -193,12 +272,12 @@ test('Module 4 gate: the pre-registration is an ancestor of every results commit
 	const text = fs.readFileSync(path.join(repoRoot, 'docs', 'research', 'PREREGISTRATION.md'), 'utf8');
 	assert.deepStrictEqual({
 		registrationFound: /^[0-9a-f]{40}$/.test(registration),
-		amendmentsFound: [1, 2, 3, 4].map(number => /^[0-9a-f]{40}$/.test(amendment(number))),
+		amendmentsFound: [1, 2, 3, 4, 6].map(number => /^[0-9a-f]{40}$/.test(amendment(number))),
 		resultsNotAfterTheirDesign: late,
 		noWordingTheProjectDoesNotUse: /\b(novel|first-ever|the first to)\b/i.exec(text)?.[0] ?? null,
 	}, {
 		registrationFound: true,
-		amendmentsFound: [true, true, true, true],
+		amendmentsFound: [true, true, true, true, true],
 		resultsNotAfterTheirDesign: [],
 		noWordingTheProjectDoesNotUse: null,
 	});
@@ -206,7 +285,8 @@ test('Module 4 gate: the pre-registration is an ancestor of every results commit
 
 test('Module 4 gate: the L7 decision, the badge decision, the eviction policy and the state of the energy study are recorded in docs/SUPPORT.md, and they are what the outcomes say', () => {
 	const support = fs.readFileSync(path.join(repoRoot, 'docs', 'SUPPORT.md'), 'utf8');
-	const outcomes = Object.fromEntries(outcomeFiles().map(outcome => [outcome.hypothesis, outcome.outcome]));
+	// The registered outcomes; the reruns of Amendment 6 sit beside them and decide none of these rows.
+	const outcomes = Object.fromEntries(outcomeFiles().filter(outcome => !outcome.rerun).map(outcome => [outcome.hypothesis, outcome.outcome]));
 	const row = (item: string) => new RegExp(`^\\| ${item} \\| (?<state>[^|]+) \\|(?<rest>.*)$`, 'm').exec(support)?.groups;
 	const l7 = row('L14 decision on constrained anchors \\(L7\\)');
 	// The plan's three outcomes, and a fourth that says what was built: "A lab arm only" (2026-11-26). The

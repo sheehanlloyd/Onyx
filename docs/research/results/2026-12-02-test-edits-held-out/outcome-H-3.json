@@ -1,0 +1,13 @@
+{
+	"hypothesis": "H-3",
+	"statement": "Exact-or-refuse loses a measurable share of edits relative to fuzzy appliers and prevents a non-zero share of silently wrong edits",
+	"outcome": "supported",
+	"number": "exact-unique placed 46 of 148 attempts and the fuzzy comparator 84: a difference of 25.7 points [16.9, 34.5]; 64 of the fuzzy comparator's placements were silently wrong, 43.2% [35.5, 51.3] of attempts",
+	"reason": "decided on the pooled sample of 148 attempts; the registered minimum is 500 for each model and the models have qwen2.5-coder:7b: 148",
+	"thresholds": "PREREGISTRATION.md, H-3, with the sample of Amendment 2",
+	"decidedFrom": [
+		"attempts.jsonl",
+		"analysis.json"
+	],
+	"regenerate": "node test/onyx/lab/analyze-edits.mts --out docs/research/results/2026-12-02-test-edits-held-out --campaign docs/research/results/2026-12-02-test-attribution --campaign docs/research/results/2026-12-02-test-anchors --anchors docs/research/results/2026-12-02-test-anchors --repo <the rebuilt repository> --half held-out"
+}

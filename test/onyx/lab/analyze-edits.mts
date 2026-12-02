@@ -20,6 +20,7 @@
  * a hypothesis.
  */
 
+import { amendment6Options, inHalf, tasksInHalf } from './amendment6.mts';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -108,9 +109,12 @@ interface IAttempt {
 	readonly appliers: Record<string, { readonly applied: boolean; readonly score: number; readonly outside: number; readonly silentlyWrong: boolean }>;
 }
 
+// Amendment 6: one half of the easy tier, when asked for; every record otherwise.
+const a6 = amendment6Options(process.argv);
+
 function readCampaign(directory: string): { name: string; tasks: Map<string, ITask>; records: IRecord[] } {
 	const tasks: ITask[] = (JSON.parse(fs.readFileSync(path.join(directory, 'tasks.json'), 'utf8')) as { tasks: ITask[] }).tasks;
-	const records: IRecord[] = fs.readFileSync(path.join(directory, 'traces', 'records.jsonl'), 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line));
+	const records: IRecord[] = inHalf(fs.readFileSync(path.join(directory, 'traces', 'records.jsonl'), 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line) as IRecord), tasksInHalf(directory, a6));
 	return { name: path.basename(directory), tasks: new Map(tasks.map(task => [task.id, task])), records };
 }
 
@@ -355,7 +359,7 @@ fs.writeFileSync(path.join(outDir, 'analysis.json'), JSON.stringify({ sources, r
 // The campaigns this analysis reads: each has its own manifest, and this directory has none of its own.
 fs.writeFileSync(path.join(outDir, 'sources.json'), JSON.stringify({ campaigns: [...new Set([...campaigns, ...(anchorsDir ? [anchorsDir] : [])].map(directory => path.basename(directory)))] }, undefined, '\t') + '\n');
 const name = path.basename(outDir);
-const regenerate = `node test/onyx/lab/analyze-edits.mts --out docs/research/results/${name} ${campaigns.map(directory => `--campaign docs/research/results/${path.basename(directory)}`).join(' ')}${anchorsDir ? ` --anchors docs/research/results/${path.basename(anchorsDir)}` : ''}`;
+const regenerate = `node test/onyx/lab/analyze-edits.mts --out docs/research/results/${name} ${campaigns.map(directory => `--campaign docs/research/results/${path.basename(directory)}`).join(' ')}${anchorsDir ? ` --anchors docs/research/results/${path.basename(anchorsDir)}` : ''}${repo !== repoRoot ? ' --repo <the rebuilt repository>' : ''}${a6.half ? ` --half ${a6.half}` : ''}`;
 const h3Number = `exact-unique placed ${h3.pooled.table['exact-unique'].applied} of ${freeForm.length} attempts and the fuzzy comparator ${h3.pooled.table.fuzzy.applied}: a difference of ${points(gap)}; ${h3.pooled.table.fuzzy.silentlyWrong} of the fuzzy comparator's placements were silently wrong, ${pct(fuzzyWrong)} of attempts`;
 const outcomes = [
 	{ hypothesis: 'H-3', statement: 'Exact-or-refuse loses a measurable share of edits relative to fuzzy appliers and prevents a non-zero share of silently wrong edits', outcome: h3Outcome, number: h3Number, reason: freeForm.length === 0 ? 'no attempt was saved' : `decided on the pooled sample of ${freeForm.length} attempts; the registered minimum is 500 for each model and the models have ${models.map(model => `${model}: ${freeForm.filter(row => row.model === model).length}`).join(', ')}` },

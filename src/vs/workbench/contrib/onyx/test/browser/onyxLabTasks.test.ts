@@ -35,10 +35,10 @@ suite('OnyxLabTasks', () => {
 			published,
 			each: candidates.map(candidate => classifyHoldout(candidate.authoredAt, published)),
 			heldOutTasks: selectBenchmarkCommits(candidates, 10, { publishedAt: published }).map(task => [task.hash, task.holdout]),
-			aModelWithNoDate: selectBenchmarkCommits(candidates, 10, { publishedAt: modelPublishedAt('qwen2.5-coder:14b') }).map(task => [task.hash, task.holdout]),
+			aModelWithNoDate: selectBenchmarkCommits(candidates, 10, { publishedAt: modelPublishedAt('qwen2.5-coder:32b') }).map(task => [task.hash, task.holdout]),
 			noHoldoutAskedFor: selectBenchmarkCommits(candidates, 10).map(task => [task.hash, task.holdout]),
 			forSeveralModels: latestPublication([modelPublishedAt('qwen2.5-coder:7b'), modelPublishedAt('llama3.2:3b')]),
-			oneOfThemUndated: latestPublication([modelPublishedAt('qwen2.5-coder:7b'), modelPublishedAt('qwen2.5-coder:14b')]),
+			oneOfThemUndated: latestPublication([modelPublishedAt('qwen2.5-coder:7b'), modelPublishedAt('qwen2.5-coder:32b')]),
 		}, {
 			published: '2024-09-19',
 			each: ['not-held-out', 'not-held-out', 'not-held-out', 'held-out', 'held-out', 'unknown'],

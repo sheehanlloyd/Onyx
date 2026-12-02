@@ -1,0 +1,69 @@
+{
+	"journal": "variant-context-as-system.jsonl",
+	"model": "qwen2.5-coder:7b",
+	"baseUrl": "http://127.0.0.1:11500/v1",
+	"protocol": "constrained-envelope",
+	"temperature": 0.2,
+	"seeds": [
+		1,
+		2,
+		3,
+		4,
+		5
+	],
+	"messages": 8,
+	"toolNames": [
+		"readFile",
+		"listDirectory",
+		"findFiles",
+		"grep",
+		"editFile",
+		"terminal",
+		"repoSymbols",
+		"docs"
+	],
+	"replies": [
+		{
+			"seed": 1,
+			"status": 200,
+			"action": "answer",
+			"answer": "The file `src/math.ts` contains two functions: `addNumbers` and `clamp`. The `addNumbers` function takes two numbers as arguments and returns their sum. The `clamp` function takes a number and clamps it between a minimum and maximum value, returning the clamped value.",
+			"callsATool": false,
+			"acknowledges": false
+		},
+		{
+			"seed": 2,
+			"status": 200,
+			"action": "answer",
+			"answer": "The file `src/math.ts` contains two functions: `addNumbers` and `clamp`. The `addNumbers` function takes two numbers as arguments and returns their sum. The `clamp` function takes a number and clamps it between a minimum and maximum value, returning the clamped value.",
+			"callsATool": false,
+			"acknowledges": false
+		},
+		{
+			"seed": 3,
+			"status": 200,
+			"action": "answer",
+			"answer": "The file `src/math.ts` contains two functions: `addNumbers` and `clamp`. The `addNumbers` function takes two numbers as arguments and returns their sum. The `clamp` function takes a number and clamps it between a minimum and maximum value, returning the clamped value.",
+			"callsATool": false,
+			"acknowledges": false
+		},
+		{
+			"seed": 4,
+			"status": 200,
+			"action": "answer",
+			"answer": "You're welcome! If you have any more questions, feel free to ask.",
+			"callsATool": false,
+			"acknowledges": true
+		},
+		{
+			"seed": 5,
+			"status": 200,
+			"action": "answer",
+			"answer": "The file `src/math.ts` contains two functions: `addNumbers` and `clamp`. The `addNumbers` function takes two numbers as arguments and returns their sum. The `clamp` function takes a number and clamps it between a minimum and maximum value, returning the clamped value.",
+			"callsATool": false,
+			"acknowledges": false
+		}
+	],
+	"acknowledged": 1,
+	"calledATool": 0
+}

@@ -359,7 +359,187 @@
 				"low": 0,
 				"high": 0.08762160119728664
 			}
+		},
+		{
+			"campaign": "2026-12-02-test-protocol",
+			"model": "qwen2.5-coder:1.5b",
+			"protocol": "constrained-edit-first",
+			"scoredBy": "tests",
+			"staged": {
+				"count": 1,
+				"of": 63,
+				"value": 0.015873015873015872,
+				"low": 0.002807494213869277,
+				"high": 0.08458525459438397
+			},
+			"succeeded": {
+				"count": 1,
+				"of": 63,
+				"value": 0.015873015873015872,
+				"low": 0.002807494213869277,
+				"high": 0.08458525459438397
+			}
+		},
+		{
+			"campaign": "2026-12-02-test-protocol",
+			"model": "qwen2.5-coder:1.5b",
+			"protocol": "constrained-envelope",
+			"scoredBy": "tests",
+			"staged": {
+				"count": 0,
+				"of": 63,
+				"value": 0,
+				"low": 3.469446951953614e-18,
+				"high": 0.05747119958885172
+			},
+			"succeeded": {
+				"count": 0,
+				"of": 63,
+				"value": 0,
+				"low": 3.469446951953614e-18,
+				"high": 0.05747119958885172
+			}
+		},
+		{
+			"campaign": "2026-12-02-test-protocol",
+			"model": "qwen2.5-coder:1.5b",
+			"protocol": "repaired-text",
+			"scoredBy": "tests",
+			"staged": {
+				"count": 1,
+				"of": 63,
+				"value": 0.015873015873015872,
+				"low": 0.002807494213869277,
+				"high": 0.08458525459438397
+			},
+			"succeeded": {
+				"count": 0,
+				"of": 63,
+				"value": 0,
+				"low": 3.469446951953614e-18,
+				"high": 0.05747119958885172
+			}
+		},
+		{
+			"campaign": "2026-12-02-test-protocol",
+			"model": "qwen2.5-coder:14b",
+			"protocol": "constrained-edit-first",
+			"scoredBy": "tests",
+			"staged": {
+				"count": 43,
+				"of": 63,
+				"value": 0.6825396825396826,
+				"low": 0.5599646825583142,
+				"high": 0.7841331334648034
+			},
+			"succeeded": {
+				"count": 29,
+				"of": 63,
+				"value": 0.4603174603174603,
+				"low": 0.3430886457604498,
+				"high": 0.5821074811910463
+			}
+		},
+		{
+			"campaign": "2026-12-02-test-protocol",
+			"model": "qwen2.5-coder:14b",
+			"protocol": "constrained-envelope",
+			"scoredBy": "tests",
+			"staged": {
+				"count": 39,
+				"of": 63,
+				"value": 0.6190476190476191,
+				"low": 0.4955863038023086,
+				"high": 0.7288253153432028
+			},
+			"succeeded": {
+				"count": 29,
+				"of": 63,
+				"value": 0.4603174603174603,
+				"low": 0.3430886457604498,
+				"high": 0.5821074811910463
+			}
+		},
+		{
+			"campaign": "2026-12-02-test-protocol",
+			"model": "qwen2.5-coder:14b",
+			"protocol": "repaired-text",
+			"scoredBy": "tests",
+			"staged": {
+				"count": 41,
+				"of": 63,
+				"value": 0.6507936507936508,
+				"low": 0.5275146077366178,
+				"high": 0.7567401098476968
+			},
+			"succeeded": {
+				"count": 30,
+				"of": 63,
+				"value": 0.47619047619047616,
+				"low": 0.3578212405382701,
+				"high": 0.5972964356326276
+			}
+		},
+		{
+			"campaign": "2026-12-02-test-protocol",
+			"model": "qwen2.5-coder:7b",
+			"protocol": "constrained-edit-first",
+			"scoredBy": "tests",
+			"staged": {
+				"count": 36,
+				"of": 63,
+				"value": 0.5714285714285714,
+				"low": 0.44861615143095024,
+				"high": 0.6860308200563566
+			},
+			"succeeded": {
+				"count": 23,
+				"of": 63,
+				"value": 0.36507936507936506,
+				"low": 0.25715392865036535,
+				"high": 0.4885129029847216
+			}
+		},
+		{
+			"campaign": "2026-12-02-test-protocol",
+			"model": "qwen2.5-coder:7b",
+			"protocol": "constrained-envelope",
+			"scoredBy": "tests",
+			"staged": {
+				"count": 0,
+				"of": 63,
+				"value": 0,
+				"low": 3.469446951953614e-18,
+				"high": 0.05747119958885172
+			},
+			"succeeded": {
+				"count": 0,
+				"of": 63,
+				"value": 0,
+				"low": 3.469446951953614e-18,
+				"high": 0.05747119958885172
+			}
+		},
+		{
+			"campaign": "2026-12-02-test-protocol",
+			"model": "qwen2.5-coder:7b",
+			"protocol": "repaired-text",
+			"scoredBy": "tests",
+			"staged": {
+				"count": 32,
+				"of": 63,
+				"value": 0.5079365079365079,
+				"low": 0.38762886274954733,
+				"high": 0.6273319118601534
+			},
+			"succeeded": {
+				"count": 21,
+				"of": 63,
+				"value": 0.3333333333333333,
+				"low": 0.2294961446460398,
+				"high": 0.4563275885502441
+			}
 		}
 	],
-	"pendingTestScored": "Success scored by running tests (Amendment 6): no campaign yet. Its rows appear here when one writes test-scored.json."
+	"pendingTestScored": null
 }

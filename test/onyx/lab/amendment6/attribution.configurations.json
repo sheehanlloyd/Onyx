@@ -1,0 +1,194 @@
+[
+	{
+		"name": "native-elide-numbered",
+		"configuration": {
+			"editProtocol": "search-replace",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "native",
+			"toolResultChars": 4000,
+			"readToolLineNumbering": true
+		}
+	},
+	{
+		"name": "native-elide-plain",
+		"configuration": {
+			"editProtocol": "search-replace",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "native",
+			"toolResultChars": 4000,
+			"readToolLineNumbering": false
+		}
+	},
+	{
+		"name": "native-whole-numbered",
+		"configuration": {
+			"editProtocol": "search-replace",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "native",
+			"toolResultChars": 16000,
+			"readToolLineNumbering": true
+		}
+	},
+	{
+		"name": "native-whole-plain",
+		"configuration": {
+			"editProtocol": "search-replace",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "native",
+			"toolResultChars": 16000,
+			"readToolLineNumbering": false
+		}
+	},
+	{
+		"name": "repaired-elide-numbered",
+		"configuration": {
+			"editProtocol": "search-replace",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "repaired-text",
+			"toolResultChars": 4000,
+			"readToolLineNumbering": true
+		}
+	},
+	{
+		"name": "repaired-elide-plain",
+		"configuration": {
+			"editProtocol": "search-replace",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "repaired-text",
+			"toolResultChars": 4000,
+			"readToolLineNumbering": false
+		}
+	},
+	{
+		"name": "repaired-whole-numbered",
+		"configuration": {
+			"editProtocol": "search-replace",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "repaired-text",
+			"toolResultChars": 16000,
+			"readToolLineNumbering": true
+		}
+	},
+	{
+		"name": "repaired-whole-plain",
+		"configuration": {
+			"editProtocol": "search-replace",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "repaired-text",
+			"toolResultChars": 16000,
+			"readToolLineNumbering": false
+		}
+	},
+	{
+		"name": "constrained-elide-numbered",
+		"configuration": {
+			"editProtocol": "search-replace",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "constrained-envelope",
+			"toolResultChars": 4000,
+			"readToolLineNumbering": true
+		}
+	},
+	{
+		"name": "constrained-elide-plain",
+		"configuration": {
+			"editProtocol": "search-replace",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "constrained-envelope",
+			"toolResultChars": 4000,
+			"readToolLineNumbering": false
+		}
+	},
+	{
+		"name": "constrained-whole-numbered",
+		"configuration": {
+			"editProtocol": "search-replace",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "constrained-envelope",
+			"toolResultChars": 16000,
+			"readToolLineNumbering": true
+		}
+	},
+	{
+		"name": "constrained-whole-plain",
+		"configuration": {
+			"editProtocol": "search-replace",
+			"promptStyle": "compact",
+			"evictionPolicy": "oldest-results-first",
+			"contextTokens": 16384,
+			"turnCap": 8,
+			"verificationFeedback": true,
+			"toolSlotPolicy": "essentials-first",
+			"maxTools": 8,
+			"toolCallProtocol": "constrained-envelope",
+			"toolResultChars": 16000,
+			"readToolLineNumbering": false
+		}
+	}
+]

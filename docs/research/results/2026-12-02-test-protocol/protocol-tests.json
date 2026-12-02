@@ -1,0 +1,551 @@
+{
+	"question": "Which tool-call protocol solves more tasks by tests, on the held-out half of the easy tier (PREREGISTRATION.md, Amendment 6, A6.6)",
+	"records": 567,
+	"perModel": [
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"halves": {
+				"held-out": {
+					"model": "qwen2.5-coder:1.5b",
+					"half": "held-out",
+					"arms": [
+						{
+							"arm": "constrained-envelope",
+							"runs": 33,
+							"solved": 0,
+							"solvedShare": {
+								"value": 0,
+								"low": 0,
+								"high": 0.10426999754245206
+							},
+							"staged": 0,
+							"exact": 0,
+							"testsNotRun": 0
+						},
+						{
+							"arm": "repaired-text",
+							"runs": 33,
+							"solved": 0,
+							"solvedShare": {
+								"value": 0,
+								"low": 0,
+								"high": 0.10426999754245206
+							},
+							"staged": 0,
+							"exact": 0,
+							"testsNotRun": 0
+						},
+						{
+							"arm": "constrained-edit-first",
+							"runs": 33,
+							"solved": 1,
+							"solvedShare": {
+								"value": 0.030303030303030304,
+								"low": 0.00536941053687183,
+								"high": 0.1531872538211892
+							},
+							"staged": 1,
+							"exact": 0,
+							"testsNotRun": 0
+						}
+					],
+					"solvedInAll": 1,
+					"atFloor": true,
+					"pairs": [
+						{
+							"first": "repaired-text",
+							"second": "constrained-envelope",
+							"pairedTasks": 33,
+							"solvedDifference": {
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							"leads": null
+						},
+						{
+							"first": "constrained-edit-first",
+							"second": "constrained-envelope",
+							"pairedTasks": 33,
+							"solvedDifference": {
+								"value": 0.030303030303030304,
+								"low": 0,
+								"high": 0.09090909090909091
+							},
+							"leads": null
+						},
+						{
+							"first": "constrained-edit-first",
+							"second": "repaired-text",
+							"pairedTasks": 33,
+							"solvedDifference": {
+								"value": 0.030303030303030304,
+								"low": 0,
+								"high": 0.09090909090909091
+							},
+							"leads": null
+						}
+					]
+				},
+				"development": {
+					"model": "qwen2.5-coder:1.5b",
+					"half": "development",
+					"arms": [
+						{
+							"arm": "constrained-envelope",
+							"runs": 30,
+							"solved": 0,
+							"solvedShare": {
+								"value": 0,
+								"low": 0,
+								"high": 0.11351339317396876
+							},
+							"staged": 0,
+							"exact": 0,
+							"testsNotRun": 0
+						},
+						{
+							"arm": "repaired-text",
+							"runs": 30,
+							"solved": 0,
+							"solvedShare": {
+								"value": 0,
+								"low": 0,
+								"high": 0.11351339317396876
+							},
+							"staged": 1,
+							"exact": 0,
+							"testsNotRun": 0
+						},
+						{
+							"arm": "constrained-edit-first",
+							"runs": 30,
+							"solved": 0,
+							"solvedShare": {
+								"value": 0,
+								"low": 0,
+								"high": 0.11351339317396876
+							},
+							"staged": 0,
+							"exact": 0,
+							"testsNotRun": 0
+						}
+					],
+					"solvedInAll": 0,
+					"atFloor": true,
+					"pairs": [
+						{
+							"first": "repaired-text",
+							"second": "constrained-envelope",
+							"pairedTasks": 30,
+							"solvedDifference": {
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							"leads": null
+						},
+						{
+							"first": "constrained-edit-first",
+							"second": "constrained-envelope",
+							"pairedTasks": 30,
+							"solvedDifference": {
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							"leads": null
+						},
+						{
+							"first": "constrained-edit-first",
+							"second": "repaired-text",
+							"pairedTasks": 30,
+							"solvedDifference": {
+								"value": 0,
+								"low": 0,
+								"high": 0
+							},
+							"leads": null
+						}
+					]
+				}
+			}
+		},
+		{
+			"model": "qwen2.5-coder:14b",
+			"halves": {
+				"held-out": {
+					"model": "qwen2.5-coder:14b",
+					"half": "held-out",
+					"arms": [
+						{
+							"arm": "constrained-envelope",
+							"runs": 33,
+							"solved": 14,
+							"solvedShare": {
+								"value": 0.42424242424242425,
+								"low": 0.2723559663341021,
+								"high": 0.5919273666268755
+							},
+							"staged": 21,
+							"exact": 9,
+							"testsNotRun": 0
+						},
+						{
+							"arm": "repaired-text",
+							"runs": 33,
+							"solved": 16,
+							"solvedShare": {
+								"value": 0.48484848484848486,
+								"low": 0.32504042108133696,
+								"high": 0.6478162455108585
+							},
+							"staged": 20,
+							"exact": 9,
+							"testsNotRun": 0
+						},
+						{
+							"arm": "constrained-edit-first",
+							"runs": 33,
+							"solved": 13,
+							"solvedShare": {
+								"value": 0.3939393939393939,
+								"low": 0.2468310743447709,
+								"high": 0.5631655918005977
+							},
+							"staged": 19,
+							"exact": 9,
+							"testsNotRun": 0
+						}
+					],
+					"solvedInAll": 43,
+					"atFloor": false,
+					"pairs": [
+						{
+							"first": "repaired-text",
+							"second": "constrained-envelope",
+							"pairedTasks": 33,
+							"solvedDifference": {
+								"value": 0.06060606060606061,
+								"low": 0,
+								"high": 0.15151515151515152
+							},
+							"leads": null
+						},
+						{
+							"first": "constrained-edit-first",
+							"second": "constrained-envelope",
+							"pairedTasks": 33,
+							"solvedDifference": {
+								"value": -0.030303030303030304,
+								"low": -0.09090909090909091,
+								"high": 0
+							},
+							"leads": null
+						},
+						{
+							"first": "constrained-edit-first",
+							"second": "repaired-text",
+							"pairedTasks": 33,
+							"solvedDifference": {
+								"value": -0.09090909090909091,
+								"low": -0.21212121212121213,
+								"high": 0
+							},
+							"leads": null
+						}
+					]
+				},
+				"development": {
+					"model": "qwen2.5-coder:14b",
+					"half": "development",
+					"arms": [
+						{
+							"arm": "constrained-envelope",
+							"runs": 30,
+							"solved": 15,
+							"solvedShare": {
+								"value": 0.5,
+								"low": 0.33154125640533766,
+								"high": 0.6684587435946623
+							},
+							"staged": 18,
+							"exact": 3,
+							"testsNotRun": 0
+						},
+						{
+							"arm": "repaired-text",
+							"runs": 30,
+							"solved": 14,
+							"solvedShare": {
+								"value": 0.4666666666666667,
+								"low": 0.30232388907699753,
+								"high": 0.638577003801267
+							},
+							"staged": 21,
+							"exact": 3,
+							"testsNotRun": 0
+						},
+						{
+							"arm": "constrained-edit-first",
+							"runs": 30,
+							"solved": 16,
+							"solvedShare": {
+								"value": 0.5333333333333333,
+								"low": 0.36142299619873297,
+								"high": 0.6976761109230025
+							},
+							"staged": 24,
+							"exact": 3,
+							"testsNotRun": 0
+						}
+					],
+					"solvedInAll": 45,
+					"atFloor": false,
+					"pairs": [
+						{
+							"first": "repaired-text",
+							"second": "constrained-envelope",
+							"pairedTasks": 30,
+							"solvedDifference": {
+								"value": -0.03333333333333333,
+								"low": -0.1,
+								"high": 0
+							},
+							"leads": null
+						},
+						{
+							"first": "constrained-edit-first",
+							"second": "constrained-envelope",
+							"pairedTasks": 30,
+							"solvedDifference": {
+								"value": 0.03333333333333333,
+								"low": -0.06666666666666667,
+								"high": 0.16666666666666666
+							},
+							"leads": null
+						},
+						{
+							"first": "constrained-edit-first",
+							"second": "repaired-text",
+							"pairedTasks": 30,
+							"solvedDifference": {
+								"value": 0.06666666666666667,
+								"low": 0,
+								"high": 0.16666666666666666
+							},
+							"leads": null
+						}
+					]
+				}
+			}
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"halves": {
+				"held-out": {
+					"model": "qwen2.5-coder:7b",
+					"half": "held-out",
+					"arms": [
+						{
+							"arm": "constrained-envelope",
+							"runs": 33,
+							"solved": 0,
+							"solvedShare": {
+								"value": 0,
+								"low": 0,
+								"high": 0.10426999754245206
+							},
+							"staged": 0,
+							"exact": 0,
+							"testsNotRun": 0
+						},
+						{
+							"arm": "repaired-text",
+							"runs": 33,
+							"solved": 10,
+							"solvedShare": {
+								"value": 0.30303030303030304,
+								"low": 0.17375531424053606,
+								"high": 0.47338135145800575
+							},
+							"staged": 14,
+							"exact": 4,
+							"testsNotRun": 0
+						},
+						{
+							"arm": "constrained-edit-first",
+							"runs": 33,
+							"solved": 13,
+							"solvedShare": {
+								"value": 0.3939393939393939,
+								"low": 0.2468310743447709,
+								"high": 0.5631655918005977
+							},
+							"staged": 16,
+							"exact": 4,
+							"testsNotRun": 0
+						}
+					],
+					"solvedInAll": 23,
+					"atFloor": false,
+					"pairs": [
+						{
+							"first": "repaired-text",
+							"second": "constrained-envelope",
+							"pairedTasks": 33,
+							"solvedDifference": {
+								"value": 0.30303030303030304,
+								"low": 0.15151515151515152,
+								"high": 0.45454545454545453
+							},
+							"leads": "repaired-text"
+						},
+						{
+							"first": "constrained-edit-first",
+							"second": "constrained-envelope",
+							"pairedTasks": 33,
+							"solvedDifference": {
+								"value": 0.3939393939393939,
+								"low": 0.24242424242424243,
+								"high": 0.5757575757575758
+							},
+							"leads": "constrained-edit-first"
+						},
+						{
+							"first": "constrained-edit-first",
+							"second": "repaired-text",
+							"pairedTasks": 33,
+							"solvedDifference": {
+								"value": 0.09090909090909091,
+								"low": -0.030303030303030304,
+								"high": 0.21212121212121213
+							},
+							"leads": null
+						}
+					]
+				},
+				"development": {
+					"model": "qwen2.5-coder:7b",
+					"half": "development",
+					"arms": [
+						{
+							"arm": "constrained-envelope",
+							"runs": 30,
+							"solved": 0,
+							"solvedShare": {
+								"value": 0,
+								"low": 0,
+								"high": 0.11351339317396876
+							},
+							"staged": 0,
+							"exact": 0,
+							"testsNotRun": 0
+						},
+						{
+							"arm": "repaired-text",
+							"runs": 30,
+							"solved": 11,
+							"solvedShare": {
+								"value": 0.36666666666666664,
+								"low": 0.21873920806100708,
+								"high": 0.5448643634520511
+							},
+							"staged": 18,
+							"exact": 0,
+							"testsNotRun": 0
+						},
+						{
+							"arm": "constrained-edit-first",
+							"runs": 30,
+							"solved": 10,
+							"solvedShare": {
+								"value": 0.3333333333333333,
+								"low": 0.19230498083676134,
+								"high": 0.5121994835545616
+							},
+							"staged": 20,
+							"exact": 0,
+							"testsNotRun": 0
+						}
+					],
+					"solvedInAll": 21,
+					"atFloor": false,
+					"pairs": [
+						{
+							"first": "repaired-text",
+							"second": "constrained-envelope",
+							"pairedTasks": 30,
+							"solvedDifference": {
+								"value": 0.36666666666666664,
+								"low": 0.2,
+								"high": 0.5333333333333333
+							},
+							"leads": "repaired-text"
+						},
+						{
+							"first": "constrained-edit-first",
+							"second": "constrained-envelope",
+							"pairedTasks": 30,
+							"solvedDifference": {
+								"value": 0.3333333333333333,
+								"low": 0.16666666666666666,
+								"high": 0.5
+							},
+							"leads": "constrained-edit-first"
+						},
+						{
+							"first": "constrained-edit-first",
+							"second": "repaired-text",
+							"pairedTasks": 30,
+							"solvedDifference": {
+								"value": -0.03333333333333333,
+								"low": -0.16666666666666666,
+								"high": 0.06666666666666667
+							},
+							"leads": null
+						}
+					]
+				}
+			}
+		}
+	],
+	"candidates": [
+		{
+			"arm": "repaired-text",
+			"leadsLarger": true,
+			"leadsSmaller": false,
+			"notBehindSmaller": true,
+			"recommended": true,
+			"largerDifference": {
+				"value": 0.30303030303030304,
+				"low": 0.15151515151515152,
+				"high": 0.45454545454545453
+			},
+			"smallerDifference": {
+				"value": 0,
+				"low": 0,
+				"high": 0
+			}
+		},
+		{
+			"arm": "constrained-edit-first",
+			"leadsLarger": true,
+			"leadsSmaller": false,
+			"notBehindSmaller": true,
+			"recommended": true,
+			"largerDifference": {
+				"value": 0.3939393939393939,
+				"low": 0.24242424242424243,
+				"high": 0.5757575757575758
+			},
+			"smallerDifference": {
+				"value": 0.030303030303030304,
+				"low": 0,
+				"high": 0.09090909090909091
+			}
+		}
+	],
+	"recommendation": "inconclusive at a floor: qwen2.5-coder:1.5b solved 1 held-out runs over its three arms, fewer than 5; keep the default",
+	"howItIsCounted": "Solved by tests: the change's tests fail on the parent and pass with the run's staged file, and the kept tests pass on both sides. Differences are paired by task, bootstrap over tasks, 1,000 resamples, seed 1; shares have Wilson intervals. A model whose three arms together solve fewer than 5 held-out runs is at a floor. The 14B is reported and does not enter the recommendation."
+}

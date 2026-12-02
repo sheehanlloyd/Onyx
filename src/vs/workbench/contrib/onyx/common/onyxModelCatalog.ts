@@ -86,6 +86,8 @@ export const ONYX_MODEL_CATALOG: readonly IOnyxCatalogModel[] = [
 	},
 	{
 		id: 'qwen2.5-coder:14b',
+		publishedAt: '2024-11-12',
+		publishedSource: 'https://qwenlm.github.io/blog/qwen2.5-coder-family/',
 		label: 'Qwen2.5 Coder 14B',
 		role: 'agent',
 		parameterB: 14,

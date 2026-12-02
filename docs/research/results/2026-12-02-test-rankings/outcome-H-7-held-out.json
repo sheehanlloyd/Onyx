@@ -1,0 +1,13 @@
+{
+	"hypothesis": "H-7",
+	"statement": "Model rankings differ between repositories often enough to change which model a user should pick",
+	"outcome": "inconclusive",
+	"number": "tasks solved: 2026-12-02-test-rankings: llama3.2:3b 11/33, qwen2.5-coder:1.5b 8/33, qwen2.5-coder:14b 22/33, qwen2.5-coder:7b 16/33",
+	"why": "one repository: a ranking cannot differ between repositories, so the hypothesis cannot be decided (Amendment 6, A6.3: this repository's test-paired tasks were not provisioned)",
+	"thresholds": "Supported: at least one pair of repositories whose top-ranked model differs, with the difference significant in each. Refuted: tau = 1 across all repositories and every pairwise interval excludes a swap, which needs at least three repositories. Inconclusive otherwise (PREREGISTRATION.md, H-7, Amendments 2 and 3).",
+	"decidedFrom": [
+		"rankings-held-out.json",
+		"../2026-12-02-test-rankings/results.jsonl"
+	],
+	"regenerate": "node test/onyx/lab/analyze-rankings.mts docs/research/results/2026-12-02-test-rankings --success tests --half held-out"
+}

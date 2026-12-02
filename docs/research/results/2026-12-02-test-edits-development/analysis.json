@@ -1,0 +1,322 @@
+{
+	"sources": {
+		"2026-12-02-test-attribution": {
+			"records": 720,
+			"replies": 160,
+			"attempts": 216
+		},
+		"2026-12-02-test-anchors": {
+			"records": 120,
+			"replies": 59,
+			"attempts": 0
+		}
+	},
+	"recordsWhoseTaskIsNotInTheRepository": 0,
+	"resamples": 1000,
+	"seed": 1,
+	"registeredMinimumAttemptsPerModel": 500,
+	"h3": {
+		"pooled": {
+			"table": {
+				"exact-unique": {
+					"attempts": 216,
+					"applied": 126,
+					"applyRate": {
+						"value": 0.5833333333333334,
+						"low": 0.516691167918266,
+						"high": 0.6470632039509734
+					},
+					"silentlyWrong": 110,
+					"silentlyWrongRate": {
+						"value": 0.5092592592592593,
+						"low": 0.4430144091858717,
+						"high": 0.5751805210218216
+					},
+					"appliedThoughNotInTheFile": 0,
+					"meanScore": 0.112
+				},
+				"whitespace-insensitive": {
+					"attempts": 216,
+					"applied": 134,
+					"applyRate": {
+						"value": 0.6203703703703703,
+						"low": 0.5540822484868394,
+						"high": 0.682451844213173
+					},
+					"silentlyWrong": 122,
+					"silentlyWrongRate": {
+						"value": 0.5648148148148148,
+						"low": 0.49813594935745714,
+						"high": 0.6292285620963954
+					},
+					"appliedThoughNotInTheFile": 2,
+					"meanScore": 0.104
+				},
+				"unique-first-line": {
+					"attempts": 216,
+					"applied": 108,
+					"applyRate": {
+						"value": 0.5,
+						"low": 0.4339058081512371,
+						"high": 0.566094191848763
+					},
+					"silentlyWrong": 96,
+					"silentlyWrongRate": {
+						"value": 0.4444444444444444,
+						"low": 0.37972310029555756,
+						"high": 0.5111073184582829
+					},
+					"appliedThoughNotInTheFile": 2,
+					"meanScore": 0.091
+				},
+				"fuzzy": {
+					"attempts": 216,
+					"applied": 138,
+					"applyRate": {
+						"value": 0.6388888888888888,
+						"low": 0.5729225325682001,
+						"high": 0.7000014205471985
+					},
+					"silentlyWrong": 126,
+					"silentlyWrongRate": {
+						"value": 0.5833333333333334,
+						"low": 0.516691167918266,
+						"high": 0.6470632039509734
+					},
+					"appliedThoughNotInTheFile": 2,
+					"meanScore": 0.108
+				}
+			},
+			"fuzzyLessExact": {
+				"value": 0.05555555555555555,
+				"low": -0.013888888888888888,
+				"high": 0.125
+			}
+		},
+		"perModel": {
+			"qwen2.5-coder:1.5b": {
+				"table": {
+					"exact-unique": {
+						"attempts": 8,
+						"applied": 8,
+						"applyRate": {
+							"value": 1,
+							"low": 0.6755924351161198,
+							"high": 1
+						},
+						"silentlyWrong": 4,
+						"silentlyWrongRate": {
+							"value": 0.5,
+							"low": 0.21521606221387757,
+							"high": 0.7847839377861224
+						},
+						"appliedThoughNotInTheFile": 0,
+						"meanScore": 0.091
+					},
+					"whitespace-insensitive": {
+						"attempts": 8,
+						"applied": 0,
+						"applyRate": {
+							"value": 0,
+							"low": 0,
+							"high": 0.32440756488388023
+						},
+						"silentlyWrong": 0,
+						"silentlyWrongRate": {
+							"value": 0,
+							"low": 0,
+							"high": 0.32440756488388023
+						},
+						"appliedThoughNotInTheFile": 0,
+						"meanScore": 0
+					},
+					"unique-first-line": {
+						"attempts": 8,
+						"applied": 0,
+						"applyRate": {
+							"value": 0,
+							"low": 0,
+							"high": 0.32440756488388023
+						},
+						"silentlyWrong": 0,
+						"silentlyWrongRate": {
+							"value": 0,
+							"low": 0,
+							"high": 0.32440756488388023
+						},
+						"appliedThoughNotInTheFile": 0,
+						"meanScore": 0
+					},
+					"fuzzy": {
+						"attempts": 8,
+						"applied": 4,
+						"applyRate": {
+							"value": 0.5,
+							"low": 0.21521606221387757,
+							"high": 0.7847839377861224
+						},
+						"silentlyWrong": 4,
+						"silentlyWrongRate": {
+							"value": 0.5,
+							"low": 0.21521606221387757,
+							"high": 0.7847839377861224
+						},
+						"appliedThoughNotInTheFile": 0,
+						"meanScore": 0.094
+					}
+				},
+				"fuzzyLessExact": {
+					"value": -0.5,
+					"low": -0.875,
+					"high": -0.125
+				}
+			},
+			"qwen2.5-coder:7b": {
+				"table": {
+					"exact-unique": {
+						"attempts": 208,
+						"applied": 118,
+						"applyRate": {
+							"value": 0.5673076923076923,
+							"low": 0.4993582228553596,
+							"high": 0.632816093521963
+						},
+						"silentlyWrong": 106,
+						"silentlyWrongRate": {
+							"value": 0.5096153846153846,
+							"low": 0.44212262773952915,
+							"high": 0.5767594174572312
+						},
+						"appliedThoughNotInTheFile": 0,
+						"meanScore": 0.113
+					},
+					"whitespace-insensitive": {
+						"attempts": 208,
+						"applied": 134,
+						"applyRate": {
+							"value": 0.6442307692307693,
+							"low": 0.5770938123355459,
+							"high": 0.7061368656158599
+						},
+						"silentlyWrong": 122,
+						"silentlyWrongRate": {
+							"value": 0.5865384615384616,
+							"low": 0.5186361510891107,
+							"high": 0.6513022556817329
+						},
+						"appliedThoughNotInTheFile": 2,
+						"meanScore": 0.108
+					},
+					"unique-first-line": {
+						"attempts": 208,
+						"applied": 108,
+						"applyRate": {
+							"value": 0.5192307692307693,
+							"low": 0.45160034026039847,
+							"high": 0.5861637501331223
+						},
+						"silentlyWrong": 96,
+						"silentlyWrongRate": {
+							"value": 0.46153846153846156,
+							"low": 0.39510116487448815,
+							"high": 0.5293706543384704
+						},
+						"appliedThoughNotInTheFile": 2,
+						"meanScore": 0.094
+					},
+					"fuzzy": {
+						"attempts": 208,
+						"applied": 134,
+						"applyRate": {
+							"value": 0.6442307692307693,
+							"low": 0.5770938123355459,
+							"high": 0.7061368656158599
+						},
+						"silentlyWrong": 122,
+						"silentlyWrongRate": {
+							"value": 0.5865384615384616,
+							"low": 0.5186361510891107,
+							"high": 0.6513022556817329
+						},
+						"appliedThoughNotInTheFile": 2,
+						"meanScore": 0.108
+					}
+				},
+				"fuzzyLessExact": {
+					"value": 0.07692307692307693,
+					"low": 0.009615384615384616,
+					"high": 0.14423076923076922
+				}
+			}
+		}
+	},
+	"h4": {
+		"arms": {
+			"qwen2.5-coder:7b": {
+				"search-replace": {
+					"runs": 30,
+					"editCalls": 0,
+					"refused": 0,
+					"collateral": 0,
+					"meanScore": 0,
+					"medianSeconds": 2.332,
+					"p90Seconds": 3.392
+				},
+				"constrained-anchors": {
+					"runs": 30,
+					"editCalls": 30,
+					"refused": 0,
+					"collateral": 29,
+					"meanScore": 0.267,
+					"medianSeconds": 6.589,
+					"p90Seconds": 8.679
+				}
+			},
+			"qwen2.5-coder:1.5b": {
+				"search-replace": {
+					"runs": 30,
+					"editCalls": 0,
+					"refused": 0,
+					"collateral": 0,
+					"meanScore": 0,
+					"medianSeconds": 0.868,
+					"p90Seconds": 3.27
+				},
+				"constrained-anchors": {
+					"runs": 30,
+					"editCalls": 29,
+					"refused": 0,
+					"collateral": 29,
+					"meanScore": 0.085,
+					"medianSeconds": 1.909,
+					"p90Seconds": 3.263
+				}
+			}
+		},
+		"pairedTasks": 0,
+		"refusalDifference": null,
+		"collateralDifference": null,
+		"editCalls": 59
+	},
+	"h5": {
+		"grounded": {
+			"edits": 162,
+			"meanScore": 0.145
+		},
+		"ungrounded": {
+			"edits": 4,
+			"meanScore": 0.182
+		},
+		"leftOut": {
+			"unknown": 0,
+			"notApplicable": 50
+		},
+		"difference": {
+			"value": -0.03702469135802469,
+			"low": -0.06883950617283947,
+			"high": -0.0015493827160493467
+		},
+		"cliffsDelta": -0.407,
+		"registeredMinimumPerClass": 300
+	}
+}
