@@ -233,7 +233,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			// A user setting: a workspace cannot turn it on for itself.
 			scope: ConfigurationScope.APPLICATION,
 			default: false,
-			markdownDescription: localize('onyx.terminal.passEnvironment', "Pass every environment variable to commands the Lodvane agent runs. Off by default: variables whose names contain `TOKEN`, `SECRET`, `KEY`, `PASSWORD` or `CREDENTIAL` are withheld, so a command the agent proposed does not start with your credentials in its environment. This is defense in depth only. It does not touch a secret stored under another name, in a file or in a credential helper, and an approved command can still read anything your account can."),
+			markdownDescription: localize('onyx.terminal.passEnvironment', "Pass every environment variable to commands the Lodvane agent runs. Off by default: variables whose names contain `TOKEN`, `SECRET`, `KEY`, `PASSWORD` or `CREDENTIAL`, end in `_PAT`, `_AUTH` or `_DSN`, or are `DATABASE_URL` or `SSH_AUTH_SOCK` are withheld, so a command the agent proposed does not start with your credentials in its environment or reach your ssh-agent. This is defense in depth only. It does not touch a secret stored under another name, in a file or in a credential helper, and an approved command can still read anything your account can."),
 		},
 		[OnyxSettingId.BackgroundReview]: {
 			type: 'boolean',

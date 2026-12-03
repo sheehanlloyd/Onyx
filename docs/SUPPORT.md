@@ -908,7 +908,7 @@ nothing else in Lodvane (R-40).
 | Output, in the result | 200,000 characters at most: the start and the end, with the number of characters left out |
 | Output, held by the window while the command runs | less than one timeline note: 800 characters. The timeline shows the first 4,800 characters in six notes |
 | Output, to the model and the journal | 12,000 characters: the start and the end, with the total stated when it was cut |
-| Environment | Variables whose names match `/(TOKEN\|SECRET\|KEY\|PASSWORD\|CREDENTIAL)/i` are withheld. `onyx.terminal.passEnvironment` (user setting, default off) passes everything, and the approval prompt then says so. Defense in depth only; see `.github/SECURITY.md` |
+| Environment | Variables whose names contain `TOKEN`, `SECRET`, `KEY`, `PASSWORD` or `CREDENTIAL`, end in `_PAT`, `_AUTH` or `_DSN`, or are `DATABASE_URL` or `SSH_AUTH_SOCK` are withheld (any case; `ONYX_WITHHELD_ENVIRONMENT_NAME`). Withholding `SSH_AUTH_SOCK` means a command cannot reach your ssh-agent, so SSH authentication that relies on it (for example `git push` with a key the agent holds) fails in an agent command by default. `onyx.terminal.passEnvironment` (user setting, default off) passes everything, and the approval prompt then says so. Defense in depth only; see `.github/SECURITY.md` |
 
 ## Diagnostics export (B11)
 
