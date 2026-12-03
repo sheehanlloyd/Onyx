@@ -15,13 +15,13 @@ Rules these drafts follow, and that an edit must keep:
 - No feature montage and no predictions about stars or adoption.
 - A quoted number should link to the committed file that holds it. If a number changes in `docs/research/data/numbers.json`, change it here. The drafts have not been checked against this rule beyond the entries in [docs/CLAIMS.md](../CLAIMS.md).
 - The unflattering result is the lead, not a footnote.
-- All campaign figures predate the harness changes of 2026-11-26 and 2026-12-01. Campaigns under Amendment 6 of the pre-registration are running; their results belong in `docs/research/REPORT.md`, and no draft states one until it is there.
-- Links assume the repository's current name. A rename is planned; redo the links and the name after it, and add "formerly Lodvane" only then.
+- The campaigns before Amendment 6 predate the harness changes of 2026-11-26 and 2026-12-01; the six campaigns of Amendment 6 ran on 2026-12-02 on build `9e0be2bcb1f`, which contains those changes, and their results are in `docs/research/REPORT.md`, section 6.13. A draft that quotes an Amendment 6 figure points to the report instead of restating a number the report may revise.
+- The product was renamed Lodvane on 2026-12-02. Links assume the repository's current name, which keeps "Onyx"; redo them if the repository is renamed, and add "formerly Onyx" to a public text only then.
 - Nothing is posted before a signed release exists and its links resolve.
 
 ## Repository description and social card: proposal
 
-These are proposed texts only. No repository setting was changed and no image was regenerated; the owner applies them, if wanted, after the rename.
+These are proposed texts only. This pull request changes no repository setting; the owner applies them, if wanted.
 
 | Where | Proposed text |
 |---|---|

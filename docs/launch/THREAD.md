@@ -18,7 +18,7 @@ Every shell command asks before it runs. There is no "always allow", and a repos
 → docs/research/results/2026-11-22-assurance/
 
 **5.**
-The unflattering part. In the campaign that compared edit protocols, the constrained-envelope runs (four configurations of 80, one with the product's configuration hash) produced no edit entry in 320 agent runs on real tasks; in 18 the edit call was rejected for its arguments. Of the ten registered hypotheses, three are supported, two are refuted and five are inconclusive. These figures predate harness changes of 2026-11-26 and 2026-12-01.
+The unflattering part. In the campaign that compared edit protocols, the constrained-envelope runs (four configurations of 80, one with the product's configuration hash) produced no edit entry in 320 agent runs on real tasks; in 18 the edit call was rejected for its arguments. Of the ten registered hypotheses, three are supported, two are refuted and five are inconclusive. Those campaigns predate harness changes of 2026-11-26 and 2026-12-01; the Amendment 6 campaigns ran after them (REPORT.md, section 6.13).
 → docs/progress/L13.md · docs/research/REPORT.md
 
 **6.**
@@ -26,7 +26,7 @@ With temperature 0 and a fixed seed, 160 of 160 repeated agent runs on a local r
 → docs/research/results/2026-11-22-determinism-2/
 
 **7.**
-One machine, three small models, two repositories, one person. I have not measured models larger than 7B. If you run local models on a Mac and want to try it or tear the method apart: the supported matrix and the commands for the report's numbers are here.
+One machine, four models from 1.5B to 14B, three repositories (two of real commits, one of original tasks with tests), one person. I have not measured any model larger than 14B. If you run local models on a Mac and want to try it or tear the method apart: the supported matrix and the commands for the report's numbers are here.
 → [release link] · docs/SUPPORT.md · docs/research/REPRODUCE.md
 
 **8. (placeholder)**

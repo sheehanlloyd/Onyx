@@ -1,18 +1,22 @@
 # Production readiness (D8)
 
-Candidate: the packaged Lodvane build of `737c0c4c8cb`, built on the reference machine on 2026-12-03 (wave 3; STATE.md names the revision the gates ran on). The soak, the budgets and the egress audit (2026-12-03, 08:50:35 to 09:31:16 UTC, 30 idle minutes, [egress-audit.json](./egress-audit.json): **passed**) were taken on that build; the later commits change only records, documents and tests (`candidate-evidence.mts` checks this for the soak and the budgets). The accessibility probe and the egress table below are older: the probe is from the build of `5d07499ac2c`, and the table from the first audit.
+Candidate: the packaged Lodvane build of `737c0c4c8cb`, built on the reference machine on 2026-12-03 (wave 3; STATE.md names the revision the gates ran on). The soak, the budgets and the egress audit (2026-12-03, 08:50:35 to 09:31:16 UTC, 30 idle minutes, [egress-audit.json](./egress-audit.json): **passed**) were taken on that build; the later commits change only records, documents and tests (`candidate-evidence.mts` checks this for the soak and the budgets). The accessibility probe below is older: it is from the build of `5d07499ac2c`.
 
 **Summary.** The egress audit passed (R-60). The accessibility probe found no unnamed or unreachable control on any Onyx surface the suite opens. The budgets are measured and published as measurements. The open-source files are in place. Gitleaks found nothing. The one-hour soak passed on the candidate; the earlier soaks, and the defects some of them found, are listed in its section. **This is not a clean bill of health:** the dependency audit found high-severity advisories in packages the application ships, all inherited from upstream 1.147.0 and none added by Onyx, and the final sweep therefore lists open P1 candidates that need the owner's decision under DEC-05.
 
 ## Egress audit (R-60)
 
-The module gate's R-60 on the candidate, `node test/onyx/run-egress-audit.mts --app ../VSCode-darwin-arm64/Onyx.app --json-out .build/gate-5/egress-audit.json`, on the candidate `737726befcb`, 2026-11-27, 01:31:00 to 01:50:34 UTC, copied to [egress-audit.json](./egress-audit.json): **passed**. The table is from the first audit, on the build of `4eb52add73f` on 2026-11-24; the candidate's differs only in counts: the suite had 75 checks, and in the asked phase Open VSX's file host had 5 connections. Each phase found no direct connection to a non-loopback address.
+The module gate's R-60, `node test/onyx/run-egress-audit.mts --app <packaged Lodvane.app> --json-out <file>`, on the candidate `737c0c4c8cb`, 2026-12-03, 08:50:35 to 09:31:16 UTC, copied to [egress-audit.json](./egress-audit.json): **passed**. Each phase found no direct connection to a non-loopback address. The earlier audits of 2026-11-24 and 2026-11-27 were on the build then called Onyx; this table replaces theirs.
 
 | Phase | What happened | Hosts reached outside this machine |
 |---|---|---|
-| workflow | the whole end-to-end suite on the packaged app ("all 72 checks passed"): first launch, the first-run dialog, agent tasks, an inline edit, review, verification, the terminal approval, a measurement run, and the rest | none |
-| idle | a fresh first launch, the first-run dialog stepped through, then ten minutes untouched | none |
-| asked | the Extensions view opened and searched, then `Onyx: Check for Updates` | `open-vsx.org` (3 connections), `openvsx.eclipsecontent.org` (3, Open VSX's file host), `api.github.com` (1) |
+| workflow | the whole end-to-end suite on the packaged app ("all 75 checks passed"): first launch, the first-run dialog, agent tasks, an inline edit, review, verification, the terminal approval, a measurement run, and the rest | none |
+| idle | a fresh first launch, the first-run dialog stepped through, then thirty minutes untouched | none |
+| asked | the Extensions view opened and searched, then `Lodvane: Check for Updates` | `open-vsx.org` (3 connections), `openvsx.eclipsecontent.org` (6, Open VSX's file host), `api.github.com` (1) |
+| schema | a JSON file whose `$schema` names a remote URL, opened with the shipped defaults | none |
+| packages | a package name typed in the dependencies of `package.json`, with the shipped defaults | none |
+| schemaOptIn | the same file, after `json.schemaDownload.enable` is turned on | the file's own `$schema` host (a reserved test name, 1 request) |
+| packagesOptIn | the same typing, after `npm.fetchOnlinePackageInfo` is turned on | `www.schemastore.org` (11), `json.schemastore.org` (8), `registry.npmjs.org` (1) |
 
 Loopback traffic went to the mock runtime (11434, and 1234 for the suite's second mock) and to the application's own local ports; at idle the runtime discovery also looked at loopback 8000 and 8080, the usual vLLM and llama.cpp ports. No direct connection to any non-loopback address was seen in any phase.
 

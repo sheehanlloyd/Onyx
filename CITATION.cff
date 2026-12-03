@@ -7,16 +7,13 @@ authors:
     given-names: Sheehan
 repository-code: "https://github.com/sheehanlloyd/Onyx"
 license: MIT
-version: 0.1.0-alpha.1
-date-released: 2026-11-22
 abstract: >-
   A fork of Code - OSS that runs coding models on the user's machine and treats the model as an
   untrusted, measurable component. The repository includes a written harness contract with
   fourteen invariants, a deterministic simulation rig that checks them, a mutation corpus of
-  the project's own fixed defects, ten pre-registered hypotheses with their outcomes (four
-  supported, one refuted, five inconclusive), the raw results, and one command per published
-  number. The version and date above describe the research package in the repository; no
-  binary release had been published on that date.
+  the project's own fixed defects, ten pre-registered hypotheses with their outcomes (listed in
+  docs/research/REPORT.md), the raw results, and one command per published
+  number. No binary release has been published, so this file gives no version or release date.
 keywords:
   - local language models
   - code editor

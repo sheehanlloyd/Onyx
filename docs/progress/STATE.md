@@ -2,13 +2,13 @@
 *The product was called Onyx for everything this file records; it was renamed Lodvane on 2026-12-02 (branch `rename-lodvane`). The entries below keep the old name.*
 Plan version: v4.2 in the owner's checkout (unchanged since 2026-11-22). Module 5 was implemented from it, and the fix plan after the independent audit has been applied in waves since 2026-11-27.
 Current module: 5      Status: **the Module 5 gate does not pass.** It was run on 2026-12-03 on 5bf5343c017 (wave 3, below): 95 of 101, failing only on six checks that need the owner (R-39, D5-clean-install, E1-pilot, DEC-01-identity, DEC-09-approvals, E4-tag). The signed release path has never run end to end.
-Revision: `main` at c11fe79523e (the rename, #23, merged) plus the branch `wave3-integrate`; one pull request, not merged by its author.
+Revision: `main` at 06867e960fe (wave 3, #24, merged).
 Isolated checkout: the work clone `onyx-work` in a plain developer folder; packaged builds beside it; the private planning and audit documents are excluded there via `.git/info/exclude` and are not committed
 Pre-registration commit: 5f98a0ca2c7 (an ancestor of `main`). Six amendments; Amendment 6 (2026-12-01) governs the test-scored campaigns
 Upstream base: release 1.147.0 = 8a14f0cc1b0, merged as ed8f992f0cc
 Toolchain: Node 24.22.1 pinned in `.nvmrc` (this machine ran 24.22.3); pnpm 12.16.0 from corepack; lint is oxlint running the `eslint.config.js` rules
 
-**Research figures predate the harness changes of 2026-11-26 and 2026-12-01.** Every campaign in `docs/research/results/` ran before the workspace context moved out of the system message (#9, then #14), before a tool call written after prose was repaired (#10), and before the wave-1 changes below. Their numbers describe the harness as it was then. New campaigns under Amendment 6 are running; their results belong in `docs/research/REPORT.md`, and no document should state one until it is there. Totals: 3,739 attempts including superseded data, 3,379 without; the "320 runs" in the edit-protocol comparison pool four configurations of 80, one of which has the product's configuration hash.
+**The campaigns before Amendment 6 predate the harness changes of 2026-11-26 and 2026-12-01.** Every campaign in `docs/research/results/` except the six of Amendment 6 (`2026-12-02-test-*`) ran before the workspace context moved out of the system message (#9, then #14), before a tool call written after prose was repaired (#10), and before the wave-1 changes below. Their numbers describe the harness as it was then. The six Amendment 6 campaigns ran on 2026-12-02 on build `9e0be2bcb1f`, which contains those changes; `docs/research/REPORT.md`, section 6.13, reports them beside the earlier verdicts, and a document that quotes one should point there. Totals: 3,739 attempts including superseded data, 3,379 without; the "320 runs" in the edit-protocol comparison pool four configurations of 80, one of which has the product's configuration hash.
 
 ## Wave 3: finish and integrate (`wave3-integrate`, 2026-12-02)
 One pull request from `main` at c11fe79523e (the rename, #23, merged). The packaged build of all its application changes is `737c0c4c8cb` (after the second review round); the soak, budgets, egress audit, smokes, screenshots and gates below are on that build, and the commits after it change only `docs/` and `test/`.
@@ -24,7 +24,7 @@ One pull request from `main` at c11fe79523e (the rename, #23, merged). The packa
 - **Soak: passed** (`soak.json`), 09:35 to 10:49 UTC: 8 suite runs in 73.7 minutes, 0 failed, nothing left behind, no crash reports; the campaign: 50,000 of 50,000 episodes with no violation, 42 of 48 mutants killed at a seed and the other 6 only by a scripted scenario (`B2-unasked-check-task`, `B8-deletion-leaves-line` and the four `D11-*`), so H-1 is refuted as registered and the product assurance passed. The first round's soak on `74f4e9d118c` failed only because the script then exited on H-1.
 - **Gates 1 to 5**, 2026-12-03 10:59 to 13:43 UTC, on 5bf5343c017 (clean source tree, fresh output, the packaged build of `737c0c4c8cb`; no application input changed since): gate 1 passed (23 of 23), gate 2 passed (47 of 47), gate 3 passed (68 of 68), gate 4 passed (87 of 87), gate 5 failed (95 of 101) on six checks that need the owner: R-39, D5-clean-install, E1-pilot, DEC-01-identity, DEC-09-approvals, E4-tag (`gate-module-*.json`).
 
-## Merged since the Module 5 records (2026-11-26 to 2026-12-01)
+## Merged since the Module 5 records (2026-11-26 to 2026-12-03)
 | PR | What it changed | Behaviour a reader of the docs needs |
 |---|---|---|
 | #9, #10, #11 | Workspace context as a system message (later reversed by #14); the edit path: run a call written after prose, keep the envelope, say how to add code; records for the soak, budgets, probe and gate 5 | The gate and soak records of 2026-11-27 are on the build of #11 and predate everything below |
@@ -33,24 +33,30 @@ One pull request from `main` at c11fe79523e (the rename, #23, merged). The packa
 | #14, #15 | Agent loop and prompt (workstream B) and boundaries and honest status (workstream C): workspace context is inside the user message, labelled as data, with repository strings sanitised; a tool call written as text runs only as the whole reply or an unfenced trailing call, otherwise it is shown with a note; "Edit staged" comes from the change set; paths whose real location cannot be resolved are refused and virtual workspaces are refused by the agent's file tools; "verified" needs diagnostics for the file that arrive after the acceptance and report no problems, otherwise "not checked" (a clean edit to a clean file usually reads "not checked"); export redaction is pattern-based and a failed key migration warns; a dialog closed by Stop is not journaled as a denial | The user-visible strings are in the PR #15 description; the behaviour baseline and the traces were regenerated once for the combination |
 | #16 | Gate and research integrity (workstream E): filtered gates cannot pass; H-1 is "not supported as registered" (37 of 41 mutants killed at a seed, 4 only by a script); the tally is 3 supported, 2 refuted, 5 inconclusive; counts are separated (edit calls, entries, staged edits, outcomes); benchmark score 1.0 now means the author's file exactly and overlap scores at most 0.99 | Generated prose in the report is bound to named numbers by `r58-report` |
 | #17 | Naming round two and the signature identity: new files only, nothing in the product renamed | The mark, the Touchstone themes and the mockups are proposals; the rename is a later session using `docs/brand/REBRAND-CHECKLIST.md` |
-| #18 | Test-scored evaluation, part 1 (workstream G): Amendment 6, scoring by tests in the sandbox, the easy tier of 63 tasks | No campaign under it is committed yet |
+| #18 | Test-scored evaluation, part 1 (workstream G): Amendment 6, scoring by tests in the sandbox, the easy tier of 63 tasks | Its campaigns are in #20 |
+| #19 | The public claims sweep (workstream F): README outside its research section, SUPPORT, the launch drafts, `docs/CLAIMS.md` and its check | Claims are scoped to a record or deleted; the ledger check fails when a listed sentence or support path disappears |
+| #20 | Amendment 6 campaigns and analyses (workstream G, part 2): six campaigns on 2026-12-02 on build `9e0be2bcb1f`, a 14B model, the easy tier | Results are in REPORT.md section 6.13, beside the earlier verdicts |
+| #21 | The research section of the README and the report abstract (workstream H); operator mutation of the guard modules | See REPORT.md section 6.12 |
+| #22 | CI gates | Required checks and release-gate follow-ups |
+| #23 | The rename to Lodvane | The product name, prompts and themes changed; the repository, its URL and internal ids keep "onyx" |
+| #24 | Wave 3: screenshots, GIF, video and charts from the build of `737c0c4c8cb`, records, the soak, the egress audit, the budgets and gates 1 to 5 | See the wave 3 section below |
 
 ## Open for agent sessions
 | Work | State |
 |---|---|
-| Wave 2 G, part 2: the analyses and campaigns under Amendment 6 | Running; results go to `docs/research/REPORT.md` and its data when they exist. A 14B model is stage 4 and needs the owner's approval of the download |
-| Wave 2 H: the research section of the README and the report abstract | Not part of this pull request |
-| The rename | A later session, from `docs/naming/` and `docs/brand/REBRAND-CHECKLIST.md`; nothing in the product is renamed yet |
-| CI gates | Required-check and release-gate follow-ups after wave 1 |
-| Wave 3 | Re-capture screenshots on the release candidate (listed in `docs/images/MANIFEST.md`), including those that predate the rebrand |
-| This pull request | The public claims sweep: README outside its research section, `docs/SUPPORT.md`, `docs/launch/`, `docs/CLAIMS.md` and its check |
+| The analyses and campaigns under Amendment 6 | Done and merged (#20); the 14B was measured (`2026-12-01-datasheet-14b`, `2026-12-02-test-*`). Open: review findings on the research claims, which another session holds |
+| The research section of the README and the report abstract | Merged (#21); review findings on it are with another session |
+| The rename | Done in the product on 2026-12-02 (#23). The repository, its URL and internal identifiers keep "onyx"; the repository rename waits on the owner |
+| CI gates | Merged (#22); review findings on the release workflow are with another session |
+| Wave 3 | Merged (#24): screenshots, GIF, video and charts re-taken on `737c0c4c8cb`; records and gates on `5bf5343c017`. Re-capture again on the signed release candidate |
+| The public claims sweep | Merged (#19); a later review's findings on the claims in the documents are handled on the branch `audit2-claims` |
 
 ## Waiting on the owner
-1. **The product name.** Recorded in `docs/progress/owner-decisions.json` (`productName`, currently null). Naming round two (`docs/naming/README.md`) recommends one name; that is preliminary research, not legal clearance.
+1. **The product name.** The product carries the name Lodvane since 2026-12-02, but `docs/progress/owner-decisions.json` still records `productName` as null, so the owner's choice is not recorded. Naming round two (`docs/naming/README.md`) recommends one name; that is preliminary research, not legal clearance.
 2. **Trademark clearance.** No trademark register was queried. A clearance search by a person is needed before a name is used publicly.
 3. **The domain and the GitHub organisation, and the repository rename** (with redirects), once a name is chosen.
 4. **The logo direction.** `docs/brand/`: the earlier three directions and the Streak mark of #17. Nothing is wired into the product (`logoDirection`, currently null).
-5. **The default edit protocol, and the pinned-model recommendation** (`defaultEditProtocol` and `pinnedModelRecommendation`, both null). The registered rule's recommendation from Amendment 5 was to keep the default, because no protocol led for both models; REPORT.md 6.11 gives the data. Those campaigns predate the 2026-11-26 changes. Whether the product should keep recommending `qwen2.5-coder:7b` and `:1.5b` for agent work is the second question.
+5. **The default edit protocol, and the pinned-model recommendation** (`defaultEditProtocol` and `pinnedModelRecommendation`, both null). The registered rule's recommendation from Amendment 5 was to keep the default, because no protocol led for both models; REPORT.md 6.11 gives the data. Those campaigns predate the 2026-11-26 changes; Amendment 6 reran the comparison scored by tests (REPORT.md, section 6.13). Whether the product should keep recommending `qwen2.5-coder:7b` and `:1.5b` for agent work is the second question.
 6. **Branch protection or a ruleset on `main`.** None existed when last checked on 2026-11-26, so nothing stops a merge with red CI. Repository settings are the owner's.
 7. **The inherited dependency advisories** (`docs/progress/production-readiness.md`): move to a newer upstream release, override versions, or accept them in writing (DEC-05). Until then "zero open P1" is not claimed.
 8. **Apple Developer enrolment and the signing secrets.** Enrol; create a Developer ID Application certificate and an App Store Connect API key; store the secrets named in `docs/RELEASING.md`; dispatch "Onyx packaged smoke" on `main`, then "Onyx release" for that commit; commit its evidence as `docs/progress/gatekeeper-evidence.json`. The signed path has never run, and a first dispatch should be expected to need a fix.
@@ -58,7 +64,7 @@ One pull request from `main` at c11fe79523e (the rename, #23, merged). The packa
 10. **The clean-install run** (`docs/RUNBOOK-clean-install.md`) on the signed candidate, with a fresh macOS user account, and a committed record.
 11. **The pilot** (`docs/pilot/`): recruit and run it; nobody was contacted. The pilot report template does not yet carry the `Candidate commit:` and `Candidate SHA-256:` lines the runbook now requires.
 12. **Approve the public wording** (DEC-09, `publicClaimsApprovedOn`): the README, `docs/research/REPORT.md`, `docs/launch/` and the repository description and topics proposed in `docs/launch/README.md`.
-13. **Models above 7B, if wanted.** Sessions may not download a model. The 14B stage of Amendment 6 and the reasoning-model check (C4) depend on it.
+13. **Models above 14B, and the reasoning-model check (C4), if wanted.** Sessions may not download a model. The 14B stage of Amendment 6 was run.
 14. **Tag and publish** `v0.1.0-alpha.1` last, when the gate passes. Then decide whether to post the launch drafts.
 
 Also for the owner: the nightly assurance workflow was dispatched from `main` on 2026-11-22 and on 2026-11-26; neither run covers the code merged since.

@@ -21,7 +21,7 @@ actually builds and tests.
 - **Write about Lodvane** — reviews, tutorials, comparisons, talks, screenshots,
   academic work. Criticism included; this policy is not a tool for suppressing it.
 - **Use the name in package identifiers** where a fork-of relationship is the
-  literal truth (`onyx-playbook-foo`, `awesome-onyx`).
+  literal truth (`lodvane-playbook-foo`, `awesome-lodvane`).
 
 ## You may not, without written permission
 

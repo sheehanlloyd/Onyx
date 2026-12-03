@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Setting up a local runtime
-    url: https://github.com/sheehanlloyd/Onyx/blob/main/README.md#installing
+    url: https://github.com/sheehanlloyd/Onyx/blob/main/README.md#local-inference-by-design
     about: Lodvane needs a local model runtime — start here before filing a bug.
   - name: Security vulnerability
     url: https://github.com/sheehanlloyd/Onyx/security/advisories/new

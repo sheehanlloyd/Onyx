@@ -34,8 +34,12 @@ when you run `Lodvane: Check for Updates`. The egress audit (`R-60`,
 `test/onyx/run-egress-audit.mts`) recorded connections by host on the reference
 machine, and found none to another host at startup or while the window was idle;
 `docs/progress/production-readiness.md` has the table and says what the method
-could not see. That record was taken before the two defaults below were changed,
-and the audit has not been run on a build since. Opt-ins widen the list: an
+could not see. The audit was run again on 2026-12-03, on the packaged Lodvane build of
+`737c0c4c8cb`, after the two defaults below were changed
+(`docs/progress/egress-audit.json`): it found no direct connection to a
+non-loopback address in any phase, and with the shipped defaults no request for
+a JSON schema or a package record; each of those two went out only after its
+opt-in was turned on. Opt-ins widen the list: an
 endpoint on your network (`onyx.inference.allowLan`), a cloud-backed or unknown
 runtime (`onyx.inference.strictLocal` off), a remote endpoint you configure, and
 the agent's network tools (`onyx.agent.networkTools`); each sends prompts or

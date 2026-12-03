@@ -33,13 +33,13 @@ shows. Module 4's H-2 campaign ran both pinned models on real tasks under the co
 product derives for both. No run of it reached an edit entry in 320 agent runs. Those runs pool four configurations
 of 80 each, and only one of the four (`constrained-elide-numbered`) has the product's configuration hash. In 18 of
 them the edit call was rejected for its arguments (`docs/progress/L13.md`, `docs/research/REPORT.md` section 8).
-Every campaign figure predates the harness changes of 2026-11-26 and 2026-12-01. Whether the product should keep
+The campaigns before Amendment 6 predate the harness changes of 2026-11-26 and 2026-12-01; the six of Amendment 6 ran on 2026-12-02 after them (`docs/research/REPORT.md`, section 6.13). Whether the product should keep
 recommending these two models for agent work is an open question for the owner (`docs/progress/STATE.md`).
 
 ## Extensions from Open VSX (D1)
 
 The gallery is open-vsx.org. These four were installed through the packaged application and reported
-active on 2026-12-02, on the packaged Lodvane build (`node test/onyx/run-extension-smoke.mts`, R-32; result in
+active on 2026-12-03, on the packaged Lodvane build (`node test/onyx/run-extension-smoke.mts`, R-32; result in
 `docs/progress/extension-smoke.json`, screenshot `docs/images/onyx-extensions.png`):
 
 | Extension | Open VSX id | Version served that day | Installed | Reported active |
