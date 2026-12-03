@@ -546,4 +546,79 @@ suite('OnyxTerminalPolicy', () => {
 			mixed: ['privilege: requests more privilege (sudo)', 'destructive: recursive or forced delete (rm -r -f)'],
 		});
 	});
+
+	test('a delete hidden in an expansion, an ANSI-C quote, a variable command name, a multiplexer or a wrapper\'s options still makes the prompt warn', () => {
+		const hidden = [
+			// A command substitution inside `${…}` and inside `$((…))` runs.
+			'echo ${x:-$(rm -rf ~)}',
+			'echo $(( $(rm -rf ~) ))',
+			// `$'…'` spells the command word in escapes.
+			'$\'\\x72\\x6d\' -rf ~',
+			// The command word is built from a variable when it runs.
+			'rm${IFS}-rf${IFS}~',
+			'X=rm; $X -rf ~',
+			// Multiplexers, and a wrapper whose options take values.
+			'busybox rm -rf ~',
+			'toybox rm -rf ~',
+			'timeout -s KILL 5 rm -rf ~',
+			'timeout --signal=KILL -k 2 5 rm -rf ~',
+			'xargs -I {} rm -rf {}',
+			// Recursive permission and ownership changes.
+			'chmod -R 000 ~',
+			'chown -R nobody ~',
+			// Git's global options come before the subcommand.
+			'git -C . reset --hard',
+			'git -c a=b push --force',
+			'git --git-dir .git --work-tree . clean -fd',
+		];
+		const benign = ['echo ${HOME}', 'echo $((1+2))', 'timeout 5 ls', 'chmod 644 file', 'busybox ls', 'git -C . status', 'echo $\'a\\tb\''];
+		assert.deepStrictEqual({
+			hidden: hidden.map(command => ({ command, dangerous: classifyCommand(command).dangerous })),
+			benign: benign.map(command => ({ command, dangerous: classifyCommand(command).dangerous })),
+		}, {
+			hidden: hidden.map(command => ({ command, dangerous: true })),
+			benign: benign.map(command => ({ command, dangerous: false })),
+		});
+	});
+
+	test('what each newly read shape is said to look like', () => {
+		const warnings = (command: string) => classifyCommand(command).warnings.map(warning => `${warning.category}${warning.elevated ? '!' : ''}: ${warning.reason}`);
+		assert.deepStrictEqual({
+			ansiC: warnings('$\'\\x72\\x6d\' -rf build'),
+			variableName: warnings('$X -rf ~'),
+			chmod: warnings('chmod -R 000 build'),
+			gitGlobal: warnings('git -C . reset --hard'),
+			timeoutSignal: warnings('timeout -s KILL 5 rm -r build'),
+		}, {
+			ansiC: ['destructive!: recursive or forced delete (rm -r -f)'],
+			variableName: ['interpreter!: the command name is only known when it runs ($X), so what it runs could not be read'],
+			chmod: ['destructive!: changes permissions or ownership recursively (chmod -R)'],
+			gitGlobal: ['destructive!: discards uncommitted work (git reset --hard)'],
+			timeoutSignal: ['destructive!: recursive or forced delete (rm -r)'],
+		});
+	});
+
+	test('the approval says when the command holds characters a dialog renders invisibly or out of order', () => {
+		const note = (command: string) => buildApprovalRequest({ command, cwd: '/w', timeoutMs: 1_000 }).detail.split('\n').filter(line => line.startsWith('Shown exactly'));
+		assert.deepStrictEqual({
+			bidi: note('echo a‮b'),
+			isolate: note('echo a⁦b⁩'),
+			zeroWidth: note('rm​ -rf x'),
+			byteOrderMark: note('﻿ls'),
+			wordJoiner: note('ls⁠ x'),
+			carriageReturn: note('echo safe\rrm -rf ~'),
+			crlf: note('echo a\r\n'),
+			plain: note('ls -la'),
+		}, {
+			bidi: ['Shown exactly as it will run: the command contains bidirectional text control characters.'],
+			isolate: ['Shown exactly as it will run: the command contains bidirectional text control characters.'],
+			zeroWidth: ['Shown exactly as it will run: the command contains zero-width characters.'],
+			// JavaScript's `trim` counts a leading byte order mark as whitespace too.
+			byteOrderMark: ['Shown exactly as it will run: the command begins or ends with whitespace, contains zero-width characters.'],
+			wordJoiner: ['Shown exactly as it will run: the command contains zero-width characters.'],
+			carriageReturn: ['Shown exactly as it will run: the command contains a carriage return that is not part of a line break.'],
+			crlf: ['Shown exactly as it will run: the command contains 1 line break, begins or ends with whitespace.'],
+			plain: [],
+		});
+	});
 });

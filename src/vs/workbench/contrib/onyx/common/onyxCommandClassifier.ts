@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { localize } from '../../../../nls.js';
 import { IOnyxSimpleCommand, parseShellCommand } from './onyxShellWords.js';
 
 /**
@@ -46,6 +47,8 @@ interface IClassifierContext {
 	readonly warnings: IOnyxCommandWarning[];
 	/** Where the text being classified came from, appended to each reason. */
 	readonly where: string;
+	/** Text from a quoted string, a comment or a here-document: read as if it could run, but more often prose than shell. */
+	readonly prose?: boolean;
 }
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'csh', 'tcsh']);
@@ -61,7 +64,20 @@ const NETWORK_CLIENTS = new Set(['gh', 'aws', 'gcloud', 'az', 'kubectl', 'heroku
 const PACKAGE_RUNNERS = new Set(['npx', 'bunx', 'uvx', 'pipx']);
 const PRIVILEGE = new Set(['sudo', 'doas', 'su', 'pkexec']);
 /** Wrappers that run the command given after their own options. */
-const WRAPPERS = new Set(['env', 'command', 'exec', 'nohup', 'nice', 'time', 'timeout', 'caffeinate', 'stdbuf', 'builtin', 'xargs', 'watch', 'unbuffer', 'setsid', 'ionice', 'chrt']);
+const WRAPPERS = new Set(['env', 'command', 'exec', 'nohup', 'nice', 'time', 'timeout', 'caffeinate', 'stdbuf', 'builtin', 'xargs', 'watch', 'unbuffer', 'setsid', 'ionice', 'chrt', 'busybox', 'toybox']);
+/** A wrapper's options whose value is the next word: `timeout -s KILL 5 rm`, `xargs -I {} rm {}`. */
+const WRAPPER_VALUE_OPTIONS: Readonly<Record<string, readonly string[]>> = {
+	timeout: ['-s', '--signal', '-k', '--kill-after'],
+	env: ['-u', '--unset', '-C', '--chdir'],
+	nice: ['-n', '--adjustment'],
+	ionice: ['-c', '--class', '-n', '--classdata', '-p', '--pid'],
+	xargs: ['-I', '-L', '-n', '-P', '-s', '-d', '-E', '-a', '--max-args', '--max-procs', '--max-chars', '--delimiter', '--arg-file', '--replace', '--max-lines'],
+	stdbuf: ['-i', '-o', '-e'],
+	watch: ['-n', '--interval'],
+	caffeinate: ['-t', '-w'],
+};
+/** Git's options before the subcommand whose value is the next word: `git -C . reset --hard`. */
+const GIT_VALUE_OPTIONS = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--super-prefix', '--config-env']);
 const RC_FILES = /(^|\/)(\.(zshrc|zprofile|zshenv|zlogin|bashrc|bash_profile|bash_login|profile|inputrc|gitconfig|npmrc|netrc|ssh\/(authorized_keys|config|rc))|\.config\/fish\/config\.fish)$/;
 const PERSISTENT_PATHS = /(Library\/Launch(Agents|Daemons)\/|\/etc\/(cron|periodic|launchd|profile|rc\.)|\.git\/hooks\/|\/etc\/sudoers)/;
 const URL = /\b(?:https?|ftp|wss?):\/\/(?<host>[^\s/'"`<>)]+)/i;
@@ -107,9 +123,10 @@ function unwrap(words: readonly string[], context: IClassifierContext): readonly
 		}
 		if (WRAPPERS.has(name)) {
 			rest = rest.slice(1);
-			// The wrapper's own options, their numeric values (`nice -n 5`, `timeout 30s`) and `env` assignments.
+			const valueOptions = WRAPPER_VALUE_OPTIONS[name] ?? [];
+			// The wrapper's own options with their values, numeric values (`nice -n 5`, `timeout 30s`) and `env` assignments.
 			while (rest.length && (rest[0].startsWith('-') || /^[A-Za-z_][A-Za-z0-9_]*=/.test(rest[0]) || /^\d+(\.\d+)?[smhd]?$/.test(rest[0]))) {
-				rest = rest.slice(1);
+				rest = rest.slice(valueOptions.includes(rest[0]) ? 2 : 1);
 			}
 			continue;
 		}
@@ -119,8 +136,13 @@ function unwrap(words: readonly string[], context: IClassifierContext): readonly
 }
 
 function classifyGit(args: readonly string[], context: IClassifierContext): void {
-	const sub = args.find(word => !word.startsWith('-')) ?? '';
-	const rest = args.slice(args.indexOf(sub) + 1);
+	// Git's own options come first, some with a value: the subcommand is the first word after them.
+	let at = 0;
+	while (at < args.length && args[at].startsWith('-')) {
+		at += GIT_VALUE_OPTIONS.has(args[at]) ? 2 : 1;
+	}
+	const sub = args[at] ?? '';
+	const rest = args.slice(at + 1);
 	switch (sub) {
 		case 'push':
 			add(context, 'network-egress', 'sends commits to a remote (git push)', false);
@@ -232,6 +254,10 @@ function classifySimple(command: IOnyxSimpleCommand, all: readonly IOnyxSimpleCo
 	const name = executableName(words[0]);
 	const args = words.slice(1);
 	classifyTargets(command, name, args, context);
+	if (!context.prose && /[$`]/.test(words[0])) {
+		// `$X -rf ~`, `rm${IFS}-rf${IFS}~`, `$(echo rm) -rf ~`: the shell builds the command name when it runs.
+		add(context, 'interpreter', localize('onyx.classifier.variableCommand', "the command name is only known when it runs ({0}), so what it runs could not be read", words[0]));
+	}
 
 	// --- destructive ---------------------------------------------------------
 	if (name === 'rm' || name === 'rmdir' || name === 'unlink' || name === 'shred' || name === 'srm') {
@@ -265,6 +291,9 @@ function classifySimple(command: IOnyxSimpleCommand, all: readonly IOnyxSimpleCo
 	}
 	if (name === 'chmod' && args.some(word => /^0?777$/.test(word) || word === 'a+rwx' || /\+s/.test(word))) {
 		add(context, /\+s/.test(args.join(' ')) ? 'privilege' : 'destructive', 'makes files world-writable or setuid (chmod)');
+	}
+	if ((name === 'chmod' || name === 'chown' || name === 'chgrp') && hasFlag(args, 'R', '--recursive')) {
+		add(context, 'destructive', localize('onyx.classifier.recursivePermissions', "changes permissions or ownership recursively ({0} -R)", name));
 	}
 	if (name === 'truncate' || (name === 'history' && args.includes('-c')) || (name === 'unset' && args.includes('HISTFILE'))) {
 		add(context, 'destructive', name === 'truncate' ? 'truncates files' : 'clears shell history');
@@ -360,7 +389,7 @@ function classifySimple(command: IOnyxSimpleCommand, all: readonly IOnyxSimpleCo
 			const code = args[flagAt + 1] ?? '';
 			add(context, 'interpreter', `runs inline ${name} code`, !SHELLS.has(name));
 			if (SHELLS.has(name)) {
-				classifyText(code, { warnings: context.warnings, where: ` (inside ${name} -c)` });
+				classifyText(code, { warnings: context.warnings, where: ` (inside ${name} -c)`, prose: context.prose });
 			} else {
 				classifyInlineCode(code, name, context);
 			}
@@ -405,14 +434,14 @@ function classifyText(text: string, context: IClassifierContext, depth = 0): voi
 	for (const quoted of parsed.quoted) {
 		// Deliberate over-warning: what a quoted string says is classified as if it could run.
 		if (/[|;&$`]|\b(rm|sudo|curl|wget|doas)\b/.test(quoted)) {
-			classifyText(quoted, { warnings: context.warnings, where: context.where || ' (inside a quoted string)' }, depth + 1);
+			classifyText(quoted, { warnings: context.warnings, where: context.where || ' (inside a quoted string)', prose: true }, depth + 1);
 		}
 	}
 	for (const comment of parsed.comments) {
-		classifyText(comment, { warnings: context.warnings, where: ' (in a comment)' }, depth + 1);
+		classifyText(comment, { warnings: context.warnings, where: ' (in a comment)', prose: true }, depth + 1);
 	}
 	for (const body of parsed.heredocs) {
-		classifyText(body, { warnings: context.warnings, where: ' (in a here-document)' }, depth + 1);
+		classifyText(body, { warnings: context.warnings, where: ' (in a here-document)', prose: true }, depth + 1);
 	}
 	if (depth === 0) {
 		// Only for the command itself: quoted text and comments are prose more often than shell.

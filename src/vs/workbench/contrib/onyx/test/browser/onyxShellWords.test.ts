@@ -85,7 +85,7 @@ suite('OnyxShellWords', () => {
 	});
 
 	test('what cannot be followed is reported, and the reader always terminates', () => {
-		const hostile = ['"', '\'', '`', '$(', '<(', '(', '$((', '\\', '<<EOF', '|||&&&;;;', '$(' .repeat(40), '"$(`\'', 'a'.repeat(50_000), '> > > <<< &>'];
+		const hostile = ['"', '\'', '`', '$(', '<(', '(', '$((', '\\', '<<EOF', '|||&&&;;;', '$(' .repeat(40), '"$(`\'', 'a'.repeat(50_000), '> > > <<< &>', '${'.repeat(20_000), '$(('.repeat(20_000), '${x:-'.repeat(40), '$\''];
 		assert.deepStrictEqual({
 			unterminatedDouble: shape('echo "abc').problems,
 			unterminatedSingle: shape('echo \'abc').problems,
@@ -148,7 +148,7 @@ suite('OnyxShellWords', () => {
 			['diff <(a', ['start top depth 0 parent -1 pipeline 0: diff ¦ <(a', 'start <() depth 1 parent 0 pipeline 1: a', 'problem: a process substitution is never closed']],
 			['diff <(a) >(b)x', ['start top depth 0 parent -1 pipeline 0: diff ¦ <(a) ¦ >(b)x', 'start <() depth 1 parent 0 pipeline 1: a', 'start >() depth 1 parent 0 pipeline 2: b']],
 			['echo ${HOME}x', ['start top depth 0 parent -1 pipeline 0: echo ¦ ${HOME}x']],
-			['echo ${a:-$(b)}', ['start top depth 0 parent -1 pipeline 0: echo ¦ ${a:-$(b)}']],
+			['echo ${a:-$(b)}', ['start top depth 0 parent -1 pipeline 0: echo ¦ ${a:-$(b)}', 'start $() depth 1 parent 0 pipeline 1: b']],
 			['echo ${a', ['start top depth 0 parent -1 pipeline 0: echo ¦ ${a']],
 			['a #c', ['start top depth 0 parent -1 pipeline 0: a', 'comment: c']],
 			['a#b', ['start top depth 0 parent -1 pipeline 0: a#b']],
@@ -206,6 +206,28 @@ suite('OnyxShellWords', () => {
 			casePattern: { commands: ['start: x ¦ in ¦ a', ';: rm ¦ -rf ¦ /', ';: b', ';: sudo ¦ ls'] },
 			casePatternInParentheses: { commands: ['start: x ¦ in', 'start@1(): a', ';: rm ¦ -rf ¦ /'] },
 			functionDefinition: { commands: ['start: f', ';: rm ¦ -rf ¦ build'] },
+		});
+	});
+
+	test('a substitution inside `${…}` or `$((…))` is a command; `$((…)` that is not arithmetic is a substitution; `$\'…\'` is decoded', () => {
+		assert.deepStrictEqual({
+			inParameter: reading('echo ${x:-$(rm -rf ~)}'),
+			inNestedParameter: reading('echo ${x:-${y:-`rm -rf ~`}}'),
+			quotedBraceInParameter: reading('echo ${x:-\'}\'} y'),
+			inArithmetic: reading('echo $(( $(rm -rf ~) ))'),
+			subshellNotArithmetic: reading('echo $((rm -rf ~); true)'),
+			ansiC: reading('$\'\\x72\\x6d\' -rf ~'),
+			ansiCEscapes: reading('printf $\'a\\tb\\\'c\\101\\u00e9\\cA\''),
+			ansiCUnterminated: reading('echo $\'abc'),
+		}, {
+			inParameter: ['start top depth 0 parent -1 pipeline 0: echo ¦ ${x:-$(rm -rf ~)}', 'start $() depth 1 parent 0 pipeline 1: rm ¦ -rf ¦ ~'],
+			inNestedParameter: ['start top depth 0 parent -1 pipeline 0: echo ¦ ${x:-${y:-`rm -rf ~`}}', 'start ` depth 1 parent 0 pipeline 1: rm ¦ -rf ¦ ~'],
+			quotedBraceInParameter: ['start top depth 0 parent -1 pipeline 0: echo ¦ ${x:-\'}\'} ¦ y', 'quoted: }'],
+			inArithmetic: ['start top depth 0 parent -1 pipeline 0: echo ¦ $(( $(rm -rf ~) ))', 'start $() depth 1 parent 0 pipeline 1: rm ¦ -rf ¦ ~'],
+			subshellNotArithmetic: ['start top depth 0 parent -1 pipeline 0: echo ¦ $((rm -rf ~); true)', 'start () depth 2 parent 0 pipeline 2: rm ¦ -rf ¦ ~', '; $() depth 1 parent 0 pipeline 3: true'],
+			ansiC: ['start top depth 0 parent -1 pipeline 0: rm ¦ -rf ¦ ~', 'quoted: rm'],
+			ansiCEscapes: ['start top depth 0 parent -1 pipeline 0: printf ¦ a\tb\'cAé\u0001', 'quoted: a\tb\'cAé\u0001'],
+			ansiCUnterminated: ['start top depth 0 parent -1 pipeline 0: echo ¦ abc', 'quoted: abc', 'problem: an ANSI-C quoted string is never closed'],
 		});
 	});
 });

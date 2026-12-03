@@ -115,7 +115,7 @@ export class OnyxOutputStreamBudget {
  * depth and nothing more: a secret under another name, in a file, or in a
  * credential helper is not touched by it.
  */
-export const ONYX_WITHHELD_ENVIRONMENT_NAME = /(TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL)/i;
+export const ONYX_WITHHELD_ENVIRONMENT_NAME = /(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL)|(?:_PAT|_AUTH|_DSN)$|^(?:DATABASE_URL|SSH_AUTH_SOCK)$/i;
 
 export interface IOnyxCommandEnvironment {
 	readonly environment: Record<string, string>;
