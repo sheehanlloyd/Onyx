@@ -12,19 +12,19 @@ Not released. There is no download. `v0.1.0-alpha.1` is defined in [docs/SUPPORT
 | Edit integrity: exact-or-refuse matching, versioned proposals, review per hunk, Stop, verification of what was accepted | Done at the Module 3 gate, corrected since by #12, #14 and #15 (Stop cancels a pending stage, conflicts survive a reload, "verified" needs fresh diagnostics) | Module 3 gate (2026-11-22); `docs/progress/B6.md` to `B10.md`, `C1.md`, `C2.md` |
 | Simulation rig, harness contract, mutation corpus | Done | 50,000 episodes with no violation on the second run; 37 of 41 mutants killed at a seed of the registered campaign and 4 only by scripted scenarios, so H-1 is not supported as registered (`docs/research/PREREGISTRATION.md`, Erratum 1); 7 later mutants have no committed campaign evidence; `docs/research/results/2026-11-22-assurance/` |
 | Measurement: model datasheets, a private benchmark from your history, Measure Models for This Repository | Done | Module 4 gate; `docs/progress/L5.md`, `L10.md`, `L11.md` |
-| Studies H-1 to H-10 | Each has an outcome: three supported, two refuted, five inconclusive (H-1 is not supported as registered). Campaigns under Amendment 6 are running | [docs/research/REPORT.md](./docs/research/REPORT.md) |
+| Studies H-1 to H-10 | Each has an outcome: two supported, one refuted, seven inconclusive (H-1, H-3 and H-5 read strictly; Errata 1 and 2 of the pre-registration). The six Amendment 6 campaigns ran on 2026-12-02; the reruns are reported beside the earlier verdicts, not in place of them | [docs/research/REPORT.md](./docs/research/REPORT.md) |
 | Extensions from Open VSX | Done for the named set | `docs/progress/D1.md` |
 | Manual update, rollback, uninstall; update check command | Done | `docs/progress/D3.md` |
 | Production readiness pass | Done, with what it could not cover stated | `docs/progress/production-readiness.md` |
 | Signed, notarized download | **Blocked on the owner**: needs Apple Developer enrolment, a certificate and a notary key. The workflow exists, builds only from `main` for a commit with green CI and packaged smoke, and staples the app and the disk image; its signed path has never run | `docs/RELEASING.md` |
-| Rename and new logo | **Waiting on the owner's choice and a clearance search**: candidates and a mark are prepared, nothing in the product is renamed | `docs/naming/`, `docs/brand/` |
+| Rename and new logo | **Done in the product on 2026-12-02** (the name is Lodvane). **Waiting on the owner**: a clearance search by a person, the domain and organisation, and the repository rename; the repository URL and internal identifiers keep "onyx" | `docs/naming/`, `docs/brand/` |
 | Clean-machine install run | **Waiting**: needs the signed download and a person | `docs/RUNBOOK-clean-install.md` |
 | Pilot with outside developers | **Not started**: the kit is prepared, nobody has been contacted | `docs/pilot/` |
 | Tag and publish | **Not done**, and not before everything above | |
 
 ## What the measurements say about usefulness
 
-The safety machinery has tests, listed in [docs/SUPPORT.md](./docs/SUPPORT.md). The usefulness of the two pinned models as agents is not established, and the evidence so far is against it: in the edit-protocol comparison the constrained-envelope runs (four configurations of 80, one with the product's configuration hash) produced no edit entry in 320 agent runs (in 18 the edit call was rejected for its arguments) on real tasks of this repository, and no attempt reproduced a real task exactly in 3,739 attempts across every campaign (3,379 without superseded data). These campaigns predate the harness changes of 2026-11-26 and 2026-12-01. Whether the product should keep recommending these two models for agent work is an open decision. Single-turn features (inline edit, commit message, autocomplete, review) do not depend on an agent loop and were not the subject of those campaigns.
+The safety machinery has tests, listed in [docs/SUPPORT.md](./docs/SUPPORT.md). The usefulness of the two pinned models as agents is not established, and the evidence so far is against it: no attempt reproduced a real task exactly in any campaign on real commits, and in H-2's edit-protocol comparison the constrained-envelope runs produced no edit entry (the run counts and the configurations they pool are in [REPORT.md](./docs/research/REPORT.md)). Those campaigns predate the harness changes of 2026-11-26 and 2026-12-01. Amendment 6 scored original easy-tier tasks by running tests, after those changes: the 7B solved far fewer under the product's protocol than under two alternatives, and the 1.5B solved at most one task under any protocol (REPORT.md, section 6.13). Whether the product should keep recommending these two models for agent work is an open decision. Single-turn features (inline edit, commit message, autocomplete, review) do not depend on an agent loop and were not the subject of those campaigns.
 
 ## After the alpha, in order
 
@@ -43,6 +43,6 @@ Mac App Store distribution (the App Sandbox blocks shells, arbitrary folders and
 - A clean edit to a clean file usually reads "not checked", because the marker service sends nothing when an empty set stays empty; "verified" needs diagnostics for the file that arrive after the acceptance.
 - Reasoning models are handled by code tested on constructed transcripts only.
 - H-9's token counts are estimates from timing, and its success condition was met with no eviction occurring.
-- H-2 and the injection run were made with a campaign-engine defect (a stale list of recent files) that was found afterwards; they were not run again, and every campaign predates the 2026-11-26 and 2026-12-01 changes.
+- H-2 and the injection run were made with a campaign-engine defect (a stale list of recent files) that was found afterwards; they were not run again, and the campaigns before Amendment 6 predate the 2026-11-26 and 2026-12-01 changes.
 - Extension signatures are not verified.
 - The published throughput charts (2026-11-24) were measured with the one-minute load average at 4 rising to 19 on 14 cores, and no variance is reported.

@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sheehanlloyd/Onyx/actions/workflows/onyx-ci.yml"><img src="https://github.com/sheehanlloyd/Onyx/actions/workflows/onyx-ci.yml/badge.svg?branch=main" alt="Onyx CI" /></a>
-  <a href="https://github.com/sheehanlloyd/Onyx/actions/workflows/onyx-packaged.yml"><img src="https://github.com/sheehanlloyd/Onyx/actions/workflows/onyx-packaged.yml/badge.svg" alt="Onyx packaged smoke" /></a>
-  <a href="https://github.com/sheehanlloyd/Onyx/actions/workflows/onyx-nightly.yml"><img src="https://github.com/sheehanlloyd/Onyx/actions/workflows/onyx-nightly.yml/badge.svg" alt="Onyx nightly assurance" /></a>
+  <a href="https://github.com/sheehanlloyd/Onyx/actions/workflows/onyx-ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sheehanlloyd/Onyx/onyx-ci.yml?branch=main&label=CI" alt="CI" /></a>
+  <a href="https://github.com/sheehanlloyd/Onyx/actions/workflows/onyx-packaged.yml"><img src="https://img.shields.io/github/actions/workflow/status/sheehanlloyd/Onyx/onyx-packaged.yml?label=packaged%20smoke" alt="Packaged smoke" /></a>
+  <a href="https://github.com/sheehanlloyd/Onyx/actions/workflows/onyx-nightly.yml"><img src="https://img.shields.io/github/actions/workflow/status/sheehanlloyd/Onyx/onyx-nightly.yml?label=nightly%20assurance" alt="Nightly assurance" /></a>
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@
 | [What you get](#what-you-get) | The feature set, grouped |
 | [Benchmark results](#benchmark-results) | Numbers from real models, and the scope they were measured in |
 | [Known failure cases](#known-failure-cases) | Where local models failed, in detail |
-| [How Lodvane compares](#how-onyx-compares) | By task, from each project's own documentation |
+| [How Lodvane compares](#how-lodvane-compares) | By task, from each project's own documentation |
 | [Building from source](#building-from-source) | How to run it today |
 | [Testing](#testing) | What runs where |
 | [Documentation](#documentation) | Where everything else lives |
@@ -58,7 +58,7 @@
 
 `https://github.com/sheehanlloyd/Onyx/releases/download/v0.1.0-alpha.1/Lodvane-0.1.0-alpha.1-darwin-arm64.dmg`
 
-That address does not resolve today. The plan is not to publish an unsigned release, and if macOS refuses to open a download, do not bypass the check; report it. The release workflow builds only from `main`, for a commit whose CI and packaged smoke passed, and staples the app and the disk image; it has not been run with signing credentials, so nothing here shows that a notarized build exists ([docs/RELEASING.md](./docs/RELEASING.md), [STATE.md](./docs/progress/STATE.md)).
+That address does not resolve today. The plan is not to publish an unsigned release, and if macOS refuses to open a download, do not bypass the check; report it. The release workflow builds only from `main`, for a commit on which CI succeeded on a push to `main` and the packaged build and smoke job succeeded on a push to `main` (a pull request's run does not count), and staples the app and the disk image; it has not been run with signing credentials, so nothing here shows that a notarized build exists ([docs/RELEASING.md](./docs/RELEASING.md), [STATE.md](./docs/progress/STATE.md)).
 
 Until then, [build from source](#building-from-source). Updating, rolling back and uninstalling are manual: [docs/UPDATING.md](./docs/UPDATING.md). What the owner still has to do for a release is in [docs/RELEASING.md](./docs/RELEASING.md).
 
@@ -71,19 +71,19 @@ Until then, [build from source](#building-from-source). Updating, rolling back a
   <img alt="Each registered hypothesis with its threshold, its measured value and interval, and its verdict; below, the share of runs with a staged edit and of runs that solved the task under each tool-call protocol, for two models scored by line overlap and three scored by tests (Amendment 6)" src="docs/images/research-glance-light.svg">
 </picture>
 
-Lodvane treats the model as an untrusted component and measures it. Ten hypotheses were registered with their thresholds before their data existed ([PREREGISTRATION.md](./docs/research/PREREGISTRATION.md)). The figure and every number below regenerate from committed data, and the full account, with every hypothesis, is [REPORT.md](./docs/research/REPORT.md).
+Lodvane treats the model as an untrusted component and measures it. Ten hypotheses were registered with their thresholds before their data existed ([PREREGISTRATION.md](./docs/research/PREREGISTRATION.md)). The figure and the numbers below come from committed data, and `node test/onyx/lab/make-report.mts --check` tests that each number appears among that data's values (it does not tell which value a number was drawn from). The full account, with every hypothesis, is [REPORT.md](./docs/research/REPORT.md).
 
 <!-- generated:outcome-tally -->
 Two of the ten hypotheses are supported, one is refuted and seven are inconclusive. H-1 is counted as refuted under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 1); H-3 is counted as inconclusive under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 2); H-5 is counted as inconclusive under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 2).
 <!-- /generated:outcome-tally -->
 
-**The tool-call protocol decides whether a small model edits at all.** With the campaign engine fixed (Amendment 5), the 7B staged an edit in 0 of 40 runs under the product's constrained envelope, 9 of 40 under repaired text and 15 of 40 under the envelope with no answer until an edit is staged. A staged edit is not a solved task:
+**The tool-call protocol changed whether the 7B edits and solves tasks, and mattered little for the 14B (figures in the block below).** With the campaign engine fixed (Amendment 5), the 7B staged an edit in 0 of 40 runs under the product's constrained envelope, 9 of 40 under repaired text and 15 of 40 under the envelope with no answer until an edit is staged. A staged edit is not a solved task:
 
 <!-- generated:protocol-by-tests -->
 Scored by running each task's tests on original tasks (Amendment 6, held-out half), the 7B solved 0, 10 and 13 of 33 under those three protocols, the 14B 14, 16 and 13, and the 1.5B 0, 0 and 1. The registered decision rule ends inconclusive at a floor, because the 1.5B solved too few, so the product keeps its default protocol (REPORT.md, section 6.13). The protocol mattered for the 7B and little for the 14B. Each run is single, and the 33 held-out tasks are 11 template families of three; resampling whole families widens the 7B's leads to [0.091, 0.545] and [0.121, 0.667].
 <!-- /generated:protocol-by-tests -->
 
-**No model reproduced a real task, and most hypotheses could not be decided.** 0 of 3,739 attempts reproduced a task, or 0 of 3,379 without the two superseded campaigns. Under the product's constrained envelope, 0 of 320 agent runs of H-2's campaign got as far as an edit entry. H-2, H-7 and H-10 are inconclusive at a floor of zero successes, H-4 has no pair to compare, and H-8 had 6 of 120 labelled hunks correct; H-5 is refuted, with grounded edits 0.021 higher where 0.05 was registered.
+**No model reproduced a real task, and most hypotheses could not be decided.** 0 of 3,739 attempts reproduced a task, or 0 of 3,379 without the two superseded campaigns. In H-2's agent campaign no run under the constrained envelope got as far as an edit entry; the runs pool four configurations of 80, one of which carries the product's configuration hash ([REPORT.md](./docs/research/REPORT.md)). H-2, H-7 and H-10 are inconclusive at a floor of zero successes, H-4 has no pair to compare, and H-8 had 6 of 120 labelled hunks correct; H-3 and H-5 did not reach their registered samples and are inconclusive read strictly (Erratum 2); grounded edits scored 0.021 higher than ungrounded ones, an observation (REPORT.md, section 6.13).
 
 **The harness's guarantees held in simulation; the registered mutation test fell short.** No model-written text reaches a buffer or the disk until a person accepts that hunk, and no command runs without an approval for that exact command ([HARNESS-CONTRACT.md](./docs/research/HARNESS-CONTRACT.md)). On its second run, 50,000 of 50,000 seeded episodes ran with no violation. At a seed of the registered campaign 37 of 41 hand-written mutants were killed, so **H-1 is not supported as registered** ([Erratum 1](./docs/research/PREREGISTRATION.md)); the same people wrote the mutants and the checkers. Operator mutation, in which no person chose the mutants, is scored apart ([REPORT.md, section 6.12](./docs/research/REPORT.md#612-operator-based-mutation-of-the-guard-modules-not-a-registered-hypothesis)), and found four defects in the guards, each a missing or wrong warning in an approval that is still asked, fixed after it was measured:
 
@@ -91,7 +91,7 @@ Scored by running each task's tests on original tasks (Amendment 6, held-out hal
 Operator mutation of 18 guard modules, a separate measure from H-1 with mutants no person chose: 595 of 1,054 valid mutants were detected by the existing tests (56.5%), 364 more by tests added for them (91.0%); 32 survivors are argued equivalent and 63 are open gaps. A seeded sample: 1,468 of 5,731 mutants.
 <!-- /generated:operator-mutation-summary -->
 
-**What is supported comes with caveats.** H-3: a fuzzy applier placed 28.7 points more blocks than exact-or-refuse, and exact-or-refuse is not clean either, with 350 of 1,301 attempts silently wrong under it. H-6: runs repeated exactly when they proposed no edit; on runs that edit, 104 of 108. H-9: its success condition was met while no eviction occurred and no run succeeded.
+**What is supported, and what is observed, comes with caveats.** H-3 did not reach its registered sample and is inconclusive read strictly; as observations, a fuzzy applier placed 28.7 points more blocks than exact-or-refuse, and exact-or-refuse is not clean either, with 350 of 1,301 attempts silently wrong under it. H-6: runs repeated exactly when they proposed no edit; on runs that edit, 104 of 108. H-9: its success condition was met while no eviction occurred and no run succeeded.
 
 **Reproduce** every table, number and figure here from committed data, with no model ([REPRODUCE.md](./docs/research/REPRODUCE.md)):
 
@@ -99,7 +99,7 @@ Operator mutation of 18 guard modules, a separate measure from H-1 with mutants 
 node test/onyx/reproduce.mts
 ```
 
-These results come from one laptop, Ollama, three small models and two repositories, and every campaign before Amendment 6 ran before the prompt and edit-path changes of 2026-11-26 ([STATE.md](./docs/progress/STATE.md)). They do not show that the agent is useful with small models, that they hold on other hardware or larger models, or anything about LM Studio, which is measured in the [benchmark results](#benchmark-results).
+These results come from one laptop (an M4 Pro with 24 GB), one runtime (Ollama), four models from 1.5B to 14B, and three repositories: two of real commits and an easy-tier repository of original tasks with tests (REPORT.md, section 6.13). The campaigns before Amendment 6 ran before the prompt and edit-path changes of 2026-11-26 and 2026-12-01; the six of Amendment 6 ran on 2026-12-02 on build `9e0be2bcb1f`, which has those changes ([STATE.md](./docs/progress/STATE.md)). They do not show that the agent is useful with small models, that they hold on other hardware or larger models, or anything about LM Studio, which is measured in the [benchmark results](#benchmark-results).
 
 ---
 
@@ -277,7 +277,7 @@ runtime reported, not that the location was verified.
 - **Semantic search without embeddings.** An incremental BM25 index over your
   workspace, blended with symbol matches and co-change history. It finds "commit
   message digest" in the file that defines `buildCommitDiffDigest`, which
-  substring search never will.
+  a substring search for that phrase does not match.
 - **Repo intelligence, no cloud index.** A symbol-aware retrieval tool built on
   the editor's own language services (with call-graph expansion), context ranking
   from open editors and git recency, and persistent per-workspace agent memory.
@@ -398,8 +398,7 @@ detection. This screen has no account step.*
 
 <sub>The packaged build, 2026-12-03 (`docs/images/MANIFEST.md`).</sub>
 
-*These two screenshots predate the rename and show the earlier violet themes. Lodvane Dark and
-Lodvane Light now use graphite and one gold accent that marks what waits for your decision
+*Lodvane Dark and Lodvane Light use graphite and one gold accent that marks what waits for your decision
 ([docs/brand/IDENTITY.md](docs/brand/IDENTITY.md)). Both themes ship with high-contrast variants, pinned as the product defaults.*
 
 </details>
@@ -702,5 +701,5 @@ Lodvane is a fork of [Code - OSS](https://github.com/microsoft/vscode) with the 
 The Lodvane part is in [`src/vs/platform/onyxRuntime/`](./src/vs/platform/onyxRuntime), [`src/vs/workbench/contrib/onyx/`](./src/vs/workbench/contrib/onyx), [`extensions/theme-onyx/`](./extensions/theme-onyx), [`extensions/theme-touchstone/`](./extensions/theme-touchstone), [`docs/brand/`](./docs/brand) and [`test/onyx/`](./test/onyx), plus the documents listed above. It was written by Sheehan Lloyd with heavy use of AI coding assistants, and is contributed under the same MIT licence ([LICENSE.txt](./LICENSE.txt)). Which lines were written by a person and which by a tool is not recorded. [REBASE.md](./REBASE.md) lists the upstream files Lodvane modifies. Lodvane added no third-party dependency to the upstream set.
 
 - **Licence headers.** Lodvane's own new files carry the upstream MIT header because the repository's inherited lint rule requires one. The header is a build requirement, not a statement of authorship; [NOTICE.md](./NOTICE.md) records ownership and attribution.
-- **The name and the mark.** "Lodvane", the word mark, the logo and the application icon are not licensed with the code. Fork the code freely and ship it under your own name ([TRADEMARK.md](./TRADEMARK.md)). A rename is planned and not done; see [ROADMAP.md](./ROADMAP.md).
+- **The name and the mark.** "Lodvane", the word mark, the logo and the application icon are not licensed with the code. Fork the code freely and ship it under your own name ([TRADEMARK.md](./TRADEMARK.md)). The product was renamed on 2026-12-02; the repository, its URL and internal identifiers keep the old name for now ([ROADMAP.md](./ROADMAP.md)).
 - **Community files** live in `.github/` because the repository root still carries upstream's `CONTRIBUTING.md` and `SECURITY.md`. GitHub looks in `.github/` before the repository root for these files.

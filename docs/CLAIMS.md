@@ -2,7 +2,7 @@
 
 Each entry is a strong public statement that remains in a document, the sentence as it appears there, and the record or test that supports it. `test/onyx/checks/claims-ledger.test.mts` fails when a listed sentence no longer appears in its file, or when a path named under Support does not exist. It compares sentences after collapsing runs of white space, so a line wrap does not matter, and it matches the sentence as a substring of the file.
 
-What the check does not do: it does not run the named test or read the named record, and it does not decide whether the record supports the sentence. A sentence that changes wording must be changed here too, and the support re-read by a person. Statements in the research section of the README and in `docs/research/` are not listed here; the report checker (`test/onyx/lab/make-report.mts --check`) covers the generated numbers there.
+What the check does not do: it does not run the named test or read the named record, and it does not decide whether the record supports the sentence. A sentence that changes wording must be changed here too, and the support re-read by a person. Statements in `docs/research/` and the generated blocks of the README are not listed here; the report checker (`test/onyx/lab/make-report.mts --check`) covers the generated numbers there.
 
 Format: a heading `C-nn`, a `File:` line, a `Support:` line of backticked repository paths, and the sentence in a `text` fence.
 
@@ -454,6 +454,127 @@ Support: `docs/progress/gate-module-5.json`
 
 ```text
 the Module 5 gate does not pass.
+```
+
+## C-46
+
+File: `CITATION.cff`
+
+Support: `docs/progress/owner-decisions.json`
+
+```text
+No binary release has been published, so this file gives no version or release date.
+```
+
+## C-47
+
+File: `.github/SECURITY.md`
+
+Support: `docs/progress/egress-audit.json`
+
+```text
+it found no direct connection to a
+non-loopback address in any phase
+```
+
+## C-48
+
+File: `README.md`
+
+Support: `docs/images/MANIFEST.md`, `docs/brand/IDENTITY.md`
+
+```text
+Lodvane Dark and Lodvane Light use graphite and one gold accent that marks what waits for your decision
+```
+
+## C-49
+
+File: `README.md`
+
+Support: `docs/research/results/2026-12-02-test-protocol/manifest.json`, `docs/research/results/2026-12-01-easy-tier/manifest.json`
+
+```text
+four models from 1.5B to 14B, and three repositories: two of real commits and an easy-tier repository of original tasks with tests
+```
+
+## C-50
+
+File: `README.md`
+
+Support: `docs/research/results/2026-12-02-test-protocol/campaign.json`
+
+```text
+the six of Amendment 6 ran on 2026-12-02 on build `9e0be2bcb1f`, which has those changes
+```
+
+## C-51
+
+File: `README.md`
+
+Support: `product.json`, `docs/progress/STATE.md`
+
+```text
+The product was renamed on 2026-12-02; the repository, its URL and internal identifiers keep the old name for now
+```
+
+## C-52
+
+File: `ROADMAP.md`
+
+Support: `product.json`, `docs/progress/STATE.md`
+
+```text
+**Done in the product on 2026-12-02** (the name is Lodvane).
+```
+
+## C-53
+
+File: `docs/launch/SHOW-HN.md`
+
+Support: `docs/research/results/2026-12-02-test-protocol/manifest.json`
+
+```text
+four models from 1.5B to 14B, three repositories (two of real commits, one of original tasks with tests)
+```
+
+## C-54
+
+File: `docs/launch/THREAD.md`
+
+Support: `docs/research/results/2026-12-02-test-protocol/manifest.json`
+
+```text
+four models from 1.5B to 14B, three repositories (two of real commits, one of original tasks with tests)
+```
+
+## C-55
+
+File: `docs/progress/STATE.md`
+
+Support: `docs/research/results/2026-12-02-test-protocol/campaign.json`
+
+```text
+The six Amendment 6 campaigns ran on 2026-12-02 on build `9e0be2bcb1f`, which contains those changes
+```
+
+## C-56
+
+File: `docs/SUPPORT.md`
+
+Support: `docs/progress/extension-smoke.json`
+
+```text
+active on 2026-12-03, on the packaged Lodvane build
+```
+
+## C-57
+
+File: `docs/progress/production-readiness.md`
+
+Support: `docs/progress/egress-audit.json`
+
+```text
+Each phase found no direct connection to a non-loopback address.
 ```
 
 ## C-60
