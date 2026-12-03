@@ -1191,6 +1191,7 @@ async function main() {
 	check('the approval offers Run Once and Deny, and nothing that outlives the invocation (B2)', /buttons=Deny\+Run Once$/.test(approval), approval.slice(0, 400));
 	await sleep(6000);
 	const terminalNotes = readRuns().flatMap(run => run.events).filter(event => event.kind === 'note').map(event => String(event.data?.label ?? ''));
+	screenshot('chat-after-command.png');
 	if (screenshotDir) {
 		await runCommand('Open Lodvane Control Plane');
 		await sleep(1500);

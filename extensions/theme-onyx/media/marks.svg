@@ -1,26 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 176" width="760" height="176" role="img" aria-label="Proposed: dashed. Accepted: solid green. Refused: solid red. Not checked: dotted.">
-<style>.card{fill:var(--vscode-editorWidget-background);stroke:var(--vscode-widget-border,var(--vscode-editorWidget-border));stroke-width:1}.t{font:600 13px var(--vscode-font-family);fill:var(--vscode-foreground)}.d{font:12px var(--vscode-font-family);fill:var(--vscode-descriptionForeground)}</style>
-<rect class="card" x="1" y="1" width="178" height="174" rx="6"/>
+<rect x="1" y="1" width="178" height="174" rx="6" fill="var(--vscode-sideBar-background)" stroke="var(--vscode-disabledForeground)" stroke-opacity="0.4" stroke-width="1"/>
 <circle cx="25" cy="30" r="7" fill="none" stroke="var(--vscode-onyx-accent)" stroke-width="2" stroke-dasharray="3 2.5"/>
-<text class="t" x="17" y="66">Proposed</text>
-<text class="d" x="17" y="90">A change or command the</text>
-<text class="d" x="17" y="108">model wants. Nothing has</text>
-<text class="d" x="17" y="126">happened yet.</text>
-<rect class="card" x="195" y="1" width="178" height="174" rx="6"/>
+<text x="17" y="66" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="var(--vscode-foreground)">Proposed</text>
+<text x="17" y="90" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="var(--vscode-foreground)" fill-opacity="0.75">A change or command the</text>
+<text x="17" y="108" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="var(--vscode-foreground)" fill-opacity="0.75">model wants. Nothing has</text>
+<text x="17" y="126" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="var(--vscode-foreground)" fill-opacity="0.75">happened yet.</text>
+<rect x="195" y="1" width="178" height="174" rx="6" fill="var(--vscode-sideBar-background)" stroke="var(--vscode-disabledForeground)" stroke-opacity="0.4" stroke-width="1"/>
 <circle cx="219" cy="30" r="7" fill="var(--vscode-onyx-ok)"/>
-<text class="t" x="211" y="66">Accepted</text>
-<text class="d" x="211" y="90">You accepted it, and it</text>
-<text class="d" x="211" y="108">was applied or run.</text>
-<rect class="card" x="389" y="1" width="178" height="174" rx="6"/>
+<text x="211" y="66" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="var(--vscode-foreground)">Accepted</text>
+<text x="211" y="90" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="var(--vscode-foreground)" fill-opacity="0.75">You accepted it, and it</text>
+<text x="211" y="108" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="var(--vscode-foreground)" fill-opacity="0.75">was applied or run.</text>
+<rect x="389" y="1" width="178" height="174" rx="6" fill="var(--vscode-sideBar-background)" stroke="var(--vscode-disabledForeground)" stroke-opacity="0.4" stroke-width="1"/>
 <circle cx="413" cy="30" r="7" fill="var(--vscode-onyx-error)"/>
-<text class="t" x="405" y="66">Refused</text>
-<text class="d" x="405" y="90">You refused it, or the</text>
-<text class="d" x="405" y="108">file no longer matched.</text>
-<text class="d" x="405" y="126">Nothing changed.</text>
-<rect class="card" x="583" y="1" width="178" height="174" rx="6"/>
-<circle cx="607" cy="30" r="7" fill="none" stroke="var(--vscode-descriptionForeground)" stroke-width="1.5" stroke-dasharray="1 2.4"/>
-<text class="t" x="599" y="66">Not checked</text>
-<text class="d" x="599" y="90">No check has run on it</text>
-<text class="d" x="599" y="108">yet, so nothing is</text>
-<text class="d" x="599" y="126">claimed.</text>
+<text x="405" y="66" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="var(--vscode-foreground)">Refused</text>
+<text x="405" y="90" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="var(--vscode-foreground)" fill-opacity="0.75">You refused it, or the</text>
+<text x="405" y="108" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="var(--vscode-foreground)" fill-opacity="0.75">file no longer matched.</text>
+<text x="405" y="126" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="var(--vscode-foreground)" fill-opacity="0.75">Nothing changed.</text>
+<rect x="583" y="1" width="178" height="174" rx="6" fill="var(--vscode-sideBar-background)" stroke="var(--vscode-disabledForeground)" stroke-opacity="0.4" stroke-width="1"/>
+<circle cx="607" cy="30" r="7" fill="none" stroke="var(--vscode-foreground)" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="1 2.4"/>
+<text x="599" y="66" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="var(--vscode-foreground)">Not checked</text>
+<text x="599" y="90" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="var(--vscode-foreground)" fill-opacity="0.75">No check has run on it</text>
+<text x="599" y="108" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="var(--vscode-foreground)" fill-opacity="0.75">yet, so nothing is</text>
+<text x="599" y="126" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="var(--vscode-foreground)" fill-opacity="0.75">claimed.</text>
 </svg>
