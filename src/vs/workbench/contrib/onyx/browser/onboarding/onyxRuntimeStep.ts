@@ -69,6 +69,8 @@ export function renderOnyxRuntimeOnboardingStep(
 		},
 	];
 
+	// Shown in place of the three steps once a runtime with models answers: there is nothing to install, start or pull.
+	append(wrapper, $('p.onyx-onboarding-done')).textContent = localize('onyx.onboarding.alreadySetUp', "Already set up: a runtime is running and has models, so there is nothing to install, start or pull.");
 	const list = append(wrapper, $('ol.onyx-onboarding-steps'));
 	for (const step of steps) {
 		renderStep(list, step, clipboardService, disposables);
@@ -131,6 +133,8 @@ export function runtimeContextHint(): string {
 function renderStatus(status: HTMLElement, state: 'probing' | 'found' | 'none', runtimes: readonly IOnyxDetectedRuntime[]): void {
 	clearNode(status);
 	status.classList.toggle('found', state === 'found');
+	// With a runtime found, the step leads with what is there, and the three commands give way to one line saying so.
+	status.closest('.onyx-onboarding')?.classList.toggle('runtime-found', state === 'found');
 
 	const headline = append(status, $('.onyx-onboarding-status-headline'));
 	const dot = append(headline, $('span.onyx-onboarding-dot'));

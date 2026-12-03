@@ -5,7 +5,7 @@
 
 import { CancellationToken } from '../../../../../base/common/cancellation.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
+import { escapeMarkdownSyntaxTokens, MarkdownString } from '../../../../../base/common/htmlContent.js';
 import { Disposable } from '../../../../../base/common/lifecycle.js';
 import { IObservable, ISettableObservable, observableValue } from '../../../../../base/common/observable.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
@@ -91,15 +91,33 @@ export function closableBy(token: CancellationToken | undefined): { readonly tok
  * command in a code block, Run Once in the accent), with the keys that answer it. A command that looks
  * dangerous keeps the warning icon. Stop still closes it as a Deny (B10).
  */
-export function approvalCard(token: CancellationToken | undefined, dangerous: boolean): { readonly token?: CancellationToken; readonly custom: ICustomDialogOptions } {
+export function approvalCard(token: CancellationToken | undefined, dangerous: boolean, proposedBy?: string): { readonly token?: CancellationToken; readonly custom: ICustomDialogOptions } {
+	const lines = [
+		...(proposedBy ? [localize('onyx.terminal.approve.proposedBy', "Proposed by: {0}", proposedBy)] : []),
+		// Lodvane does not limit a command's network: the fact says so, rather than "off", which would be untrue.
+		localize('onyx.terminal.approve.network', "Network: not restricted; the command runs with your access"),
+	];
+	const facts = new MarkdownString(lines.map(line => escapeMarkdownSyntaxTokens(line)).join('  \n'));
 	return {
 		...(token && token !== CancellationToken.None ? { token } : {}),
 		custom: {
 			classes: ['onyx-approval-card'],
 			icon: dangerous ? Codicon.warning : Codicon.terminal,
-			markdownDetails: [{ markdown: new MarkdownString(localize('onyx.terminal.approveKeys', "Enter runs it once · Escape denies")), classes: ['onyx-approval-keys'] }],
+			markdownDetails: [
+				{ markdown: facts, classes: ['onyx-approval-facts'] },
+				{ markdown: new MarkdownString(localize('onyx.terminal.approveKeys', "Enter runs it once · Escape denies")), classes: ['onyx-approval-keys'] },
+			],
 		},
 	};
+}
+
+/** Who proposed a command, for the approval: the model the run uses and the turn it is in. */
+export function describeProposer(modelKey: string | undefined, turn: number | undefined): string | undefined {
+	if (!modelKey) {
+		return undefined;
+	}
+	const model = modelKey.slice(modelKey.lastIndexOf('/') + 1) || modelKey;
+	return turn ? localize('onyx.terminal.proposer', "{0}, turn {1}", model, turn) : model;
 }
 
 /**
@@ -111,11 +129,13 @@ export function decidedLine(command: string, exitCode: number | null | undefined
 	const longestRun = Math.max(0, ...(command.match(/`+/g) ?? []).map(run => run.length));
 	const fence = '`'.repeat(longestRun + 1);
 	const code = `${fence}${command.startsWith('`') || command.endsWith('`') ? ` ${command} ` : command}${fence}`;
-	return new MarkdownString(exitCode === undefined
-		? localize('onyx.terminal.decided.denied', "Denied {0} · you refused it", code)
+	// The disc leads the line; a refused command is struck through. Lodvane's CSS draws the row's rule and colours the
+	// disc from these two marks (`onyxChanges.css`), in the ok colour for a command you allowed, the error colour for one refused.
+	return new MarkdownString(`$(circle-large-filled) ${exitCode === undefined
+		? localize('onyx.terminal.decided.denied', "Denied {0} · you refused it", `~~${code}~~`)
 		: exitCode === null
 			? localize('onyx.terminal.decided.stopped', "Ran {0} · you allowed it · stopped before it finished", code)
-			: localize('onyx.terminal.decided.ran', "Ran {0} · you allowed it · exit {1}", code, exitCode));
+			: localize('onyx.terminal.decided.ran', "Ran {0} · you allowed it · exit {1}", code, exitCode)}`, { supportThemeIcons: true });
 }
 
 /**
@@ -169,6 +189,8 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 	private readonly _runningObs: ISettableObservable<readonly IOnyxRunningCommand[]> = observableValue(this, []);
 	readonly running: IObservable<readonly IOnyxRunningCommand[]> = this._runningObs;
 	private readonly _waitingObs: ISettableObservable<number> = observableValue(this, 0);
+	/** Who proposed each invocation waiting for approval, for its card. */
+	private readonly _proposers = new WeakMap<IOnyxCommandInvocation, string>();
 	readonly waitingForApproval: IObservable<number> = this._waitingObs;
 	private _peakRetainedOutputChars = 0;
 	private _campaignPolicy = false;
@@ -221,7 +243,12 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 			return errorResult(directory.error);
 		}
 		const invocation: IOnyxCommandInvocation = { command, cwd: directory.path, timeoutMs, passEnvironment: this._passEnvironment() };
-		const runId = chatRequestId ? this._controlPlaneService.runs.get().find(run => run.requestId === chatRequestId)?.runId : undefined;
+		const run = chatRequestId ? this._controlPlaneService.runs.get().find(candidate => candidate.requestId === chatRequestId) : undefined;
+		const runId = run?.runId;
+		const proposer = describeProposer(run?.modelKey, run?.turnCount.get());
+		if (proposer) {
+			this._proposers.set(invocation, proposer);
+		}
 		const label = normalizeCommand(command);
 
 		if (token.isCancellationRequested) {
@@ -452,7 +479,7 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 			detail: approval.detail,
 			buttons: [{ label: localize('onyx.terminal.allowOnce', "Run Once"), run: () => 'allow-once' }],
 			cancelButton: { label: localize('onyx.terminal.deny', "Deny"), run: () => 'deny' },
-			...approvalCard(token, approval.dangerous),
+			...approvalCard(token, approval.dangerous, this._proposers.get(invocation)),
 		});
 		return result.result === 'allow-once' && !token.isCancellationRequested ? 'allow-once' : 'deny';
 	}

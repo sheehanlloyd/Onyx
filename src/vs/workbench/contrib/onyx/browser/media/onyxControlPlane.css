@@ -829,3 +829,18 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
+
+/* The VS Code logo is a codicon (`vscode`, `vscode-insiders`) that upstream uses for chat's "Working" row, tool sets,
+   release notes and the profile icon list. In this product it is the Streak glyph, in whatever colour the icon is given:
+   one rule here rather than an edit at each place that names the codicon. */
+.codicon.codicon-vscode::before,
+.codicon.codicon-vscode-insiders::before {
+	content: '' !important;
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	vertical-align: -0.125em;
+	background-color: currentColor;
+	mask: url('./streak-glyph.svg') center / contain no-repeat;
+	-webkit-mask: url('./streak-glyph.svg') center / contain no-repeat;
+}

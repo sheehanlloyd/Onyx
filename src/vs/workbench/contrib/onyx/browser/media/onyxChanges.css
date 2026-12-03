@@ -294,13 +294,71 @@
 	white-space: pre-wrap;
 }
 
-/* The first line of the detail is the exact command: a code block, monospace, wrapping. */
+/* The first line of the detail is the exact command: set as code, on the code block background. The detail stays one
+   text (the smokes and the B2 tests read the command from it), so the block is drawn on its first line. */
 .monaco-dialog-box:has(.onyx-approval-card) .dialog-message-detail::first-line {
 	font-family: var(--monaco-monospace-font);
 	color: var(--vscode-foreground);
+	background-color: var(--vscode-textCodeBlock-background);
+}
+
+.onyx-approval-card .onyx-approval-facts {
+	font-size: var(--vscode-fontSize-label2);
+	color: var(--vscode-descriptionForeground);
 }
 
 .onyx-approval-card .onyx-approval-keys {
 	font-size: var(--vscode-fontSize-label2);
 	color: var(--vscode-descriptionForeground);
+}
+
+/* The line a decided command leaves in the chat (SURFACES.md item 6): led by the disc Lodvane writes into it, drawn as ink,
+   a solid rule beside it, in the ok colour for a command you allowed and the error colour for one you refused (its
+   command is struck through). Only rows that carry that disc are touched. */
+.progress-step:has(.codicon-circle-large-filled) {
+	border-left: 2px solid var(--vscode-onyx-ok);
+	padding-left: var(--vscode-spacing-size60);
+}
+
+.progress-step:has(.codicon-circle-large-filled) .codicon-circle-large-filled {
+	color: var(--vscode-onyx-ok);
+}
+
+.progress-step:has(.codicon-circle-large-filled):has(del) {
+	border-left-color: var(--vscode-onyx-error);
+}
+
+.progress-step:has(.codicon-circle-large-filled):has(del) .codicon-circle-large-filled {
+	color: var(--vscode-onyx-error);
+}
+
+.progress-step:has(.codicon-circle-large-filled) del {
+	color: var(--vscode-descriptionForeground);
+}
+
+/* The empty chat's suggestions (SURFACES.md, "Empty chat"): quiet bordered rows on the control tier, no accent and no
+   link colour. Only the welcome Lodvane supplies has a non-large custom icon (the glyph); provider welcomes use large icons. */
+.chat-welcome-view:has(> .chat-welcome-view-icon.custom-icon:not(.large-icon)) .chat-welcome-view-tips ul {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--vscode-spacing-size40);
+}
+
+.chat-welcome-view:has(> .chat-welcome-view-icon.custom-icon:not(.large-icon)) .chat-welcome-view-tips li {
+	border: var(--vscode-strokeThickness) solid var(--vscode-widget-border, var(--vscode-editorWidget-border));
+	border-radius: var(--vscode-cornerRadius-small);
+	padding: var(--vscode-spacing-size20) var(--vscode-spacing-size60);
+	text-align: left;
+}
+
+.chat-welcome-view:has(> .chat-welcome-view-icon.custom-icon:not(.large-icon)) .chat-welcome-view-tips a {
+	color: var(--vscode-foreground);
+	text-decoration: none;
+}
+
+.chat-welcome-view:has(> .chat-welcome-view-icon.custom-icon:not(.large-icon)) .chat-welcome-view-tips li:hover {
+	background-color: var(--vscode-list-hoverBackground);
 }

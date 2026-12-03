@@ -10,6 +10,14 @@ import { ContextKeyExpr, IContextKeyService, RawContextKey } from '../../../../p
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { chatViewsWelcomeRegistry } from '../../chat/browser/viewsWelcome/chatViewsWelcome.js';
 import { IOnyxModelService } from './model/onyxLanguageModelProvider.js';
+import { basename } from '../../../../base/common/resources.js';
+import { RunOnceScheduler } from '../../../../base/common/async.js';
+import { IChatAgentService } from '../../chat/common/participants/chatAgents.js';
+import { IEditorService } from '../../../services/editor/common/editorService.js';
+import { getCodeEditor } from '../../../../editor/browser/editorBrowser.js';
+import { firstNamedSymbol, IOnyxChatWelcomeContext, ONYX_AGENT_ID, onyxChatWelcome } from './agent/onyxChatAgent.js';
+import { IOnyxDatasheetService } from './models/onyxDatasheetService.js';
+import { describeMeasured } from './onyxStatusBar.js';
 
 /** True once at least one local model has been discovered on this machine. */
 export const OnyxHasLocalRuntimeContext = new RawContextKey<boolean>('onyxHasLocalRuntime', false, localize('onyxHasLocalRuntime', "Whether Lodvane has found at least one local inference runtime."));
@@ -29,8 +37,49 @@ export class OnyxChatWelcomeContribution extends Disposable implements IWorkbenc
 	constructor(
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IOnyxModelService onyxModelService: IOnyxModelService,
+		@IChatAgentService chatAgentService: IChatAgentService,
+		@IEditorService editorService: IEditorService,
+		@IOnyxDatasheetService datasheetService: IOnyxDatasheetService,
 	) {
 		super();
+
+		// The empty chat follows the open file and the models (SURFACES.md, "Empty chat"): its suggestions name the
+		// file and what it declares, and its model line says whether the model is measured. Updated only when what it
+		// would say changes, so the agent's own change event does not bring it back here.
+		let shown = '';
+		const welcomeContext = (): IOnyxChatWelcomeContext => {
+			const editor = getCodeEditor(editorService.activeTextEditorControl);
+			const model = editor?.getModel();
+			const models = onyxModelService.getKnownModels();
+			const measured = models.filter(known => datasheetService.current(known.key, known.discovered) !== undefined).length;
+			return {
+				fileName: model ? basename(model.uri) : undefined,
+				symbol: model ? firstNamedSymbol(model.getValue()) : undefined,
+				model: models.length === 0 ? undefined : models.length === 1
+					? `${models[0].discovered.id} · ${describeMeasured(measured, 1)}`
+					: localize('onyx.chat.empty.models', "{0} local models · {1}", models.length, describeMeasured(measured, models.length)),
+			};
+		};
+		const update = this._register(new RunOnceScheduler(() => {
+			if (!chatAgentService.getAgent(ONYX_AGENT_ID)) {
+				return;
+			}
+			const context = welcomeContext();
+			const key = JSON.stringify(context);
+			if (key !== shown) {
+				try {
+					chatAgentService.updateAgent(ONYX_AGENT_ID, { welcome: onyxChatWelcome(context) });
+					shown = key;
+				} catch {
+					// Registered but not activated yet: the next agent change schedules this again.
+				}
+			}
+		}, 300));
+		this._register(editorService.onDidActiveEditorChange(() => update.schedule()));
+		this._register(onyxModelService.onDidChangeModels(() => update.schedule()));
+		this._register(datasheetService.onDidChange(() => update.schedule()));
+		this._register(chatAgentService.onDidChangeAgents(() => update.schedule()));
+		update.schedule();
 
 		const hasRuntime = OnyxHasLocalRuntimeContext.bindTo(contextKeyService);
 		const sync = () => hasRuntime.set(onyxModelService.getKnownModels().length > 0);
