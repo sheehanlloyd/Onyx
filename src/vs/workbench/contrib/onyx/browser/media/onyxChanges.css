@@ -320,7 +320,7 @@
 	padding-left: var(--vscode-spacing-size60);
 }
 
-.progress-step:has(.codicon-circle-large-filled) .codicon-circle-large-filled {
+.interactive-session .progress-step:has(.codicon-circle-large-filled) .codicon.codicon-circle-large-filled {
 	color: var(--vscode-onyx-ok);
 }
 
@@ -328,7 +328,7 @@
 	border-left-color: var(--vscode-onyx-error);
 }
 
-.progress-step:has(.codicon-circle-large-filled):has(del) .codicon-circle-large-filled {
+.interactive-session .progress-step:has(.codicon-circle-large-filled):has(del) .codicon.codicon-circle-large-filled {
 	color: var(--vscode-onyx-error);
 }
 

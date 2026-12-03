@@ -97,6 +97,16 @@ suite('OnyxChatDefaults', () => {
 			npmOnlinePackageInfo: shipped('npm.fetchOnlinePackageInfo'),
 		}, { schemaDownload: false, npmOnlinePackageInfo: false });
 	});
+
+	test('the chat chrome draws no VS Code logo and offers no Agents window or GitHub sign-in on the Welcome page', () => {
+		const overrides = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationDefaultsOverrides();
+		const shipped = (key: string) => overrides.get(key)?.value;
+		assert.deepStrictEqual({
+			progress: shipped('chat.persistentProgress'),
+			agentsWindowBanner: shipped('chat.agentsWindowBanner.enabled'),
+			welcomeSignIn: shipped('chat.welcomePage.signIn.enabled'),
+		}, { progress: 'drawMonochromeNoIcon', agentsWindowBanner: false, welcomeSignIn: false });
+	});
 	test('the empty chat names the open file and what it declares in its suggestions, and falls back to the open file when nothing is open', () => {
 		assert.deepStrictEqual({
 			symbols: [firstNamedSymbol('export function addNumbers(a, b) {}'), firstNamedSymbol('class Ledger:\n  pass'), firstNamedSymbol('def total(items):'), firstNamedSymbol('const x = 1;')],
