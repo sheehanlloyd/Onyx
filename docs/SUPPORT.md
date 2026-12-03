@@ -76,17 +76,17 @@ defaults are asserted in `onyxChatDefaults.test.ts`.
 ## Measured budgets (D8)
 
 One day's measurements on the reference machine (Apple M4 Pro, 24 GB, macOS 26.5.1), on the packaged Lodvane build of
-`737c0c4c8cb`, 2026-12-03, on mains (an 82 W adapter), with the owner's other applications open. They are what happened
+`1e175bc0f4e`, 2026-12-03, on mains (an 82 W adapter), with the owner's other applications open. They are what happened
 there, not promises; on another Mac they will differ. Source and method:
 `docs/progress/production-readiness.md`, raw: `docs/progress/budgets.json`.
 
 | | Measured |
 |---|---|
-| Start to a usable window | median 936 ms (5 starts, 933 to 938; each on a fresh profile with the application's files already in the disk cache) |
-| Idle CPU, all processes | mean 2.2% of one core over two minutes |
+| Start to a usable window | median 932 ms (5 starts, 919 to 936; each on a fresh profile with the application's files already in the disk cache) |
+| Idle CPU, all processes | mean 2.0% of one core over two minutes |
 | Idle memory, all processes (resident) | about 1,380 MB (on 2026-11-24 it moved between 650 and 1,370 MB within seconds) |
-| `qwen2.5-coder:7b`: first token cold, tokens a second | 977 ms (most of it loading the model), 52.2 |
-| `qwen2.5-coder:1.5b`: first token cold, tokens a second | 850 ms, 171.5 |
+| `qwen2.5-coder:7b`: first token cold, tokens a second | 977 ms (most of it loading the model), 52.1 |
+| `qwen2.5-coder:1.5b`: first token cold, tokens a second | 851 ms, 171.8 |
 | Model memory in the runtime | 7B about 4.7 GB, 1.5B about 1.1 GB |
 
 ## Target alpha contract: tools
@@ -908,7 +908,7 @@ nothing else in Lodvane (R-40).
 | Output, in the result | 200,000 characters at most: the start and the end, with the number of characters left out |
 | Output, held by the window while the command runs | less than one timeline note: 800 characters. The timeline shows the first 4,800 characters in six notes |
 | Output, to the model and the journal | 12,000 characters: the start and the end, with the total stated when it was cut |
-| Environment | Variables whose names match `/(TOKEN\|SECRET\|KEY\|PASSWORD\|CREDENTIAL)/i` are withheld. `onyx.terminal.passEnvironment` (user setting, default off) passes everything, and the approval prompt then says so. Defense in depth only; see `.github/SECURITY.md` |
+| Environment | Variables whose names contain `TOKEN`, `SECRET`, `KEY`, `PASSWORD` or `CREDENTIAL`, end in `_PAT`, `_AUTH` or `_DSN`, or are `DATABASE_URL` or `SSH_AUTH_SOCK` are withheld (any case; `ONYX_WITHHELD_ENVIRONMENT_NAME`). Withholding `SSH_AUTH_SOCK` means a command cannot reach your ssh-agent, so SSH authentication that relies on it (for example `git push` with a key the agent holds) fails in an agent command by default. `onyx.terminal.passEnvironment` (user setting, default off) passes everything, and the approval prompt then says so. Defense in depth only; see `.github/SECURITY.md` |
 
 ## Diagnostics export (B11)
 
