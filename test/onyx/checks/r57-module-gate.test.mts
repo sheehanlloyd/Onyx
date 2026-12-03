@@ -275,7 +275,7 @@ test('R-57: a --grep alternation passes only when every branch matched a passing
 	}
 });
 
-test('R-57: the record attests the harness that ran: a change under test/onyx changes the harness digest, not the build freshness', () => {
+test('R-57: the record attests the harness: a change under test/onyx changes the harness digest it records, and the complete run is refused for it', () => {
 	const gates = { 'module-1.json': { module: 1, checks: [{ id: 'true', layer: 'node', command: ['true'] }] } };
 	const before = runGate(gates);
 	const probe = path.join(repoRoot, 'test', 'onyx', `.r57-harness-probe-${process.pid}.tmp`);
@@ -288,7 +288,7 @@ test('R-57: the record attests the harness that ran: a change under test/onyx ch
 			scope: after.results?.harness?.scope,
 			digestChanged: typeof before.results?.harness?.digest === 'string' && before.results.harness.digest !== after.results?.harness?.digest,
 			dirtyEntriesGrew: (after.results?.harness?.dirtyEntries ?? 0) === (before.results?.harness?.dirtyEntries ?? -2) + 1,
-		}, { beforeStatus: 0, afterStatus: 0, scope: ['test/onyx', 'build', 'extensions', 'product.json'], digestChanged: true, dirtyEntriesGrew: true }, after.stdout);
+		}, { beforeStatus: 0, afterStatus: 3, scope: ['test/onyx', 'build', 'extensions', 'product.json'], digestChanged: true, dirtyEntriesGrew: true }, after.stdout);
 	} finally {
 		fs.rmSync(probe, { force: true });
 	}
