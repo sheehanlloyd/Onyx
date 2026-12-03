@@ -23,7 +23,7 @@ import { consentGate, type ILabCommandRun, type ILabTestTask, LabTestScorer } fr
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const out = (relative: string) => pathToFileURL(path.join(repoRoot, 'out', relative)).href;
-const { labTestOutcome } = await import(out('vs/workbench/contrib/onyx/common/onyxLab.js'));
+const { labTestOutcome, labTestReport } = await import(out('vs/workbench/contrib/onyx/common/onyxLab.js'));
 
 const BROKEN = 'export function add(a, b) {\n\treturn a - b;\n}\nexport function keep() {\n\treturn 1;\n}\n';
 const FIXED = BROKEN.replace('a - b', 'a + b');
@@ -57,7 +57,8 @@ test('Amendment 6: scoring by tests with a fake oracle: the reference is solved,
 		const content = fs.readFileSync(path.join(worktree, 'add.mjs'), 'utf8');
 		calls.push(command.includes('keep') ? 'keep' : 'add');
 		const passes = command.includes('keep') ? content.includes('function keep') : content.includes('a + b');
-		return { exitCode: passes ? 0 : 1, durationMs: 1 };
+		// What the runner itself reports: one test, passed or failed.
+		return { exitCode: passes ? 0 : 1, durationMs: 1, report: { tests: 1, passed: passes ? 1 : 0, failed: passes ? 0 : 1 } };
 	};
 	const scorer = new LabTestScorer(repo, scratch, labTestOutcome, fake, () => ({ allowed: true }));
 	const refusing = new LabTestScorer(repo, path.join(scratch, '..'), labTestOutcome, fake, () => ({ allowed: false, reason: 'no consent' }));
@@ -91,6 +92,65 @@ test('Amendment 6: scoring by tests with a fake oracle: the reference is solved,
 	}
 });
 
+test('Amendment 6: an exit code of 0 is not a pass without the runner\'s own summary: no summary, a failure in it, no test passed, or fewer tests than the author\'s file ran', () => {
+	const run = (exitCode: number | undefined, report?: { tests: number; passed: number; failed: number; passedNames?: string[] } | null) => ({ exitCode, durationMs: 1, report });
+	const failing = run(1, { tests: 4, passed: 1, failed: 3 });
+	const reference = run(0, { tests: 4, passed: 4, failed: 0 });
+	const outcome = (after: ReturnType<typeof run>, withReference = true) => {
+		const result = labTestOutcome({ failToPass: { before: failing, after, ...(withReference ? { reference } : {}) } }, true);
+		return [result.verdict, result.confirmedByTheRunner, result.solved];
+	};
+	const keptOutcome = (keptAfter: ReturnType<typeof run>) => labTestOutcome({ failToPass: { before: failing, after: reference, reference }, passToPass: { before: run(0, { tests: 2, passed: 2, failed: 0 }), after: keptAfter } }, true).solved;
+	assert.deepStrictEqual({
+		passes: outcome(run(0, { tests: 4, passed: 4, failed: 0 })),
+		noSummary: outcome(run(0, null)),
+		outputNotKept: outcome(run(0)),
+		aFailureInTheSummary: outcome(run(0, { tests: 4, passed: 3, failed: 1 })),
+		noTestPassed: outcome(run(0, { tests: 0, passed: 0, failed: 0 })),
+		// node --test counts a file that exits 0 before its tests as one passing test: not the author's four.
+		fewerThanTheAuthorsFile: outcome(run(0, { tests: 1, passed: 1, failed: 0 })),
+		withoutTheAuthorsRun: outcome(run(0, { tests: 1, passed: 1, failed: 0 }), false),
+		otherTestsPassed: labTestOutcome({ failToPass: { before: failing, after: run(0, { tests: 1, passed: 1, failed: 0, passedNames: ['test/a.test.ts'] }), reference: run(0, { tests: 1, passed: 1, failed: 0, passedNames: ['adds'] }) } }, true).solved,
+		theAuthorsTestsPassed: labTestOutcome({ failToPass: { before: failing, after: run(0, { tests: 1, passed: 1, failed: 0, passedNames: ['adds'] }), reference: run(0, { tests: 1, passed: 1, failed: 0, passedNames: ['adds'] }) } }, true).solved,
+		failsByItsExitCode: outcome(run(1, { tests: 4, passed: 4, failed: 0 })),
+		keptTestsWithoutASummary: keptOutcome(run(0, null)),
+		keptTestsPass: keptOutcome(run(0, { tests: 2, passed: 2, failed: 0 })),
+	}, {
+		passes: ['fail-to-pass', true, true],
+		noSummary: ['fail-to-pass', false, false],
+		outputNotKept: ['fail-to-pass', false, false],
+		aFailureInTheSummary: ['fail-to-pass', false, false],
+		noTestPassed: ['fail-to-pass', false, false],
+		fewerThanTheAuthorsFile: ['fail-to-pass', false, false],
+		withoutTheAuthorsRun: ['fail-to-pass', true, true],
+		otherTestsPassed: false,
+		theAuthorsTestsPassed: true,
+		failsByItsExitCode: ['fails-after', null, false],
+		keptTestsWithoutASummary: false,
+		keptTestsPass: true,
+	});
+});
+
+test('Amendment 6: the runner\'s summary is read from node --test (spec and TAP) and unittest output, the last one printed, and a summary printed by the code under test is not the runner\'s', () => {
+	const spec = '\u2714 adds (0.5ms)\n\u2139 tests 3\n\u2139 suites 0\n\u2139 pass 2\n\u2139 fail 1\n\u2139 cancelled 0\n';
+	const tap = 'TAP version 13\nok 1 - adds\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n';
+	// The code under test prints a forged summary; the runner's own comes after it.
+	const forged = '\u2139 tests 9\n\u2139 pass 9\n\u2139 fail 0\nnot ok 1 - adds\n\u2139 tests 1\n\u2139 pass 0\n\u2139 fail 1\n';
+	const unittestOk = '...\n----------------------------------------------------------------------\nRan 3 tests in 0.001s\n\nOK\n';
+	const unittestSkipped = '..s\n----------------------------------------------------------------------\nRan 3 tests in 0.001s\n\nOK (skipped=1)\n';
+	const unittestFailed = '.F.\n======================================================================\nFAIL: test_x\n----------------------------------------------------------------------\nRan 3 tests in 0.002s\n\nFAILED (failures=1, errors=1)\n';
+	assert.deepStrictEqual({
+		spec: labTestReport(spec), tap: labTestReport(tap), forged: labTestReport(forged),
+		unittestOk: labTestReport(unittestOk), unittestSkipped: labTestReport(unittestSkipped), unittestFailed: labTestReport(unittestFailed),
+		// The process ended before the runner reported anything.
+		nothing: labTestReport(''), ranWithoutAVerdict: labTestReport('Ran 3 tests in 0.001s\n'),
+	}, {
+		spec: { tests: 3, passed: 2, failed: 1, passedNames: ['adds'] }, tap: { tests: 1, passed: 1, failed: 0, passedNames: ['adds'] }, forged: { tests: 1, passed: 0, failed: 1, passedNames: [] },
+		unittestOk: { tests: 3, passed: 3, failed: 0 }, unittestSkipped: { tests: 3, passed: 2, failed: 0 }, unittestFailed: { tests: 3, passed: 1, failed: 2 },
+		nothing: undefined, ranWithoutAVerdict: undefined,
+	});
+});
+
 test('Amendment 6: the consent gate allows each command at most its agreed number of runs', () => {
 	const gate = consentGate((command, runs) => runs < 2 ? { allowed: true } : { allowed: false, reason: `run ${runs} times already` });
 	assert.deepStrictEqual([gate('a'), gate('a'), gate('a'), gate('b')].map(decision => decision.allowed), [true, true, false, true]);
@@ -109,13 +169,29 @@ test('Amendment 6: one real run in the sandbox: the reference is solved and a no
 	const gate = consentGate((command, runs) => oracleGate(probe, { command, maxRuns: 10 }, command, runs));
 	const sandboxed = async (worktree: string, command: string, timeoutMs: number): Promise<ILabCommandRun> => {
 		const result = await runOracleCommand(runner, worktree, command, timeoutMs);
-		return { exitCode: result.timedOut || result.refusal ? undefined : result.exitCode, durationMs: result.durationMs };
+		const finished = !result.timedOut && !result.refusal;
+		return { exitCode: finished ? result.exitCode : undefined, durationMs: result.durationMs, ...(finished ? { report: labTestReport(result.output) ?? null } : {}) };
 	};
 	const scorer = new LabTestScorer(repo, scratch, labTestOutcome, sandboxed, gate);
 	try {
-		const reference = await scorer.score(task, FIXED);
-		const noOp = await scorer.score(task, BROKEN);
-		assert.deepStrictEqual({ sandbox: probe.available, reference: reference?.solved, referenceVerdict: reference?.verdict, noOp: noOp?.solved, noOpVerdict: noOp?.verdict }, { sandbox: true, reference: true, referenceVerdict: 'fail-to-pass', noOp: false, noOpVerdict: 'fails-after' });
+		const reference = await scorer.score(task, FIXED, FIXED);
+		const noOp = await scorer.score(task, BROKEN, FIXED);
+		// A file that ends the process with status 0 when it is loaded: no test of the change runs, and the exit code is 0.
+		// node --test then reports one passing test, as the author's file does, but under the test file's name.
+		const exits = await scorer.score(task, `process.exit(0);\n${BROKEN}`, FIXED);
+		// The same, printing the passing line and summary a real run would print, before it exits.
+		const forges = await scorer.score(task, `console.log('\\u2714 adds (1ms)\\n\\u2139 tests 1\\n\\u2139 pass 1\\n\\u2139 fail 0');\nprocess.exit(0);\n${BROKEN}`, FIXED);
+		assert.deepStrictEqual({
+			sandbox: probe.available, reference: reference?.solved, referenceVerdict: reference?.verdict, referenceReport: reference?.runs.failToPass.after?.report,
+			noOp: noOp?.solved, noOpVerdict: noOp?.verdict,
+			exitsWithZero: [exits?.runs.failToPass.after?.exitCode, exits?.verdict, exits?.confirmedByTheRunner, exits?.solved],
+			forgesTheRunnersLines: [forges?.runs.failToPass.after?.exitCode, forges?.runs.failToPass.after?.report?.passedNames, forges?.confirmedByTheRunner, forges?.solved],
+		}, {
+			sandbox: true, reference: true, referenceVerdict: 'fail-to-pass', referenceReport: { tests: 1, passed: 1, failed: 0, passedNames: ['adds'] },
+			noOp: false, noOpVerdict: 'fails-after',
+			exitsWithZero: [0, 'fail-to-pass', false, false],
+			forgesTheRunnersLines: [0, ['adds', 'test/add.test.mjs'], false, false],
+		});
 	} finally {
 		scorer.dispose();
 		dispose();

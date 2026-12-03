@@ -275,12 +275,20 @@ const ANALYSES: readonly IAnalysis[] = [
 		outputs: ['forced-eviction.json', 'outcome-H-9-condition.json'].map(file => [result('2026-11-26-eviction-forced', file), result('2026-11-26-eviction-forced', file)] as const),
 		expectedExit: 0,
 	},
-	// Amendment 6 (section 6.12). H-3 to H-5 and H-8 read task files from the rebuilt easy tier (--repo) and are read as committed.
+	// Amendment 6 (section 6.13). H-3 to H-5 and H-8 read task files from the rebuilt easy tier (--repo) and are read as committed.
 	{
 		name: 'a6-protocol', script: lab('analyze-test-protocol.mts'), copies: ['2026-12-02-test-protocol'],
 		args: directory => [directory('2026-12-02-test-protocol')],
 		display: `node ${lab('analyze-test-protocol.mts')} ${RESULTS}/2026-12-02-test-protocol`,
 		outputs: ['protocol-tests.json', 'outcome-A6.6.json', 'test-scored.json'].map(file => [result('2026-12-02-test-protocol', file), result('2026-12-02-test-protocol', file)] as const),
+		expectedExit: 0,
+	},
+	{
+		// Not registered: a sensitivity analysis written after the records existed (resampling template families whole).
+		name: 'a6-family-intervals', script: lab('analyze-family-intervals.mts'), copies: ['2026-12-02-test-protocol'],
+		args: directory => [directory('2026-12-02-test-protocol')],
+		display: `node ${lab('analyze-family-intervals.mts')} ${RESULTS}/2026-12-02-test-protocol`,
+		outputs: [[result('2026-12-02-test-protocol', 'family-intervals.json'), result('2026-12-02-test-protocol', 'family-intervals.json')] as const],
 		expectedExit: 0,
 	},
 	{
@@ -788,7 +796,7 @@ function buildTotals(counts: readonly ICampaignCount[]): void {
 			['**All campaigns on real tasks**', `**${int(attempts)}**`, `**${int(exact)}**`, `**${int(exactReal)}**`],
 			['All campaigns on real tasks, less the two superseded ones', int(attempts - superseded), int(exact - real.filter(count => SUPERSEDED.includes(count.campaign)).reduce((sum, count) => sum + count.succeeded, 0)), ''],
 			...fixture.map(count => [`\`${count.campaign}\` (fixture tasks, in no total)`, int(count.attempted), int(count.succeeded), int(exactOf(count.campaign))]),
-			...easyTier.map(count => [`\`${count.campaign}\` (the easy tier's original tasks, scored by tests, in no total: section 6.12)`, int(count.attempted), int(count.succeeded), '']),
+			...easyTier.map(count => [`\`${count.campaign}\` (the easy tier's original tasks, scored by tests, in no total: section 6.13)`, int(count.attempted), int(count.succeeded), '']),
 		]),
 		'',
 		`Every campaign here ran before the prompt and edit-path changes of 2026-11-26 (\`docs/progress/STATE.md\`): none describes the harness as it is now. One row a configuration, with its harness hash and the application revision it ran; the product's hash is \`${productHash}\`.`,
@@ -897,6 +905,32 @@ function buildH2(): IHypothesisRow {
 
 const APPLIERS: readonly (readonly [string, string])[] = [['exact-unique', 'exact-unique (the product)'], ['whitespace-insensitive', 'whitespace-insensitive'], ['unique-first-line', 'unique-first-line'], ['fuzzy', 'fuzzy']];
 
+/** The pinned models, whose attempts H-3's registered minimum counts. */
+const PINNED_MODELS = ['qwen2.5-coder:1.5b', 'qwen2.5-coder:7b'];
+
+/**
+ * PREREGISTRATION.md, Erratum 2: H-3 needs at least 500 attempts for each pinned model and H-5 at least 300 edits
+ * a class. Reads an edit analysis (`analysis.json` of analyze-edits.mts) and says, for each of the two, where its
+ * sample is under the registered minimum; undefined when it is not.
+ */
+function underTheRegisteredSample(hypothesis: 'H-3' | 'H-5', analysisFile: string): string | undefined {
+	const analysis = readJson(`${RESULTS}/${analysisFile}`);
+	if (hypothesis === 'H-3') {
+		const minimum = asNumber(field(analysis, 'registeredMinimumAttemptsPerModel'), analysisFile);
+		const perModel = field(field(analysis, 'h3'), 'perModel') as Record<string, unknown>;
+		const short = PINNED_MODELS.map(model => [model, perModel[model] === undefined ? 0 : asNumber(pick(perModel[model], ['table', 'exact-unique', 'attempts'], analysisFile), analysisFile)] as const).filter(([, attempts]) => attempts < minimum);
+		return short.length ? `${short.map(([model, attempts]) => `\`${model}\` had ${int(attempts)} attempts`).join(' and ')}, under the registered ${int(minimum)} for each pinned model` : undefined;
+	}
+	const h5 = field(analysis, 'h5');
+	const minimum = asNumber(field(h5, 'registeredMinimumPerClass'), analysisFile);
+	const grounded = asNumber(field(field(h5, 'grounded'), 'edits'), analysisFile);
+	const ungrounded = asNumber(field(field(h5, 'ungrounded'), 'edits'), analysisFile);
+	return grounded < minimum || ungrounded < minimum ? `${int(grounded)} grounded and ${int(ungrounded)} ungrounded edits, under the registered ${int(minimum)} a class` : undefined;
+}
+
+/** How the report states an outcome that Erratum 2 reads as inconclusive. */
+const ERRATUM_2 = { outcome: 'inconclusive', as: 'inconclusive, as registered, read strictly: under its registered sample', where: 'PREREGISTRATION.md, Erratum 2' } as const;
+
 function buildEdits(): IHypothesisRow[] {
 	const directory = '2026-11-22-edit-mechanisms';
 	const file = `${directory}/analysis.json`;
@@ -962,9 +996,9 @@ function buildEdits(): IHypothesisRow[] {
 		['Cliff\'s delta', '', dec(delta, 2)],
 	]));
 	return [
-		{ id: 'H-3', file: `${directory}/outcome-H-3.json`, analysis: 'edits', number: `the fuzzy comparator places ${dec(difference, 1)} points more blocks than exact-or-refuse; ${dec(numbers.find(entry => entry.id === 'h3.fuzzy.silentlyWrongShare')?.value ?? 0, 1)}% of attempts end silently wrong under it`, of: `${int(attempts)} attempts`, interval: `${range(interval('h3.fuzzyLessExact'), 1)} points; ${range(interval('h3.fuzzy.silentlyWrongShare'), 1, '%')}`, directory },
+		{ id: 'H-3', file: `${directory}/outcome-H-3.json`, analysis: 'edits', number: `observed: the fuzzy comparator places ${dec(difference, 1)} points more blocks than exact-or-refuse; ${dec(numbers.find(entry => entry.id === 'h3.fuzzy.silentlyWrongShare')?.value ?? 0, 1)}% of attempts end silently wrong under it`, of: `${int(attempts)} attempts; ${underTheRegisteredSample('H-3', `${directory}/analysis.json`) ?? 'the registered sample'}`, interval: `${range(interval('h3.fuzzyLessExact'), 1)} points; ${range(interval('h3.fuzzy.silentlyWrongShare'), 1, '%')}`, directory, ...(underTheRegisteredSample('H-3', `${directory}/analysis.json`) ? { erratum: ERRATUM_2 } : {}) },
 		{ id: 'H-4', file: `${directory}/outcome-H-4.json`, analysis: 'edits', number: `${int(paired)} tasks with an edit call in both arms`, of: `40 tasks; ${int(editCalls)} edit calls in all`, interval: 'none: there is no pair to compare', directory },
-		{ id: 'H-5', file: `${directory}/outcome-H-5.json`, analysis: 'edits', number: `grounded edits score ${dec(h5, 3)} higher, under the registered 0.05`, of: `${int(grounded)} grounded and ${int(ungrounded)} ungrounded edits`, interval: range(interval('h5.difference'), 3), directory },
+		{ id: 'H-5', file: `${directory}/outcome-H-5.json`, analysis: 'edits', number: `observed: grounded edits score ${dec(h5, 3)} higher, where the registered threshold is 0.05`, of: underTheRegisteredSample('H-5', `${directory}/analysis.json`) ?? `${int(grounded)} grounded and ${int(ungrounded)} ungrounded edits`, interval: range(interval('h5.difference'), 3), directory, ...(underTheRegisteredSample('H-5', `${directory}/analysis.json`) ? { erratum: ERRATUM_2 } : {}) },
 	];
 }
 
@@ -1506,10 +1540,23 @@ function buildAmendment6(): void {
 		}
 	});
 	const recommendation = asString(field(protocol, 'recommendation'), protocolFile);
+	// Not registered: the same differences with template families resampled whole (analyze-family-intervals.mts).
+	const familyFile = '2026-12-02-test-protocol/family-intervals.json';
+	const heldOutRunsOf = (): number => numbers.find(entry => entry.id === 'a6.protocol.7B.heldOut.envelope.solved')?.denominator ?? NaN;
+	const familyRows = asArray(field(readJson(`${RESULTS}/${familyFile}`), 'rows'), familyFile);
+	const familyRow = (model: string, half: string, first: string, second: string): number => familyRows.findIndex(row => field(row, 'model') === model && field(row, 'half') === half && field(row, 'first') === first && field(row, 'second') === second);
+	for (const [pair, first, second] of [['repairedLessEnvelope', 'repaired-text', 'constrained-envelope'], ['editFirstLessEnvelope', 'constrained-edit-first', 'constrained-envelope']] as const) {
+		from(`a6.family.7B.heldOut.${pair}`, familyFile, ['rows', familyRow('qwen2.5-coder:7b', 'held-out', first, second), 'byFamily'], { analysis: 'a6-family-intervals', interval: true, digits: 3, note: 'not registered: families resampled whole' });
+	}
+	const families = from('a6.family.heldOutFamilies', familyFile, ['rows', familyRow('qwen2.5-coder:7b', 'held-out', 'repaired-text', 'constrained-envelope'), 'families'], { analysis: 'a6-family-intervals' });
+	const familyReadingsChanged = asArray(field(readJson(`${RESULTS}/${familyFile}`), 'readingsThatDoNotHold'), familyFile).length;
+	const familyText = `Every run is single: one seed, temperature 0, one repetition a unit. The registered intervals resample tasks as if they were independent; the ${int(heldOutRunsOf())} held-out tasks are ${int(families)} template families of three. Resampled by whole families (not registered, written after the records existed: \`family-intervals.json\`), the 7B's leads on the held-out half are ${pairText('a6.family.7B.heldOut.repairedLessEnvelope')} and ${pairText('a6.family.7B.heldOut.editFirstLessEnvelope')}, wider, and ${familyReadingsChanged === 0 ? 'no comparison\'s reading changes' : `${int(familyReadingsChanged)} comparisons' readings change`}.`;
 	blocks.set('a6-protocol', [
 		table(['Model', 'Half', 'Protocol', 'Runs solved by tests', 'Runs with a staged edit'], protocolRows),
 		'',
 		`Paired differences in the share of runs solved, by task (bootstrap, 1,000 resamples, seed 1). The 7B, held out: repaired text less the product's protocol ${pairText('a6.protocol.7B.heldOut.repairedLessEnvelope')}, the envelope with no answer until an edit is staged less the product's ${pairText('a6.protocol.7B.heldOut.editFirstLessEnvelope')}; development: ${pairText('a6.protocol.7B.development.repairedLessEnvelope')} and ${pairText('a6.protocol.7B.development.editFirstLessEnvelope')}. The 1.5B, held out: ${pairText('a6.protocol.1.5B.heldOut.repairedLessEnvelope')} and ${pairText('a6.protocol.1.5B.heldOut.editFirstLessEnvelope')}. The 14B, held out: ${pairText('a6.protocol.14B.heldOut.repairedLessEnvelope')} and ${pairText('a6.protocol.14B.heldOut.editFirstLessEnvelope')}. By A6.6: ${recommendation}.`,
+		'',
+		familyText,
 	].join('\n'));
 
 	// The lead finding's second half, in the abstract and the README: the protocol scored by tests on the held-out half (A6.6).
@@ -1523,7 +1570,7 @@ function buildAmendment6(): void {
 	const [sevenEnvelope, sevenRepaired, sevenEditFirst] = heldOut('7B');
 	const [fourteenEnvelope, fourteenRepaired, fourteenEditFirst] = heldOut('14B');
 	const [smallEnvelope, smallRepaired, smallEditFirst] = heldOut('1.5B');
-	blocks.set('protocol-by-tests', `Scored by running each task's tests on original tasks (Amendment 6, held-out half), the 7B solved ${sevenEnvelope}, ${sevenRepaired} and ${sevenEditFirst} of ${heldOutRuns} under those three protocols, the 14B ${fourteenEnvelope}, ${fourteenRepaired} and ${fourteenEditFirst}, and the 1.5B ${smallEnvelope}, ${smallRepaired} and ${smallEditFirst}. The registered decision rule ends ${decision.split(':')[0]}, because the 1.5B solved too few, so the product keeps its default protocol (REPORT.md, section 6.13).`);
+	blocks.set('protocol-by-tests', `Scored by running each task's tests on original tasks (Amendment 6, held-out half), the 7B solved ${sevenEnvelope}, ${sevenRepaired} and ${sevenEditFirst} of ${heldOutRuns} under those three protocols, the 14B ${fourteenEnvelope}, ${fourteenRepaired} and ${fourteenEditFirst}, and the 1.5B ${smallEnvelope}, ${smallRepaired} and ${smallEditFirst}. The registered decision rule ends ${decision.split(':')[0]}, because the 1.5B solved too few, so the product keeps its default protocol (REPORT.md, section 6.13). The protocol mattered for the 7B and little for the 14B. Each run is single, and the ${int(heldOutRunsOf())} held-out tasks are ${int(families)} template families of three; resampling whole families widens the 7B's leads to ${range(interval('a6.family.7B.heldOut.repairedLessEnvelope'), 3)} and ${range(interval('a6.family.7B.heldOut.editFirstLessEnvelope'), 3)}.`);
 
 	// Every rerun's verdict beside the earlier one.
 	const verdicts: [string, string, string, string, string][] = [
@@ -1536,7 +1583,16 @@ function buildAmendment6(): void {
 		['H-8', '2026-11-22-confidence/outcome-H-8.json', '2026-12-02-test-confidence/outcome-H-8-held-out.json', '2026-12-02-test-confidence/outcome-H-8-development.json', ''],
 		['H-10', '2026-11-22-energy/outcome-H-10.json', '2026-12-02-test-energy/outcome-H-10-held-out.json', '2026-12-02-test-energy/outcome-H-10-development.json', ''],
 	];
-	const shown = (file: string) => file.endsWith('.json') ? outcomeOf(file) : file;
+	// Erratum 2: an H-3 or H-5 outcome under its registered sample is inconclusive, read strictly; the file is kept as written.
+	const shown = (file: string) => {
+		if (!file.endsWith('.json')) {
+			return file;
+		}
+		const recorded = outcomeOf(file);
+		const hypothesis = /outcome-(?<id>H-[35])\.json$/.exec(file)?.groups?.id as 'H-3' | 'H-5' | undefined;
+		const under = hypothesis && underTheRegisteredSample(hypothesis, `${path.dirname(file)}/analysis.json`);
+		return under ? `inconclusive, read strictly (Erratum 2: ${under}); the file records "${recorded}"` : recorded;
+	};
 	blocks.set('a6-verdicts', table(['Hypothesis', 'Earlier verdict (kept)', 'Amendment 6, held-out half (decides)', 'Amendment 6, development half (reported)', 'The held-out number'], verdicts.map(([id, before, heldOut, development, fixed]) => [
 		id, shown(before), shown(heldOut), development ? shown(development) : fixed, asString(field(readJson(`${RESULTS}/${heldOut}`), 'number'), heldOut).replace(/\|/g, '/'),
 	])));
@@ -1840,7 +1896,7 @@ function buildGlance(rows: readonly IHypothesisRow[]): void {
 		if (!['supported', 'refuted', 'inconclusive'].includes(outcome)) {
 			problems.push(`${row.file}: outcome "${outcome}" has no verdict in the figure`);
 		}
-		const verdict: Verdict = row.erratum && outcome !== 'supported' ? 'not supported as registered' : outcome === 'inconclusive' && spec.floor?.kind === 'floor' ? 'inconclusive at the floor' : outcome as Verdict;
+		const verdict: Verdict = row.erratum && outcome === 'refuted' ? 'not supported as registered' : outcome === 'inconclusive' && spec.floor?.kind === 'floor' ? 'inconclusive at the floor' : outcome as Verdict;
 		// What the figure draws has to agree with the verdict: a supported row's measurement meets the threshold drawn.
 		if (verdict === 'supported' && spec.threshold) {
 			const threshold = spec.threshold;

@@ -455,3 +455,93 @@ Support: `docs/progress/gate-module-5.json`
 ```text
 the Module 5 gate does not pass.
 ```
+
+## C-60
+
+File: `src/vs/workbench/contrib/onyx/browser/onboarding/onyxRuntimeStep.ts`
+
+Support: `src/vs/workbench/contrib/onyx/common/onyxConfiguration.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`, `.github/SECURITY.md`
+
+```text
+By default, prompts go only to a runtime on this machine, and Lodvane has no account. Lodvane also contacts the endpoints you add, the extension gallery (open-vsx.org) when you open Extensions, and api.github.com when you check for updates; settings such as onyx.inference.allowLan send prompts further.
+```
+
+## C-61
+
+File: `src/vs/workbench/contrib/onyx/browser/controlPlane/onyxEmptyState.ts`
+
+Support: `src/vs/workbench/contrib/onyx/common/onyxConfiguration.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
+
+```text
+By default, Lodvane runs models on this machine.
+```
+
+## C-62
+
+File: `src/vs/workbench/contrib/welcomeOnboarding/common/onboardingTypes.ts`
+
+Support: `src/vs/workbench/contrib/onyx/common/onyxConfiguration.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
+
+```text
+By default, models run on this machine — there is no account to create
+```
+
+## C-63
+
+File: `src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts`
+
+Support: `src/vs/workbench/contrib/onyx/common/onyxConfiguration.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
+
+```text
+Models that run on your machine by default
+```
+
+## C-64
+
+File: `src/vs/workbench/contrib/onyx/browser/agent/onyxChatAgent.ts`
+
+Support: `src/vs/workbench/contrib/onyx/common/onyxConfiguration.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
+
+```text
+Local AI agent — by default, inference runs on this machine
+```
+
+## C-65
+
+File: `src/vs/workbench/contrib/onyx/common/onyxConfiguration.ts`
+
+Support: `src/vs/workbench/contrib/onyx/common/onyxToolContract.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxToolContract.test.ts`, `docs/SUPPORT.md`
+
+```text
+Off by default, so the agent has no tool of its own for the web; a terminal command it proposes can still reach the network once you approve it.
+```
+
+## C-66
+
+File: `src/vs/workbench/contrib/onyx/browser/diagnostics/onyxDiagnosticsExport.ts`
+
+Support: `src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxDiagnosticsExport.test.ts`
+
+```text
+Stored endpoint API keys, credentials in URLs and tokens in the shapes Lodvane knows are removed; a credential in another shape is not recognised, so read the file before you share it.
+```
+
+## C-67
+
+File: `src/vs/workbench/contrib/onyx/browser/models/onyxMeasureModel.ts`
+
+Support: `src/vs/workbench/contrib/onyx/browser/models/onyxMeasureModel.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxDatasheet.test.ts`
+
+```text
+About a minute of short requests, sent only to the model's own runtime.
+```
+
+## C-68
+
+File: `extensions/theme-onyx/package.nls.json`
+
+Support: `src/vs/workbench/contrib/onyx/common/onyxModelCatalog.ts`, `src/vs/workbench/contrib/onyx/browser/models/onyxModelLibrary.ts`
+
+```text
+The model library compares each model's estimated memory needs with this machine's unified memory, marks the ones that fit tightly or need more, and recommends models for your memory — then pulls the one you pick.
+```

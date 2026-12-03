@@ -213,13 +213,123 @@ test('notarization submits the archive, staples the bundle and the disk image, t
 	});
 });
 
+/**
+ * The jobs of a workflow by id, each with its body (comment lines left out). Read as text, like
+ * workflows.test.mts, so the check needs no YAML parser.
+ */
+function workflowJobs(text: string): Map<string, string> {
+	const jobs = new Map<string, string>();
+	const lines = text.split('\n');
+	const start = lines.findIndex(line => line === 'jobs:');
+	let current: string | undefined;
+	for (const line of start === -1 ? [] : lines.slice(start + 1)) {
+		if (/^\S/.test(line) && !line.startsWith('#')) {
+			break;
+		}
+		const id = /^ {2}(?<id>[A-Za-z0-9_-]+):\s*$/.exec(line)?.groups?.id;
+		if (id) {
+			current = id;
+			jobs.set(id, '');
+		} else if (current !== undefined && !/^\s*#/.test(line)) {
+			jobs.set(current, `${jobs.get(current)}${line}\n`);
+		}
+	}
+	return jobs;
+}
+
+/** The jobs a job's `needs:` names. */
+function jobNeeds(body: string): string[] {
+	const needs = /^ {4}needs: (?:\[(?<list>[^\]]*)\]|(?<one>\S+))$/m.exec(body)?.groups;
+	return (needs?.list ?? needs?.one ?? '').split(',').map(name => name.trim()).filter(name => name.length > 0);
+}
+
+/** What a release job can reach and what it runs, one fact each. */
+function releaseJobFacts(body: string) {
+	const permissions = /^ {4}permissions:\n(?<block>(?: {6}.*\n)*)/m.exec(body)?.groups?.block ?? '';
+	const steps = body.split(/^ {6}- /m).slice(1);
+	const checkouts = steps.filter(step => /uses: actions\/checkout@/.test(step));
+	return {
+		writeToken: /:\s*write\b|write-all/.test(permissions),
+		signingSecrets: /secrets\.APPLE_/.test(body),
+		// Code from the dependencies: an install that runs their scripts, a package script, or the gulp build.
+		runsDependencyCode: /\bpnpm (?:install(?![^\n]*--ignore-scripts)|i\b(?![^\n]*--ignore-scripts)|run|exec|dlx)\b|\bnpx\b|\bgulp\b/.test(body),
+		checkouts: checkouts.length,
+		checkoutsKeepingCredentials: checkouts.filter(step => !/^\s+persist-credentials: false$/m.test(step)).length,
+	};
+}
+
+/** The job in onyx-ci.yml and in onyx-packaged.yml whose own conclusion the release preflight must read. */
+const RELEASE_PREFLIGHT_JOBS: Record<string, string> = { 'onyx-ci.yml': 'onyx', 'onyx-packaged.yml': 'packaged' };
+
+/**
+ * What is wrong with the release workflow's trust boundaries, one line each. `workflows` holds the text of the
+ * workflows the preflight reads, by file name.
+ */
+function releaseWorkflowProblems(release: string, workflows: Record<string, string>): string[] {
+	const problems: string[] = [];
+	const jobs = workflowJobs(release);
+	const preflight = jobs.get('preflight') ?? '';
+	// Only a push to main counts: a pull request's run is for its head commit and may have skipped the build.
+	if (!/actions\/workflows\/\$workflow\/runs\?head_sha=\$\{GITHUB_SHA\}[^"\s]*&event=push\b/.test(preflight) || !/\.event == "push"/.test(preflight)) {
+		problems.push('preflight: accepts a run that was not started by a push');
+	}
+	if (!/[?&]branch=main\b/.test(preflight) || !/\.head_branch == "main"/.test(preflight)) {
+		problems.push('preflight: accepts a run that was not on main');
+	}
+	// A successful run is not enough: its summary job passes when the packaged build was skipped.
+	if (!/actions\/runs\/\$id\/jobs\?/.test(preflight) || !/\.jobs\[\] \| select\(\.conclusion == "success"\) \| \.name/.test(preflight)) {
+		problems.push('preflight: does not read the conclusion of the job that does the work');
+	}
+	for (const [file, jobId] of Object.entries(RELEASE_PREFLIGHT_JOBS)) {
+		const expected = /^ {4}name: (?<name>.+)$/m.exec(workflowJobs(workflows[file] ?? '').get(jobId) ?? '')?.groups?.name;
+		const checked = new RegExp(`^\\s+${file.replace(/\./g, '\\.')}\\) job='(?<name>[^']+)' ;;$`, 'm').exec(preflight)?.groups?.name;
+		if (!expected || checked !== expected) {
+			problems.push(checked === undefined ? `preflight: checks no job of ${file} (its job ${jobId} is "${expected}")` : `preflight: checks the job "${checked}" of ${file}, whose job ${jobId} is "${expected}"`);
+		}
+	}
+	for (const [id, body] of jobs) {
+		const facts = releaseJobFacts(body);
+		if (facts.checkoutsKeepingCredentials > 0) {
+			problems.push(`job ${id}: a checkout keeps the token in the clone (no persist-credentials: false)`);
+		}
+		if (facts.writeToken && id !== 'release') {
+			problems.push(`job ${id}: can write to the repository`);
+		}
+		if (facts.runsDependencyCode && facts.signingSecrets) {
+			problems.push(`job ${id}: runs dependency code with the signing secrets in scope`);
+		}
+		if (facts.runsDependencyCode && facts.writeToken) {
+			problems.push(`job ${id}: runs dependency code with a token that can write`);
+		}
+		if (facts.writeToken && (facts.checkouts > 0 || /^\s+run: node\b/m.test(body))) {
+			problems.push(`job ${id}: runs code from the repository with a token that can write`);
+		}
+		if (id !== 'preflight' && !reachesPreflight(jobs, id, new Set())) {
+			problems.push(`job ${id}: does not wait for preflight`);
+		}
+	}
+	if (!releaseJobFacts(jobs.get('release') ?? '').writeToken) {
+		problems.push('no job named release can write the draft');
+	}
+	return problems;
+}
+
+function reachesPreflight(jobs: Map<string, string>, id: string, seen: Set<string>): boolean {
+	if (seen.has(id)) {
+		return false;
+	}
+	seen.add(id);
+	return jobNeeds(jobs.get(id) ?? '').some(need => need === 'preflight' || reachesPreflight(jobs, need, seen));
+}
+
 test('D2: the release workflow checks the secrets before building, is dispatched by hand, and only ever drafts', () => {
 	const workflow = read('.github/workflows/onyx-release.yml');
 	const secrets = ['APPLE_DEVELOPER_ID_P12_BASE64', 'APPLE_DEVELOPER_ID_P12_PASSWORD', 'APPLE_NOTARY_KEY_P8_BASE64', 'APPLE_NOTARY_KEY_ID', 'APPLE_NOTARY_ISSUER_ID'];
 	const triggers = /^on:\n(?<body>(?:[ \t]+.*\n|\n)+)/m.exec(workflow)?.groups?.body ?? '';
+	const jobs = workflowJobs(workflow);
 	assert.deepStrictEqual({
 		preflightNamesEverySecret: secrets.every(secret => new RegExp(`missing="\\$missing ${secret}"`).test(workflow)),
-		buildNeedsPreflight: /release:\n(?:.*\n){0,3}\s+needs: preflight/.test(workflow),
+		buildNeedsPreflight: jobNeeds(jobs.get('build') ?? '').includes('preflight') && [...jobs.keys()].every(id => id === 'preflight' || reachesPreflight(jobs, id, new Set())),
 		onlyManualDispatch: /workflow_dispatch:/.test(triggers) && !/^\s+(?:push|pull_request|schedule|release):/m.test(triggers),
 		draftsOnly: /gh release create[^\n]*\\\n\s+--draft/.test(workflow) && !/gh release (?:edit|publish)|--draft=false/.test(workflow),
 		createsNoTag: !/git tag|git push[^\n]*--tags/.test(workflow),
@@ -229,23 +339,84 @@ test('D2: the release workflow checks the secrets before building, is dispatched
 test('the release job needs main with passing CI and packaged smoke for the exact commit, pins its actions, and uploads artifacts only on success', () => {
 	const workflow = read('.github/workflows/onyx-release.yml');
 	const uses = [...workflow.matchAll(/^\s+uses: (?<action>\S+)/gm)].map(match => match.groups!.action);
-	const uploadSteps = workflow.split(/^ {6}- name: /m).filter(step => step.includes('actions/upload-artifact@'));
-	const preflight = /^ {2}preflight:\n(?<body>[\s\S]*?)^ {2}release:/m.exec(workflow)?.groups?.body ?? '';
+	const jobs = workflowJobs(workflow);
+	const preflight = jobs.get('preflight') ?? '';
+	const uploadSteps = [...jobs].flatMap(([job, body]) => body.split(/^ {6}- name: /m).filter(step => step.includes('actions/upload-artifact@')).map(step => ({ job, step })));
 	assert.deepStrictEqual({
 		unpinned: uses.filter(action => !/@[0-9a-f]{40}$/.test(action)),
 		requiresMain: preflight.includes('refs/heads/main'),
 		queriesWorkflows: /for workflow in onyx-ci\.yml onyx-packaged\.yml; do/.test(preflight) && /actions\/workflows\/\$workflow\/runs\?head_sha=\$\{GITHUB_SHA\}/.test(preflight),
 		preflightPermissions: /permissions:\n\s+actions: read\n\s+contents: read/.test(preflight),
-		uploads: uploadSteps.map(step => ({ condition: /^\s+if: (?<condition>.+)$/m.exec(step)?.groups?.condition, name: /^\s+name: (?<name>.+)$/m.exec(step.split('with:')[1] ?? '')?.groups?.name })),
+		uploads: uploadSteps.map(({ job, step }) => ({ job, condition: /^\s+if: (?<condition>.+)$/m.exec(step)?.groups?.condition, name: /^\s+name: (?<name>.+)$/m.exec(step.split('with:')[1] ?? '')?.groups?.name })),
+		// The draft is made only from the set the verify job uploads after every step passed.
+		draftNeedsVerify: jobNeeds(jobs.get('release') ?? '').includes('verify') && /download-artifact@[0-9a-f]{40}[^\n]*\n\s+with:\n\s+name: onyx-release-\$\{\{ inputs\.version \}\}\n/.test(jobs.get('release') ?? ''),
 	}, {
 		unpinned: [],
 		requiresMain: true,
 		queriesWorkflows: true,
 		preflightPermissions: true,
 		uploads: [
-			{ condition: 'success()', name: 'onyx-release-${{ inputs.version }}' },
-			{ condition: 'failure()', name: 'onyx-release-FAILED-diagnostics-${{ inputs.version }}-${{ github.run_id }}' },
+			// Hand-offs between jobs, under names that cannot be mistaken for a release.
+			{ job: 'build', condition: 'success()', name: 'intermediate-unsigned-app-${{ github.run_id }}' },
+			{ job: 'sign', condition: 'success()', name: 'intermediate-signed-${{ github.run_id }}' },
+			{ job: 'sign', condition: 'failure()', name: 'onyx-release-FAILED-diagnostics-${{ inputs.version }}-${{ github.run_id }}' },
+			{ job: 'verify', condition: 'success()', name: 'onyx-release-${{ inputs.version }}' },
+			{ job: 'verify', condition: 'failure()', name: 'onyx-release-FAILED-diagnostics-${{ inputs.version }}-${{ github.run_id }}' },
 		],
+		draftNeedsVerify: true,
+	});
+});
+
+test('the release preflight takes only a push to main whose packaged build itself passed, and only the draft job can write', () => {
+	const workflow = read('.github/workflows/onyx-release.yml');
+	const others = Object.fromEntries(Object.keys(RELEASE_PREFLIGHT_JOBS).map(file => [file, read(`.github/workflows/${file}`)]));
+	assert.deepStrictEqual({
+		problems: releaseWorkflowProblems(workflow, others),
+		jobs: Object.fromEntries([...workflowJobs(workflow)].map(([id, body]) => [id, releaseJobFacts(body)])),
+	}, {
+		problems: [],
+		jobs: {
+			preflight: { writeToken: false, signingSecrets: true, runsDependencyCode: false, checkouts: 1, checkoutsKeepingCredentials: 0 },
+			build: { writeToken: false, signingSecrets: false, runsDependencyCode: true, checkouts: 1, checkoutsKeepingCredentials: 0 },
+			// Its one install is of build/ with --ignore-scripts; the signing script then runs @electron/osx-sign.
+			sign: { writeToken: false, signingSecrets: true, runsDependencyCode: false, checkouts: 1, checkoutsKeepingCredentials: 0 },
+			verify: { writeToken: false, signingSecrets: false, runsDependencyCode: true, checkouts: 1, checkoutsKeepingCredentials: 0 },
+			release: { writeToken: true, signingSecrets: false, runsDependencyCode: false, checkouts: 0, checkoutsKeepingCredentials: 0 },
+		},
+	});
+});
+
+test('the release trust checks fail on each weakening, and name it', () => {
+	const workflow = read('.github/workflows/onyx-release.yml');
+	const others = Object.fromEntries(Object.keys(RELEASE_PREFLIGHT_JOBS).map(file => [file, read(`.github/workflows/${file}`)]));
+	const change = (from: string | RegExp, to: string) => {
+		const changed = workflow.replace(from, to);
+		assert.notStrictEqual(changed, workflow, `the fixture no longer finds ${from}`);
+		return releaseWorkflowProblems(changed, others);
+	};
+	const packagedName = /^ {4}name: (?<name>.+)$/m.exec(workflowJobs(others['onyx-packaged.yml']).get('packaged') ?? '')!.groups!.name;
+	assert.deepStrictEqual({
+		anyEvent: change('&event=push&branch=main', '&branch=main'),
+		anyBranch: change(' and .head_branch == "main"', ''),
+		runConclusionOnly: change('/actions/runs/$id/jobs?', '/actions/runs/$id?'),
+		summaryJobInstead: change(`job='${packagedName}'`, 'job=\'Packaged smoke required\''),
+		buildCanWrite: change(/(\n {2}build:\n(?:.*\n)*? {4}permissions:\n {6}contents: )read/, '$1write'),
+		checkoutKeepsToken: change(/(\n {2}sign:\n(?:.*\n)*?) {10}persist-credentials: false\n/, '$1'),
+		secretInBuild: change('          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: \'1\'\n', '          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: \'1\'\n          P12: ${{ secrets.APPLE_DEVELOPER_ID_P12_BASE64 }}\n'),
+		installScriptsInSign: change(' --frozen-lockfile --ignore-scripts', ' --frozen-lockfile'),
+		draftJobChecksOut: change(/(\n {2}release:\n(?:.*\n)*? {4}steps:\n)/, '$1      - name: Checkout\n        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4\n        with:\n          persist-credentials: false\n\n'),
+		buildSkipsPreflight: change(/(\n {2}build:\n(?:.*\n)*?) {4}needs: preflight\n/, '$1'),
+	}, {
+		anyEvent: ['preflight: accepts a run that was not started by a push'],
+		anyBranch: ['preflight: accepts a run that was not on main'],
+		runConclusionOnly: ['preflight: does not read the conclusion of the job that does the work'],
+		summaryJobInstead: [`preflight: checks the job "Packaged smoke required" of onyx-packaged.yml, whose job packaged is "${packagedName}"`],
+		buildCanWrite: ['job build: can write to the repository', 'job build: runs dependency code with a token that can write', 'job build: runs code from the repository with a token that can write'],
+		checkoutKeepsToken: ['job sign: a checkout keeps the token in the clone (no persist-credentials: false)'],
+		secretInBuild: ['job build: runs dependency code with the signing secrets in scope'],
+		installScriptsInSign: ['job sign: runs dependency code with the signing secrets in scope'],
+		draftJobChecksOut: ['job release: runs code from the repository with a token that can write'],
+		buildSkipsPreflight: ['job build: does not wait for preflight', 'job sign: does not wait for preflight', 'job verify: does not wait for preflight', 'job release: does not wait for preflight'],
 	});
 });
 

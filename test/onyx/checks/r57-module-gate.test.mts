@@ -215,7 +215,7 @@ test('R-57: a gate that ran no check fails: zero results prove nothing', () => {
 	assert.deepStrictEqual({ status: run.status, passed: run.results?.passed, says: /no check ran/.test(run.stdout) }, { status: 1, passed: false, says: true }, run.stdout);
 });
 
-test('R-57: a filtered run writes a separate partial record that names its filter and never claims the gate', () => {
+test('R-57: a filtered run writes a separate partial record that names its filter, never claims the gate, and exits 4 when its subset passed', () => {
 	const run = runGate({ 'module-1.json': { module: 1, checks: [{ id: 'picked', layer: 'node', command: ['true'] }, { id: 'left-out', layer: 'node', command: ['false'] }] } }, ['--only', 'picked']);
 	assert.deepStrictEqual({
 		status: run.status,
@@ -226,7 +226,7 @@ test('R-57: a filtered run writes a separate partial record that names its filte
 		passed: run.partial?.passed,
 		ids: run.partial?.results.map(result => result.id),
 		neverPrintsPassed: !/gate: PASSED/.test(run.stdout),
-	}, { status: 0, canonicalWritten: false, partial: true, filter: ['picked'], subsetPassed: true, passed: false, ids: ['picked'], neverPrintsPassed: true }, run.stdout);
+	}, { status: 4, canonicalWritten: false, partial: true, filter: ['picked'], subsetPassed: true, passed: false, ids: ['picked'], neverPrintsPassed: true }, run.stdout);
 });
 
 test('R-57: a canonical record lists the complete manifest of check ids, and a gate file that repeats an id is refused', () => {
@@ -275,7 +275,7 @@ test('R-57: a --grep alternation passes only when every branch matched a passing
 	}
 });
 
-test('R-57: the record attests the harness that ran: a change under test/onyx changes the harness digest, not the build freshness', () => {
+test('R-57: the record attests the harness: a change under test/onyx changes the harness digest it records, and the complete run is refused for it', () => {
 	const gates = { 'module-1.json': { module: 1, checks: [{ id: 'true', layer: 'node', command: ['true'] }] } };
 	const before = runGate(gates);
 	const probe = path.join(repoRoot, 'test', 'onyx', `.r57-harness-probe-${process.pid}.tmp`);
@@ -288,7 +288,27 @@ test('R-57: the record attests the harness that ran: a change under test/onyx ch
 			scope: after.results?.harness?.scope,
 			digestChanged: typeof before.results?.harness?.digest === 'string' && before.results.harness.digest !== after.results?.harness?.digest,
 			dirtyEntriesGrew: (after.results?.harness?.dirtyEntries ?? 0) === (before.results?.harness?.dirtyEntries ?? -2) + 1,
-		}, { beforeStatus: 0, afterStatus: 0, scope: ['test/onyx', 'build', 'extensions', 'product.json'], digestChanged: true, dirtyEntriesGrew: true }, after.stdout);
+		}, { beforeStatus: 0, afterStatus: 3, scope: ['test/onyx', 'build', 'extensions', 'product.json'], digestChanged: true, dirtyEntriesGrew: true }, after.stdout);
+	} finally {
+		fs.rmSync(probe, { force: true });
+	}
+});
+
+test('R-57: a complete run refuses an uncommitted harness change and records why; a filtered run still runs', () => {
+	// An untracked file under test/onyx is an uncommitted harness entry; it is removed whatever happens.
+	const probe = path.join(repoRoot, 'test', 'onyx', `.r57-harness-probe-${process.pid}`);
+	fs.writeFileSync(probe, 'probe\n');
+	try {
+		const gates = { 'module-1.json': { module: 1, checks: [{ id: 'true', layer: 'node', command: ['true'] }] } };
+		const complete = runGate(gates);
+		const filtered = runGate(gates, ['--only', 'true']);
+		assert.deepStrictEqual({
+			completeStatus: complete.status,
+			completePassed: complete.results?.passed,
+			completeRefusedForTheHarness: /harness has \d+ uncommitted/.test(complete.results?.refused ?? ''),
+			completeRanNothing: complete.results?.results.length,
+			filteredStatus: filtered.status,
+		}, { completeStatus: 3, completePassed: false, completeRefusedForTheHarness: true, completeRanNothing: 0, filteredStatus: 4 }, complete.stdout + filtered.stdout);
 	} finally {
 		fs.rmSync(probe, { force: true });
 	}

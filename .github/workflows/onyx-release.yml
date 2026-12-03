@@ -11,6 +11,20 @@ name: Onyx release
 # names the tag it will create, and the tag exists only when the owner
 # publishes the draft (E4).
 #
+# Five jobs, so that no job holds more than it needs:
+#   preflight  the commit, the version and the secrets are checked; nothing is built.
+#   build      installs the dependencies (with their install scripts) and builds the
+#              unsigned app. Read-only token, no signing secret, no stored credentials.
+#   sign       signs, notarizes and staples the app and the disk image. It holds the
+#              signing secrets, so it runs no dependency install script: the signing
+#              script's own dependencies are installed with --ignore-scripts, and the
+#              app it signs is never launched here.
+#   verify     runs the smokes on the signed app and writes the release notes. Read-only
+#              token, no signing secret. Only when every step passes does it upload the
+#              artifact set under the release's name.
+#   release    the only job that can write to the repository: it creates the draft
+#              from that artifact set, and installs and builds nothing.
+#
 # It needs five repository secrets, and fails in its first job, naming the
 # missing ones, when any is absent:
 #   APPLE_DEVELOPER_ID_P12_BASE64   the Developer ID Application certificate and key, exported as .p12, base64
@@ -49,10 +63,15 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           lfs: false
+          persist-credentials: false
 
       # A draft can only be built from the tip of main, and only for a commit that passed CI and the packaged
       # smoke. Both are looked up for the exact commit this run was dispatched on, with this workflow's token.
-      - name: This is main, and CI and the packaged smoke passed for this exact commit
+      # Only a run started by a push to main counts: a pull request's run is for its head commit, which is not
+      # what main tested, and the packaged workflow's summary job passes on a pull request whose build was
+      # skipped. And a successful run is not enough on its own: the job that does the work must itself have
+      # concluded `success` in it (not skipped), read from the run's jobs.
+      - name: This is main, and CI and the packaged smoke passed on a push to main for this exact commit
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -63,18 +82,35 @@ jobs:
           fi
           missing=""
           for workflow in onyx-ci.yml onyx-packaged.yml; do
-            passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=${GITHUB_SHA}&status=completed&per_page=100" --jq '[.workflow_runs[] | select(.head_sha == "'"$GITHUB_SHA"'" and .conclusion == "success")] | length')
-            echo "$workflow: $passed successful run(s) for $GITHUB_SHA"
-            [ "$passed" -gt 0 ] || missing="$missing $workflow"
+            case "$workflow" in
+              onyx-ci.yml) job='Typecheck, layers, lint, Onyx unit tests' ;;
+              onyx-packaged.yml) job='Build the app and run the smoke (macOS, Apple silicon)' ;;
+            esac
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=${GITHUB_SHA}&event=push&branch=main&status=completed&per_page=100" --jq '.workflow_runs[] | select(.head_sha == "'"$GITHUB_SHA"'" and .event == "push" and .head_branch == "main" and .conclusion == "success") | .id')
+            passed=""
+            for id in $runs; do
+              succeeded=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?filter=latest&per_page=100" --jq '.jobs[] | select(.conclusion == "success") | .name')
+              if grep -Fxq -- "$job" <<< "$succeeded"; then
+                passed="$id"
+                break
+              fi
+            done
+            if [ -n "$passed" ]; then
+              echo "$workflow: run $passed, a push to main for $GITHUB_SHA, has \"$job\" concluded success"
+            else
+              echo "$workflow: no push run for $GITHUB_SHA on main in which \"$job\" concluded success"
+              missing="$missing $workflow"
+            fi
           done
           if [ -n "$missing" ]; then
-            echo "::error::No successful run for $GITHUB_SHA of:$missing. Let CI pass on this commit (dispatch \"Onyx packaged smoke\" on main for it if it only runs on pull requests) and dispatch the release again."
+            echo "::error::No push run on main for $GITHUB_SHA in which the work itself succeeded, of:$missing. A push to main runs both workflows; let them finish on this commit and dispatch the release again."
             exit 1
           fi
 
       - name: The requested version is the one the source builds
         env:
           REQUESTED: ${{ inputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           SOURCE=$(sed -n "s/^export const ONYX_VERSION = '\(.*\)';$/\1/p" src/vs/workbench/contrib/onyx/common/onyxUpdateCheck.ts)
@@ -83,7 +119,9 @@ jobs:
             echo "::error::The requested version ($REQUESTED) is not ONYX_VERSION in the source ($SOURCE). Change one of them."
             exit 1
           fi
-          if git ls-remote --exit-code --tags origin "refs/tags/v$REQUESTED" > /dev/null; then
+          # Read through the API: the checkout keeps no credentials for git to use.
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$REQUESTED" --jq '.[].ref')
+          if grep -Fxq -- "refs/tags/v$REQUESTED" <<< "$tags"; then
             echo "::error::Tag v$REQUESTED already exists. A released version is not rebuilt; bump ONYX_VERSION."
             exit 1
           fi
@@ -109,23 +147,30 @@ jobs:
           fi
           echo "all five signing secrets are present"
 
-  release:
-    name: Build, sign, notarize and draft the release (macOS, Apple silicon)
+  # The dependency install scripts and the build run here, where there is nothing
+  # to steal: the token can only read, the checkout keeps no credentials, and no
+  # signing secret is in scope. The token is passed to the install and the build
+  # because they call the GitHub API (Electron, built-in extensions), whose
+  # anonymous rate limit the shared macOS runners exhaust.
+  build:
+    name: Build the unsigned app (macOS, Apple silicon)
     needs: preflight
     runs-on: macos-15
-    timeout-minutes: 150
+    timeout-minutes: 120
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      name: ${{ steps.app.outputs.name }}
     env:
       NPM_ARCH: arm64
       VSCODE_ARCH: arm64
-      VERSION: ${{ inputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.sha }}
           lfs: false
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -139,6 +184,7 @@ jobs:
         env:
           COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
 
+      # With install scripts: the build needs the native modules they compile.
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
         env:
@@ -152,15 +198,84 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Find the built application
+      # ditto keeps the bundle's symbolic links and modes, which an artifact upload alone does not.
+      - name: Find and archive the built application
         id: app
         run: |
           set -euo pipefail
           NAME=$(node -p "require('./product.json').nameLong")
           APP="$(cd .. && pwd)/VSCode-darwin-arm64/$NAME.app"
           test -d "$APP"
-          echo "path=$APP" >> "$GITHUB_OUTPUT"
+          mkdir -p unsigned-app
+          ditto -c -k --keepParent "$APP" "unsigned-app/$NAME.zip"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the unsigned application for signing
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: intermediate-unsigned-app-${{ github.run_id }}
+          path: unsigned-app/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  # The signing secrets are here and nowhere after preflight. No dependency install
+  # script runs in this job: build/darwin/onyx-release.ts needs @electron/osx-sign
+  # from the build/ install root, which is installed from its frozen lockfile with
+  # --ignore-scripts. Nothing from the build job's node_modules is carried over, and
+  # the application is signed, not launched.
+  sign:
+    name: Sign, notarize and staple the app and the disk image
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: false
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Setup pnpm
+        run: |
+          corepack enable pnpm
+          pnpm --version
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+
+      - name: Install the signing script's dependencies, with no install scripts
+        working-directory: build
+        run: pnpm install --frozen-lockfile --ignore-scripts
+        env:
+          pnpm_config_frozen_lockfile: 'true'
+          GIT_LFS_SKIP_SMUDGE: '1'
+
+      - name: Download the unsigned application
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: intermediate-unsigned-app-${{ github.run_id }}
+          path: ${{ runner.temp }}/unsigned-app
+
+      - name: Unpack the unsigned application
+        id: app
+        env:
+          NAME: ${{ needs.build.outputs.name }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/app"
+          ditto -x -k "$RUNNER_TEMP/unsigned-app/$NAME.zip" "$RUNNER_TEMP/app"
+          APP="$RUNNER_TEMP/app/$NAME.app"
+          test -d "$APP"
+          echo "path=$APP" >> "$GITHUB_OUTPUT"
 
       # A keychain that exists for this job only. The certificate never touches
       # the runner's login keychain, and the keychain is deleted at the end
@@ -199,22 +314,125 @@ jobs:
 
       - name: Sign, notarize, staple, build the disk image, record the Gatekeeper evidence
         env:
+          APP: ${{ steps.app.outputs.path }}
           CODESIGN_IDENTITY: ${{ steps.keychain.outputs.identity }}
           ONYX_NOTARY_KEY: ${{ runner.temp }}/notary-key.p8
           ONYX_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
           ONYX_NOTARY_ISSUER: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
-        run: node build/darwin/onyx-release.ts --app "${{ steps.app.outputs.path }}" --out release-out
+        run: node build/darwin/onyx-release.ts --app "$APP" --out release-out
 
       # The smoke runs on the application that was signed and stapled: the one
       # inside the disk image is a copy of it made after stapling.
+      - name: Archive the signed application for the smoke
+        env:
+          APP: ${{ steps.app.outputs.path }}
+          NAME: ${{ needs.build.outputs.name }}
+        run: |
+          set -euo pipefail
+          mkdir -p signed-app
+          ditto -c -k --keepParent "$APP" "signed-app/$NAME.zip"
+
+      - name: Upload the signed application and the disk image for the smoke
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: intermediate-signed-${{ github.run_id }}
+          path: |
+            release-out/
+            signed-app/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+      # A failed run leaves its evidence for diagnosis under a name that cannot be mistaken for a release.
+      - name: Upload failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: onyx-release-FAILED-diagnostics-${{ inputs.version }}-${{ github.run_id }}
+          path: release-out/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Delete the temporary keychain and the notary key
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/onyx-release.keychain-db" || true
+          rm -f "$RUNNER_TEMP/notary-key.p8" "$RUNNER_TEMP/certificate.p12"
+
+  # The smokes launch the signed application and need the full dependency install,
+  # so they run here, with a read-only token and no signing secret. A failure in the
+  # sign job skips this one, so the two diagnostics uploads never share a run.
+  verify:
+    name: Smoke the signed app and write the release notes
+    needs: [build, sign]
+    runs-on: macos-15
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    env:
+      NPM_ARCH: arm64
+      VSCODE_ARCH: arm64
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: false
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Setup pnpm
+        run: |
+          corepack enable pnpm
+          pnpm --version
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        env:
+          pnpm_config_frozen_lockfile: 'true'
+          GIT_LFS_SKIP_SMUDGE: '1'
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download the signed application and the disk image
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: intermediate-signed-${{ github.run_id }}
+          path: .
+
+      - name: Unpack the signed application
+        id: app
+        env:
+          NAME: ${{ needs.build.outputs.name }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/signed"
+          ditto -x -k "signed-app/$NAME.zip" "$RUNNER_TEMP/signed"
+          APP="$RUNNER_TEMP/signed/$NAME.app"
+          test -d "$APP"
+          codesign --verify --deep --strict "$APP"
+          echo "path=$APP" >> "$GITHUB_OUTPUT"
+
       - name: Transpile for the contract check
         run: pnpm run transpile-client
 
       - name: Packaged smoke, release mode, on the signed application (must pass)
-        run: node test/onyx/run-packaged-smoke.mts --app "${{ steps.app.outputs.path }}" --mode release --json-out release-out/packaged-smoke-release.json
+        env:
+          APP: ${{ steps.app.outputs.path }}
+        run: node test/onyx/run-packaged-smoke.mts --app "$APP" --mode release --json-out release-out/packaged-smoke-release.json
 
       - name: Named extension set from Open VSX on the signed application (R-32, must pass)
-        run: node test/onyx/run-extension-smoke.mts --app "${{ steps.app.outputs.path }}" --json-out release-out/extension-smoke.json
+        env:
+          APP: ${{ steps.app.outputs.path }}
+        run: node test/onyx/run-extension-smoke.mts --app "$APP" --json-out release-out/extension-smoke.json
 
       - name: Release notes from the template
         run: node test/onyx/release/make-release-notes.mts --version "$VERSION" --evidence release-out/gatekeeper-evidence.json --smoke release-out/packaged-smoke-release.json --extensions release-out/extension-smoke.json --out release-out/RELEASE-NOTES.md
@@ -239,11 +457,32 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  # The only job whose token can write. It installs nothing, builds nothing and
+  # checks nothing out: it drafts the release from the artifact set that the
+  # verify job uploaded only after every step passed.
+  release:
+    name: Create the draft release
+    needs: [build, verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Download the artifact set
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: onyx-release-${{ inputs.version }}
+          path: release-out
+
       # Draft, and a pre-release while the version carries a pre-release part.
       # `--target` records the commit; the tag is created when the owner publishes.
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          NAME: ${{ needs.build.outputs.name }}
         run: |
           set -euo pipefail
           PRERELEASE=""
@@ -251,12 +490,6 @@ jobs:
           gh release create "v$VERSION" \
             --draft $PRERELEASE \
             --target "$GITHUB_SHA" \
-            --title "${{ steps.app.outputs.name }} $VERSION" \
+            --title "$NAME $VERSION" \
             --notes-file release-out/RELEASE-NOTES.md \
             release-out/*.dmg release-out/*.dmg.sha256 release-out/gatekeeper-evidence.json release-out/packaged-smoke-release.json release-out/extension-smoke.json
-
-      - name: Delete the temporary keychain and the notary key
-        if: always()
-        run: |
-          security delete-keychain "$RUNNER_TEMP/onyx-release.keychain-db" || true
-          rm -f "$RUNNER_TEMP/notary-key.p8" "$RUNNER_TEMP/certificate.p12"

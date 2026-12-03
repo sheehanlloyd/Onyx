@@ -37,7 +37,7 @@ export class OnyxChatAgentContribution extends Disposable {
 			id: ONYX_AGENT_ID,
 			name: ONYX_AGENT_ID,
 			fullName: localize('onyx.agent.fullName', "Lodvane"),
-			description: localize('onyx.agent.description', "Local AI agent — all inference runs on this machine"),
+			description: localize('onyx.agent.description', "Local AI agent — by default, inference runs on this machine"),
 			extensionId: new ExtensionIdentifier('vscode.onyx'),
 			extensionVersion: undefined,
 			extensionPublisherId: 'vscode',

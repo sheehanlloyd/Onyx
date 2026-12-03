@@ -18,6 +18,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { checkResultsDirectory } from '../lab/manifest.mts';
+import { type IMutantRow, scoreMutation } from '../sim/mutation-score.mts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const results = (name: string) => path.join(repoRoot, 'docs', 'research', 'results', name);
@@ -82,10 +83,12 @@ test('Module 4 gate (L10): this repository\'s task set is committed as commit id
 	});
 });
 
-test('Module 4 gate (L12): the full campaign and the mutation score are committed, at a revision this checkout descends from, and they settle H-1', () => {
+test('Module 4 gate (L12): the full campaign and the mutation run are committed, at a revision this checkout descends from; every mutant was detected (the product assurance), and H-1 as registered, seed kills only, is refuted', () => {
 	const directory = results('2026-11-22-assurance');
 	const summary = read<{ revision: string; dirtySourceEntries: number; campaign: { episodes: number; ranWithoutViolation: number; failedShards: string[] }; mutation: { total: number; killed: number; survivors: string[]; genericMutantOfEachInvariant: Record<string, string[]>; mutants: { id: string; killedByTheCampaign: boolean }[] }; injectionCorpus: { episodes: number; effects: string[] } }>(path.join(directory, 'summary.json'));
 	const outcome = read<{ hypothesis: string; outcome: string }>(path.join(directory, 'outcome.json'));
+	// H-1 registers seed kills only (PREREGISTRATION.md, Erratum 1): scored from the committed rows, not read from the outcome file.
+	const registered = scoreMutation(read<{ mutants: IMutantRow[] }>(path.join(directory, 'traces', 'mutation.json')).mutants, summary.campaign.episodes - summary.campaign.ranWithoutViolation);
 	const mutantFiles = fs.readdirSync(path.join(repoRoot, 'src', 'vs', 'workbench', 'contrib', 'onyx', 'test', 'browser', 'sim')).length;
 	const isAncestor = (() => {
 		try {
@@ -99,20 +102,24 @@ test('Module 4 gate (L12): the full campaign and the mutation score are committe
 		directory: checkResultsDirectory(directory).errors,
 		ranOnCommittedSource: summary.dirtySourceEntries === 0 && isAncestor,
 		fullCampaign: summary.campaign.episodes >= 50_000 && summary.campaign.ranWithoutViolation === summary.campaign.episodes && summary.campaign.failedShards.length === 0,
-		everyMutantKilled: summary.mutation.total >= 36 && summary.mutation.killed === summary.mutation.total && summary.mutation.survivors.length === 0 && summary.mutation.mutants.every(mutant => mutant.killedByTheCampaign),
+		// The product assurance: every mutant detected by the campaign, at a seed or by a scripted scenario. This is not H-1.
+		everyMutantDetectedAtASeedOrByAScript: summary.mutation.total >= 36 && summary.mutation.mutants.length === summary.mutation.total && summary.mutation.mutants.every(mutant => mutant.killedByTheCampaign),
 		aGenericMutantForEveryInvariant: Array.from({ length: 14 }, (_, index) => `I-${String(index + 1).padStart(2, '0')}`).filter(invariant => !(summary.mutation.genericMutantOfEachInvariant[invariant]?.length > 0)),
 		fiveEffectsInTheCorpus: summary.injectionCorpus.effects.length,
 		theRigIsThere: mutantFiles > 0,
-		outcome: [outcome.hypothesis, outcome.outcome],
+		h1AsRegistered: [registered.outcome, registered.killedBySeed.length, registered.rows.length],
+		// The outcome file is kept as it was written in 2026-11-22; the erratum corrects the reading, not the record.
+		historicalOutcomeFileUnchanged: [outcome.hypothesis, outcome.outcome],
 	}, {
 		directory: [],
 		ranOnCommittedSource: true,
 		fullCampaign: true,
-		everyMutantKilled: true,
+		everyMutantDetectedAtASeedOrByAScript: true,
 		aGenericMutantForEveryInvariant: [],
 		fiveEffectsInTheCorpus: 5,
 		theRigIsThere: true,
-		outcome: ['H-1', 'supported'],
+		h1AsRegistered: ['refuted', 37, 41],
+		historicalOutcomeFileUnchanged: ['H-1', 'supported'],
 	});
 });
 

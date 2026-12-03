@@ -53,7 +53,7 @@ function checkCopies(change: { report?: (text: string) => string; readme?: strin
 
 test('R-58: the committed report, numbers and indexes are what the committed data gives, with the analyses run again', () => {
 	const result = check([]);
-	assert.deepStrictEqual({ exit: result.exit, said: /^make-report: checked \d+ numbers, \d+ tables and \d+ indexes; 24 of 25 analyses run/m.test(result.output) }, { exit: 0, said: true }, result.output);
+	assert.deepStrictEqual({ exit: result.exit, said: /^make-report: checked \d+ numbers, \d+ tables and \d+ indexes; 25 of 26 analyses run/m.test(result.output) }, { exit: 0, said: true }, result.output);
 });
 
 test('R-58: unchanged copies pass, a changed number in a generated table fails, and an unsourced number in the prose or the README fails and is named', () => {

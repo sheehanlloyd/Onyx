@@ -188,7 +188,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			// Application scope: a repository's settings file cannot opt in on the user's behalf.
 			scope: ConfigurationScope.APPLICATION,
 			default: false,
-			markdownDescription: localize('onyx.agent.networkTools', "Let the Lodvane agent use the reviewed network tools: opening a page in the integrated browser, reading a page it opened, and fetching a URL. Off by default, because nothing else in Lodvane leaves this machine. When on, every network call still asks first, showing the tool and its arguments, and the tools compete for the same tool slots as everything else. Run **Lodvane: Show Agent Tools** to see what is exposed and why."),
+			markdownDescription: localize('onyx.agent.networkTools', "Let the Lodvane agent use the reviewed network tools: opening a page in the integrated browser, reading a page it opened, and fetching a URL. Off by default, so the agent has no tool of its own for the web; a terminal command it proposes can still reach the network once you approve it. When on, every network call still asks first, showing the tool and its arguments, and the tools compete for the same tool slots as everything else. Run **Lodvane: Show Agent Tools** to see what is exposed and why."),
 		},
 		[OnyxSettingId.InferenceStrictLocal]: {
 			type: 'boolean',

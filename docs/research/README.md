@@ -8,10 +8,14 @@
 
 Local inference changes what a coding harness can be. Trials cost time and nothing else, so a harness can be
 measured rather than trusted. Weights are pinned by digest, so a measurement names the exact model. The decoder
-can be constrained, so a protocol can be enforced rather than requested. The code under test never leaves the
-machine, so the user's own repository is the benchmark. Lodvane uses those four properties to treat the model as
-an untrusted, measurable component: every guarantee in the harness contract holds for any model output, and
-every published number regenerates from committed data.
+can be constrained, so a protocol can be enforced rather than requested. By default the code under test stays on
+the machine (prompts go to a runtime on loopback; settings the user turns on can send them further), so the
+user's own repository can be the benchmark. Lodvane uses those four properties to treat the model as an untrusted,
+measurable component. The harness contract states guarantees meant to hold for any model output; they are checked
+in a seeded simulation, not proved, and H-1, the hypothesis that the simulation finds every resurrected defect, is
+refuted as registered (PREREGISTRATION.md, Erratum 1). The numbers in the report's generated prose are recomputed
+from committed data and compared with it by `make-report.mts --check`; a number in hand-written prose is checked
+only for being one of the computed values.
 
 ## Questions
 
@@ -33,7 +37,9 @@ every published number regenerates from committed data.
 - **Pre-registration first.** Each hypothesis has a metric, a sample size, an analysis and decision thresholds
   committed before the campaign that tests it. The pre-registration commit hash is recorded in
   `docs/progress/STATE.md` and must be an ancestor of every results commit. Amendments carry a date and a
-  reason and are made only before that hypothesis's data exists.
+  reason and say what data had been looked at. The rule is that an amendment comes before its hypothesis's data
+  exists; Amendments 2 to 4 were written while neighbouring data existed, and REPORT.md ("Limits of these
+  verdicts") says where.
 - **Provenance.** Every run writes a v2 trace (`src/vs/workbench/contrib/onyx/common/onyxTrace.ts`): harness
   configuration hash, model identifier and digest, runtime and version, sampling parameters including the seed
   and whether the runtime honoured it, the tool list with schema hashes, and per turn the request digest,

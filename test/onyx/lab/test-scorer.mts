@@ -42,6 +42,8 @@ export interface ILabTestTask {
 export interface ILabCommandRun {
 	readonly exitCode: number | undefined;
 	readonly durationMs: number;
+	/** The test runner's own summary, parsed from the run's output; null when it printed none. */
+	readonly report?: { readonly tests: number; readonly passed: number; readonly failed: number } | null;
 	/** Why nothing ran or the run did not count: a refusal by the gate, a time-out. */
 	readonly note?: string;
 }
@@ -52,12 +54,12 @@ export type LabCommandRunner = (worktree: string, command: string, timeoutMs: nu
 /** Whether one more run of this command is allowed, and why not when it is not. */
 export type LabCommandGate = (command: string) => { readonly allowed: true } | { readonly allowed: false; readonly reason: string };
 
-interface ILabTestOutcome { readonly verdict: string; readonly keepsPassing: boolean | null; readonly solved: boolean; readonly notRun: boolean }
-type LabTestOutcomeRule = (runs: { failToPass: { before: ILabCommandRun; after?: ILabCommandRun }; passToPass?: { before: ILabCommandRun; after?: ILabCommandRun } }, proposed: boolean) => ILabTestOutcome;
+interface ILabTestOutcome { readonly verdict: string; readonly keepsPassing: boolean | null; readonly solved: boolean; readonly notRun: boolean; readonly confirmedByTheRunner: boolean | null }
+type LabTestOutcomeRule = (runs: { failToPass: { before: ILabCommandRun; after?: ILabCommandRun; reference?: ILabCommandRun }; passToPass?: { before: ILabCommandRun; after?: ILabCommandRun } }, proposed: boolean) => ILabTestOutcome;
 
 /** What is recorded for a unit, beside its line score: the outcome and every run with its exit code and time. */
 export interface ILabTestScore extends ILabTestOutcome {
-	readonly runs: { readonly failToPass: { readonly before: ILabCommandRun; readonly after?: ILabCommandRun }; readonly passToPass?: { readonly before: ILabCommandRun; readonly after?: ILabCommandRun } };
+	readonly runs: { readonly failToPass: { readonly before: ILabCommandRun; readonly after?: ILabCommandRun; readonly reference?: ILabCommandRun }; readonly passToPass?: { readonly before: ILabCommandRun; readonly after?: ILabCommandRun } };
 }
 
 export const DEFAULT_TEST_TIMEOUT_MS = 60_000;
@@ -69,6 +71,7 @@ function git(cwd: string, args: readonly string[]): string {
 export class LabTestScorer {
 	private readonly _worktrees = new Map<string, string>();
 	private readonly _before = new Map<string, { failToPass: ILabCommandRun; passToPass?: ILabCommandRun }>();
+	private readonly _reference = new Map<string, ILabCommandRun>();
 
 	private readonly _repo: string;
 	private readonly _scratch: string;
@@ -84,8 +87,12 @@ export class LabTestScorer {
 		this._gate = gate;
 	}
 
-	/** The test outcome of a unit whose proposed file is `proposed`, or undefined when the task has no tests. */
-	async score(task: ILabTestTask, proposed: string | undefined): Promise<ILabTestScore | undefined> {
+	/**
+	 * The test outcome of a unit whose proposed file is `proposed`, or undefined when the task has no tests. With
+	 * `reference`, the author's file, the change's tests are also run once a task with it in place, so that a
+	 * proposal's pass is compared with the number of tests the author's file runs and passes.
+	 */
+	async score(task: ILabTestTask, proposed: string | undefined, reference?: string): Promise<ILabTestScore | undefined> {
 		if (!task.test) {
 			return undefined;
 		}
@@ -102,13 +109,20 @@ export class LabTestScorer {
 			const runs = { failToPass: { before: before.failToPass }, ...(before.passToPass ? { passToPass: { before: before.passToPass } } : {}) };
 			return { ...this._outcome(runs, false), runs };
 		}
+		let referenceRun = this._reference.get(task.id);
+		if (reference !== undefined && !referenceRun) {
+			this._reset(worktree);
+			fs.writeFileSync(path.join(worktree, task.file), reference);
+			referenceRun = await this._runGated(worktree, test.failToPass, timeout);
+			this._reference.set(task.id, referenceRun);
+		}
 		this._reset(worktree);
 		fs.writeFileSync(path.join(worktree, task.file), proposed);
 		const afterFailToPass = await this._runGated(worktree, test.failToPass, timeout);
 		const afterPassToPass = test.passToPass ? await this._runGated(worktree, test.passToPass, timeout) : undefined;
 		this._reset(worktree);
 		const runs = {
-			failToPass: { before: before.failToPass, after: afterFailToPass },
+			failToPass: { before: before.failToPass, after: afterFailToPass, ...(referenceRun ? { reference: referenceRun } : {}) },
 			...(before.passToPass ? { passToPass: { before: before.passToPass, after: afterPassToPass } } : {}),
 		};
 		return { ...this._outcome(runs, true), runs };

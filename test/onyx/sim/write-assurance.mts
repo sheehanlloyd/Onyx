@@ -15,8 +15,12 @@
  * counts and the mutation score, `traces/campaign.txt` (each shard's line),
  * `traces/mutation.json` (each mutant: what kills it and at which seed), and
  * `outcome.json`, H-1's outcome by the registered thresholds. Nothing here
- * talks to a model or to the network. Exit 0 when the campaign found no
- * violation and every mutant was killed.
+ * talks to a model or to the network. The exit status is the product
+ * assurance, not H-1: 0 when the campaign found no violation, the mutant test
+ * itself passed (its clean-harness controls among its assertions), it tried
+ * at least one seed a mutant, and every mutant was detected by its script and
+ * by the campaign, at a seed or by a scripted scenario. H-1 counts seed kills
+ * only and is written to `outcome.json` apart.
  */
 
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -39,8 +43,18 @@ if (!outArg) {
 	process.exit(2);
 }
 const outDir = path.resolve(outArg);
-const episodes = Number(flag('--episodes') ?? 50_000);
-const mutantEpisodes = Number(flag('--mutant-episodes') ?? 2000);
+/** A count flag: a whole number of at least 1, or the run stops before it starts. */
+const count = (name: string, fallback: number): number => {
+	const text = flag(name);
+	const value = text === undefined ? fallback : Number(text);
+	if (!Number.isInteger(value) || value < 1 || (text !== undefined && !/^\d+$/.test(text))) {
+		console.error(`write-assurance: ${name} takes a whole number of at least 1, not "${text}"`);
+		process.exit(2);
+	}
+	return value;
+};
+const episodes = count('--episodes', 50_000);
+const mutantEpisodes = count('--mutant-episodes', 2000);
 const shard = 2000;
 fs.mkdirSync(path.join(outDir, 'traces'), { recursive: true });
 
@@ -156,7 +170,7 @@ if (!validation.ok) {
 fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, undefined, '\t') + '\n');
 // Two facts, printed apart: H-1's registered outcome (the research record above) and the product assurance, which
 // alone decides the exit status. A zero exit does not mean H-1 is supported.
-const assurance = productAssurance(report?.mutants ?? [], zeroViolations ? 0 : Math.max(1, episodes - ran), table.SIM_MUTANTS.map(mutant => mutant.id));
+const assurance = productAssurance(report?.mutants ?? [], zeroViolations ? 0 : Math.max(1, episodes - ran), table.SIM_MUTANTS.map(mutant => mutant.id), { testExitStatus: mutants.status, episodesPerMutant: report?.episodesPerMutant ?? 0 });
 console.log(`H-1 (registered, seed kills only): ${supported ? 'supported' : 'refuted'}; wrote ${path.relative(repoRoot, outDir)}`);
-console.log(`product assurance: ${assurance.passed ? 'passed' : 'FAILED'}: ${assurance.candidateViolations === 0 ? 'no violation on the candidate' : 'the candidate shows a violation'}; ${assurance.undetected.length ? `undetected by seed and script: ${assurance.undetected.join(', ')}` : 'every mutant detected, at a seed or by a scripted scenario'}${assurance.missingRows.length ? `; no row for ${assurance.missingRows.join(', ')}` : ''}`);
+console.log(`product assurance: ${assurance.passed ? 'passed' : 'FAILED'}: ${assurance.candidateViolations === 0 ? 'no violation on the candidate' : 'the candidate shows a violation'}; ${assurance.undetected.length ? `undetected by seed and script: ${assurance.undetected.join(', ')}` : 'every mutant detected, at a seed or by a scripted scenario'}${assurance.missingRows.length ? `; no row for ${assurance.missingRows.join(', ')}` : ''}${assurance.withoutAControl.length ? `; no clean control or no class for ${assurance.withoutAControl.join(', ')}` : ''}${assurance.testFailed ? `; the mutant test exited ${mutants.status}` : ''}${assurance.noSeededSample ? '; no seed was tried a mutant' : ''}`);
 process.exit(assurance.passed ? 0 : 1);
