@@ -1,8 +1,8 @@
 {
-	"ranAt": "2026-12-02T20:25:53.863Z",
+	"ranAt": "2026-12-03T08:31:38.886Z",
 	"product": {
 		"nameShort": "Lodvane",
-		"commit": "6d13cc12584594aad50a3a72eee72684fb4acffe"
+		"commit": "737c0c4c8cb0e19ac3c06af9f6b0fe521471a922"
 	},
 	"runtime": "Ollama 0.33.0",
 	"model": "qwen2.5-coder:7b",
@@ -21,18 +21,31 @@
 		{
 			"file": "onyx-model-library.png",
 			"taken": true,
-			"note": "Onyx: Manage Models on this Mac"
+			"note": "Lodvane: Manage Models on this Mac"
 		},
 		{
 			"file": "onyx-inline-edit.png",
 			"taken": true,
-			"note": "Cmd+I with qwen2.5-coder:7b: the proposal shown as hunks under the lines it would replace; the file unchanged. 5 s to the proposal",
+			"note": "Cmd+I with qwen2.5-coder:7b: the proposal shown as hunks under the lines it would replace; the file unchanged. 3 s to the proposal",
+			"model": "qwen2.5-coder:7b"
+		},
+		{
+			"file": "onyx-demo.mp4",
+			"taken": true,
+			"note": "the frames of onyx-demo.gif as a video, 9 frames at two a second",
+			"model": "qwen2.5-coder:7b"
+		},
+		{
+			"file": "onyx-demo.gif",
+			"taken": true,
+			"note": "inline edit with qwen2.5-coder:7b, one frame a second of real time played at two frames a second (labelled as sped up twice); 9 frames",
 			"model": "qwen2.5-coder:7b"
 		},
 		{
 			"file": "onyx-commit-message.png",
-			"taken": false,
-			"note": "no message appeared in the commit input within 90 s"
+			"taken": true,
+			"note": "a commit message written by qwen2.5-coder:7b from the staged diff",
+			"model": "qwen2.5-coder:7b"
 		},
 		{
 			"file": "onyx-agent-attempt.png",
@@ -41,11 +54,10 @@
 			"model": "qwen2.5-coder:7b"
 		},
 		{
-			"file": "onyx-light.png",
+			"file": "onyx-debug.png",
 			"taken": true,
-			"note": "the window after the first run in Lodvane Light, with the demo repository open",
+			"note": "paused at the third line item (item =null) in src/report.js, then Lodvane: Explain This Failure with qwen2.5-coder:7b; the reply is what the model said (7 s)",
 			"model": "qwen2.5-coder:7b"
 		}
-	],
-	"lightRanAt": "2026-12-02T20:26:21.812Z"
+	]
 }

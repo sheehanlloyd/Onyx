@@ -1,8 +1,8 @@
 {
-	"ranAt": "2026-12-02T21:52:33.669Z",
+	"ranAt": "2026-12-03T08:29:08.850Z",
 	"product": {
 		"nameShort": "Lodvane",
-		"commit": "6d13cc12584594aad50a3a72eee72684fb4acffe"
+		"commit": "737c0c4c8cb0e19ac3c06af9f6b0fe521471a922"
 	},
 	"gallery": "https://open-vsx.org/vscode/gallery",
 	"alsoInstalled": [

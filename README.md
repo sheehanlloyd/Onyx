@@ -187,7 +187,7 @@ runtime reported, not that the location was verified.
 
 <img src="docs/images/onyx-terminal-approval.png" alt="The approval for one command: Run this command?, the exact command, its folder and time limit, and Run Once or Deny" width="900" />
 
-<sub>The packaged build, 2026-12-02, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build, 2026-12-03, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
 - **Agent edits stage before they land.** The agent's `editFile` tool stages its
   edits in Lodvane Changes: a diff per file, per-hunk accept and reject,
@@ -267,7 +267,7 @@ runtime reported, not that the location was verified.
 
 <img src="docs/images/onyx-architecture.png" alt="The Lodvane architecture map: a module with its files, lines, fan-in, commits and a model summary" width="900" />
 
-<sub>The packaged build, 2026-12-02, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build, 2026-12-03, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
 - **An architecture map of the workspace.** Modules with dependency edges, hot
   spots by churn and fan-in, and a one-line local-model summary for each. The map shows
@@ -307,7 +307,7 @@ runtime reported, not that the location was verified.
 
 <img src="docs/images/onyx-inline-edit.png" alt="Inline edit on the packaged build: qwen2.5-coder:7b's proposal shown as a dashed hunk under the line it would replace, the file unchanged" width="900" />
 
-<sub>The packaged build with qwen2.5-coder:7b, 2026-12-02. The proposal is shown, not applied; whether it is right is yours to judge (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build with qwen2.5-coder:7b, 2026-12-03. The proposal is shown, not applied; whether it is right is yours to judge (`docs/images/MANIFEST.md`).</sub>
 
 - **Inline edit (`⌘I`).** Select code, say what to
   change, and the edit comes back as a proposal: its hunks are shown under the
@@ -337,17 +337,16 @@ runtime reported, not that the location was verified.
   put your working tree past an adversarial reviewer whose findings land on the
   timeline as clickable `file:line` links.
 
-  <img src="docs/images/onyx-commit-message.png" alt="A commit message written from the staged diff by a local model, in the SCM input" width="900" />
+  <img src="docs/images/onyx-commit-message.png" alt="A commit message written by qwen2.5-coder:7b from one staged change, in the SCM input" width="900" />
 
-<sub>Captured in August 2026 from a development build, before the alpha's review and approval changes; to be re-captured from the release candidate (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build with qwen2.5-coder:7b, 2026-12-03. The first line matches the diff; two of the bullets describe changes the diff does not make (`docs/images/MANIFEST.md`).</sub>
 - **The debugger, in the conversation.** While a session is paused, **Lodvane:
   Explain This Failure** sends the stack, frames and variable values through
   normal chat as part of the request.
 
-<img src="docs/images/onyx-debug.png" alt="Lodvane: Explain This Failure at a real breakpoint, with the stack, variables and the model's diagnosis" width="900" />
+<img src="docs/images/onyx-debug.png" alt="Lodvane: Explain This Failure paused on a debugger statement, with the stack, the variables and qwen2.5-coder:7b's reply" width="900" />
 
-<sub>Captured in August 2026 from a development build, before the alpha's review and approval changes; to be re-captured from the release candidate (`docs/images/MANIFEST.md`).</sub>
-<p><i>Paused at a real breakpoint: the stack and the variable values go into the request, and the local model finds the null in the array.</i></p>
+<sub>The packaged build with qwen2.5-coder:7b, 2026-12-03. The stack and the variable values go into the request; this reply names the null in the array and proposes checking for it. Whether that fix is right is yours to judge (`docs/images/MANIFEST.md`).</sub>
 
 - **Tournament mode.** `Lodvane: Run in Parallel` races one instruction across
   several local models, each in its own `git worktree`. You compare the diffs
@@ -360,7 +359,7 @@ runtime reported, not that the location was verified.
 
 <img src="docs/images/onyx-control-plane.png" alt="The Lodvane control plane: a run's route and turns, what the model was sent by category, and the runs to inspect" width="900" />
 
-<sub>The packaged build, 2026-12-02, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build, 2026-12-03, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
 - **The Lodvane Control Plane (`⌘⌃O`)** shows routing decisions, model turns and
   tool calls as they happen, with controls to pause and stop a run, plus an
@@ -381,7 +380,7 @@ runtime reported, not that the location was verified.
 
 <img src="docs/images/onyx-compute.png" alt="The Lodvane compute view: the model in use, throughput, first token, prompt-cache reuse and compute spent" width="900" />
 
-<sub>The packaged build, 2026-12-02, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build, 2026-12-03, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
 <details>
 <summary><b>The rest of the workbench</b> — first run, themes, and what a fresh install does <i>not</i> ask you</summary>
@@ -397,7 +396,7 @@ detection. This screen has no account step.*
 
 <img src="docs/images/onyx-light.png" alt="The same window in Lodvane Light" width="900" />
 
-<sub>The packaged build, 2026-12-02 (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build, 2026-12-03 (`docs/images/MANIFEST.md`).</sub>
 
 *These two screenshots predate the rename and show the earlier violet themes. Lodvane Dark and
 Lodvane Light now use graphite and one gold accent that marks what waits for your decision
@@ -582,10 +581,11 @@ transcripts of the first three are not in the repository, so they give no failur
   ever calling the terminal tool. Nothing ran. The gate held and the control
   plane showed zero tool calls, but the transcript said otherwise.
 
-The same, on the packaged build, on 2026-11-24 and again on 2026-12-02: asked to make one function skip
-invalid items and add a test, the pinned 7B model ended its run in ten seconds with no edit proposed. On
-2026-11-24 the inline edit just before it failed too; on 2026-12-02 it proposed one. The screenshot is from the
-later run ([MANIFEST.md](./docs/images/MANIFEST.md)).
+The same, on the packaged build, on 2026-11-24, 2026-12-02 and 2026-12-03: asked to make one function skip
+invalid items and add a test, the pinned 7B model ended its run with no edit proposed. On 2026-11-24 the inline
+edit just before it failed too; on 2026-12-02 and 2026-12-03 it proposed one (on 2026-12-03, in the second of two
+capture runs: the first got no usable edit in 120 s). The screenshot is from the latest run
+([MANIFEST.md](./docs/images/MANIFEST.md)).
 
 <img src="docs/images/onyx-agent-attempt.png" alt="The packaged build after an agent request to qwen2.5-coder:7b: the Lodvane Changes view says No proposed changes" width="900" />
 
