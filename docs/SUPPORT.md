@@ -76,17 +76,17 @@ defaults are asserted in `onyxChatDefaults.test.ts`.
 ## Measured budgets (D8)
 
 One day's measurements on the reference machine (Apple M4 Pro, 24 GB, macOS 26.5.1), on the packaged Lodvane build of
-`737c0c4c8cb`, 2026-12-03, on mains (an 82 W adapter), with the owner's other applications open. They are what happened
+`1e175bc0f4e`, 2026-12-03, on mains (an 82 W adapter), with the owner's other applications open. They are what happened
 there, not promises; on another Mac they will differ. Source and method:
 `docs/progress/production-readiness.md`, raw: `docs/progress/budgets.json`.
 
 | | Measured |
 |---|---|
-| Start to a usable window | median 936 ms (5 starts, 933 to 938; each on a fresh profile with the application's files already in the disk cache) |
-| Idle CPU, all processes | mean 2.2% of one core over two minutes |
+| Start to a usable window | median 932 ms (5 starts, 919 to 936; each on a fresh profile with the application's files already in the disk cache) |
+| Idle CPU, all processes | mean 2.0% of one core over two minutes |
 | Idle memory, all processes (resident) | about 1,380 MB (on 2026-11-24 it moved between 650 and 1,370 MB within seconds) |
-| `qwen2.5-coder:7b`: first token cold, tokens a second | 977 ms (most of it loading the model), 52.2 |
-| `qwen2.5-coder:1.5b`: first token cold, tokens a second | 850 ms, 171.5 |
+| `qwen2.5-coder:7b`: first token cold, tokens a second | 977 ms (most of it loading the model), 52.1 |
+| `qwen2.5-coder:1.5b`: first token cold, tokens a second | 851 ms, 171.8 |
 | Model memory in the runtime | 7B about 4.7 GB, 1.5B about 1.1 GB |
 
 ## Target alpha contract: tools
