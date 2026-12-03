@@ -48,7 +48,7 @@ export interface IAgentsBannerResult {
  */
 export function isAgentsWindowAvailable(chatEntitlementService: IChatEntitlementService, configurationService: IConfigurationService): boolean {
 	const sentiment = chatEntitlementService.sentiment;
-	if (sentiment.hidden || sentiment.disabledInWorkspace || configurationService.getValue<boolean>(ChatConfiguration.AgentEnabled) === false) {
+	if (sentiment.hidden || sentiment.disabledInWorkspace || configurationService.getValue<boolean>(ChatConfiguration.AgentEnabled) === false || configurationService.getValue<boolean>(ChatConfiguration.AgentsWindowBannerEnabled) === false) {
 		return false;
 	}
 	return !!CommandsRegistry.getCommand(OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID);
@@ -128,7 +128,7 @@ export function createAgentsBanner(
 	}
 	disposables.add(chatEntitlementService.onDidChangeSentiment(updateVisibility));
 	disposables.add(configurationService.onDidChangeConfiguration(e => {
-		if (e.affectsConfiguration(ChatConfiguration.AgentEnabled)) {
+		if (e.affectsConfiguration(ChatConfiguration.AgentEnabled) || e.affectsConfiguration(ChatConfiguration.AgentsWindowBannerEnabled)) {
 			updateVisibility();
 		}
 	}));

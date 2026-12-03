@@ -235,6 +235,45 @@ export function describeDatasheet(datasheet: IOnyxDatasheet): string[] {
 	return lines;
 }
 
+/**
+ * The state marks of the identity, in text (SURFACES.md item 8): `●` measured and passed, `○` measured and
+ * failed, `◌` not measured. A datasheet and a scorecard open as plain text, so the mark is a character.
+ */
+export const OnyxMeasuredMark = {
+	Passed: '●',
+	Failed: '○',
+	NotMeasured: '◌',
+} as const;
+type OnyxMeasuredMark = typeof OnyxMeasuredMark[keyof typeof OnyxMeasuredMark];
+
+/** The key to the marks, one line, for a document that shows them. */
+export function describeMeasuredMarks(): string {
+	return localize('onyx.datasheet.marks', "{0} measured and passed · {1} measured and failed · {2} not measured", OnyxMeasuredMark.Passed, OnyxMeasuredMark.Failed, OnyxMeasuredMark.NotMeasured);
+}
+
+/**
+ * {@link describeDatasheet}'s lines, each led by its mark. A line of counts passed when every trial it counts
+ * succeeded and was measured when it counts any trial. Context, reasoning and speed are findings rather than
+ * tests: measured is passed, except a context probe that found the start of a prompt lost.
+ */
+export function describeDatasheetMarked(datasheet: IOnyxDatasheet): string[] {
+	const ofTallies = (...tallies: IOnyxTally[]): OnyxMeasuredMark => tallies.some(tally => tally.trials === 0)
+		? OnyxMeasuredMark.NotMeasured
+		: tallies.every(tally => tally.successes === tally.trials) ? OnyxMeasuredMark.Passed : OnyxMeasuredMark.Failed;
+	const context = datasheet.context;
+	const speed = datasheet.speed;
+	const marks: OnyxMeasuredMark[] = [
+		ofTallies(datasheet.nativeToolCalls),
+		ofTallies(datasheet.schemaEnforced.object, datasheet.schemaEnforced.enum, datasheet.schemaEnforced.nested),
+		context.recalledUpToTokens === null ? OnyxMeasuredMark.NotMeasured : context.cutObserved || (context.verifiedTokens === null && context.failedFromTokens !== null) ? OnyxMeasuredMark.Failed : OnyxMeasuredMark.Passed,
+		ofTallies(datasheet.outputCapHonoured, datasheet.stopHonoured),
+		datasheet.reasoning.replies.trials === 0 ? OnyxMeasuredMark.NotMeasured : OnyxMeasuredMark.Passed,
+		ofTallies(datasheet.seedRepeatable),
+		speed.coldFirstTokenMs === null && speed.warmFirstTokenMs === null && speed.tokensPerSecond === null ? OnyxMeasuredMark.NotMeasured : OnyxMeasuredMark.Passed,
+	];
+	return describeDatasheet(datasheet).map((line, index) => `${marks[index] ?? OnyxMeasuredMark.NotMeasured} ${line}`);
+}
+
 /** Which of a profile's numbers were measured for the model and which are defaults, one line each. */
 export function describeProvenance(profile: IOnyxModelProfile): string[] {
 	const measured = localize('onyx.datasheet.provenance.measured', "measured");

@@ -61,7 +61,7 @@ import { ACTIVE_GROUP, IEditorService } from '../../../../services/editor/common
 import { IWorkbenchLayoutService } from '../../../../services/layout/browser/layoutService.js';
 import { ILifecycleService } from '../../../../services/lifecycle/common/lifecycle.js';
 import { checkModeOption } from '../../common/chat.js';
-import { IChatAgentAttachmentCapabilities, IChatAgentCommand, IChatAgentData, IChatAgentService, UserSelectedTools } from '../../common/participants/chatAgents.js';
+import { IChatAgentAttachmentCapabilities, IChatAgentCommand, IChatAgentData, IChatAgentMetadata, IChatAgentService, UserSelectedTools } from '../../common/participants/chatAgents.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { applyingChatEditsFailedContextKey, decidedChatEditingResourceContextKey, hasAppliedChatEditsContextKey, hasUndecidedChatEditingResourceContextKey, IChatEditingService, IChatEditingSession, inChatEditingSessionContextKey, ModifiedFileEntryState } from '../../common/editing/chatEditingService.js';
 import { IChatLayoutService } from '../../common/widget/chatLayoutService.js';
@@ -1739,7 +1739,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
 				if (!additionalMessage && (!this._lockedAgent || this._lockedAgent.agentHostProviderId)) {
 					additionalMessage = this._getGenerateInstructionsMessage();
 				}
-				const welcomeContent = this.getWelcomeViewContent(additionalMessage);
+				const welcomeContent = this.getWelcomeViewContent(additionalMessage, defaultAgent?.metadata.welcome);
 				if (!this.welcomePart.value || this.welcomePart.value.needsRerender(welcomeContent)) {
 					dom.clearNode(this.welcomeMessageContainer);
 
@@ -1843,7 +1843,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
 		}
 	}
 
-	private getWelcomeViewContent(additionalMessage: string | IMarkdownString | undefined): IChatViewWelcomeContent {
+	private getWelcomeViewContent(additionalMessage: string | IMarkdownString | undefined, agentWelcome?: IChatAgentMetadata['welcome']): IChatViewWelcomeContent {
 		if (this.isLockedToCodingAgent && !this._lockedAgent?.agentHostProviderId) {
 			// Check for provider-specific customizations from chat sessions service
 			const contribution = this._lockedAgent ? this.chatSessionsService.getChatSessionContribution(this._lockedAgent.id) : undefined;
@@ -1865,6 +1865,10 @@ export class ChatWidget extends Disposable implements IChatWidget {
 				additionalMessage,
 				useLargeIcon: !!providerIcon,
 			};
+		}
+
+		if (agentWelcome) {
+			return { title: agentWelcome.title, message: agentWelcome.message, icon: agentWelcome.icon, tips: agentWelcome.tips };
 		}
 
 		let title: string;

@@ -1,8 +1,8 @@
 {
-	"ranAt": "2026-11-23T00:01:03.784Z",
+	"ranAt": "2026-12-03T08:29:08.850Z",
 	"product": {
-		"nameShort": "Onyx",
-		"commit": "0a30cc099bae537e4c2a938b3781c95f17947edf"
+		"nameShort": "Lodvane",
+		"commit": "737c0c4c8cb0e19ac3c06af9f6b0fe521471a922"
 	},
 	"gallery": "https://open-vsx.org/vscode/gallery",
 	"alsoInstalled": [
@@ -16,7 +16,12 @@
 			"installed": true,
 			"version": "2026.10.0",
 			"activated": true,
-			"detail": "ms-python.python, startup: true, activationEvent: 'workspaceContains:app.py'"
+			"detail": "active; 36 command(s) registered; no operation: a language server or an interpreter would be needed",
+			"probe": {
+				"id": "ms-python.python",
+				"isActive": true,
+				"commands": 36
+			}
 		},
 		{
 			"id": "dbaeumer.vscode-eslint",
@@ -24,7 +29,12 @@
 			"installed": true,
 			"version": "3.0.34",
 			"activated": true,
-			"detail": "dbaeumer.vscode-eslint, startup: false, activationEvent: 'onStartupFinished'"
+			"detail": "active; 13 command(s) registered; no operation: linting needs the eslint package installed in the workspace, and the smoke does not run an install",
+			"probe": {
+				"id": "dbaeumer.vscode-eslint",
+				"isActive": true,
+				"commands": 13
+			}
 		},
 		{
 			"id": "esbenp.prettier-vscode",
@@ -32,15 +42,30 @@
 			"installed": true,
 			"version": "12.4.0",
 			"activated": true,
-			"detail": "esbenp.prettier-vscode, startup: false, activationEvent: 'onStartupFinished'"
+			"detail": "active; 3 command(s) registered; format a JavaScript file: 6 edit(s) returned for an unformatted file",
+			"probe": {
+				"id": "esbenp.prettier-vscode",
+				"isActive": true,
+				"commands": 3,
+				"operation": {
+					"name": "format a JavaScript file",
+					"ok": true,
+					"detail": "6 edit(s) returned for an unformatted file"
+				}
+			}
 		},
 		{
 			"id": "eamodio.gitlens",
 			"what": "GitLens",
 			"installed": true,
-			"version": "19.6.1",
+			"version": "19.7.0",
 			"activated": true,
-			"detail": "eamodio.gitlens, startup: false, activationEvent: 'onStartupFinished'"
+			"detail": "active; 1146 command(s) registered; no operation: its views need a signed-in account for most features",
+			"probe": {
+				"id": "eamodio.gitlens",
+				"isActive": true,
+				"commands": 1146
+			}
 		}
 	],
 	"passed": true

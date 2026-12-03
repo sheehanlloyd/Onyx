@@ -40,7 +40,7 @@ const enum SessionState { Idle, Prompting, Streaming, Review }
  * The inline edit surface — Onyx's "select code, say what to change, review
  * the result in place" moment. The model replies in the SEARCH/REPLACE format
  * (small models cannot be trusted with unified diffs). Its reply is never
- * written into the buffer: it is staged as a proposal in Onyx Changes (B9),
+ * written into the buffer: it is staged as a proposal in Lodvane Changes (B9),
  * shown here as a read-only preview under the lines it would replace, and
  * reaches the file only when a hunk is kept: ⌘Enter keeps the current hunk
  * as one undoable edit, ⌘⌫ rejects it, F7 walks, Escape discards what is
@@ -117,7 +117,7 @@ export class OnyxInlineEditController implements IEditorContribution {
 		this._sessionListeners.add(model.onWillDispose(() => this._abandon()));
 	}
 
-	/** The editor no longer shows the file the request was made in. Whatever is already staged stays in Onyx Changes. */
+	/** The editor no longer shows the file the request was made in. Whatever is already staged stays in Lodvane Changes. */
 	private _abandon(): void {
 		this._session?.cancel();
 		this._cancellation?.cancel();

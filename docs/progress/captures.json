@@ -1,8 +1,8 @@
 {
-	"ranAt": "2026-11-24T17:12:09.410Z",
+	"ranAt": "2026-12-03T08:31:38.886Z",
 	"product": {
-		"nameShort": "Onyx",
-		"commit": "4eb52add73f4178dd2994f3a8b719095b5956287"
+		"nameShort": "Lodvane",
+		"commit": "737c0c4c8cb0e19ac3c06af9f6b0fe521471a922"
 	},
 	"runtime": "Ollama 0.33.0",
 	"model": "qwen2.5-coder:7b",
@@ -21,28 +21,42 @@
 		{
 			"file": "onyx-model-library.png",
 			"taken": true,
-			"note": "Onyx: Manage Models on this Mac"
+			"note": "Lodvane: Manage Models on this Mac"
 		},
 		{
 			"file": "onyx-inline-edit.png",
-			"taken": false,
-			"note": "qwen2.5-coder:7b produced no applicable proposal within 120 s"
+			"taken": true,
+			"note": "Cmd+I with qwen2.5-coder:7b: the proposal shown as hunks under the lines it would replace; the file unchanged. 3 s to the proposal",
+			"model": "qwen2.5-coder:7b"
+		},
+		{
+			"file": "onyx-demo.mp4",
+			"taken": true,
+			"note": "the frames of onyx-demo.gif as a video, 9 frames at two a second",
+			"model": "qwen2.5-coder:7b"
 		},
 		{
 			"file": "onyx-demo.gif",
 			"taken": true,
-			"note": "inline edit with qwen2.5-coder:7b, one frame a second of real time played at two frames a second (labelled as sped up twice); 95 frames",
+			"note": "inline edit with qwen2.5-coder:7b, one frame a second of real time played at two frames a second (labelled as sped up twice); 9 frames",
 			"model": "qwen2.5-coder:7b"
 		},
 		{
 			"file": "onyx-commit-message.png",
-			"taken": false,
-			"note": "no message appeared in the commit input within 90 s"
+			"taken": true,
+			"note": "a commit message written by qwen2.5-coder:7b from the staged diff",
+			"model": "qwen2.5-coder:7b"
 		},
 		{
 			"file": "onyx-agent-attempt.png",
 			"taken": true,
 			"note": "an agent request to qwen2.5-coder:7b: it ended without proposing an edit, as the project's measurements say is usual (10 s)",
+			"model": "qwen2.5-coder:7b"
+		},
+		{
+			"file": "onyx-debug.png",
+			"taken": true,
+			"note": "paused at the third line item (item =null) in src/report.js, then Lodvane: Explain This Failure with qwen2.5-coder:7b; the reply is what the model said (7 s)",
 			"model": "qwen2.5-coder:7b"
 		}
 	]

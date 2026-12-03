@@ -49,12 +49,12 @@ test('D8: the open-source files and Module 5\'s documents exist', () => {
 	assert.deepStrictEqual(required.filter(file => !exists(file)), []);
 });
 
-test('IA-23: the fork notice ships in the packaged licence files', () => {
+test('the fork notice ships in the packaged licence files', () => {
 	const licenceSources = /const license = gulp\.src\((?<list>\[[^\]]*\])/.exec(read('build/gulpfile.vscode.ts'))?.groups?.list ?? '';
 	assert.deepStrictEqual({ listsNotice: licenceSources.includes('\'NOTICE.md\''), noticeExists: exists('NOTICE.md') }, { listsNotice: true, noticeExists: true });
 });
 
-test('IA-22: the clean-install runbook lists what its fixture needs, with a check for each, and UPDATING.md says rollback evidence is same-build only', () => {
+test('the clean-install runbook lists what its fixture needs, with a check for each, and UPDATING.md says rollback evidence is same-build only', () => {
 	const runbook = read('docs/RUNBOOK-clean-install.md');
 	const updating = read('docs/UPDATING.md');
 	assert.deepStrictEqual({
@@ -159,7 +159,7 @@ test('D2: the release script refuses to run without credentials and changes noth
 	}, { exit: 1, namesWhatIsMissing: true, after: { files: ['Info.plist'], outCreated: false } });
 });
 
-test('IA-01: notarization submits the archive, staples the bundle and the disk image, then validates and assesses what ships', () => {
+test('notarization submits the archive, staples the bundle and the disk image, then validates and assesses what ships', () => {
 	// Stand-in tools record their arguments and, like the real `stapler`, refuse an archive. The notarized branch
 	// is the one an ad-hoc rehearsal never reaches, so it is run here with credentials that are placeholders.
 	const scratch = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR ?? '/tmp'), 'onyx-release-seq-'));
@@ -226,7 +226,7 @@ test('D2: the release workflow checks the secrets before building, is dispatched
 	}, { preflightNamesEverySecret: true, buildNeedsPreflight: true, onlyManualDispatch: true, draftsOnly: true, createsNoTag: true });
 });
 
-test('IA-07: the release job needs main with passing CI and packaged smoke for the exact commit, pins its actions, and uploads artifacts only on success', () => {
+test('the release job needs main with passing CI and packaged smoke for the exact commit, pins its actions, and uploads artifacts only on success', () => {
 	const workflow = read('.github/workflows/onyx-release.yml');
 	const uses = [...workflow.matchAll(/^\s+uses: (?<action>\S+)/gm)].map(match => match.groups!.action);
 	const uploadSteps = workflow.split(/^ {6}- name: /m).filter(step => step.includes('actions/upload-artifact@'));
@@ -249,7 +249,7 @@ test('IA-07: the release job needs main with passing CI and packaged smoke for t
 	});
 });
 
-test('IA-07: owner evidence is judged by what a record says: the commit and the digest, the tag\'s commit, and the edit-protocol decision', () => {
+test('owner evidence is judged by what a record says: the commit and the digest, the tag\'s commit, and the edit-protocol decision', () => {
 	const commit = 'a'.repeat(40);
 	const digest = 'b'.repeat(64);
 	const evidence = { commit, sha256: digest };

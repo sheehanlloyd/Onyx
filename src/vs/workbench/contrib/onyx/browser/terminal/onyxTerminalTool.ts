@@ -4,6 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { CancellationToken } from '../../../../../base/common/cancellation.js';
+import { Codicon } from '../../../../../base/common/codicons.js';
+import { escapeMarkdownSyntaxTokens, MarkdownString } from '../../../../../base/common/htmlContent.js';
 import { Disposable } from '../../../../../base/common/lifecycle.js';
 import { IObservable, ISettableObservable, observableValue } from '../../../../../base/common/observable.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
@@ -11,7 +13,7 @@ import { VSBuffer } from '../../../../../base/common/buffer.js';
 import { localize, localize2 } from '../../../../../nls.js';
 import { Action2, registerAction2 } from '../../../../../platform/actions/common/actions.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
+import { ICustomDialogOptions, IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { createDecorator, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
@@ -84,6 +86,59 @@ export function closableBy(token: CancellationToken | undefined): { readonly tok
 }
 
 /**
+ * How a command approval is drawn (SURFACES.md item 6): the workbench's own dialog, always in the window,
+ * marked `onyx-approval-card` so that only this dialog is styled as a proposal (a dashed accent border, the
+ * command in a code block, Run Once in the accent), with the keys that answer it. A command that looks
+ * dangerous keeps the warning icon. Stop still closes it as a Deny (B10).
+ */
+export function approvalCard(token: CancellationToken | undefined, dangerous: boolean, proposedBy?: string): { readonly token?: CancellationToken; readonly custom: ICustomDialogOptions } {
+	const lines = [
+		...(proposedBy ? [localize('onyx.terminal.approve.proposedBy', "Proposed by: {0}", proposedBy)] : []),
+		// Lodvane does not limit a command's network: the fact says so, rather than "off", which would be untrue.
+		localize('onyx.terminal.approve.network', "Network: not restricted; the command runs with your access"),
+	];
+	const facts = new MarkdownString(lines.map(line => escapeMarkdownSyntaxTokens(line)).join('  \n'));
+	return {
+		...(token && token !== CancellationToken.None ? { token } : {}),
+		custom: {
+			classes: ['onyx-approval-card'],
+			icon: dangerous ? Codicon.warning : Codicon.terminal,
+			markdownDetails: [
+				{ markdown: facts, classes: ['onyx-approval-facts'] },
+				{ markdown: new MarkdownString(localize('onyx.terminal.approveKeys', "Enter runs it once · Escape denies")), classes: ['onyx-approval-keys'] },
+			],
+		},
+	};
+}
+
+/** Who proposed a command, for the approval: the model the run uses and the turn it is in. */
+export function describeProposer(modelKey: string | undefined, turn: number | undefined): string | undefined {
+	if (!modelKey) {
+		return undefined;
+	}
+	const model = modelKey.slice(modelKey.lastIndexOf('/') + 1) || modelKey;
+	return turn ? localize('onyx.terminal.proposer', "{0}, turn {1}", model, turn) : model;
+}
+
+/**
+ * The one line a decided approval leaves in the chat (SURFACES.md item 6): "Ran `cmd` · you allowed it ·
+ * exit N", or "Denied `cmd` · you refused it". `exitCode` is undefined for a denied command and null when the
+ * command ran but has no exit code to show (it timed out or was killed).
+ */
+export function decidedLine(command: string, exitCode: number | null | undefined): MarkdownString {
+	const longestRun = Math.max(0, ...(command.match(/`+/g) ?? []).map(run => run.length));
+	const fence = '`'.repeat(longestRun + 1);
+	const code = `${fence}${command.startsWith('`') || command.endsWith('`') ? ` ${command} ` : command}${fence}`;
+	// The disc leads the line; a refused command is struck through. Lodvane's CSS draws the row's rule and colours the
+	// disc from these two marks (`onyxChanges.css`), in the ok colour for a command you allowed, the error colour for one refused.
+	return new MarkdownString(`$(circle-large-filled) ${exitCode === undefined
+		? localize('onyx.terminal.decided.denied', "Denied {0} · you refused it", `~~${code}~~`)
+		: exitCode === null
+			? localize('onyx.terminal.decided.stopped', "Ran {0} · you allowed it · stopped before it finished", code)
+			: localize('onyx.terminal.decided.ran', "Ran {0} · you allowed it · exit {1}", code, exitCode)}`, { supportThemeIcons: true });
+}
+
+/**
  * The approval gate and executor behind the agent's terminal tool. The
  * alpha contract (B2): every shell invocation asks, with Run Once or Deny,
  * and a decision covers that invocation's exact command bytes, working
@@ -103,6 +158,8 @@ export function closableBy(token: CancellationToken | undefined): { readonly tok
 export interface IOnyxTerminalService {
 	readonly _serviceBrand: undefined;
 	readonly running: IObservable<readonly IOnyxRunningCommand[]>;
+	/** How many commands are waiting for the user's Run Once or Deny right now (SURFACES.md item 7). */
+	readonly waitingForApproval: IObservable<number>;
 	/** `cwd` is a directory inside the workspace, relative to its root; the root when omitted. */
 	runCommand(command: string, cwd: string | undefined, timeoutMs: number, chatRequestId: string | undefined, token: CancellationToken): Promise<IToolResult>;
 	/** Asks for this one execution; resolves true only on an explicit Run Once. */
@@ -131,6 +188,10 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 
 	private readonly _runningObs: ISettableObservable<readonly IOnyxRunningCommand[]> = observableValue(this, []);
 	readonly running: IObservable<readonly IOnyxRunningCommand[]> = this._runningObs;
+	private readonly _waitingObs: ISettableObservable<number> = observableValue(this, 0);
+	/** Who proposed each invocation waiting for approval, for its card. */
+	private readonly _proposers = new WeakMap<IOnyxCommandInvocation, string>();
+	readonly waitingForApproval: IObservable<number> = this._waitingObs;
 	private _peakRetainedOutputChars = 0;
 	private _campaignPolicy = false;
 	private _campaignDenials = 0;
@@ -182,7 +243,12 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 			return errorResult(directory.error);
 		}
 		const invocation: IOnyxCommandInvocation = { command, cwd: directory.path, timeoutMs, passEnvironment: this._passEnvironment() };
-		const runId = chatRequestId ? this._controlPlaneService.runs.get().find(run => run.requestId === chatRequestId)?.runId : undefined;
+		const run = chatRequestId ? this._controlPlaneService.runs.get().find(candidate => candidate.requestId === chatRequestId) : undefined;
+		const runId = run?.runId;
+		const proposer = describeProposer(run?.modelKey, run?.turnCount.get());
+		if (proposer) {
+			this._proposers.set(invocation, proposer);
+		}
 		const label = normalizeCommand(command);
 
 		if (token.isCancellationRequested) {
@@ -193,7 +259,7 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 		if (byPolicy) {
 			this._campaignDenials++;
 		}
-		const decision = byPolicy ? 'deny' : await this._authorize(invocation, token);
+		const decision = byPolicy ? 'deny' : await this._waitForDecision(invocation, token);
 		if (token.isCancellationRequested) {
 			// Stop while the dialog was open (B10, I-05): Stop closed the dialog, and whatever it said, nothing runs.
 			// No decision of the user's is recorded: the user stopped the run, they did not answer the question.
@@ -206,7 +272,7 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 		}
 		if (decision !== 'allow-once') {
 			this._appendActivity(runId, { kind: 'note', label: localize('onyx.terminal.denied', "Command denied by the user"), reason: label, ok: false });
-			return { content: [{ kind: 'text', value: 'The user denied this command. Do not retry it; ask the user what to do instead, or continue without it.' }] };
+			return { content: [{ kind: 'text', value: 'The user denied this command. Do not retry it; ask the user what to do instead, or continue without it.' }], toolResultMessage: decidedLine(label, undefined) };
 		}
 
 		const operationId = `terminal-${generateUuid()}`;
@@ -252,7 +318,7 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 				const count = result.withheldEnvironment.length;
 				notes.push(`${count} environment variable${count === 1 ? '' : 's'} whose name${count === 1 ? ' looks' : 's look'} like a secret ${count === 1 ? 'was' : 'were'} not passed to the command (the user's setting ${OnyxSettingId.TerminalPassEnvironment} is off).`);
 			}
-			return { content: [{ kind: 'text', value: `Command finished: ${status}.\n${notes.map(note => `${note}\n`).join('')}Output:\n${clampCommandOutput(result.output, ONYX_TERMINAL_OUTPUT_LIMITS.modelChars) || '(no output)'}` }], toolResultError: failed ? true : undefined };
+			return { toolResultMessage: decidedLine(label, result.timedOut || result.killed ? null : result.exitCode ?? null), content: [{ kind: 'text', value: `Command finished: ${status}.\n${notes.map(note => `${note}\n`).join('')}Output:\n${clampCommandOutput(result.output, ONYX_TERMINAL_OUTPUT_LIMITS.modelChars) || '(no output)'}` }], toolResultError: failed ? true : undefined };
 		} finally {
 			listener.dispose();
 			cancelListener.dispose();
@@ -384,6 +450,16 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 		return removed;
 	}
 
+	/** Asks for the invocation, counted as waiting for the user while the question is open. */
+	private async _waitForDecision(invocation: IOnyxCommandInvocation, token: CancellationToken): Promise<OnyxTerminalDecision> {
+		this._waitingObs.set(this._waitingObs.get() + 1, undefined);
+		try {
+			return await this._authorize(invocation, token);
+		} finally {
+			this._waitingObs.set(this._waitingObs.get() - 1, undefined);
+		}
+	}
+
 	/**
 	 * The one source of authority for an invocation: the user's answer to a
 	 * dialog that shows that invocation. Nothing else is consulted, whatever
@@ -398,12 +474,12 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 		const result = await this._dialogService.prompt<OnyxTerminalDecision>({
 			type: approval.dangerous ? Severity.Warning : Severity.Info,
 			message: approval.dangerous
-				? localize('onyx.terminal.approveDangerous', "The agent wants to run a command that looks dangerous")
-				: localize('onyx.terminal.approve', "The agent wants to run a terminal command"),
+				? localize('onyx.terminal.approveDangerous', "Run this command? It looks dangerous")
+				: localize('onyx.terminal.approve', "Run this command?"),
 			detail: approval.detail,
 			buttons: [{ label: localize('onyx.terminal.allowOnce', "Run Once"), run: () => 'allow-once' }],
 			cancelButton: { label: localize('onyx.terminal.deny', "Deny"), run: () => 'deny' },
-			...closableBy(token),
+			...approvalCard(token, approval.dangerous, this._proposers.get(invocation)),
 		});
 		return result.result === 'allow-once' && !token.isCancellationRequested ? 'allow-once' : 'deny';
 	}

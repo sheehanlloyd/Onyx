@@ -157,7 +157,7 @@ suite('OnyxToolContract', () => {
 			outsideDispatched: outside.toolResults.map(result => result.toolId),
 			outsideViolations: ownViolations(outside.violations),
 			gatedDispatched: gated.toolResults.map(result => result.toolId),
-			editStagedNotWritten: gated.toolResults[0]?.text.includes('reviews them in Onyx Changes'),
+			editStagedNotWritten: gated.toolResults[0]?.text.includes('reviews them in Lodvane Changes'),
 			asked: gated.dialogs.map(dialog => `${dialog.decision}: ${dialog.detail.split('\n')[0]}`),
 			commandsRan: gated.commands.map(command => command.command),
 			gatedViolations: ownViolations(gated.violations),

@@ -86,7 +86,7 @@ suite('OnyxFencedStreaming', () => {
 			undecided: { firstShownAfter: 408, call: undefined },
 		});
 	});
-	test('a tool call written as JSON after prose is run and not shown; the same call in a fence after prose, and JSON in an answer that is not a call, are shown and not run (2026-11-26, IA-11)', () => {
+	test('a tool call written as JSON after prose is run and not shown; the same call in a fence after prose, and JSON in an answer that is not a call, are shown and not run (2026-11-26)', () => {
 		const tools = ['readFile', 'editFile', 'terminal'];
 		const run = (text: string, size = 7) => {
 			let shown = '';
@@ -103,7 +103,7 @@ suite('OnyxFencedStreaming', () => {
 			afterProse: run(`${prose}{"name": "readFile", "arguments": {"path": "src/math.ts"}}`),
 			// The same reply arriving in one chunk, as a runtime that buffers sends it.
 			inOneChunk: run(`${prose}{"name": "readFile", "arguments": {"path": "src/math.ts"}}`, 10_000),
-			// In a fence after prose: the shape of a quoted example. Shown as it streams, never run (IA-11).
+			// In a fence after prose: the shape of a quoted example. Shown as it streams, never run.
 			fenced: run(`${prose}\`\`\`json\n{"name": "readFile", "arguments": {"path": "src/math.ts"}}\n\`\`\``),
 			openAiShape: run(`${prose}{"type": "function", "function": {"name": "readFile", "arguments": "{\\"path\\": \\"src/math.ts\\"}"}}`),
 			// Not calls, and shown as they are.

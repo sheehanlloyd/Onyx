@@ -497,9 +497,9 @@ suite('OnyxTerminalPolicy', () => {
 			dangerous: request('rm -rf build', 60_000).message,
 			twoBreaks: request('a\nb\nc', 1_000).detail.at(-1),
 		}, {
-			plain: { message: 'The agent wants to run a terminal command', detail: ['ls -la', '', 'Working directory: /w', 'Stops after: 2 s'] },
+			plain: { message: 'Run this command?', detail: ['ls -la', '', 'Working directory: /w', 'Stops after: 2 s'] },
 			roundedUp: 'Stops after: 3 s',
-			dangerous: 'The agent wants to run a command that looks dangerous',
+			dangerous: 'Run this command? It looks dangerous',
 			twoBreaks: 'Shown exactly as it will run: the command contains 2 line breaks.',
 		});
 	});

@@ -56,7 +56,7 @@ export type OnyxRefactorStaging =
  * Stages a refactoring's edits, one whole-file proposal a file. Nothing is
  * staged when the edits of any file cannot be applied to it. A file counts
  * as staged only when the change set kept a proposal for it; every other
- * one is listed with the change set's reason (IA-15).
+ * one is listed with the change set's reason.
  *
  * The change set compares a proposal with the file's lines joined by `\n`,
  * so the proposal is built in that form too, whatever the file's own line

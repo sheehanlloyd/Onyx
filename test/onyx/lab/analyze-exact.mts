@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 /**
- * Exact reproduction, counted apart from line overlap (IA-19). The campaigns' `score` is an F1 over
+ * Exact reproduction, counted apart from line overlap. The campaigns' `score` is an F1 over
  * trimmed changed lines compared as a multiset, rounded to two decimals, and their `success` is the
  * same multiset comparison of whole files: neither says the proposal is the author's file. This reads
  * every committed campaign's records and says, for each attempted unit, whether the file it proposed is

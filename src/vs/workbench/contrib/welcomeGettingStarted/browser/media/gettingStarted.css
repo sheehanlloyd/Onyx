@@ -450,6 +450,22 @@
 	min-height: auto;
 }
 
+/* A walkthrough's own image icon leads its page, above the title, in the muted foreground (gettingStarted.ts). */
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideDetails .getting-started-category:has(> .category-lead-icon) {
+	flex-direction: column;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideDetails .category-lead-icon {
+	width: 40px;
+	height: 40px;
+	margin-bottom: 12px;
+	background-color: var(--vscode-descriptionForeground);
+	mask-size: contain;
+	-webkit-mask-size: contain;
+	mask-repeat: no-repeat;
+	-webkit-mask-repeat: no-repeat;
+}
+
 .monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideDetails .getting-started-detail-columns .gap {
 	flex: 150px 1 1000
 }

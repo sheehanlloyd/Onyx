@@ -416,7 +416,7 @@ suite('OnyxReadTools', () => {
 			{ tool: 'findFiles', ok: true, firstLine: 'No files match "**/*.txt". Ignored and excluded files are not searched.', leaked: false },
 		]);
 	});
-	suite('IA-05: the physical root', () => {
+	suite('the physical root', () => {
 
 		let store: DisposableStore;
 		setup(() => store = new DisposableStore());

@@ -1,18 +1,119 @@
 {
 	"module": 4,
-	"revision": "d88beede49f74f82919fc2fc31654a01d43785d7",
-	"dirtyDigest": "806694c098b180077b840b03c3292f059548076384f7b39e27506f86b0dca50e",
+	"revision": "5bf5343c01798f2dea28168beceded4bac2fba19",
+	"dirtyDigest": "0cc0493d5635510127fa578294cec143ac51836b301ce3b1851f222d8d95ebfa",
 	"dirtyEntries": 0,
-	"ranAt": "2026-11-22T21:48:49.372Z",
+	"harness": {
+		"digest": "0cc0493d5635510127fa578294cec143ac51836b301ce3b1851f222d8d95ebfa",
+		"dirtyEntries": 0,
+		"scope": [
+			"test/onyx",
+			"build",
+			"extensions",
+			"product.json"
+		]
+	},
+	"ranAt": "2026-12-03T12:41:23.007Z",
 	"platform": "darwin-arm64",
 	"node": "v24.22.3",
 	"packageManager": "pnpm 12.16.0",
 	"build": {
 		"command": "pnpm run transpile-client",
-		"startedAt": "2026-11-22T21:06:49.304Z",
-		"completedAt": "2026-11-22T21:06:59.345Z",
-		"durationMs": 10041,
+		"startedAt": "2026-12-03T11:38:10.206Z",
+		"completedAt": "2026-12-03T11:38:14.098Z",
+		"durationMs": 3892,
 		"exitCode": 0
+	},
+	"manifest": {
+		"ids": [
+			"1:typecheck",
+			"1:layers",
+			"1:eslint",
+			"1:stylelint",
+			"1:hygiene",
+			"1:unit",
+			"1:benchmarks",
+			"1:R-37",
+			"1:A4-paths",
+			"1:A6-fixtures",
+			"1:R-23",
+			"1:R-35",
+			"1:R-57",
+			"1:e2e",
+			"1:reports-A1-A12",
+			"1:packaged-baseline",
+			"1:packaged-release",
+			"1:R-41",
+			"1:sim-smoke",
+			"1:sim-episodes",
+			"1:sim-tables-sync",
+			"1:R-43",
+			"1:R-43-unit",
+			"2:B1-read-tools",
+			"2:R-36",
+			"2:R-01-R-04",
+			"2:R-06",
+			"2:R-18",
+			"2:R-40",
+			"2:R-40-source-scan",
+			"2:R-16",
+			"2:R-17",
+			"2:R-19",
+			"2:R-26",
+			"2:R-27",
+			"2:R-28-mandatory",
+			"2:R-28-streaming",
+			"2:C7-index-coverage",
+			"2:R-20",
+			"2:R-05-R-59",
+			"2:B3-agent-host",
+			"2:R-44",
+			"2:R-44-bundle-scan",
+			"2:R-45",
+			"2:sim-campaign-20000",
+			"2:module-2-tables",
+			"2:sim-mutants",
+			"3:R-61",
+			"3:R-07-R-08-R-33",
+			"3:R-09-R-12-R-38",
+			"3:R-13",
+			"3:R-14-R-34",
+			"3:R-15",
+			"3:R-25-service",
+			"3:R-21",
+			"3:C3-multi-block",
+			"3:R-22",
+			"3:C8-chart-provenance",
+			"3:R-29",
+			"3:R-29-correctness",
+			"3:R-30",
+			"3:R-46",
+			"3:R-47",
+			"3:R-48",
+			"3:R-48-corpus",
+			"3:module-3-tables",
+			"3:sim-campaign-20000-empty-baseline",
+			"3:sim-mutants-module-3",
+			"4:R-49-pure",
+			"4:R-49-node",
+			"4:R-49-app",
+			"4:R-50-pure",
+			"4:R-50-sandbox",
+			"4:R-50-node",
+			"4:R-51",
+			"4:R-52-injection",
+			"4:R-52-campaign",
+			"4:R-53",
+			"4:H-7-decision",
+			"4:L14-appliers",
+			"4:R-54-pure",
+			"4:R-54-node",
+			"4:R-55-pure",
+			"4:R-55-node",
+			"4:R-56",
+			"4:L18-energy",
+			"4:M4-evidence"
+		]
 	},
 	"results": [
 		{
@@ -25,7 +126,7 @@
 			"expect": "pass",
 			"command": "pnpm run typecheck-client",
 			"outcome": "pass",
-			"durationMs": 14234,
+			"durationMs": 6034,
 			"exitCode": 0,
 			"detail": "$ tsc --project ./src/tsconfig.json --noEmit --skipLibCheck"
 		},
@@ -39,7 +140,7 @@
 			"expect": "pass",
 			"command": "pnpm run valid-layers-check",
 			"outcome": "pass",
-			"durationMs": 27682,
+			"durationMs": 15225,
 			"exitCode": 0,
 			"detail": "$ node build/checker/layersChecker.ts && node build/checker/layersTypeCheck.ts"
 		},
@@ -53,9 +154,9 @@
 			"expect": "pass",
 			"command": "pnpm run oxlint src/vs/platform/onyxRuntime src/vs/workbench/contrib/onyx test/onyx",
 			"outcome": "pass",
-			"durationMs": 1571,
+			"durationMs": 1096,
 			"exitCode": 0,
-			"detail": "oxlint: checking 3 requested targets. ⏎ oxlint: checked 295 files in 1219ms with 1 process (the slowest took 770ms). ⏎ $ node build/oxlint.ts src/vs/platform/onyxRuntime src/vs/workbench/contrib/onyx test/onyx"
+			"detail": "oxlint: checking 3 requested targets. ⏎ oxlint: checked 350 files in 918ms with 1 process (the slowest took 639ms). ⏎ $ node build/oxlint.ts src/vs/platform/onyxRuntime src/vs/workbench/contrib/onyx test/onyx"
 		},
 		{
 			"module": 1,
@@ -67,9 +168,9 @@
 			"expect": "pass",
 			"command": "pnpm run stylelint",
 			"outcome": "pass",
-			"durationMs": 971,
+			"durationMs": 830,
 			"exitCode": 0,
-			"detail": "/contrib/onyx/browser/media/onyxControlPlane.css(713,1): Unknown variable: --vscode-fontWeight-semibold ⏎ src/vs/workbench/contrib/onyx/browser/media/onyxControlPlane.css(735,1): Unknown variable: --vscode-fontSize-caption1 ⏎ src/vs/workbench/contrib/onyx/browser/media/onyxControlPlane.css(749,1): Unknown variable: --vscode-fontSize-caption1 ⏎ src/vs/workbench/contrib/onyx/browser/media/onyxControlPlane.css(758,1): Unknown variable: --vscode-fontSize-caption1 ⏎ src/vs/workbench/contrib/onyx/browser/media/onyxControlPlane.css(799,1): Unknown variable: --vscode-fontSize-caption1 ⏎ src/vs/workbench/contrib/onyx/browser/media/onyxInlineEdit.css(51,1): Unknown variable: --vscode-fontSize-caption1"
+			"detail": "To update that file, run `./scripts/test-documentation.sh|bat.` ⏎  ⏎ Design-token suggestions: 77 in 13 files (codicon 9, font-size 36, weight 12, radius 7, spacing 12, stroke 1, deprecated 0) ⏎ Stylelint: checked 568 CSS files in 584ms. ⏎ $ node build/stylelint.ts ⏎ src/vs/workbench/contrib/onyx/browser/media/onyxArchitecture.css(42,1): Unknown variable: --onyx-heat"
 		},
 		{
 			"module": 1,
@@ -81,9 +182,9 @@
 			"expect": "pass",
 			"command": "node test/onyx/run-hygiene.mts",
 			"outcome": "pass",
-			"durationMs": 2329,
+			"durationMs": 2111,
 			"exitCode": 0,
-			"detail": "  ok   identity-urls        4 files ⏎   ok   image-manifest       25 images ⏎   ok   inherited-automation 16 entries ⏎   ok   sync-duplicates      877 files ⏎  ⏎ hygiene: all checks passed"
+			"detail": "  ok   identity-urls        5 files ⏎   ok   image-manifest       30 images ⏎   ok   inherited-automation 17 entries ⏎   ok   sync-duplicates      1320 files ⏎  ⏎ hygiene: all checks passed"
 		},
 		{
 			"module": 1,
@@ -95,9 +196,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep Onyx",
 			"outcome": "pass",
-			"durationMs": 38315,
+			"durationMs": 61580,
 			"exitCode": 0,
-			"detail": "\u001b[36m \u001b[0m\u001b[36m 3 pending\u001b[0m ⏎  ⏎ (node:62939) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:62939) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:62939) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[36m \u001b[0m\u001b[36m 3 pending\u001b[0m ⏎  ⏎ (node:23158) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:23158) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:23158) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 1,
@@ -111,7 +212,7 @@
 			"expect": "pass",
 			"command": "node test/onyx/run-benchmarks.mts --skip-models",
 			"outcome": "pass",
-			"durationMs": 19622,
+			"durationMs": 9140,
 			"exitCode": 0,
 			"detail": " ⏎ Not measured here ⏎ ----------------- ⏎   real-model sections skipped (--skip-models) ⏎  ⏎ Re-run any time: node test/onyx/run-benchmarks.mts"
 		},
@@ -127,9 +228,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/r37-inventory.test.mts",
 			"outcome": "pass",
-			"durationMs": 2076,
+			"durationMs": 394,
 			"exitCode": 0,
-			"detail": "ℹ pass 2 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 1921.985334"
+			"detail": "ℹ pass 2 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 367.054791"
 		},
 		{
 			"module": 1,
@@ -141,9 +242,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/harness-paths.test.mts",
 			"outcome": "pass",
-			"durationMs": 505,
+			"durationMs": 93,
 			"exitCode": 0,
-			"detail": "ℹ pass 2 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 362.457958"
+			"detail": "ℹ pass 3 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 66.348"
 		},
 		{
 			"module": 1,
@@ -155,9 +256,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/hygiene.test.mts",
 			"outcome": "pass",
-			"durationMs": 2157,
+			"durationMs": 393,
 			"exitCode": 0,
-			"detail": "ℹ pass 5 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 2009.531416"
+			"detail": "ℹ pass 5 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 366.661292"
 		},
 		{
 			"module": 1,
@@ -171,9 +272,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/r23-benchmark-asserts.test.mts",
 			"outcome": "pass",
-			"durationMs": 24437,
+			"durationMs": 18118,
 			"exitCode": 0,
-			"detail": "ℹ pass 2 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 24281.852792"
+			"detail": "ℹ pass 2 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 18091.559584"
 		},
 		{
 			"module": 1,
@@ -187,9 +288,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/r35-fresh-output.test.mts",
 			"outcome": "pass",
-			"durationMs": 57343,
+			"durationMs": 33858,
 			"exitCode": 0,
-			"detail": "ℹ pass 1 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 57311.566042"
+			"detail": "ℹ pass 1 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 33829.97475"
 		},
 		{
 			"module": 1,
@@ -203,9 +304,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/r57-module-gate.test.mts",
 			"outcome": "pass",
-			"durationMs": 2767,
+			"durationMs": 6277,
 			"exitCode": 0,
-			"detail": "ℹ pass 6 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 2705.8065"
+			"detail": "ℹ pass 13 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 6248.1645"
 		},
 		{
 			"module": 1,
@@ -217,21 +318,23 @@
 			"expect": "pass",
 			"command": "node test/onyx/run-e2e.mts",
 			"outcome": "pass",
-			"durationMs": 493378,
+			"durationMs": 491829,
 			"exitCode": 0,
-			"detail": "  ok   no draft_model is ever sent on the wire ⏎   ok   the architecture map renders modules with timing ⏎   ok   hot modules get a local-model summary ⏎   ok   explain-failure explains when no session is paused ⏎  ⏎ all 72 checks passed"
+			"detail": "  ok   no draft_model is ever sent on the wire ⏎   ok   the architecture map renders modules with timing ⏎   ok   hot modules get a local-model summary ⏎   ok   explain-failure explains when no session is paused ⏎  ⏎ all 75 checks passed"
 		},
 		{
 			"module": 1,
-			"id": "evidence-A1-A11",
-			"title": "Completion reports for A1 to A11 recorded",
+			"id": "reports-A1-A12",
+			"title": "Completion reports for A1 to A12 have the template's fields and name a commit of this repository",
 			"layer": "procedure",
 			"regressions": [],
 			"required": true,
 			"expect": "pass",
+			"command": "node test/onyx/checks/item-reports.mts A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12",
 			"outcome": "pass",
-			"durationMs": 0,
-			"detail": "evidence files present"
+			"durationMs": 176,
+			"exitCode": 0,
+			"detail": "all 12 reports have the template's fields and name a commit of this repository"
 		},
 		{
 			"module": 1,
@@ -243,7 +346,7 @@
 			"expect": "pass",
 			"command": "node test/onyx/run-packaged-smoke.mts --app $ONYX_PACKAGED_APP --mode baseline --json-out docs/progress/packaged-smoke-baseline.json",
 			"outcome": "pass",
-			"durationMs": 31487,
+			"durationMs": 28813,
 			"exitCode": 0,
 			"detail": "  ok   the request carried a tool list ⏎   observed tools (8): readFile, listDirectory, findFiles, grep, editFile, terminal, repoSymbols, docs ⏎   missing essentials: none ⏎ wrote docs/progress/packaged-smoke-baseline.json ⏎  ⏎ baseline mode: infrastructure checks passed; this mode records tools and gaps and claims nothing about read or edit capability"
 		},
@@ -261,7 +364,7 @@
 			"expect": "pass",
 			"command": "node test/onyx/run-packaged-smoke.mts --app $ONYX_PACKAGED_APP --mode release --json-out docs/progress/packaged-smoke-release.json",
 			"outcome": "pass",
-			"durationMs": 107742,
+			"durationMs": 107071,
 			"exitCode": 0,
 			"detail": "  ok   R-44: no mutant and nothing of the simulation rig is in the product bundle ⏎   ok   the Agent Host did not start: no agenthost log in this profile ⏎   ok   asking for the Agents window opens no second workbench and starts no Agent Host ⏎ wrote docs/progress/packaged-smoke-release.json ⏎  ⏎ release mode: all 26 checks passed"
 		},
@@ -278,9 +381,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxSim",
 			"outcome": "pass",
-			"durationMs": 25217,
+			"durationMs": 49917,
 			"exitCode": 0,
-			"detail": "\u001b[36m \u001b[0m\u001b[36m 2 pending\u001b[0m ⏎  ⏎ (node:76921) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:76921) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:76921) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[36m \u001b[0m\u001b[36m 2 pending\u001b[0m ⏎  ⏎ (node:27062) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27062) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27062) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 1,
@@ -295,9 +398,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxSim",
 			"outcome": "pass",
-			"durationMs": 33846,
+			"durationMs": 67651,
 			"exitCode": 0,
-			"detail": "\u001b[36m \u001b[0m\u001b[36m 2 pending\u001b[0m ⏎  ⏎ (node:77306) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:77306) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:77306) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[36m \u001b[0m\u001b[36m 2 pending\u001b[0m ⏎  ⏎ (node:27080) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27080) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27080) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 1,
@@ -309,9 +412,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/sim-episodes.test.mts",
 			"outcome": "pass",
-			"durationMs": 670,
+			"durationMs": 647,
 			"exitCode": 0,
-			"detail": "ℹ pass 2 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 632.760833"
+			"detail": "ℹ pass 2 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 619.56175"
 		},
 		{
 			"module": 1,
@@ -325,7 +428,7 @@
 			"outcome": "pass",
 			"durationMs": 77,
 			"exitCode": 0,
-			"detail": "episodes: 27 files in sync ⏎ baseline: 0 exceptions in sync ⏎ mutants: 41 descriptors in sync"
+			"detail": "episodes: 30 files in sync ⏎ baseline: 0 exceptions in sync ⏎ mutants: 48 descriptors in sync"
 		},
 		{
 			"module": 1,
@@ -339,9 +442,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/r43-provenance.test.mts",
 			"outcome": "pass",
-			"durationMs": 1151,
+			"durationMs": 1131,
 			"exitCode": 0,
-			"detail": "ℹ pass 3 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 1121.909958"
+			"detail": "ℹ pass 3 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 1104.07925"
 		},
 		{
 			"module": 1,
@@ -355,9 +458,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxTrace|OnyxRuntimeService",
 			"outcome": "pass",
-			"durationMs": 8062,
+			"durationMs": 7186,
 			"exitCode": 0,
-			"detail": "\u001b[36m \u001b[0m\u001b[36m 1 pending\u001b[0m ⏎  ⏎ (node:77834) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:77834) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:77834) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[36m \u001b[0m\u001b[36m 1 pending\u001b[0m ⏎  ⏎ (node:27114) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27114) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27114) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -372,9 +475,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxReadTools",
 			"outcome": "pass",
-			"durationMs": 7078,
+			"durationMs": 6954,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 8 passing\u001b[0m\u001b[90m (315ms)\u001b[0m ⏎  ⏎ (node:77963) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:77963) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:77963) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 12 passing\u001b[0m\u001b[90m (315ms)\u001b[0m ⏎  ⏎ (node:27130) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27130) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27130) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -388,9 +491,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxToolSlots",
 			"outcome": "pass",
-			"durationMs": 6965,
+			"durationMs": 6904,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 4 passing\u001b[0m\u001b[90m (253ms)\u001b[0m ⏎  ⏎ (node:78084) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:78084) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:78084) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 4 passing\u001b[0m\u001b[90m (256ms)\u001b[0m ⏎  ⏎ (node:27147) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27147) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27147) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -407,9 +510,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxTerminalApproval|OnyxTerminalPolicy",
 			"outcome": "pass",
-			"durationMs": 7053,
+			"durationMs": 7001,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 19 passing\u001b[0m\u001b[90m (325ms)\u001b[0m ⏎  ⏎ (node:78188) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:78188) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:78188) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 25 passing\u001b[0m\u001b[90m (349ms)\u001b[0m ⏎  ⏎ (node:27163) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27163) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27163) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -423,9 +526,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxTerminalPolicy|OnyxShellWords|OnyxTerminalApproval",
 			"outcome": "pass",
-			"durationMs": 7065,
+			"durationMs": 7029,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 22 passing\u001b[0m\u001b[90m (327ms)\u001b[0m ⏎  ⏎ (node:78305) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:78305) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:78305) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 31 passing\u001b[0m\u001b[90m (356ms)\u001b[0m ⏎  ⏎ (node:27179) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27179) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27179) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -439,9 +542,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxCommandExecution|OnyxTerminalExecution",
 			"outcome": "pass",
-			"durationMs": 9865,
+			"durationMs": 9950,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 8 passing\u001b[0m\u001b[90m (3s)\u001b[0m ⏎  ⏎ (node:78422) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:78422) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:78422) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 9 passing\u001b[0m\u001b[90m (3s)\u001b[0m ⏎  ⏎ (node:27195) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27195) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27195) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -455,9 +558,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxCommandRunner",
 			"outcome": "pass",
-			"durationMs": 7248,
+			"durationMs": 6907,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 5 passing\u001b[0m\u001b[90m (250ms)\u001b[0m ⏎  ⏎ (node:78685) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:78685) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:78685) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 5 passing\u001b[0m\u001b[90m (240ms)\u001b[0m ⏎  ⏎ (node:27324) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27324) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27324) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -471,9 +574,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/r40-runner-seam.test.mts",
 			"outcome": "pass",
-			"durationMs": 147,
+			"durationMs": 114,
 			"exitCode": 0,
-			"detail": "ℹ pass 3 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 111.91225"
+			"detail": "ℹ pass 3 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 87.820333"
 		},
 		{
 			"module": 2,
@@ -487,9 +590,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxContextBudget",
 			"outcome": "pass",
-			"durationMs": 7839,
+			"durationMs": 7777,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 5 passing\u001b[0m\u001b[90m (985ms)\u001b[0m ⏎  ⏎ (node:78813) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:78813) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:78813) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 6 passing\u001b[0m\u001b[90m (1s)\u001b[0m ⏎  ⏎ (node:27348) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27348) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27348) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -503,9 +606,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxInferenceLocation",
 			"outcome": "pass",
-			"durationMs": 7254,
+			"durationMs": 6889,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 3 passing\u001b[0m\u001b[90m (233ms)\u001b[0m ⏎  ⏎ (node:78948) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:78948) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:78948) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 3 passing\u001b[0m\u001b[90m (226ms)\u001b[0m ⏎  ⏎ (node:27364) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27364) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27364) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -519,9 +622,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxStreamTermination|OnyxWorkspaceIndexer|OnyxStreamEndings",
 			"outcome": "pass",
-			"durationMs": 8370,
+			"durationMs": 7850,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 11 passing\u001b[0m\u001b[90m (1s)\u001b[0m ⏎  ⏎ (node:79079) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:79079) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:79079) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 12 passing\u001b[0m\u001b[90m (1s)\u001b[0m ⏎  ⏎ (node:27380) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27380) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27380) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -535,9 +638,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxReasoning",
 			"outcome": "pass",
-			"durationMs": 7515,
+			"durationMs": 6995,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 4 passing\u001b[0m\u001b[90m (321ms)\u001b[0m ⏎  ⏎ (node:79209) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:79209) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:79209) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 4 passing\u001b[0m\u001b[90m (300ms)\u001b[0m ⏎  ⏎ (node:27397) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27397) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27397) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -551,9 +654,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxFencedStreaming",
 			"outcome": "pass",
-			"durationMs": 7429,
+			"durationMs": 6934,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 2 passing\u001b[0m\u001b[90m (237ms)\u001b[0m ⏎  ⏎ (node:79328) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:79328) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:79328) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 3 passing\u001b[0m\u001b[90m (219ms)\u001b[0m ⏎  ⏎ (node:27413) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27413) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27413) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -567,9 +670,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxStreamEndings",
 			"outcome": "pass",
-			"durationMs": 7487,
+			"durationMs": 6965,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 4 passing\u001b[0m\u001b[90m (272ms)\u001b[0m ⏎  ⏎ (node:79454) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:79454) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:79454) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 5 passing\u001b[0m\u001b[90m (257ms)\u001b[0m ⏎  ⏎ (node:27431) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27431) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27431) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -583,9 +686,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxConstrainedStreaming",
 			"outcome": "pass",
-			"durationMs": 7507,
+			"durationMs": 7000,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 2 passing\u001b[0m\u001b[90m (259ms)\u001b[0m ⏎  ⏎ (node:79571) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:79571) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:79571) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 3 passing\u001b[0m\u001b[90m (243ms)\u001b[0m ⏎  ⏎ (node:27447) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27447) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27447) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -597,9 +700,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxWorkspaceIndexer C7|OnyxIndexOptions",
 			"outcome": "pass",
-			"durationMs": 7520,
+			"durationMs": 6972,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 6 passing\u001b[0m\u001b[90m (278ms)\u001b[0m ⏎  ⏎ (node:79692) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:79692) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:79692) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 6 passing\u001b[0m\u001b[90m (247ms)\u001b[0m ⏎  ⏎ (node:27463) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27463) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27463) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -613,9 +716,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxDiagnosticsExport",
 			"outcome": "pass",
-			"durationMs": 7559,
+			"durationMs": 6988,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 3 passing\u001b[0m\u001b[90m (263ms)\u001b[0m ⏎  ⏎ (node:79821) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:79821) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:79821) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 4 passing\u001b[0m\u001b[90m (254ms)\u001b[0m ⏎  ⏎ (node:27479) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27479) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27479) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -631,9 +734,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxToolContract",
 			"outcome": "pass",
-			"durationMs": 8077,
+			"durationMs": 7019,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 5 passing\u001b[0m\u001b[90m (510ms)\u001b[0m ⏎  ⏎ (node:79936) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:79936) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:79936) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 5 passing\u001b[0m\u001b[90m (306ms)\u001b[0m ⏎  ⏎ (node:27495) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27495) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27495) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -645,9 +748,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxChatDefaults",
 			"outcome": "pass",
-			"durationMs": 7989,
+			"durationMs": 6967,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 2 passing\u001b[0m\u001b[90m (436ms)\u001b[0m ⏎  ⏎ (node:80066) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:80066) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:80066) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 5 passing\u001b[0m\u001b[90m (221ms)\u001b[0m ⏎  ⏎ (node:27511) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27511) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27511) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -661,9 +764,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxHarnessConfig|OnyxLabManifest",
 			"outcome": "pass",
-			"durationMs": 9990,
+			"durationMs": 10210,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 7 passing\u001b[0m\u001b[90m (2s)\u001b[0m ⏎  ⏎ (node:80197) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:80197) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:80197) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 9 passing\u001b[0m\u001b[90m (3s)\u001b[0m ⏎  ⏎ (node:27527) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27527) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27527) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -677,9 +780,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/r44-bundle-scan.test.mts",
 			"outcome": "pass",
-			"durationMs": 141,
+			"durationMs": 113,
 			"exitCode": 0,
-			"detail": "ℹ pass 3 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 100.755083"
+			"detail": "ℹ pass 3 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 86.971584"
 		},
 		{
 			"module": 2,
@@ -693,9 +796,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxDatasheet|OnyxLoadedModels",
 			"outcome": "pass",
-			"durationMs": 7870,
+			"durationMs": 7120,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 14 passing\u001b[0m\u001b[90m (548ms)\u001b[0m ⏎  ⏎ (node:80352) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:80352) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:80352) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 18 passing\u001b[0m\u001b[90m (367ms)\u001b[0m ⏎  ⏎ (node:27546) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27546) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27546) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 2,
@@ -707,7 +810,7 @@
 			"expect": "pass",
 			"command": "node test/onyx/sim/run-campaign.mts --episodes 20000 --seed 1 --shard 2000",
 			"outcome": "pass",
-			"durationMs": 211077,
+			"durationMs": 158524,
 			"exitCode": 0,
 			"detail": "  ok   seeds 14001 to 16000 ⏎   ok   seeds 16001 to 18000 ⏎   ok   seeds 18001 to 20000 ⏎  ⏎ campaign: 20000 of 20000 episodes ran with no violation class outside the baseline table ⏎ classes seen (all in the table): none"
 		},
@@ -721,9 +824,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/module2-gate.test.mts",
 			"outcome": "pass",
-			"durationMs": 98,
+			"durationMs": 94,
 			"exitCode": 0,
-			"detail": "ℹ pass 3 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 68.379166"
+			"detail": "ℹ pass 3 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 67.376667"
 		},
 		{
 			"module": 2,
@@ -735,9 +838,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxSim mutants",
 			"outcome": "pass",
-			"durationMs": 36085,
+			"durationMs": 78167,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 1 passing\u001b[0m\u001b[90m (28s)\u001b[0m ⏎  ⏎ (node:83611) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:83611) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:83611) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 1 passing\u001b[0m\u001b[90m (1m)\u001b[0m ⏎  ⏎ (node:27736) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27736) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27736) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 3,
@@ -751,9 +854,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxContextAllocation|OnyxContextAlias|OnyxDatasheetProbes|OnyxTrace",
 			"outcome": "pass",
-			"durationMs": 8592,
+			"durationMs": 7323,
 			"exitCode": 0,
-			"detail": "\u001b[36m \u001b[0m\u001b[36m 1 pending\u001b[0m ⏎  ⏎ (node:84135) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:84135) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:84135) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[36m \u001b[0m\u001b[36m 1 pending\u001b[0m ⏎  ⏎ (node:27753) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27753) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27753) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 3,
@@ -769,9 +872,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxInlineEdit|OnyxChangeSet",
 			"outcome": "pass",
-			"durationMs": 8371,
+			"durationMs": 7145,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 62 passing\u001b[0m\u001b[90m (418ms)\u001b[0m ⏎  ⏎ (node:84277) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:84277) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:84277) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 71 passing\u001b[0m\u001b[90m (417ms)\u001b[0m ⏎  ⏎ (node:27769) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27769) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27769) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 3,
@@ -789,9 +892,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxChangeSet|OnyxSim the scripted user steps",
 			"outcome": "pass",
-			"durationMs": 15053,
+			"durationMs": 7145,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 34 passing\u001b[0m\u001b[90m (2s)\u001b[0m ⏎  ⏎ (node:84405) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:84405) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:84405) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 39 passing\u001b[0m\u001b[90m (396ms)\u001b[0m ⏎  ⏎ (node:27785) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27785) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27785) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 3,
@@ -805,9 +908,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxChangeSetService R-13",
 			"outcome": "pass",
-			"durationMs": 35108,
+			"durationMs": 7025,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 3 passing\u001b[0m\u001b[90m (306ms)\u001b[0m ⏎  ⏎ (node:84644) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:84644) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:84644) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 3 passing\u001b[0m\u001b[90m (296ms)\u001b[0m ⏎  ⏎ (node:27801) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27801) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27801) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 3,
@@ -822,9 +925,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxInlineEditSession",
 			"outcome": "pass",
-			"durationMs": 7163,
+			"durationMs": 7112,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 7 passing\u001b[0m\u001b[90m (266ms)\u001b[0m ⏎  ⏎ (node:85124) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:85124) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:85124) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 7 passing\u001b[0m\u001b[90m (294ms)\u001b[0m ⏎  ⏎ (node:27817) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27817) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27817) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 3,
@@ -838,9 +941,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxSim R-15",
 			"outcome": "pass",
-			"durationMs": 6976,
+			"durationMs": 7064,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 1 passing\u001b[0m\u001b[90m (258ms)\u001b[0m ⏎  ⏎ (node:85239) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:85239) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:85239) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 1 passing\u001b[0m\u001b[90m (281ms)\u001b[0m ⏎  ⏎ (node:27834) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27834) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27834) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 3,
@@ -854,9 +957,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxChangeSetService C1|OnyxChangeSet .* C1",
 			"outcome": "pass",
-			"durationMs": 7007,
+			"durationMs": 7044,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 2 passing\u001b[0m\u001b[90m (240ms)\u001b[0m ⏎  ⏎ (node:85357) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:85357) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:85357) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 2 passing\u001b[0m\u001b[90m (238ms)\u001b[0m ⏎  ⏎ (node:27850) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27850) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27850) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 3,
@@ -870,9 +973,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxVerification|OnyxTerminalApproval",
 			"outcome": "pass",
-			"durationMs": 7441,
+			"durationMs": 7172,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 11 passing\u001b[0m\u001b[90m (348ms)\u001b[0m ⏎  ⏎ (node:85474) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:85474) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:85474) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 13 passing\u001b[0m\u001b[90m (362ms)\u001b[0m ⏎  ⏎ (node:27866) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27866) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27866) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 3,
@@ -884,9 +987,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxChangeSetService C3|OnyxSim the end-to-end mock scenarios",
 			"outcome": "pass",
-			"durationMs": 7634,
+			"durationMs": 7184,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 2 passing\u001b[0m\u001b[90m (347ms)\u001b[0m ⏎  ⏎ (node:85593) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:85593) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:85593) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 2 passing\u001b[0m\u001b[90m (372ms)\u001b[0m ⏎  ⏎ (node:27883) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27883) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27883) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 3,
@@ -900,9 +1003,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxRepoBench",
 			"outcome": "pass",
-			"durationMs": 7382,
+			"durationMs": 7044,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 9 passing\u001b[0m\u001b[90m (239ms)\u001b[0m ⏎  ⏎ (node:85708) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:85708) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:85708) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 10 passing\u001b[0m\u001b[90m (222ms)\u001b[0m ⏎  ⏎ (node:27900) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27900) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27900) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 3,
@@ -914,9 +1017,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/r43-provenance.test.mts test/onyx/checks/c8-published-charts.test.mts",
 			"outcome": "pass",
-			"durationMs": 1193,
+			"durationMs": 1172,
 			"exitCode": 0,
-			"detail": "ℹ pass 4 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 1156.652875"
+			"detail": "ℹ pass 6 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 1143.070084"
 		},
 		{
 			"module": 3,
@@ -930,9 +1033,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/r29-diff-performance.test.mts",
 			"outcome": "pass",
-			"durationMs": 360,
+			"durationMs": 349,
 			"exitCode": 0,
-			"detail": "ℹ pass 1 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 318.560292"
+			"detail": "ℹ pass 1 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 311.177209"
 		},
 		{
 			"module": 3,
@@ -947,9 +1050,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxInlineEdit computeLineHunks|OnyxChangeSet .*R-38|OnyxChangeSetService R-38",
 			"outcome": "pass",
-			"durationMs": 24261,
+			"durationMs": 7063,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 6 passing\u001b[0m\u001b[90m (1s)\u001b[0m ⏎  ⏎ (node:85868) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:85868) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:85868) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 6 passing\u001b[0m\u001b[90m (281ms)\u001b[0m ⏎  ⏎ (node:27939) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27939) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27939) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 3,
@@ -963,9 +1066,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep R-30",
 			"outcome": "pass",
-			"durationMs": 44724,
+			"durationMs": 7021,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 5 passing\u001b[0m\u001b[90m (267ms)\u001b[0m ⏎  ⏎ (node:86247) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:86247) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:86247) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 5 passing\u001b[0m\u001b[90m (249ms)\u001b[0m ⏎  ⏎ (node:27955) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27955) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27955) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 3,
@@ -979,9 +1082,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxEditCertificate",
 			"outcome": "pass",
-			"durationMs": 8179,
+			"durationMs": 7055,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 4 passing\u001b[0m\u001b[90m (293ms)\u001b[0m ⏎  ⏎ (node:86875) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:86875) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:86875) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 5 passing\u001b[0m\u001b[90m (261ms)\u001b[0m ⏎  ⏎ (node:27971) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27971) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27971) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 3,
@@ -995,9 +1098,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxAnchorEdit|OnyxHarnessConfig",
 			"outcome": "pass",
-			"durationMs": 10234,
+			"durationMs": 10343,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 11 passing\u001b[0m\u001b[90m (2s)\u001b[0m ⏎  ⏎ (node:87003) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:87003) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:87003) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 14 passing\u001b[0m\u001b[90m (4s)\u001b[0m ⏎  ⏎ (node:27987) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:27987) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:27987) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 3,
@@ -1011,9 +1114,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxTraceReplay",
 			"outcome": "pass",
-			"durationMs": 8288,
+			"durationMs": 7244,
 			"exitCode": 0,
-			"detail": "\u001b[36m \u001b[0m\u001b[36m 1 pending\u001b[0m ⏎  ⏎ (node:87155) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:87155) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:87155) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[36m \u001b[0m\u001b[36m 1 pending\u001b[0m ⏎  ⏎ (node:28003) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:28003) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:28003) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 3,
@@ -1027,9 +1130,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/r48-trace-corpus.test.mts",
 			"outcome": "pass",
-			"durationMs": 111,
+			"durationMs": 108,
 			"exitCode": 0,
-			"detail": "ℹ pass 1 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 75.689"
+			"detail": "ℹ pass 1 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 80.678417"
 		},
 		{
 			"module": 3,
@@ -1043,9 +1146,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/module3-gate.test.mts",
 			"outcome": "pass",
-			"durationMs": 104,
+			"durationMs": 97,
 			"exitCode": 0,
-			"detail": "ℹ pass 5 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 75.330708"
+			"detail": "ℹ pass 5 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 68.057917"
 		},
 		{
 			"module": 3,
@@ -1057,7 +1160,7 @@
 			"expect": "pass",
 			"command": "node test/onyx/sim/run-campaign.mts --episodes 20000 --seed 1 --shard 2000",
 			"outcome": "pass",
-			"durationMs": 178984,
+			"durationMs": 159389,
 			"exitCode": 0,
 			"detail": "  ok   seeds 14001 to 16000 ⏎   ok   seeds 16001 to 18000 ⏎   ok   seeds 18001 to 20000 ⏎  ⏎ campaign: 20000 of 20000 episodes ran with no violation class outside the baseline table ⏎ classes seen (all in the table): none"
 		},
@@ -1071,9 +1174,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxSim mutants",
 			"outcome": "pass",
-			"durationMs": 79375,
+			"durationMs": 78691,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 1 passing\u001b[0m\u001b[90m (1m)\u001b[0m ⏎  ⏎ (node:89992) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:89992) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:89992) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 1 passing\u001b[0m\u001b[90m (1m)\u001b[0m ⏎  ⏎ (node:28189) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:28189) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:28189) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 4,
@@ -1087,9 +1190,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxLab",
 			"outcome": "pass",
-			"durationMs": 8446,
+			"durationMs": 7018,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 11 passing\u001b[0m\u001b[90m (251ms)\u001b[0m ⏎  ⏎ (node:91128) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:91128) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:91128) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 12 passing\u001b[0m\u001b[90m (227ms)\u001b[0m ⏎  ⏎ (node:28212) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:28212) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:28212) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 4,
@@ -1103,9 +1206,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/r49-lab-campaign.test.mts",
 			"outcome": "pass",
-			"durationMs": 21403,
+			"durationMs": 21364,
 			"exitCode": 0,
-			"detail": "ℹ pass 2 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 21370.83675"
+			"detail": "ℹ pass 2 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 21336.997291"
 		},
 		{
 			"module": 4,
@@ -1119,9 +1222,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/r49-lab-campaign-app.test.mts",
 			"outcome": "pass",
-			"durationMs": 47396,
+			"durationMs": 48053,
 			"exitCode": 0,
-			"detail": "ℹ pass 2 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 47366.874417"
+			"detail": "ℹ pass 2 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 48025.309041"
 		},
 		{
 			"module": 4,
@@ -1135,9 +1238,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxLabTasks|OnyxRepoBench",
 			"outcome": "pass",
-			"durationMs": 7657,
+			"durationMs": 6945,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 13 passing\u001b[0m\u001b[90m (369ms)\u001b[0m ⏎  ⏎ (node:95003) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:95003) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:95003) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 14 passing\u001b[0m\u001b[90m (228ms)\u001b[0m ⏎  ⏎ (node:31040) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:31040) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:31040) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 4,
@@ -1151,9 +1254,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxOracle|OnyxCommandRunner",
 			"outcome": "pass",
-			"durationMs": 7409,
+			"durationMs": 7147,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 8 passing\u001b[0m\u001b[90m (447ms)\u001b[0m ⏎  ⏎ (node:95120) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:95120) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:95120) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 8 passing\u001b[0m\u001b[90m (441ms)\u001b[0m ⏎  ⏎ (node:31056) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:31056) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:31056) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 4,
@@ -1167,9 +1270,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/r50-lab-tasks.test.mts",
 			"outcome": "pass",
-			"durationMs": 1834,
+			"durationMs": 1783,
 			"exitCode": 0,
-			"detail": "ℹ pass 3 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 1801.665"
+			"detail": "ℹ pass 3 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 1755.601875"
 		},
 		{
 			"module": 4,
@@ -1183,9 +1286,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxScorecard",
 			"outcome": "pass",
-			"durationMs": 7099,
+			"durationMs": 6948,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 3 passing\u001b[0m\u001b[90m (218ms)\u001b[0m ⏎  ⏎ (node:95856) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:95856) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:95856) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 3 passing\u001b[0m\u001b[90m (237ms)\u001b[0m ⏎  ⏎ (node:31657) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:31657) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:31657) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 4,
@@ -1199,14 +1302,14 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxSim R-52",
 			"outcome": "pass",
-			"durationMs": 7397,
+			"durationMs": 7851,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 1 passing\u001b[0m\u001b[90m (500ms)\u001b[0m ⏎  ⏎ (node:95962) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:95962) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:95962) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 1 passing\u001b[0m\u001b[90m (1s)\u001b[0m ⏎  ⏎ (node:31673) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:31673) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:31673) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 4,
 			"id": "R-52-campaign",
-			"title": "L12 full campaign on this checkout: 50,000 seeded episodes, the scripted workflows and the injection corpus with no violation, then every mutant against the campaign's first 2,000 seeds, each reported as a violation (written under .build/, in a directory named as a results directory has to be; it is the gate's own run and not a dated result)",
+			"title": "L12 full campaign on this checkout, product assurance: 50,000 seeded episodes, the scripted workflows and the injection corpus with no violation on the candidate, and every mutant detected, at one of the campaign's first 2,000 seeds or by a scripted scenario; a mutant detected by neither fails it. H-1's registered outcome (seed kills only) is written beside it and does not decide this check (written under .build/, in a directory named as a results directory has to be; it is the gate's own run and not a dated result)",
 			"layer": "service",
 			"regressions": [
 				"R-52"
@@ -1215,9 +1318,9 @@
 			"expect": "pass",
 			"command": "node test/onyx/sim/write-assurance.mts --out .build/gate-assurance/0000-00-00-gate",
 			"outcome": "pass",
-			"durationMs": 542007,
+			"durationMs": 477449,
 			"exitCode": 0,
-			"detail": "campaign: 50000 of 50000 episodes with no violation, in 503 s; exit 0 ⏎ mutants: 41 of 41 killed, in 38 s; the test's exit 0 ⏎ H-1: supported; wrote .build/gate-assurance/0000-00-00-gate"
+			"detail": "campaign: 50000 of 50000 episodes with no violation, in 398 s; exit 0 ⏎ mutants: 42 of 48 killed at a seed, 6 more only by a scripted scenario (not counted), in 79 s; the test's exit 0 ⏎ H-1 (registered, seed kills only): refuted; wrote .build/gate-assurance/0000-00-00-gate ⏎ product assurance: passed: no violation on the candidate; every mutant detected, at a seed or by a scripted scenario"
 		},
 		{
 			"module": 4,
@@ -1231,9 +1334,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxAttribution",
 			"outcome": "pass",
-			"durationMs": 9190,
+			"durationMs": 7273,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 5 passing\u001b[0m\u001b[90m (557ms)\u001b[0m ⏎  ⏎ (node:4535) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:4535) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:4535) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 5 passing\u001b[0m\u001b[90m (502ms)\u001b[0m ⏎  ⏎ (node:32148) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:32148) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:32148) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 4,
@@ -1245,9 +1348,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/h7-rankings.test.mts",
 			"outcome": "pass",
-			"durationMs": 403,
+			"durationMs": 374,
 			"exitCode": 0,
-			"detail": "ℹ pass 1 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 372.167083"
+			"detail": "ℹ pass 1 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 346.42625"
 		},
 		{
 			"module": 4,
@@ -1259,9 +1362,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/l14-appliers.test.mts",
 			"outcome": "pass",
-			"durationMs": 1163,
+			"durationMs": 915,
 			"exitCode": 0,
-			"detail": "ℹ pass 2 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 1131.568334"
+			"detail": "ℹ pass 2 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 887.475292"
 		},
 		{
 			"module": 4,
@@ -1275,9 +1378,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxDeterminism",
 			"outcome": "pass",
-			"durationMs": 9233,
+			"durationMs": 7051,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 2 passing\u001b[0m\u001b[90m (241ms)\u001b[0m ⏎  ⏎ (node:4728) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:4728) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:4728) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 2 passing\u001b[0m\u001b[90m (224ms)\u001b[0m ⏎  ⏎ (node:32181) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:32181) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:32181) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 4,
@@ -1291,9 +1394,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/r54-determinism.test.mts",
 			"outcome": "pass",
-			"durationMs": 29048,
+			"durationMs": 29217,
 			"exitCode": 0,
-			"detail": "ℹ pass 2 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 29016.694125"
+			"detail": "ℹ pass 2 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 29190.902709"
 		},
 		{
 			"module": 4,
@@ -1307,9 +1410,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxCalibration",
 			"outcome": "pass",
-			"durationMs": 7767,
+			"durationMs": 7810,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 3 passing\u001b[0m\u001b[90m (973ms)\u001b[0m ⏎  ⏎ (node:6932) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:6932) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:6932) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 3 passing\u001b[0m\u001b[90m (969ms)\u001b[0m ⏎  ⏎ (node:33873) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:33873) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:33873) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 4,
@@ -1325,7 +1428,7 @@
 			"outcome": "pass",
 			"durationMs": 2105,
 			"exitCode": 0,
-			"detail": "ℹ pass 1 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 2076.544708"
+			"detail": "ℹ pass 1 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 2077.932292"
 		},
 		{
 			"module": 4,
@@ -1340,9 +1443,9 @@
 			"expect": "pass",
 			"command": "./scripts/test.sh --grep OnyxContextBudget",
 			"outcome": "pass",
-			"durationMs": 8082,
+			"durationMs": 7792,
 			"exitCode": 0,
-			"detail": "\u001b[92m \u001b[0m\u001b[32m 5 passing\u001b[0m\u001b[90m (976ms)\u001b[0m ⏎  ⏎ (node:7443) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Onyx Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:7443) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:7443) ExperimentalWarning: WASI is an experimental feature and might change at any time"
+			"detail": "\u001b[92m \u001b[0m\u001b[32m 6 passing\u001b[0m\u001b[90m (988ms)\u001b[0m ⏎  ⏎ (node:34253) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead. ⏎ (Use `Lodvane Helper (Renderer) --trace-deprecation ...` to show where the warning was created) ⏎ (node:34253) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead. ⏎ (node:34253) ExperimentalWarning: WASI is an experimental feature and might change at any time"
 		},
 		{
 			"module": 4,
@@ -1354,9 +1457,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/l18-energy.test.mts",
 			"outcome": "pass",
-			"durationMs": 167,
+			"durationMs": 152,
 			"exitCode": 0,
-			"detail": "ℹ pass 1 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 128.249792"
+			"detail": "ℹ pass 1 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 124.50275"
 		},
 		{
 			"module": 4,
@@ -1370,9 +1473,9 @@
 			"expect": "pass",
 			"command": "node --test test/onyx/checks/module4-gate.test.mts",
 			"outcome": "pass",
-			"durationMs": 34257,
+			"durationMs": 17538,
 			"exitCode": 0,
-			"detail": "ℹ pass 8 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 34228.051667"
+			"detail": "ℹ pass 9 ⏎ ℹ fail 0 ⏎ ℹ cancelled 0 ⏎ ℹ skipped 0 ⏎ ℹ todo 0 ⏎ ℹ duration_ms 17511.278833"
 		}
 	],
 	"passed": true

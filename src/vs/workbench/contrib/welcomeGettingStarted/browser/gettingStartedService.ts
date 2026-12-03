@@ -643,7 +643,10 @@ export class WalkthroughsService extends Disposable implements IWalkthroughsServ
 						expression.keys().forEach(key => this.stepCompletionContextKeys.add(key));
 						event = eventType + ':' + expression.serialize();
 						if (this.contextService.contextMatchesRules(expression)) {
+							// Already true when the walkthrough registers: the step is done now. Recording the event as
+							// seen without progressing left it undone for good, since a seen event is not progressed again.
 							this.sessionEvents.add(event);
+							this.progressStep(step.id);
 						}
 					} else {
 						console.error('Unable to parse context key expression:', expression, 'in walkthrough step', step.id);

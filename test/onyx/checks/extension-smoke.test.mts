@@ -13,7 +13,7 @@ import { PROBE_SOURCE, PROBE_TARGETS, verdict, type IProbeEntry } from '../exten
 const prettier = PROBE_TARGETS.find(target => target.id === 'esbenp.prettier-vscode')!;
 const eslint = PROBE_TARGETS.find(target => target.id === 'dbaeumer.vscode-eslint')!;
 
-test('IA-14: an extension counts as activated only on the host\'s own report, with its code shown to have run', () => {
+test('an extension counts as activated only on the host\'s own report, with its code shown to have run', () => {
 	const active = (extra: Partial<IProbeEntry> = {}): IProbeEntry => ({ id: 'x', isActive: true, commands: 3, ...extra });
 	const passes = (outcome: { activated: boolean }) => outcome.activated;
 	assert.deepStrictEqual({
@@ -39,7 +39,7 @@ test('IA-14: an extension counts as activated only on the host\'s own report, wi
 	});
 });
 
-test('IA-14: the probe extension reports the host\'s view of each extension and waits for the slow one', async () => {
+test('the probe extension reports the host\'s view of each extension and waits for the slow one', async () => {
 	const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-probe-')), 'report.json');
 	let polls = 0;
 	// ESLint becomes active on the third look; Prettier never does.

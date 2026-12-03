@@ -39,6 +39,8 @@ const cdpPort = Number(process.env.ONYX_CDP_PORT ?? 9333);
 const session = `onyx-e2e-${process.pid}`;
 const packagedApp = process.env.ONYX_E2E_APP ? path.resolve(process.env.ONYX_E2E_APP) : undefined;
 const extraLaunchArgs = (process.env.ONYX_E2E_ARGS ?? '').split(' ').filter(Boolean);
+/** Opt-in: a directory to save screenshots of the surfaces the suite reaches, for the docs. It changes no check. */
+const screenshotDir = process.env.ONYX_E2E_SCREENSHOTS ? path.resolve(process.env.ONYX_E2E_SCREENSHOTS) : undefined;
 
 const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-e2e-'));
 const workspace = path.join(runDir, 'ws');
@@ -227,6 +229,47 @@ async function emulateFocusWhenReady() {
  * a check on the raw output for a prefix such as "approved:" is true whether
  * or not the script returned it.
  */
+/**
+ * A screenshot of the secondary side bar's views for the docs: the bar is maximized, every view in it but the
+ * named ones is collapsed, and afterwards both are put back as they were. Nothing when ONYX_E2E_SCREENSHOTS is unset.
+ */
+async function screenshotViews(file: string, keepOpen: readonly string[]): Promise<void> {
+	if (!screenshotDir) {
+		return;
+	}
+	const toggle = (titles: string) => pw('run-code', `async (page) => page.evaluate(titles => {
+		const toggled = [];
+		for (const header of document.querySelectorAll('.part.auxiliarybar .pane-header')) {
+			const title = (header.querySelector('.title') || {}).textContent || '';
+			const wanted = titles.includes(title);
+			if ((header.getAttribute('aria-expanded') === 'true') !== wanted) { header.click(); toggled.push(title); }
+		}
+		return JSON.stringify(toggled);
+	}, ${titles})`);
+	await runCommand('Maximize Secondary Side Bar');
+	await sleep(1000);
+	const before = pwValue(pw('run-code', `async (page) => page.evaluate(() => JSON.stringify(Array.from(document.querySelectorAll('.part.auxiliarybar .pane-header[aria-expanded="true"] .title')).map(el => el.textContent)))`));
+	toggle(JSON.stringify(keepOpen));
+	await sleep(1500);
+	screenshot(file);
+	toggle(before);
+	await runCommand('Toggle Maximized Secondary Side Bar');
+	await sleep(1000);
+}
+
+/** Saves a screenshot under ONYX_E2E_SCREENSHOTS, when it is set; otherwise does nothing. A failed shot fails no check. */
+function screenshot(file: string): void {
+	if (!screenshotDir) {
+		return;
+	}
+	try {
+		fs.mkdirSync(screenshotDir, { recursive: true });
+		pw('screenshot', `--filename=${path.join(screenshotDir, file)}`);
+	} catch (error) {
+		console.log(`  screenshot ${file} not taken: ${error instanceof Error ? error.message.split('\n')[0] : error}`);
+	}
+}
+
 function pwValue(output: string): string {
 	const raw = /### Result\n(?<value>[\s\S]*?)\n### Ran Playwright code/.exec(output)?.groups?.value ?? output;
 	try {
@@ -869,7 +912,7 @@ async function main() {
 	check('the prompt carries workspace context', lastPrompt.includes('Files the user is working on'), promptDetail());
 	check('the prompt carries agent memory', lastPrompt.includes('Facts remembered from earlier sessions'), promptDetail());
 	// A plain thank-you (2026-11-26): a reply and nothing else. The workspace context goes to the model inside the request
-	// message, ahead of the thanks, as data (IA-06): not as a user turn of its own, which the 7B answered "Understood." to,
+	// message, ahead of the thanks, as data: not as a user turn of its own, which the 7B answered "Understood." to,
 	// and not as a system message, which gave repository text the authority of Onyx's instructions.
 	const thanks = runs.find(run => run.events.some(event => event.kind === 'promptSnapshot' && JSON.stringify(event.data?.messages ?? []).includes('Thanks, that is all.')));
 	const thanksMessages: { role: number; content: { value?: string }[] }[] = (thanks?.events.filter(event => event.kind === 'promptSnapshot' && event.data?.messages).pop()?.data?.messages) ?? [];
@@ -1014,10 +1057,10 @@ async function main() {
 	await sleep(1500);
 	await send('EDITTEST src/math.ts stage an edit for review');
 	const readStagedSnapshot = () => JSON.stringify(readRuns().flatMap(run => run.events).filter(event => event.kind === 'promptSnapshot').slice(-2));
-	await waitUntil(() => readStagedSnapshot().includes('reviews them in Onyx Changes'));
+	await waitUntil(() => readStagedSnapshot().includes('reviews them in Lodvane Changes'));
 	const mathOnDisk = fs.readFileSync(path.join(workspace, 'src', 'math.ts'), 'utf8');
 	check('agent edits stage instead of writing the file', !mathOnDisk.includes('edited-by-mock'), 'the tool wrote into the file without review');
-	check('the edit tool reported the staged review to the model', readStagedSnapshot().includes('reviews them in Onyx Changes'), 'no staging summary in the tool result');
+	check('the edit tool reported the staged review to the model', readStagedSnapshot().includes('reviews them in Lodvane Changes'), 'no staging summary in the tool result');
 	await runCommand('Open Lodvane Control Plane');
 	const readChangesState = () => pw('run-code', `async (page) => page.evaluate(() => ({
 		files: Array.from(document.querySelectorAll('.onyx-change-file-path')).map(el => el.textContent),
@@ -1025,7 +1068,7 @@ async function main() {
 	await waitUntil(() => readChangesState().includes('src/math.ts'));
 	const changesState = readChangesState();
 	const wasStaged = changesState.includes('src/math.ts');
-	check('the staged file appears in Onyx Changes', wasStaged, changesState.slice(0, 160));
+	check('the staged file appears in Lodvane Changes', wasStaged, changesState.slice(0, 160));
 	// --- R-25 (C1): the proposal in a real diff editor. Open it from Onyx Changes, accept one hunk from the
 	// editor, and the file holds that hunk and not the other; the side bar follows.
 	const openedDiff = pwValue(pw('run-code', `async (page) => {
@@ -1063,7 +1106,7 @@ async function main() {
 	// the accepted content arrives, and it is never the old "no new problems" said of an unapplied edit.
 	// The notes are read run by run: the inline edit above has verification notes of its own.
 	const verificationNotesByRun = () => readRuns().map(run => run.events.filter(event => event.kind === 'note' && /^Verification/.test(event.data?.label ?? '')).map(event => String(event.data?.label)));
-	// "not checked" is final too (IA-03): a clean file that stays clean gets no diagnostics report, and only a report verifies.
+	// "not checked" is final too: a clean file that stays clean gets no diagnostics report, and only a report verifies.
 	const settled = /^Verification: (verified|new problems|timed out|not checked)/;
 	const agentRunNotes = () => verificationNotesByRun().find(labels => labels.some(label => label.startsWith('Verification: not applied'))) ?? [];
 	await waitUntil(() => agentRunNotes().some(label => settled.test(label)), 30_000);
@@ -1112,9 +1155,10 @@ async function main() {
 		hunks: document.querySelectorAll('.onyx-change-hunk:not(.onyx-change-conflict)').length,
 		certificates: Array.from(document.querySelectorAll('.onyx-change-hunk-certificate')).map(el => el.textContent),
 	}))`);
-	// A file in Onyx Changes is collapsed until its header is clicked; its hunks are rendered when it is open.
+	// A file in Lodvane Changes is collapsed until its header is clicked; its hunks are rendered when it is open.
 	pw('run-code', 'async (page) => { const header = await page.$(".onyx-change-file-path"); await header.click(); }');
 	await waitUntil(() => /"hunks"\s*:\s*2/.test(readMultiState()));
+	await screenshotViews('onyx-changes.png', ['Lodvane Changes']);
 	const multiState = readMultiState();
 	const utilOnDisk = fs.readFileSync(path.join(workspace, 'src', 'util.ts'), 'utf8');
 	check('C3: one editFile call with two edits stages two hunks for the file, and writes nothing', multiEditCalls().filter(label => label === 'editFile').length === 1 && readStagedSnapshot().includes('Staged 2 edit(s) to src/util.ts') && /"hunks"\s*:\s*2/.test(multiState) && /"stat"\s*:\s*"\+2 −2"/.test(multiState) && !utilOnDisk.includes('multi-edit-by-mock'), `${multiEditCalls().join(',')} ${multiState.slice(0, 200)}`);
@@ -1129,6 +1173,7 @@ async function main() {
 	// --- Terminal tool: approval dialog, execution, journaled output.
 	await send('TERMTEST echo onyx-e2e-terminal-ok');
 	await sleep(6000);
+	screenshot('onyx-terminal-approval.png');
 	const approval = pwValue(pw('run-code', `async (page) => {
 		const detail = await page.$('.monaco-dialog-box .dialog-message-detail');
 		if (!detail) { return 'no-dialog'; }
@@ -1146,6 +1191,19 @@ async function main() {
 	check('the approval offers Run Once and Deny, and nothing that outlives the invocation (B2)', /buttons=Deny\+Run Once$/.test(approval), approval.slice(0, 400));
 	await sleep(6000);
 	const terminalNotes = readRuns().flatMap(run => run.events).filter(event => event.kind === 'note').map(event => String(event.data?.label ?? ''));
+	if (screenshotDir) {
+		// The last run's steps, opened, so the line the decided command left is on show.
+		pw('run-code', 'async (page) => { const toggles = page.locator(".interactive-response .monaco-button", { hasText: "Completed" }); const count = await toggles.count(); if (count) { await toggles.nth(count - 1).click(); } }');
+		await sleep(1000);
+		screenshot('chat-after-command.png');
+	}
+	if (screenshotDir) {
+		await runCommand('Open Lodvane Control Plane');
+		await sleep(1500);
+		pw('run-code', 'async (page) => { const run = await page.$(".onyx-run"); if (run) { await run.click(); } }');
+		await screenshotViews('onyx-control-plane.png', ['Agent Activity', 'Context Budget', 'Inspector']);
+		await screenshotViews('onyx-compute.png', ['Compute']);
+	}
 	check('the command ran and its exit landed on the timeline', terminalNotes.some(label => label.startsWith('Running: echo onyx-e2e-terminal-ok')) && terminalNotes.some(label => label.startsWith('Exited with code 0')), terminalNotes.slice(-6).join(' | '));
 
 	// R-03 and R-04, end to end: the identical command asks again, and a
@@ -1388,6 +1446,7 @@ async function main() {
 		modules: Array.from(document.querySelectorAll('.onyx-arch-module-name')).map(el => el.textContent),
 		summary: Array.from(document.querySelectorAll('.onyx-arch-module-summary')).map(el => el.textContent).join(' | '),
 	}))`);
+	screenshot('onyx-architecture.png');
 	check('the architecture map renders modules with timing', archState.includes('analyzed in') && archState.includes('src'), archState.slice(0, 200));
 	check('hot modules get a local-model summary', archState.includes('Mock summary'), archState.slice(0, 240));
 

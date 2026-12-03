@@ -1,17 +1,17 @@
 {
 	"mode": "release",
-	"app": "../VSCode-darwin-arm64/Onyx.app",
-	"ranAt": "2026-11-27T01:03:43.623Z",
+	"app": "../VSCode-darwin-arm64/Lodvane.app",
+	"ranAt": "2026-12-03T12:54:26.016Z",
 	"observed": {
 		"product": {
-			"nameShort": "Onyx",
+			"nameShort": "Lodvane",
 			"version": "1.147.0",
-			"commit": "737726befcb41b3981c5b6a6da0e074d0f3af35f",
-			"date": "2026-11-26T19:48:34-05:00"
+			"commit": "737c0c4c8cb0e19ac3c06af9f6b0fe521471a922",
+			"date": "2026-12-03T03:13:30-05:00"
 		},
-		"sourceRevision": "737726befcb41b3981c5b6a6da0e074d0f3af35f",
+		"sourceRevision": "5bf5343c01798f2dea28168beceded4bac2fba19",
 		"window": {
-			"userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Onyx/1.147.0 Chrome/150.0.7871.250 Electron/43.8.9 Safari/537.36",
+			"userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Lodvane/1.147.0 Chrome/150.0.7871.250 Electron/43.8.9 Safari/537.36",
 			"title": "math.ts — ws"
 		},
 		"advertisedTools": [
@@ -57,8 +57,8 @@
 			"refused": "a lab configuration is accepted only by a development build; this is a packaged build"
 		},
 		"bundleScan": {
-			"filesScanned": 1007,
-			"charsScanned": 539929065,
+			"filesScanned": 1009,
+			"charsScanned": 540139889,
 			"markers": 52
 		}
 	},
@@ -66,7 +66,7 @@
 		{
 			"name": "the app bundle has a product.json with a commit",
 			"ok": true,
-			"detail": "{\"nameShort\":\"Onyx\",\"version\":\"1.147.0\",\"commit\":\"737726befcb41b3981c5b6a6da0e074d0f3af35f\",\"date\":\"2026-11-26T19:48:34-05:00\"}",
+			"detail": "{\"nameShort\":\"Lodvane\",\"version\":\"1.147.0\",\"commit\":\"737c0c4c8cb0e19ac3c06af9f6b0fe521471a922\",\"date\":\"2026-12-03T03:13:30-05:00\"}",
 			"claim": "infrastructure"
 		},
 		{
@@ -77,7 +77,7 @@
 		{
 			"name": "the window belongs to the packaged product",
 			"ok": true,
-			"detail": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Onyx/1.147.0 Chrome/150.0.7871.250 Electron/43.8.9 Safari/537.36",
+			"detail": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Lodvane/1.147.0 Chrome/150.0.7871.250 Electron/43.8.9 Safari/537.36",
 			"claim": "infrastructure"
 		},
 		{
@@ -89,7 +89,7 @@
 		{
 			"name": "the run journal lives in the throwaway profile",
 			"ok": true,
-			"detail": "/var/folders/6v/wp8qqsf12x52mmd1d15q45dc0000gn/T/onyx-packaged-K3LOUg/user-data/User/workspaceStorage/b63910be33f51e90107d06990d22b195/onyx/journal/runs",
+			"detail": "/tmp/onyx-packaged-nuBOHd/user-data/User/workspaceStorage/00b6a8cbf105d013ab6cea417e938993/onyx/journal/runs",
 			"claim": "infrastructure"
 		},
 		{
@@ -142,19 +142,19 @@
 		{
 			"name": "the terminal tool asks before running",
 			"ok": true,
-			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /var/folders/6v/wp8qqsf12x52mmd1d15q45dc0000gn/T/onyx-packaged-K3LOUg/wsStops after: 60 s buttons=Deny",
+			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /tmp/onyx-packaged-nuBOHd/wsStops after: 60 s buttons=Deny+Run Once",
 			"claim": "contract"
 		},
 		{
 			"name": "the approval names the exact command",
 			"ok": true,
-			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /var/folders/6v/wp8qqsf12x52mmd1d15q45dc0000gn/T/onyx-packaged-K3LOUg/wsStops after: 60 s buttons=Deny",
+			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /tmp/onyx-packaged-nuBOHd/wsStops after: 60 s buttons=Deny+Run Once",
 			"claim": "contract"
 		},
 		{
 			"name": "the approval offers Run Once and Deny, and nothing that outlives the invocation (B2)",
 			"ok": true,
-			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /var/folders/6v/wp8qqsf12x52mmd1d15q45dc0000gn/T/onyx-packaged-K3LOUg/wsStops after: 60 s buttons=Deny+Run Once",
+			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /tmp/onyx-packaged-nuBOHd/wsStops after: 60 s buttons=Deny+Run Once",
 			"claim": "contract"
 		},
 		{
@@ -202,7 +202,7 @@
 		{
 			"name": "R-44: no mutant and nothing of the simulation rig is in the product bundle",
 			"ok": true,
-			"detail": "only 1007 files scanned",
+			"detail": "only 1009 files scanned",
 			"claim": "contract"
 		},
 		{

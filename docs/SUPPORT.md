@@ -39,7 +39,7 @@ recommending these two models for agent work is an open question for the owner (
 ## Extensions from Open VSX (D1)
 
 The gallery is open-vsx.org. These four were installed through the packaged application and reported
-active on 2026-11-22 (`node test/onyx/run-extension-smoke.mts`, R-32; result in
+active on 2026-12-02, on the packaged Lodvane build (`node test/onyx/run-extension-smoke.mts`, R-32; result in
 `docs/progress/extension-smoke.json`, screenshot `docs/images/onyx-extensions.png`):
 
 | Extension | Open VSX id | Version served that day | Installed | Reported active |
@@ -47,7 +47,7 @@ active on 2026-11-22 (`node test/onyx/run-extension-smoke.mts`, R-32; result in
 | Python | `ms-python.python` | 2026.10.0 | yes | yes |
 | ESLint | `dbaeumer.vscode-eslint` | 3.0.34 | yes | yes |
 | Prettier | `esbenp.prettier-vscode` | 12.4.0 | yes | yes |
-| GitLens | `eamodio.gitlens` | 19.6.1 | yes | yes |
+| GitLens | `eamodio.gitlens` | 19.7.0 | yes | yes |
 
 Python brings two dependencies with it, `ms-python.debugpy` 2026.6.0 and
 `ms-python.vscode-python-envs` 1.44.0. Versions are whatever the gallery serves; nothing is pinned.
@@ -71,23 +71,23 @@ committed.
 
 Two features of the base editor can request network resources and are off by default: `json.schemaDownload.enable`
 and `npm.fetchOnlinePackageInfo`. The hosts each contacts when switched on are listed in `.github/SECURITY.md`; the
-defaults are asserted in `onyxChatDefaults.test.ts` (IA-04).
+defaults are asserted in `onyxChatDefaults.test.ts`.
 
 ## Measured budgets (D8)
 
-One day's measurements on the reference machine (Apple M4 Pro, 24 GB, macOS 26.5.1), on the packaged build of
-`5d07499ac2c`, 2026-11-27, on mains (a 13 W adapter), with the owner's other applications open. They are what happened
+One day's measurements on the reference machine (Apple M4 Pro, 24 GB, macOS 26.5.1), on the packaged Lodvane build of
+`737c0c4c8cb`, 2026-12-03, on mains (an 82 W adapter), with the owner's other applications open. They are what happened
 there, not promises; on another Mac they will differ. Source and method:
 `docs/progress/production-readiness.md`, raw: `docs/progress/budgets.json`.
 
 | | Measured |
 |---|---|
-| Start to a usable window | median 1,012 ms (5 starts, 1,008 to 1,428; each on a fresh profile with the application's files already in the disk cache) |
-| Idle CPU, all processes | mean 1.5% of one core over two minutes |
-| Idle memory, all processes (resident) | about 1,350 MB (on 2026-11-24 it moved between 650 and 1,370 MB within seconds) |
-| `qwen2.5-coder:7b`: first token cold, tokens a second | 2,749 ms (most of it loading the model), 51.2 |
-| `qwen2.5-coder:1.5b`: first token cold, tokens a second | 1,127 ms, 169.0 |
-| Model memory in the runtime | 7B about 5.4 GB, 1.5B about 1.5 GB |
+| Start to a usable window | median 936 ms (5 starts, 933 to 938; each on a fresh profile with the application's files already in the disk cache) |
+| Idle CPU, all processes | mean 2.2% of one core over two minutes |
+| Idle memory, all processes (resident) | about 1,380 MB (on 2026-11-24 it moved between 650 and 1,370 MB within seconds) |
+| `qwen2.5-coder:7b`: first token cold, tokens a second | 977 ms (most of it loading the model), 52.2 |
+| `qwen2.5-coder:1.5b`: first token cold, tokens a second | 850 ms, 171.5 |
+| Model memory in the runtime | 7B about 4.7 GB, 1.5B about 1.1 GB |
 
 ## Target alpha contract: tools
 
@@ -113,10 +113,10 @@ slot policy above (on the supported eight-slot profile: the six essential tools,
 
 | Tool | Can | Gate |
 |---|---|---|
-| `readFile`, `listDirectory`, `findFiles`, `grep` | read | none needed: contained to the workspace roots by the containment check (R-30). A path whose real location cannot be determined is refused, so virtual workspaces from extension-host providers are refused by the agent's file tools (IA-05) |
+| `readFile`, `listDirectory`, `findFiles`, `grep` | read | none needed: contained to the workspace roots by the containment check (R-30). A path whose real location cannot be determined is refused, so virtual workspaces from extension-host providers are refused by the agent's file tools |
 | `editFile` | write | Lodvane Changes: every edit is staged and nothing changes until the user accepts it |
 | `terminal` | execute | the Lodvane approval dialog, every invocation, Run Once or Deny |
-| `repoSymbols`, `docs`, `playbook`, `debugState` | read | none needed. `repoSymbols` keeps only locations inside the workspace (IA-05); `docs` searches a mirror built from files already on disk; `playbook` returns repository-authored text |
+| `repoSymbols`, `docs`, `playbook`, `debugState` | read | none needed. `repoSymbols` keeps only locations inside the workspace; `docs` searches a mirror built from files already on disk; `playbook` returns repository-authored text |
 | `remember` | persist | a confirmation that shows the note and the origin of its text |
 | `usages`, `testFailure` (core) | read | none needed: language-service references and the user's last test results |
 
@@ -173,7 +173,7 @@ offers **Run Once** or **Deny**. An answer covers that one invocation.
 A model that does not use the tool channel may write its tool call as text. Lodvane runs such a call only where it sits
 as the whole reply (bare, in a `json` or unlabelled fence, or in a template's tool-call wrapper) or as unfenced
 JSON that ends the reply after prose. A call in a code fence after prose, or inside a sentence, is shown as the JSON
-it is and not run, and the chat adds a line saying so (IA-11; the `OnyxSim` case "IA-11"). To run a call it has to
+it is and not run, and the chat adds a line saying so (the `OnyxSim` case "a call written as text is run only in the positions the repair accepts"). To run a call it has to
 hold a reply back while the reply can still be one. What is held back:
 
 | The reply opens with | What happens |
@@ -269,7 +269,7 @@ the schemas still do not fit, nothing is sent and the chat says so with the numb
 remembered notes are placed inside the user message, ahead of the request text, between a header saying it is data
 gathered by Lodvane and an end marker. They are not a system message. Every repository-controlled string in the block,
 and the workspace folder in the system prompt, is reduced to one line, stripped of control and invisible formatting
-characters, and capped in length (IA-06). This removes system-role authority and line structure; it does not stop a
+characters, and capped in length. This removes system-role authority and line structure; it does not stop a
 model from obeying an instruction written in a file name, and the test checks placement and shape, not model
 behaviour.
 
@@ -420,7 +420,7 @@ a running command take it: the dialog is closed and a command is killed. Invaria
 simulated episode (`OnyxSim`; R-15; `docs/research/HARNESS-CONTRACT.md`): after Stop no tool is dispatched, no
 command is started and no further proposal is staged, as the simulation models them. A stage by the agent's edit
 tool that has not published its proposal when Stop arrives is cancelled before publication and leaves no proposal
-(IA-10, `onyxChangeSetService.test.ts`). Inline edits and refactors take no cancellation token there.
+(`onyxChangeSetService.test.ts`). Inline edits and refactors take no cancellation token there.
 
 | A run ends as | When | Shown as |
 |---|---|---|
@@ -460,10 +460,10 @@ has an id that does not change while that generation lasts. Accepting a hunk nam
 | You edited the hunk's own lines or its context, or the same lines are now in the file twice | Nothing is applied. The hunk is shown as a conflict with both texts, and the message is "The review of <file> changed; look again." No other hunk is applied in its place |
 | The agent staged the file again | Nothing is applied: the ids you saw belong to the earlier generation (R-11, `onyxChangeSetService.test.ts`) |
 | Accept the whole file while a conflict is on show | Nothing is applied until the conflict is dismissed (R-09, R-10) |
-| A new file's proposal is rejected or staged again while its accept is waiting | The file is not created, and a newer proposal stays staged (IA-02) |
+| A new file's proposal is rejected or staged again while its accept is waiting | The file is not created, and a newer proposal stays staged |
 
 A proposal for a file that is not open is computed against its content on disk and treated the same way.
-Staged proposals and their conflicts are stored and read back after a reload, as a new generation, and checked against the files as they are then. Stored state that cannot be read back is reported, not dropped (IA-15, `onyxChangeSetService.test.ts`). Surviving a crash, as opposed to a reload, was not tested.
+Staged proposals and their conflicts are stored and read back after a reload, as a new generation, and checked against the files as they are then. Stored state that cannot be read back is reported, not dropped (`onyxChangeSetService.test.ts`). Surviving a crash, as opposed to a reload, was not tested.
 
 **Review in a diff editor (C1).** "Open the file" on a staged file in Lodvane Changes opens a diff: your file
 as it is on the left, the proposal on the right. The proposal is a document of its own
@@ -591,7 +591,7 @@ diagnostics for the file are not about the proposal.
 | not applied | A file has staged changes and none was accepted | Nothing was checked. A run that staged edits ends with this line for each file |
 | running | You accepted a hunk | Lodvane is waiting for the file's diagnostics to be reported again |
 | verified | Diagnostics for the file arrived after the acceptance, while the buffer held the accepted content, and none is a problem that was not there before. The line reads "diagnostics for {file} arrived after the acceptance and report no problems", or "no new problems in {file} after the acceptance ({n} in all)" | No new error or warning in that file. Not that the change is correct |
-| not checked | No diagnostics for the file arrived in the wait, and the file had no problems before or after. The line says either that a language service is attached to the file (named by what it answers: symbols, definitions, hovers, references) but nothing shows it examined the accepted content, or that no language service answers for the file's language | Nothing looked at the accepted content. The marker service sends nothing when an empty set stays empty, so most clean edits to a clean file read this way (IA-03) |
+| not checked | No diagnostics for the file arrived in the wait, and the file had no problems before or after. The line says either that a language service is attached to the file (named by what it answers: symbols, definitions, hovers, references) but nothing shows it examined the accepted content, or that no language service answers for the file's language | Nothing looked at the accepted content. The marker service sends nothing when an empty set stays empty, so most clean edits to a clean file read this way |
 | new problems | Diagnostics were reported again, and some were not there before | The line names how many, and the first with its line |
 | timed out | No diagnostics arrived within 15 seconds for a file that had problems before | Nothing is known about what you accepted |
 | stale | The file changed after the acceptance | The result was for content that is no longer there |
@@ -618,7 +618,7 @@ Verification starts from the change set's accept (`onyxVerificationService.ts`).
   no update. Lodvane cannot tell that from silence, so a file with no language service and a file whose problems
   did not change at all end as "not checked" when the file had no problems, and as "timed out" when it had some.
   "Verified" needs a report that arrives after the acceptance while the buffer holds the accepted version
-  (IA-03, `onyxVerification.test.ts`). Markers carry no document version, so a report computed for earlier content
+  (`onyxVerification.test.ts`). Markers carry no document version, so a report computed for earlier content
   and delivered late would still count.
 - The wait is 15 seconds, and a report is taken as complete after 0.75 seconds of quiet
   (`ONYX_VERIFICATION_TIMING`). A slower language service is reported as "timed out", or as "not checked" for a
@@ -916,7 +916,7 @@ nothing else in Lodvane (R-40).
 an allowlist of fields (`common/onyxDiagnostics.ts`), and text the user opted into is redacted by patterns. The
 bundle's own `README.txt` says which mode produced it and that recognition is pattern-based: a credential in a shape
 no pattern knows, inside content the user chose to include, still leaves. The query-name rule is broad and also
-redacts innocent parameters such as `keyword=`. Tested by `OnyxDiagnosticsExport` (R-20, IA-16).
+redacts innocent parameters such as `keyword=`. Tested by `OnyxDiagnosticsExport` (R-20).
 
 | In the bundle | Default | With "Include prompt text, file contents, command text and output, paths and log messages" |
 |---|---|---|
@@ -958,7 +958,7 @@ by default, so dev and packaged runs use the same four tools.
 The read tools refuse an absolute path, a `..` segment, a backslash, and a path that resolves outside the
 workspace folder through a symbolic link; searches do not follow symbolic links (R-30, `onyxReadTools.test.ts`).
 A path whose real location cannot be determined is refused, so virtual workspaces from extension-host providers
-are refused by the agent's read, list, search and edit tools (IA-05). A file can still become a link between the
+are refused by the agent's read, list, search and edit tools. A file can still become a link between the
 containment check and the read.
 
 **The same rule on the write side (R-30, C10; `onyxChangeSetService.test.ts`).** Staging refuses the same paths,

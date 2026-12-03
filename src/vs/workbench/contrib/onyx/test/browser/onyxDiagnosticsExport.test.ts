@@ -73,7 +73,7 @@ const NEVER = {
 const CREDENTIALED_URL = `http://operator:${NEVER.urlPassword}@10.0.0.5:8000/v1`;
 
 /**
- * IA-16: more shapes a credential takes in a log or a message, each with its
+ * more shapes a credential takes in a log or a message, each with its
  * own sentinel. None may leave in either export mode.
  */
 const NEVER_FORMS = {
@@ -311,7 +311,7 @@ suite('OnyxDiagnosticsExport', () => {
 		});
 	});
 
-	test('IA-16: no export mode carries a credential in a query, a header form, a configured key however short, a log file name, or a log cut mid-line; logs are read only as far as the bundle keeps them', async () => {
+	test('no export mode carries a credential in a query, a header form, a configured key however short, a log file name, or a log cut mid-line; logs are read only as far as the bundle keeps them', async () => {
 		const extra: IExtra = {
 			logs: {
 				'window2/forms.log': FORMS_LOG,

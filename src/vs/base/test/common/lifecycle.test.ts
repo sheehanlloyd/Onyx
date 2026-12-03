@@ -179,6 +179,26 @@ suite('DisposableTracker', () => {
 		});
 	});
 
+	test('lets go of an untracked child once its parent is disposed, and still reports a tracked one that lives on', () => {
+		const tracker = new DisposableTracker();
+		const entries = () => (Reflect.get(tracker, 'livingDisposables') as Map<IDisposable, unknown>).size;
+		const parent = new Disposable();
+		const untracked = new Disposable();
+		const tracked = new Disposable();
+		tracker.trackDisposable(parent);
+		tracker.trackDisposable(tracked);
+		tracker.setParent(untracked, parent);
+		tracker.setParent(tracked, parent);
+		const before = entries();
+		parent.dispose();
+		tracker.markAsDisposed(parent);
+		const after = entries();
+		const leaks = tracker.computeLeakingDisposables()?.leaks.map(leak => leak.value);
+		untracked.dispose();
+		tracked.dispose();
+		assert.deepStrictEqual({ before, after, leaks }, { before: 3, after: 1, leaks: [tracked] });
+	});
+
 	test('retains the original allocation site when tracking a disposable again', () => {
 		const tracker = new DisposableTracker();
 		const disposable = new Disposable();

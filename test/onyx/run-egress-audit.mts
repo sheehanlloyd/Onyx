@@ -18,7 +18,7 @@
  *   packages   a package name is typed in the dependencies of a package.json, with the shipped defaults: nothing may be contacted
  *   schemaOptIn, packagesOptIn   the same two operations after `json.schemaDownload.enable` and
  *              `npm.fetchOnlinePackageInfo` are turned on in the user's settings. The control: it shows the audit can see
- *              the request, and records the host, the trigger and whether typed text leaves (IA-04). TLS hides the content,
+ *              the request, and records the host, the trigger and whether typed text leaves. TLS hides the content,
  *              so "whether typed text leaves" is what the extension's source says, stated beside the host.
  *
  * Allowed, and nothing else (the plan's rule): the configured runtime, which in this audit is the
@@ -295,17 +295,28 @@ async function main(): Promise<number> {
 		await sleep(3000);
 		phases.asked.endedAt = new Date().toISOString();
 
-		// IA-04: the defaults first, then the same two operations with the settings on.
+		// the defaults first, then the same two operations with the settings on.
 		const userSettings = path.join(runDir, 'user-data', 'User', 'settings.json');
 		for (const [name, operation, optIn] of [['schema', openSchemaFile, false], ['packages', typePackageName, false], ['schemaOptIn', openSchemaFile, true], ['packagesOptIn', typePackageName, true]] as const) {
-			if (optIn && name === 'schemaOptIn') {
-				fs.mkdirSync(path.dirname(userSettings), { recursive: true });
-				fs.writeFileSync(userSettings, JSON.stringify({ 'json.schemaDownload.enable': true, 'npm.fetchOnlinePackageInfo': true }));
-				await sleep(3000);
-			}
+			// The phase begins before the settings change: what turning them on causes belongs to the opt-in phase.
+			// It once began after, so the requests the change set off were counted against the shipped defaults.
 			phase = name;
 			phases[name].startedAt = new Date().toISOString();
 			console.log(`\nphase ${name}: ${phases[name].note}`);
+			if (optIn && name === 'schemaOptIn') {
+				// Nothing stays open from the default phases, so nothing of theirs is validated again under the new settings.
+				pw('run-code', 'async (page) => { await page.keyboard.press("Meta+k"); await page.keyboard.press("Meta+w"); }');
+				await sleep(1500);
+				fs.mkdirSync(path.dirname(userSettings), { recursive: true });
+				// The JSON extension downloads only from a trusted domain as well, so the probe's own host is trusted first.
+				// Two writes: the extension reloads one of these two settings a change event, so set together the
+				// trusted domains would keep their old value.
+				const trusted = { 'json.schemaDownload.trustedDomains': { [`https://${SCHEMA_HOST}/`]: true } };
+				fs.writeFileSync(userSettings, JSON.stringify(trusted));
+				await sleep(3000);
+				fs.writeFileSync(userSettings, JSON.stringify({ ...trusted, 'json.schemaDownload.enable': true, 'npm.fetchOnlinePackageInfo': true }));
+				await sleep(3000);
+			}
 			await operation();
 			phases[name].endedAt = new Date().toISOString();
 		}

@@ -83,7 +83,7 @@ suite('OnyxRefactor', () => {
 		assert.strictEqual(renamePlaceholder(extracted, 'newFunction', 'not valid!'), extracted);
 	});
 
-	test('IA-15: a refactoring counts only the files the change set kept and says why each other one was not staged; a file with CRLF line endings is staged as the lines that changed, not as every line', () => runWithFakedTimers({ useFakeTimers: true, maxTaskCount: 200_000 }, async () => {
+	test('a refactoring counts only the files the change set kept and says why each other one was not staged; a file with CRLF line endings is staged as the lines that changed, not as every line', () => runWithFakedTimers({ useFakeTimers: true, maxTaskCount: 200_000 }, async () => {
 		const files = {
 			'src/crlf.ts': ['function old(a) {', '\treturn old(a - 1);', '}', ''].join('\r\n'),
 			'src/same.ts': 'const same = 1;\n',

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { chatWelcomeSuggestions, firstNamedSymbol } from '../../browser/agent/onyxChatAgent.js';
 import assert from 'assert';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
@@ -87,7 +88,7 @@ suite('OnyxChatDefaults', () => {
 		});
 	});
 
-	// IA-04: built-in extensions that contact a host nobody chose are off until the user turns them on.
+	// built-in extensions that contact a host nobody chose are off until the user turns them on.
 	test('JSON schema download and the npm registry lookups are off by default', () => {
 		const overrides = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationDefaultsOverrides();
 		const shipped = (key: string) => overrides.get(key)?.value;
@@ -95,5 +96,28 @@ suite('OnyxChatDefaults', () => {
 			schemaDownload: shipped('json.schemaDownload.enable'),
 			npmOnlinePackageInfo: shipped('npm.fetchOnlinePackageInfo'),
 		}, { schemaDownload: false, npmOnlinePackageInfo: false });
+	});
+
+	test('the chat chrome draws no VS Code logo and offers no Agents window or GitHub sign-in on the Welcome page', () => {
+		const overrides = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationDefaultsOverrides();
+		const shipped = (key: string) => overrides.get(key)?.value;
+		assert.deepStrictEqual({
+			progress: shipped('chat.persistentProgress'),
+			agentsWindowBanner: shipped('chat.agentsWindowBanner.enabled'),
+			welcomeSignIn: shipped('chat.welcomePage.signIn.enabled'),
+		}, { progress: 'drawMonochromeNoIcon', agentsWindowBanner: false, welcomeSignIn: false });
+	});
+	test('the empty chat names the open file and what it declares in its suggestions, and falls back to the open file when nothing is open', () => {
+		assert.deepStrictEqual({
+			symbols: [firstNamedSymbol('export function addNumbers(a, b) {}'), firstNamedSymbol('class Ledger:\n  pass'), firstNamedSymbol('def total(items):'), firstNamedSymbol('const x = 1;')],
+			withSymbol: chatWelcomeSuggestions({ fileName: 'math.ts', symbol: 'addNumbers' }),
+			withoutSymbol: chatWelcomeSuggestions({ fileName: 'notes.md' }),
+			nothingOpen: chatWelcomeSuggestions({}),
+		}, {
+			symbols: ['addNumbers', 'Ledger', 'total', undefined],
+			withSymbol: ['Explain math.ts', 'Find a likely bug in addNumbers', 'Write tests for addNumbers'],
+			withoutSymbol: ['Explain notes.md', 'Find a likely bug in notes.md', 'Write tests for notes.md'],
+			nothingOpen: ['Explain the open file', 'Find a likely bug in the open file', 'Write tests for the open file'],
+		});
 	});
 });

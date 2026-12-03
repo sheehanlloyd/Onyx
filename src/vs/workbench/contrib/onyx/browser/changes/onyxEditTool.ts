@@ -96,7 +96,7 @@ export class OnyxEditToolContribution extends Disposable {
 			return { content: [{ kind: 'text', value: `Error: ${parsed.error}` }], toolResultError: true };
 		}
 		const { path, blocks } = parsed;
-		// The token goes along: a Stop while the file is being read still stages nothing (IA-10).
+		// The token goes along: a Stop while the file is being read still stages nothing.
 		const outcome = await this._changeSetService.stage(path, blocks, runId, { call: invocation.callId }, token);
 		if (!outcome.ok) {
 			return { content: [{ kind: 'text', value: `Error: ${outcome.error}` }], toolResultError: true };

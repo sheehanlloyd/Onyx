@@ -15,6 +15,7 @@ import { TestStorageService } from '../../../../test/common/workbenchTestService
 import { OnyxContextAllocationService } from '../../browser/models/onyxContextAllocationService.js';
 import { OnyxDatasheetService } from '../../browser/models/onyxDatasheetService.js';
 import { buildPicks, measurementLabel } from '../../browser/models/onyxModelLibrary.js';
+import { describeMeasured } from '../../browser/onyxStatusBar.js';
 import { OnyxProfileService } from '../../browser/profiles/onyxProfileService.js';
 import { applyDatasheet, IOnyxDatasheet, IOnyxTally } from '../../common/onyxDatasheet.js';
 import { OnyxProbesCancelledError } from '../../common/onyxDatasheetProbes.js';
@@ -165,5 +166,12 @@ suite('OnyxDatasheetService', () => {
 			inconclusive: 'Measured 2026-11-21: nothing with enough trials to use; profile uses defaults',
 			inTheList: [`Installed on http://127.0.0.1:11434/v1 · ${label}`, 'Installed on http://127.0.0.1:11434/v1'],
 		});
+	});
+
+	test('the status bar says, in neutral words, whether the local models have a datasheet', () => {
+		assert.deepStrictEqual(
+			[[1, 1], [0, 1], [0, 3], [2, 3], [3, 3]].map(([measured, models]) => describeMeasured(measured, models)),
+			['measured', 'not measured', 'not measured', '2 of 3 measured', '3 of 3 measured'],
+		);
 	});
 });

@@ -155,8 +155,10 @@ const find = (name: string): IResult => {
 /** Readable on white and on #0d1117 alike. */
 const INK = '#8b949e';
 const TITLE = '#57606a';
-const ACCENT = '#7c5cff';
-const ACCENT_SOFT = 'rgba(124, 92, 255, 0.18)';
+// Steel, the identity's colour for information (docs/brand/IDENTITY.md), at a tone that reads on both grounds;
+// gold is kept for what waits on a decision, and a chart never does.
+const ACCENT = '#4a7fc4';
+const ACCENT_SOFT = 'rgba(74, 127, 196, 0.18)';
 const MUTED = '#8b949e';
 const MUTED_SOFT = 'rgba(139, 148, 158, 0.22)';
 const TEAL = '#1f9e91';
@@ -239,7 +241,7 @@ write('chart-retrieval.svg', barChart({
 	suffix: '%',
 	max: 100,
 	bars: [
-		{ label: 'Onyx BM25 index', value: find('BM25 hit@5').value, caption: `correct file in the top 5 · ${find('mean query latency').value} ms per query`, highlight: true },
+		{ label: 'Lodvane BM25 index', value: find('BM25 hit@5').value, caption: `correct file in the top 5 · ${find('mean query latency').value} ms per query`, highlight: true },
 		{ label: 'Substring search', value: find('substring search hit@5').value, caption: 'what an agent without an index falls back to' },
 	],
 }));
@@ -281,14 +283,14 @@ write('chart-scale.svg', barChart({
 	bars: [
 		{ label: 'Files mapped', value: archFiles, caption: `whole workspace scanned in ${(archMs / 1000).toFixed(1)}s, ~${Math.round(archFiles / (archMs / 1000) / 1000)}k files/second`, highlight: true },
 		{ label: 'Files indexed for retrieval', value: find('files indexed').value, caption: 'incremental BM25, persisted per workspace' },
-		{ label: 'Lines of Onyx source', value: find('Onyx source lines').value, caption: `${find('Onyx source files').value} files, all additive to upstream` },
+		{ label: 'Lines of Lodvane source', value: find('Onyx source lines').value, caption: `${find('Onyx source files').value} files, all additive to upstream` },
 	],
 }));
 
 // 5. Verification surface.
 write('chart-tests.svg', barChart({
 	title: 'What is actually verified',
-	subtitle: 'Every Onyx behavior claim is backed by a test that runs in CI',
+	subtitle: 'Every Lodvane behavior claim is backed by a test that runs in CI',
 	suffix: '',
 	max: Math.max(find('Onyx unit tests').value, find('end-to-end checks').value) * 1.15,
 	bars: [
@@ -414,10 +416,10 @@ if (speedModels.length) {
 
 const toolModels = modelsOf('toolcalls').filter(model => maybe(`${model} — free-form valid`) && maybe(`${model} — constrained valid`));
 if (toolModels.length) {
-	const series = ['the model\u2019s own tool channel', '+ Onyx\u2019s repair of prose calls', '+ grammar-constrained envelope'];
+	const series = ['the model\u2019s own tool channel', '+ Lodvane\u2019s repair of prose calls', '+ grammar-constrained envelope'];
 	write('chart-toolcalls.svg', groupedBarChart({
 		title: 'Small models can be made to call tools reliably',
-		subtitle: 'Requests that need a tool: how often does one arrive that Onyx can actually execute?',
+		subtitle: 'Requests that need a tool: how often does one arrive that Lodvane can actually execute?',
 		series,
 		suffix: '%',
 		max: 100,

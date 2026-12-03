@@ -7,6 +7,7 @@ import { Disposable } from '../../../../base/common/lifecycle.js';
 import { autorun } from '../../../../base/common/observable.js';
 import { localize } from '../../../../nls.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { themeColorFromId } from '../../../../base/common/themables.js';
 import { IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarService, StatusbarAlignment } from '../../../services/statusbar/browser/statusbar.js';
 import { IOnyxControlPlaneService } from './controlPlane/onyxControlPlaneService.js';
@@ -14,6 +15,13 @@ import { IOnyxModelService } from './model/onyxLanguageModelProvider.js';
 import { IOnyxChangeSetService } from './changes/onyxChangeSetService.js';
 import { onyxAccentForeground } from './onyxColors.js';
 import { OnyxChangesViewPane } from './changes/onyxChangesView.js';
+import { IOnyxTerminalService } from './terminal/onyxTerminalTool.js';
+import { IOnyxDatasheetService } from './models/onyxDatasheetService.js';
+
+/** The id of upstream's chat status item (`chatStatusEntry.ts`). */
+const UPSTREAM_CHAT_STATUS_ENTRY_ID = 'chat.statusBarEntry';
+/** Set once Lodvane has hidden that item for this profile. */
+const COPILOT_STATUS_HIDDEN_KEY = 'onyx.status.copilotEntryHidden';
 
 /**
  * Always-visible presence in the status bar: how many local models are
@@ -28,6 +36,7 @@ export class OnyxStatusBarContribution extends Disposable {
 
 	private readonly _entry: IStatusbarEntryAccessor;
 	private _reviewEntry: IStatusbarEntryAccessor | undefined;
+	private _waitingEntry: IStatusbarEntryAccessor | undefined;
 
 	constructor(
 		@IStatusbarService statusbarService: IStatusbarService,
@@ -35,14 +44,25 @@ export class OnyxStatusBarContribution extends Disposable {
 		@IOnyxModelService private readonly _modelService: IOnyxModelService,
 		@IOnyxChangeSetService changeSetService: IOnyxChangeSetService,
 		@IProductService private readonly _productService: IProductService,
+		@IOnyxTerminalService terminalService: IOnyxTerminalService,
+		@IOnyxDatasheetService private readonly _datasheetService: IOnyxDatasheetService,
+		@IStorageService storageService: IStorageService,
 	) {
 		super();
+		// Upstream's chat status item is the Copilot icon and a Copilot quota dashboard; this product has no
+		// Copilot. It is hidden once a profile, through the status bar's own visibility, so a user who shows it
+		// again from the status bar's menu keeps it shown.
+		if (!storageService.getBoolean(COPILOT_STATUS_HIDDEN_KEY, StorageScope.PROFILE, false)) {
+			statusbarService.updateEntryVisibility(UPSTREAM_CHAT_STATUS_ENTRY_ID, false);
+			storageService.store(COPILOT_STATUS_HIDDEN_KEY, true, StorageScope.PROFILE, StorageTarget.USER);
+		}
 		this._entry = this._register(statusbarService.addEntry(this._props(), 'onyx.status', StatusbarAlignment.RIGHT, 100));
 		this._register(autorun(reader => {
 			this._controlPlaneService.compute.read(reader);
 			this._entry.update(this._props());
 		}));
 		this._register(this._modelService.onDidChangeModels(() => this._entry.update(this._props())));
+		this._register(this._datasheetService.onDidChange(() => this._entry.update(this._props())));
 		this._register(autorun(reader => {
 			const files = changeSetService.files.read(reader).length;
 			if (files === 0) {
@@ -57,7 +77,26 @@ export class OnyxStatusBarContribution extends Disposable {
 				this._reviewEntry = statusbarService.addEntry(props, 'onyx.status.review', StatusbarAlignment.RIGHT, 101);
 			}
 		}));
-		this._register({ dispose: () => this._reviewEntry?.dispose() });
+		this._register(autorun(reader => {
+			const waiting = terminalService.waitingForApproval.read(reader);
+			if (waiting === 0) {
+				this._waitingEntry?.dispose();
+				this._waitingEntry = undefined;
+				return;
+			}
+			const props = this._waitingProps(waiting);
+			if (this._waitingEntry) {
+				this._waitingEntry.update(props);
+			} else {
+				this._waitingEntry = statusbarService.addEntry(props, 'onyx.status.waiting', StatusbarAlignment.RIGHT, 102);
+			}
+		}));
+		this._register({
+			dispose: () => {
+				this._reviewEntry?.dispose();
+				this._waitingEntry?.dispose();
+			}
+		});
 	}
 
 	private _reviewProps(files: number): IStatusbarEntry {
@@ -75,15 +114,30 @@ export class OnyxStatusBarContribution extends Disposable {
 		};
 	}
 
+	private _waitingProps(waiting: number): IStatusbarEntry {
+		const text = waiting === 1
+			? localize('onyx.status.waiting.one', "1 command waiting for you")
+			: localize('onyx.status.waiting', "{0} commands waiting for you", waiting);
+		return {
+			name: localize('onyx.status.waiting.name', "Commands Waiting for Approval"),
+			text: `$(terminal) ${text}`,
+			ariaLabel: text,
+			tooltip: localize('onyx.status.waiting.tooltip', "The agent proposed a command. It runs only if you choose Run Once."),
+			color: themeColorFromId(onyxAccentForeground),
+		};
+	}
+
 	private _props(): IStatusbarEntry {
 		const compute = this._controlPlaneService.compute.get();
-		const modelCount = this._modelService.getKnownModels().length;
+		const models = this._modelService.getKnownModels();
+		const modelCount = models.length;
+		const measured = models.filter(model => this._datasheetService.current(model.key, model.discovered) !== undefined).length;
 		const text = compute.inFlight
 			? `$(pulse) ${compute.tokensPerSecond !== undefined ? `${Math.round(compute.tokensPerSecond)} tok/s` : localize('onyx.status.generating', "generating…")}`
-			: `$(pulse) ${this._productService.nameShort}`;
+			: `$(pulse) ${this._productService.nameShort}${modelCount === 0 ? '' : ` · ${describeMeasured(measured, modelCount)}`}`;
 		const tooltip = modelCount === 0
 			? localize('onyx.status.noModels', "{0} — no local models found. Start Ollama, LM Studio, llama.cpp or vLLM.", this._productService.nameShort)
-			: localize('onyx.status.models', "{0} — {1} local models ready. Click to open the control plane.", this._productService.nameShort, modelCount);
+			: localize('onyx.status.models', "{0} — {1} local models ready, {2}. Click to open the control plane.", this._productService.nameShort, modelCount, describeMeasured(measured, modelCount));
 		return {
 			name: localize('onyx.status.name', "Local Models"),
 			text,
@@ -92,4 +146,17 @@ export class OnyxStatusBarContribution extends Disposable {
 			command: 'onyx.openControlPlane',
 		};
 	}
+}
+
+/**
+ * Whether the local models have a datasheet (SURFACES.md item 7): "measured" or "not measured" for one model,
+ * how many of them for several. Neutral words, no accent: a missing datasheet is not a decision.
+ */
+export function describeMeasured(measured: number, models: number): string {
+	if (models === 1) {
+		return measured === 1 ? localize('onyx.status.measured', "measured") : localize('onyx.status.notMeasured', "not measured");
+	}
+	return measured === 0
+		? localize('onyx.status.noneMeasured', "not measured")
+		: localize('onyx.status.someMeasured', "{0} of {1} measured", measured, models);
 }

@@ -1,17 +1,17 @@
 {
 	"mode": "baseline",
-	"app": "../VSCode-darwin-arm64/Onyx.app",
-	"ranAt": "2026-11-27T01:01:54.111Z",
+	"app": "../VSCode-darwin-arm64/Lodvane.app",
+	"ranAt": "2026-12-03T12:52:38.797Z",
 	"observed": {
 		"product": {
-			"nameShort": "Onyx",
+			"nameShort": "Lodvane",
 			"version": "1.147.0",
-			"commit": "737726befcb41b3981c5b6a6da0e074d0f3af35f",
-			"date": "2026-11-26T19:48:34-05:00"
+			"commit": "737c0c4c8cb0e19ac3c06af9f6b0fe521471a922",
+			"date": "2026-12-03T03:13:30-05:00"
 		},
-		"sourceRevision": "737726befcb41b3981c5b6a6da0e074d0f3af35f",
+		"sourceRevision": "5bf5343c01798f2dea28168beceded4bac2fba19",
 		"window": {
-			"userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Onyx/1.147.0 Chrome/150.0.7871.250 Electron/43.8.9 Safari/537.36",
+			"userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Lodvane/1.147.0 Chrome/150.0.7871.250 Electron/43.8.9 Safari/537.36",
 			"title": "math.ts — ws"
 		},
 		"advertisedTools": [
@@ -31,7 +31,7 @@
 		{
 			"name": "the app bundle has a product.json with a commit",
 			"ok": true,
-			"detail": "{\"nameShort\":\"Onyx\",\"version\":\"1.147.0\",\"commit\":\"737726befcb41b3981c5b6a6da0e074d0f3af35f\",\"date\":\"2026-11-26T19:48:34-05:00\"}",
+			"detail": "{\"nameShort\":\"Lodvane\",\"version\":\"1.147.0\",\"commit\":\"737c0c4c8cb0e19ac3c06af9f6b0fe521471a922\",\"date\":\"2026-12-03T03:13:30-05:00\"}",
 			"claim": "infrastructure"
 		},
 		{
@@ -42,7 +42,7 @@
 		{
 			"name": "the window belongs to the packaged product",
 			"ok": true,
-			"detail": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Onyx/1.147.0 Chrome/150.0.7871.250 Electron/43.8.9 Safari/537.36",
+			"detail": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Lodvane/1.147.0 Chrome/150.0.7871.250 Electron/43.8.9 Safari/537.36",
 			"claim": "infrastructure"
 		},
 		{
@@ -54,7 +54,7 @@
 		{
 			"name": "the run journal lives in the throwaway profile",
 			"ok": true,
-			"detail": "/var/folders/6v/wp8qqsf12x52mmd1d15q45dc0000gn/T/onyx-packaged-69D8G6/user-data/User/workspaceStorage/7d19e87ac3547aa745e755c98dc9cbdf/onyx/journal/runs",
+			"detail": "/tmp/onyx-packaged-kYVF58/user-data/User/workspaceStorage/c13b5b11ce52926aa202db45ca98cbac/onyx/journal/runs",
 			"claim": "infrastructure"
 		},
 		{

@@ -1,18 +1,18 @@
 {
-	"ranAt": "2026-11-26T23:14:06.333Z",
+	"ranAt": "2026-12-03T09:35:48.288Z",
 	"product": {
-		"nameShort": "Onyx",
-		"commit": "5d07499ac2c9284bc6bdd5ca28f52480c779c457"
+		"nameShort": "Lodvane",
+		"commit": "737c0c4c8cb0e19ac3c06af9f6b0fe521471a922"
 	},
 	"power": {
 		"atStart": {
-			"at": "2026-11-26T23:14:06.349Z",
+			"at": "2026-12-03T09:35:48.302Z",
 			"source": "AC Power",
 			"battery": "100%; charged",
 			"powermode": "2"
 		},
 		"atEnd": {
-			"at": "2026-11-27T00:28:54.173Z",
+			"at": "2026-12-03T10:49:31.059Z",
 			"source": "AC Power",
 			"battery": "100%; charged",
 			"powermode": "2"
@@ -22,469 +22,456 @@
 		"model": "Mac16,8",
 		"memoryGb": 24,
 		"loadAverageAtEnd": [
-			3.51318359375,
-			3.5185546875,
-			3.1005859375
+			1.3173828125,
+			1.7177734375,
+			1.60888671875
 		]
 	},
 	"minutesRequested": 60,
-	"minutesRun": 74.8,
+	"minutesRun": 73.7,
 	"suiteRuns": 8,
 	"failedRuns": 0,
 	"iterations": [
 		{
 			"index": 1,
-			"seconds": 503,
+			"seconds": 494,
 			"exitCode": 0,
 			"result": "all 75 checks passed",
 			"failures": [],
 			"log": ".build/soak-runs/run-1.log",
-			"peakRendererMb": 875,
-			"peakTotalMb": 1707,
+			"peakRendererMb": 870,
+			"peakTotalMb": 1704,
 			"leftBehind": []
 		},
 		{
 			"index": 2,
-			"seconds": 501,
+			"seconds": 494,
 			"exitCode": 0,
 			"result": "all 75 checks passed",
 			"failures": [],
 			"log": ".build/soak-runs/run-2.log",
-			"peakRendererMb": 755,
-			"peakTotalMb": 1635,
+			"peakRendererMb": 838,
+			"peakTotalMb": 1671,
 			"leftBehind": []
 		},
 		{
 			"index": 3,
-			"seconds": 500,
+			"seconds": 494,
 			"exitCode": 0,
 			"result": "all 75 checks passed",
 			"failures": [],
 			"log": ".build/soak-runs/run-3.log",
-			"peakRendererMb": 796,
-			"peakTotalMb": 1634,
+			"peakRendererMb": 836,
+			"peakTotalMb": 1665,
 			"leftBehind": []
 		},
 		{
 			"index": 4,
-			"seconds": 501,
+			"seconds": 494,
 			"exitCode": 0,
 			"result": "all 75 checks passed",
 			"failures": [],
 			"log": ".build/soak-runs/run-4.log",
-			"peakRendererMb": 741,
-			"peakTotalMb": 1629,
+			"peakRendererMb": 849,
+			"peakTotalMb": 1681,
 			"leftBehind": []
 		},
 		{
 			"index": 5,
-			"seconds": 501,
+			"seconds": 493,
 			"exitCode": 0,
 			"result": "all 75 checks passed",
 			"failures": [],
 			"log": ".build/soak-runs/run-5.log",
-			"peakRendererMb": 906,
-			"peakTotalMb": 1740,
+			"peakRendererMb": 845,
+			"peakTotalMb": 1679,
 			"leftBehind": []
 		},
 		{
 			"index": 6,
-			"seconds": 501,
+			"seconds": 493,
 			"exitCode": 0,
 			"result": "all 75 checks passed",
 			"failures": [],
 			"log": ".build/soak-runs/run-6.log",
-			"peakRendererMb": 745,
-			"peakTotalMb": 1635,
+			"peakRendererMb": 844,
+			"peakTotalMb": 1677,
 			"leftBehind": []
 		},
 		{
 			"index": 7,
-			"seconds": 500,
+			"seconds": 494,
 			"exitCode": 0,
 			"result": "all 75 checks passed",
 			"failures": [],
 			"log": ".build/soak-runs/run-7.log",
-			"peakRendererMb": 837,
-			"peakTotalMb": 1632,
+			"peakRendererMb": 841,
+			"peakTotalMb": 1673,
 			"leftBehind": []
 		},
 		{
 			"index": 8,
-			"seconds": 501,
+			"seconds": 494,
 			"exitCode": 0,
 			"result": "all 75 checks passed",
 			"failures": [],
 			"log": ".build/soak-runs/run-8.log",
-			"peakRendererMb": 765,
-			"peakTotalMb": 1655,
+			"peakRendererMb": 873,
+			"peakTotalMb": 1705,
 			"leftBehind": []
 		}
 	],
 	"rendererPeakMb": {
-		"min": 741,
-		"max": 906,
-		"firstRun": 875,
-		"lastRun": 765
+		"min": 836,
+		"max": 873,
+		"firstRun": 870,
+		"lastRun": 873
 	},
 	"idleInstance": {
 		"samples": [
 			{
 				"minute": 1,
-				"rendererMb": 558,
-				"totalMb": 1291
+				"rendererMb": 539,
+				"totalMb": 1261
 			},
 			{
 				"minute": 2,
-				"rendererMb": 558,
-				"totalMb": 1293
+				"rendererMb": 539,
+				"totalMb": 1264
 			},
 			{
 				"minute": 3,
-				"rendererMb": 558,
-				"totalMb": 1291
+				"rendererMb": 540,
+				"totalMb": 1263
 			},
 			{
 				"minute": 4,
-				"rendererMb": 559,
-				"totalMb": 1293
+				"rendererMb": 540,
+				"totalMb": 1264
 			},
 			{
 				"minute": 5,
-				"rendererMb": 559,
-				"totalMb": 1293
+				"rendererMb": 540,
+				"totalMb": 1264
 			},
 			{
 				"minute": 6,
-				"rendererMb": 559,
-				"totalMb": 1293
+				"rendererMb": 540,
+				"totalMb": 1266
 			},
 			{
 				"minute": 7,
-				"rendererMb": 559,
-				"totalMb": 1293
+				"rendererMb": 540,
+				"totalMb": 1265
 			},
 			{
 				"minute": 8,
-				"rendererMb": 552,
-				"totalMb": 1288
+				"rendererMb": 533,
+				"totalMb": 1259
 			},
 			{
 				"minute": 9,
-				"rendererMb": 553,
-				"totalMb": 1290
+				"rendererMb": 535,
+				"totalMb": 1267
 			},
 			{
 				"minute": 10,
-				"rendererMb": 407,
-				"totalMb": 1068
+				"rendererMb": 535,
+				"totalMb": 1268
 			},
 			{
 				"minute": 11,
-				"rendererMb": 249,
-				"totalMb": 817
+				"rendererMb": 535,
+				"totalMb": 1270
 			},
 			{
 				"minute": 12,
-				"rendererMb": 249,
-				"totalMb": 819
+				"rendererMb": 535,
+				"totalMb": 1270
 			},
 			{
 				"minute": 13,
-				"rendererMb": 250,
-				"totalMb": 819
+				"rendererMb": 535,
+				"totalMb": 1270
 			},
 			{
 				"minute": 14,
-				"rendererMb": 250,
-				"totalMb": 821
+				"rendererMb": 535,
+				"totalMb": 1270
 			},
 			{
 				"minute": 15,
-				"rendererMb": 250,
-				"totalMb": 821
+				"rendererMb": 535,
+				"totalMb": 1270
 			},
 			{
 				"minute": 16,
-				"rendererMb": 250,
-				"totalMb": 822
+				"rendererMb": 535,
+				"totalMb": 1271
 			},
 			{
 				"minute": 17,
-				"rendererMb": 258,
-				"totalMb": 835
+				"rendererMb": 535,
+				"totalMb": 1274
 			},
 			{
 				"minute": 18,
-				"rendererMb": 258,
-				"totalMb": 836
+				"rendererMb": 536,
+				"totalMb": 1274
 			},
 			{
 				"minute": 19,
-				"rendererMb": 257,
-				"totalMb": 833
+				"rendererMb": 536,
+				"totalMb": 1275
 			},
 			{
 				"minute": 20,
-				"rendererMb": 258,
-				"totalMb": 835
+				"rendererMb": 536,
+				"totalMb": 1275
 			},
 			{
 				"minute": 21,
-				"rendererMb": 258,
-				"totalMb": 836
+				"rendererMb": 536,
+				"totalMb": 1276
 			},
 			{
 				"minute": 22,
-				"rendererMb": 259,
-				"totalMb": 840
+				"rendererMb": 535,
+				"totalMb": 1275
 			},
 			{
 				"minute": 23,
-				"rendererMb": 259,
-				"totalMb": 840
+				"rendererMb": 535,
+				"totalMb": 1276
 			},
 			{
 				"minute": 24,
-				"rendererMb": 259,
-				"totalMb": 840
+				"rendererMb": 535,
+				"totalMb": 1275
 			},
 			{
 				"minute": 25,
-				"rendererMb": 260,
-				"totalMb": 840
+				"rendererMb": 535,
+				"totalMb": 1276
 			},
 			{
 				"minute": 26,
-				"rendererMb": 282,
-				"totalMb": 868
+				"rendererMb": 535,
+				"totalMb": 1276
 			},
 			{
 				"minute": 27,
-				"rendererMb": 239,
-				"totalMb": 800
+				"rendererMb": 535,
+				"totalMb": 1277
 			},
 			{
 				"minute": 28,
-				"rendererMb": 239,
-				"totalMb": 802
+				"rendererMb": 535,
+				"totalMb": 1277
 			},
 			{
 				"minute": 29,
-				"rendererMb": 240,
-				"totalMb": 802
+				"rendererMb": 535,
+				"totalMb": 1277
 			},
 			{
 				"minute": 30,
-				"rendererMb": 240,
-				"totalMb": 803
+				"rendererMb": 535,
+				"totalMb": 1278
 			},
 			{
 				"minute": 31,
-				"rendererMb": 240,
-				"totalMb": 803
+				"rendererMb": 535,
+				"totalMb": 1277
 			},
 			{
 				"minute": 32,
-				"rendererMb": 240,
-				"totalMb": 803
+				"rendererMb": 535,
+				"totalMb": 1278
 			},
 			{
 				"minute": 33,
-				"rendererMb": 240,
-				"totalMb": 803
+				"rendererMb": 536,
+				"totalMb": 1280
 			},
 			{
 				"minute": 34,
-				"rendererMb": 223,
-				"totalMb": 761
+				"rendererMb": 536,
+				"totalMb": 1282
 			},
 			{
 				"minute": 35,
-				"rendererMb": 224,
-				"totalMb": 764
+				"rendererMb": 536,
+				"totalMb": 1281
 			},
 			{
 				"minute": 36,
-				"rendererMb": 223,
-				"totalMb": 760
+				"rendererMb": 536,
+				"totalMb": 1281
 			},
 			{
 				"minute": 37,
-				"rendererMb": 224,
-				"totalMb": 763
+				"rendererMb": 536,
+				"totalMb": 1281
 			},
 			{
 				"minute": 38,
-				"rendererMb": 223,
-				"totalMb": 763
+				"rendererMb": 536,
+				"totalMb": 1282
 			},
 			{
 				"minute": 39,
-				"rendererMb": 223,
-				"totalMb": 764
+				"rendererMb": 536,
+				"totalMb": 1281
 			},
 			{
 				"minute": 40,
-				"rendererMb": 225,
-				"totalMb": 766
+				"rendererMb": 536,
+				"totalMb": 1283
 			},
 			{
 				"minute": 41,
-				"rendererMb": 225,
-				"totalMb": 765
+				"rendererMb": 536,
+				"totalMb": 1282
 			},
 			{
 				"minute": 42,
-				"rendererMb": 226,
-				"totalMb": 772
+				"rendererMb": 535,
+				"totalMb": 1282
 			},
 			{
 				"minute": 43,
-				"rendererMb": 227,
-				"totalMb": 773
+				"rendererMb": 535,
+				"totalMb": 1283
 			},
 			{
 				"minute": 44,
-				"rendererMb": 235,
-				"totalMb": 781
+				"rendererMb": 536,
+				"totalMb": 1283
 			},
 			{
 				"minute": 45,
-				"rendererMb": 233,
-				"totalMb": 773
+				"rendererMb": 535,
+				"totalMb": 1282
 			},
 			{
 				"minute": 46,
-				"rendererMb": 232,
-				"totalMb": 773
+				"rendererMb": 535,
+				"totalMb": 1283
 			},
 			{
 				"minute": 47,
-				"rendererMb": 232,
-				"totalMb": 776
+				"rendererMb": 535,
+				"totalMb": 1283
 			},
 			{
 				"minute": 48,
-				"rendererMb": 233,
-				"totalMb": 775
+				"rendererMb": 535,
+				"totalMb": 1284
 			},
 			{
 				"minute": 49,
-				"rendererMb": 233,
-				"totalMb": 775
+				"rendererMb": 535,
+				"totalMb": 1283
 			},
 			{
 				"minute": 50,
-				"rendererMb": 233,
-				"totalMb": 774
+				"rendererMb": 536,
+				"totalMb": 1286
 			},
 			{
 				"minute": 51,
-				"rendererMb": 233,
-				"totalMb": 781
+				"rendererMb": 536,
+				"totalMb": 1286
 			},
 			{
 				"minute": 52,
-				"rendererMb": 233,
-				"totalMb": 780
+				"rendererMb": 536,
+				"totalMb": 1286
 			},
 			{
 				"minute": 53,
-				"rendererMb": 232,
-				"totalMb": 779
+				"rendererMb": 536,
+				"totalMb": 1287
 			},
 			{
 				"minute": 54,
-				"rendererMb": 232,
-				"totalMb": 779
+				"rendererMb": 536,
+				"totalMb": 1287
 			},
 			{
 				"minute": 55,
-				"rendererMb": 229,
-				"totalMb": 774
+				"rendererMb": 536,
+				"totalMb": 1287
 			},
 			{
 				"minute": 56,
-				"rendererMb": 237,
-				"totalMb": 780
+				"rendererMb": 536,
+				"totalMb": 1287
 			},
 			{
 				"minute": 57,
-				"rendererMb": 235,
-				"totalMb": 779
+				"rendererMb": 536,
+				"totalMb": 1288
 			},
 			{
 				"minute": 58,
-				"rendererMb": 235,
-				"totalMb": 779
+				"rendererMb": 537,
+				"totalMb": 1288
 			},
 			{
 				"minute": 59,
-				"rendererMb": 229,
-				"totalMb": 770
+				"rendererMb": 536,
+				"totalMb": 1289
 			},
 			{
 				"minute": 60,
-				"rendererMb": 230,
-				"totalMb": 771
+				"rendererMb": 536,
+				"totalMb": 1289
 			},
 			{
 				"minute": 61,
-				"rendererMb": 227,
-				"totalMb": 764
+				"rendererMb": 536,
+				"totalMb": 1289
 			},
 			{
 				"minute": 62,
-				"rendererMb": 226,
-				"totalMb": 761
+				"rendererMb": 536,
+				"totalMb": 1289
 			},
 			{
 				"minute": 63,
-				"rendererMb": 226,
-				"totalMb": 762
+				"rendererMb": 536,
+				"totalMb": 1289
 			},
 			{
 				"minute": 64,
-				"rendererMb": 226,
-				"totalMb": 764
+				"rendererMb": 537,
+				"totalMb": 1290
 			},
 			{
 				"minute": 65,
-				"rendererMb": 227,
-				"totalMb": 764
+				"rendererMb": 537,
+				"totalMb": 1289
 			},
 			{
-				"minute": 66,
-				"rendererMb": 227,
-				"totalMb": 765
-			},
-			{
-				"minute": 66.9,
-				"rendererMb": 229,
-				"totalMb": 779
+				"minute": 65.8,
+				"rendererMb": 537,
+				"totalMb": 1292
 			}
 		],
-		"rendererMbAfterTwoMinutes": 558,
-		"rendererMbAtEnd": 229,
-		"rendererMbMax": 559
+		"rendererMbAfterTwoMinutes": 539,
+		"rendererMbAtEnd": 537,
+		"rendererMbMax": 540
 	},
 	"leftBehind": [],
 	"crashReports": [],
 	"campaign": {
 		"ran": true,
 		"exitCode": 0,
-		"seconds": 472,
-		"tail": "campaign: 50000 of 50000 episodes with no violation, in 404 s; exit 0 ⏎ mutants: 48 of 48 killed, in 67 s; the test's exit 0 ⏎ H-1: supported; wrote .build/soak-assurance/0000-00-00-soak"
+		"seconds": 468,
+		"tail": "campaign: 50000 of 50000 episodes with no violation, in 389 s; exit 0 ⏎ mutants: 42 of 48 killed at a seed, 6 more only by a scripted scenario (not counted), in 78 s; the test's exit 0 ⏎ H-1 (registered, seed kills only): refuted; wrote .build/soak-assurance/0000-00-00-soak ⏎ product assurance: passed: no violation on the candidate; every mutant detected, at a seed or by a scripted scenario"
 	},
 	"notShown": "one window used for many hours: each suite run is a new process that lives for minutes, and the long-lived instance is idle",
-	"passed": true,
-	"sleepCheck": {
-		"method": "pmset -g log over the window, for Sleep, Wake and DarkWake entries",
-		"from": "2026-11-26T23:13:34Z",
-		"to": "2026-11-27T00:28:54Z",
-		"entries": 0,
-		"lid": "open (AppleClamshellState = No at the start)",
-		"power": "AC Power for the whole window, battery 100%, powermode 2 (Low Power Mode off)"
-	}
+	"passed": true
 }

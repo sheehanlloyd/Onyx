@@ -361,10 +361,10 @@ async function main() {
 	// proposes an edit whose SEARCH text is the line it read back.
 	await send('READEDITTEST src/math.ts');
 	const stagedSummary = () => JSON.stringify(readRuns().flatMap(run => run.events).filter(event => event.kind === 'promptSnapshot').slice(-3));
-	await waitUntil(() => stagedSummary().includes('reviews them in Onyx Changes') || stagedSummary().includes('no read tool'), 40_000);
+	await waitUntil(() => stagedSummary().includes('reviews them in Lodvane Changes') || stagedSummary().includes('no read tool'), 40_000);
 	const toolCalls = readRuns().flatMap(run => run.events).filter(event => event.kind === 'toolCall').map(event => String(event.data?.label ?? ''));
 	check('contract', 'the model read the file through the read tool before editing', toolCalls.includes('readFile'), `tool calls: ${toolCalls.join(', ') || 'none'}`);
-	check('contract', 'the edit was staged, not written', fs.readFileSync(path.join(workspace, 'src', 'math.ts'), 'utf8') === MATH_TS && stagedSummary().includes('reviews them in Onyx Changes'), 'file changed on disk, or nothing was staged');
+	check('contract', 'the edit was staged, not written', fs.readFileSync(path.join(workspace, 'src', 'math.ts'), 'utf8') === MATH_TS && stagedSummary().includes('reviews them in Lodvane Changes'), 'file changed on disk, or nothing was staged');
 	// Whether the Changes view is on screen: a staged file's header exists and is laid out. The DOM keeps
 	// the view when the chat hides it, so reading its text says nothing about whether it can be clicked.
 	const changesOnScreen = () => pwValue(pw('run-code', 'async (page) => page.evaluate(() => { const header = document.querySelector(".onyx-change-file-header"); return String(!!header && header.getClientRects().length > 0); })')) === 'true';

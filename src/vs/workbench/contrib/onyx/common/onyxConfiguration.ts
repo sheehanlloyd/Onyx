@@ -83,6 +83,10 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		// chrome that invites the user into it stays off.
 		'chat.titleBar.openInAgentsWindow.enabled': false,
 		'chat.agentsWindowBanner.enabled': false,
+		// The chat's Working row draws an animated VS Code logo; this mode keeps the row and draws no logo.
+		'chat.persistentProgress': 'drawMonochromeNoIcon',
+		// The welcome page's footer offers a GitHub sign-in when there is no account; there is none to have here.
+		'chat.welcomePage.signIn.enabled': false,
 		// The gallery is Open VSX (D1). It is asked when the user opens the
 		// Extensions view, searches or installs; it is not asked in the
 		// background. Upstream checks for and installs extension updates on a

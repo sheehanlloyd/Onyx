@@ -7,7 +7,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { isAllowedHost, optInRecord, PHASES, SCHEMA_HOST } from '../egress-phases.mts';
 
-test('IA-04: the egress audit allows nothing in the default schema and package phases, and only the named hosts when opted in', () => {
+test('the egress audit allows nothing in the default schema and package phases, and only the named hosts when opted in', () => {
 	const allowed = (phase: Parameters<typeof isAllowedHost>[0], host: string) => isAllowedHost(phase, host);
 	assert.deepStrictEqual({
 		phases: PHASES.length,
@@ -15,6 +15,7 @@ test('IA-04: the egress audit allows nothing in the default schema and package p
 		packagesDefault: allowed('packages', 'registry.npmjs.org'),
 		schemaOptIn: [allowed('schemaOptIn', SCHEMA_HOST), allowed('schemaOptIn', 'registry.npmjs.org')],
 		packagesOptIn: [allowed('packagesOptIn', 'registry.npmjs.org'), allowed('packagesOptIn', SCHEMA_HOST)],
+		schemaStoreOnlyWhenOptedIn: ['www.schemastore.org', 'json.schemastore.org'].map(host => [allowed('packages', host), allowed('schema', host), allowed('packagesOptIn', host)]),
 		askedStillOpenVsx: allowed('asked', 'open-vsx.org'),
 		okWhenDefaultsQuietAndControlSeen: optInRecord('npm package lookups', [], ['registry.npmjs.org']).ok,
 		failsWhenDefaultSendsAnything: optInRecord('npm package lookups', ['registry.npmjs.org'], ['registry.npmjs.org']).ok,
@@ -27,6 +28,7 @@ test('IA-04: the egress audit allows nothing in the default schema and package p
 		packagesDefault: false,
 		schemaOptIn: [true, false],
 		packagesOptIn: [true, false],
+		schemaStoreOnlyWhenOptedIn: [[false, false, true], [false, false, true]],
 		askedStillOpenVsx: true,
 		okWhenDefaultsQuietAndControlSeen: true,
 		failsWhenDefaultSendsAnything: false,

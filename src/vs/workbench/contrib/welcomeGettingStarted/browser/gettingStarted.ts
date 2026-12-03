@@ -1576,9 +1576,15 @@ export class GettingStartedPage extends EditorPane {
 		const descriptionContainer = $('.category-description.description.max-lines-3', { 'x-category-description-for': category.id });
 		this.buildMarkdownDescription(descriptionContainer, parseDescription(category.description));
 
+		// A walkthrough that declares an image icon leads its page with it, drawn in the muted foreground.
+		const leadIcon = category.icon.type === 'image' ? $('.category-lead-icon', { 'aria-hidden': 'true' }) : undefined;
+		if (leadIcon && category.icon.type === 'image') {
+			leadIcon.style.maskImage = leadIcon.style.webkitMaskImage = `url("${category.icon.path}")`;
+		}
 		const categoryDescriptorComponent =
 			$('.getting-started-category',
 				{},
+				...(leadIcon ? [leadIcon] : []),
 				$('.category-description-container', {},
 					$('h2.category-title.max-lines-3', { 'x-category-title-for': category.id }, ...renderLabelWithIcons(category.title)),
 					descriptionContainer));

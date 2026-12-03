@@ -7,7 +7,7 @@
  * The phases of the egress audit (run-egress-audit.mts) and what each may contact, kept apart from the runner so
  * that the rule can be unit-tested without a packaged application.
  *
- * The two built-in extensions that reach a host nobody chose (IA-04) get a phase each, run twice:
+ * The two built-in extensions that reach a host nobody chose get a phase each, run twice:
  *   schema, packages              the shipped defaults. Nothing may be contacted.
  *   schemaOptIn, packagesOptIn    the setting turned on in the user's settings.json. These are the control: they
  *                                 show that the audit can see the request, and record the host contacted, what
@@ -34,8 +34,9 @@ export function isAllowedHost(phase: Phase, host: string): boolean {
 		case 'schemaOptIn':
 			return host === SCHEMA_HOST;
 		case 'packagesOptIn':
-			// The same window has json.schemaDownload.enable on, and package.json has a built-in schema.
-			return host === 'registry.npmjs.org' || host === 'registry.npmjs.com' || host === 'www.schemastore.org';
+			// The same window has json.schemaDownload.enable on, and package.json has a built-in schema on
+			// www.schemastore.org whose parts (eslintrc, prettierrc and the rest) are on json.schemastore.org.
+			return host === 'registry.npmjs.org' || host === 'registry.npmjs.com' || host === 'www.schemastore.org' || host === 'json.schemastore.org';
 		default:
 			return false;
 	}

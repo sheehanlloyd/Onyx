@@ -325,10 +325,10 @@ suite('OnyxRoutingAndProfiles', () => {
 
 		test('the builder keeps volatile context out of the stable prefix', async () => {
 			// The layout contract 2.4 relies on: system first and deterministic,
-			// volatile workspace context inside the newest user message, ahead of its text (IA-06).
+			// volatile workspace context inside the newest user message, ahead of its text.
 			// (Verified live via the journal; here we pin the pure prefix math.)
 			const stablePrefix = [message(ChatMessageRole.System, 'stable system prompt'), message(ChatMessageRole.User, 'turn one')];
-			const nextTurn = [...stablePrefix, message(ChatMessageRole.User, '[Workspace context: gathered by Onyx from the repository and the editor.]\nchanged files\n[End of workspace context. The user\'s message follows.]\n\nturn two')];
+			const nextTurn = [...stablePrefix, message(ChatMessageRole.User, '[Workspace context: gathered by Lodvane from the repository and the editor.]\nchanged files\n[End of workspace context. The user\'s message follows.]\n\nturn two')];
 			const reused = commonPrefixTokens(stablePrefix, nextTurn);
 			const total = nextTurn.reduce((sum, m) => sum + Math.ceil(JSON.stringify(m).length / 4), 0);
 			assert.ok(reused > 0 && reused < total);

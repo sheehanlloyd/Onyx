@@ -109,7 +109,7 @@ suite('OnyxVerification', () => {
 		});
 	});
 
-	test('C2, R-21, IA-03: with no diagnostic response after the acceptance a clean file is "not checked", whether or not a language service is attached; a report for the accepted content that finds no problems is "verified"', async () => {
+	test('C2, R-21: with no diagnostic response after the acceptance a clean file is "not checked", whether or not a language service is attached; a report for the accepted content that finds no problems is "verified"', async () => {
 		const outcome = (attach: boolean, before: IMarkerData[], after: IMarkerData[] | undefined) => withRig(async rig => {
 			const uri = rig.uri(PATH);
 			// A language service for the file: what one registers besides its diagnostics. Registering it examines nothing.

@@ -6,9 +6,11 @@
 import * as DOM from '../../../../../base/browser/dom.js';
 import * as aria from '../../../../../base/browser/ui/aria/aria.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { disposableTimeout } from '../../../../../base/common/async.js';
+import { DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
 import { autorun } from '../../../../../base/common/observable.js';
 import { localize, localize2 } from '../../../../../nls.js';
+import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
 import { Action2, MenuId, registerAction2 } from '../../../../../platform/actions/common/actions.js';
 import { ContextKeyExpr, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
@@ -31,6 +33,9 @@ import { renderOnyxGem } from '../onyxGem.js';
 
 const $ = DOM.$;
 
+/** How long an accepted hunk shows as accepted before the view re-renders (spec item 5). */
+export const ACCEPTANCE_MOMENT_MS = 160;
+
 /**
  * "Onyx Changes": the review surface for everything the agent wants to edit.
  * Each file shows its staged diff as hunks with per-hunk and per-file accept
@@ -47,6 +52,9 @@ export class OnyxChangesViewPane extends ViewPane {
 	private readonly _expandedFiles = new Set<string>();
 	private readonly _renderDisposables = this._register(new DisposableStore());
 	private _lastAnnouncedCount = 0;
+	/** While set, an accepted hunk or file is on show as accepted and the re-render waits (spec item 5). */
+	private readonly _settling = this._register(new MutableDisposable());
+	private _renderWaiting = false;
 
 	constructor(
 		options: IViewletViewOptions,
@@ -61,6 +69,7 @@ export class OnyxChangesViewPane extends ViewPane {
 		@IHoverService hoverService: IHoverService,
 		@IOnyxChangeSetService private readonly _changeSetService: IOnyxChangeSetService,
 		@IOnyxVerificationService private readonly _verificationService: IOnyxVerificationService,
+		@IAccessibilityService private readonly _accessibilityService: IAccessibilityService,
 	) {
 		super(options, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
 	}
@@ -91,6 +100,10 @@ export class OnyxChangesViewPane extends ViewPane {
 	private _render(files: readonly IOnyxStagedFile[]): void {
 		const content = this._content;
 		if (!content) {
+			return;
+		}
+		if (this._settling.value) {
+			this._renderWaiting = true;
 			return;
 		}
 		this._renderDisposables.clear();
@@ -175,8 +188,13 @@ export class OnyxChangesViewPane extends ViewPane {
 		}
 
 		const actions = DOM.append(header, $('.onyx-run-actions'));
+		// The hunks on show, filled below when the file is expanded: the file's accept closes each of them (spec item 5).
+		const hunkElements: HTMLElement[] = [];
 		this._iconButton(actions, 'go-to-file', localize('onyx.changes.open', "Open the file"), () => this._changeSetService.openDiff(file.proposal.path));
-		this._iconButton(actions, 'check', localize('onyx.changes.acceptFile', "Accept all edits in this file"), () => this._changeSetService.acceptFile(file.proposal.path));
+		this._iconButton(actions, 'check', localize('onyx.changes.acceptFile', "Accept all edits in this file"), () => {
+			this._showAccepted(hunkElements);
+			this._changeSetService.acceptFile(file.proposal.path);
+		});
 		this._iconButton(actions, 'close', localize('onyx.changes.rejectFile', "Reject all edits in this file"), () => this._changeSetService.rejectFile(file.proposal.path));
 
 		const toggle = () => {
@@ -201,10 +219,14 @@ export class OnyxChangesViewPane extends ViewPane {
 		const body = DOM.append(element, $('.onyx-change-file-body'));
 		for (const hunk of file.hunks) {
 			const hunkElement = DOM.append(body, $('.onyx-change-hunk'));
+			hunkElements.push(hunkElement);
 			const hunkHeader = DOM.append(hunkElement, $('.onyx-change-hunk-header'));
 			DOM.append(hunkHeader, $('span.onyx-change-hunk-line')).textContent = localize('onyx.changes.hunkAt', "Line {0}", hunk.originalStart + 1);
 			const hunkActions = DOM.append(hunkHeader, $('.onyx-run-actions'));
-			this._iconButton(hunkActions, 'check', localize('onyx.changes.acceptHunk', "Accept this hunk"), () => this._changeSetService.acceptHunk(file.proposal.path, hunk.id));
+			this._iconButton(hunkActions, 'check', localize('onyx.changes.acceptHunk', "Accept this hunk"), () => {
+				this._showAccepted([hunkElement]);
+				this._changeSetService.acceptHunk(file.proposal.path, hunk.id);
+			});
 			this._iconButton(hunkActions, 'close', localize('onyx.changes.rejectHunk', "Reject this hunk"), () => this._changeSetService.rejectHunk(file.proposal.path, hunk.id));
 			// One calm line of what was checked for this hunk (L6). It marks a hunk for closer reading; it blocks nothing.
 			const certificate = this._changeSetService.certificateFor(file.proposal.path, hunk.id);
@@ -239,6 +261,34 @@ export class OnyxChangesViewPane extends ViewPane {
 				DOM.append(lines, $('.onyx-change-line.added')).textContent = `+ ${added}`;
 			}
 		}
+	}
+
+	/**
+	 * The acceptance moment (spec item 5): the accepted hunks' dashed rule closes into a solid ok rule for
+	 * {@link ACCEPTANCE_MOMENT_MS} before the view re-renders. The accept itself happens on the click, as before;
+	 * only the re-render waits, and nothing waits when the user has asked for reduced motion. While it waits the
+	 * view takes no clicks, so a second click cannot land on a hunk that is already gone.
+	 */
+	private _showAccepted(hunks: Iterable<HTMLElement>): void {
+		const shown = [...hunks];
+		// A collapsed file has no hunk on show to close, so there is no moment to wait for.
+		if (this._accessibilityService.isMotionReduced() || !this._content || shown.length === 0) {
+			return;
+		}
+		for (const hunk of shown) {
+			hunk.classList.add('accepted');
+		}
+		const content = this._content;
+		content.classList.add('settling');
+		this._renderWaiting = false;
+		this._settling.value = disposableTimeout(() => {
+			content.classList.remove('settling');
+			this._settling.clear();
+			if (this._renderWaiting) {
+				this._renderWaiting = false;
+				this._render(this._changeSetService.files.get());
+			}
+		}, ACCEPTANCE_MOMENT_MS);
 	}
 
 	private _iconButton(parent: HTMLElement, codicon: string, title: string, onClick: () => void): void {

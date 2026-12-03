@@ -87,6 +87,8 @@ export class DisposableTracker implements IDisposableTracker {
 	private static idx = 0;
 
 	private readonly livingDisposables = new Map<IDisposable, DisposableInfo>();
+	/** The disposables `setParent` gave each parent, so that a disposed parent's untracked children can be let go. */
+	private readonly childrenOf = new Map<IDisposable, Set<IDisposable>>();
 
 	private getDisposableData(d: IDisposable): DisposableInfo {
 		let val = this.livingDisposables.get(d);
@@ -106,11 +108,36 @@ export class DisposableTracker implements IDisposableTracker {
 
 	setParent(child: IDisposable, parent: IDisposable | null): void {
 		const data = this.getDisposableData(child);
+		if (data.parent) {
+			this.childrenOf.get(data.parent)?.delete(child);
+		}
 		data.parent = parent;
+		if (parent) {
+			let children = this.childrenOf.get(parent);
+			if (!children) {
+				children = new Set();
+				this.childrenOf.set(parent, children);
+			}
+			children.add(child);
+		}
 	}
 
 	markAsDisposed(x: IDisposable): void {
 		this.livingDisposables.delete(x);
+		// A child that never called `trackDisposable` (an `Emitter`, say) has no source, so it is never reported, and it
+		// does not mark itself disposed. Once its parent is disposed its entry only holds memory, and everything it
+		// references: over a long test that adds up to an out-of-memory crash. The leak report is the same without it.
+		const children = this.childrenOf.get(x);
+		if (children) {
+			this.childrenOf.delete(x);
+			for (const child of children) {
+				const data = this.livingDisposables.get(child);
+				if (data && data.source === null && data.parent === x) {
+					this.livingDisposables.delete(child);
+					this.childrenOf.delete(child);
+				}
+			}
+		}
 	}
 
 	markAsSingleton(disposable: IDisposable): void {

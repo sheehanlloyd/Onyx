@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 /**
- * H-1's score as registered (IA-08): a mutant counts as killed only when a seed of the seeded
+ * H-1's score as registered: a mutant counts as killed only when a seed of the seeded
  * campaign killed it. A kill by a scripted workflow or an injection episode alone is labelled
  * script-only and is not in the registered score. Read against the committed run, whose rows fold
  * both kills into `killedByTheCampaign` and `firstDetectedAt`, and against rows of the newer shape,
@@ -18,12 +18,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { type IMutantRow, scoreMutation } from '../sim/mutation-score.mts';
+import { type IMutantRow, productAssurance, scoreMutation } from '../sim/mutation-score.mts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const committed = JSON.parse(fs.readFileSync(path.join(repoRoot, 'docs', 'research', 'results', '2026-11-22-assurance', 'traces', 'mutation.json'), 'utf8')) as { mutants: IMutantRow[] };
 
-test('IA-08: a kill found only by a scripted scenario is labelled script-only and is not in the registered score', () => {
+test('a kill found only by a scripted scenario is labelled script-only and is not in the registered score', () => {
 	const score = scoreMutation(committed.mutants, 0);
 	assert.deepStrictEqual({
 		total: score.rows.length,
@@ -40,7 +40,7 @@ test('IA-08: a kill found only by a scripted scenario is labelled script-only an
 	});
 });
 
-test('IA-08: every mutant killed at a seed, and no violation on the candidate, is the only way to support H-1', () => {
+test('every mutant killed at a seed, and no violation on the candidate, is the only way to support H-1', () => {
 	const allSeeded = committed.mutants.map((row, index) => ({ ...row, firstDetectedAt: index + 1 }));
 	assert.deepStrictEqual({
 		supported: scoreMutation(allSeeded, 0).outcome,
@@ -60,5 +60,27 @@ test('rows that record the two kills apart are scored by the seed kill alone, wh
 		killedBySeed: ['both', 'seed'],
 		killedOnlyByAScript: ['scenario'],
 		outcome: 'refuted',
+	});
+});
+
+test('the product assurance passes when every mutant is detected at a seed or by a script, and fails on one true survivor, apart from H-1', () => {
+	const row = (id: string, killedAtSeed: number | null, killedByScenario: string | null): IMutantRow => ({ id, fixedBy: 'x', generic: null, detects: 'I-01/x', killedByItsScript: true, killedAtSeed, killedByScenario, killedByTheCampaign: killedAtSeed !== null || killedByScenario !== null, firstDetectedAt: killedAtSeed ?? killedByScenario });
+	const ids = ['a', 'b', 'c'];
+	const allSeed = [row('a', 1, null), row('b', 2, 's'), row('c', 3, null)];
+	const someScriptOnly = [row('a', 1, null), row('b', null, 's'), row('c', null, 't')];
+	const oneSurvivor = [row('a', 1, null), row('b', null, 's'), row('c', null, null)];
+	const both = (rows: IMutantRow[], violations = 0) => ({ product: productAssurance(rows, violations, ids).passed, h1: scoreMutation(rows, violations).outcome });
+	assert.deepStrictEqual({
+		allSeed: both(allSeed),
+		someScriptOnly: both(someScriptOnly),
+		oneSurvivor: { ...both(oneSurvivor), undetected: productAssurance(oneSurvivor, 0, ids).undetected },
+		aViolation: both(allSeed, 1),
+		aLostRow: productAssurance(allSeed.slice(0, 2), 0, ids),
+	}, {
+		allSeed: { product: true, h1: 'supported' },
+		someScriptOnly: { product: true, h1: 'refuted' },
+		oneSurvivor: { product: false, h1: 'refuted', undetected: ['c'] },
+		aViolation: { product: false, h1: 'refuted' },
+		aLostRow: { passed: false, undetected: [], candidateViolations: 0, missingRows: ['c'] },
 	});
 });

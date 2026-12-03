@@ -103,7 +103,7 @@ export class OnyxDiagnosticsExport {
 		const decoder = new TextDecoder();
 		const redactor = this._createRedactor({ includeContent, secrets: [...(await this._endpointSecretService.configuredApiKeys()).values()] });
 		// The last thing that happens to every entry: API key values and URL credentials are removed from
-		// its text and from its name, whatever built them (IA-16).
+		// its text and from its name, whatever built them.
 		const text = (path: string, content: string): IOnyxZipEntry => ({ path: redactor.scrub(path), data: encoder.encode(redactor.scrub(content)) });
 		const json = (path: string, value: unknown): IOnyxZipEntry => text(path, JSON.stringify(value, undefined, '\t') ?? 'null');
 		const entries: IOnyxZipEntry[] = [];
@@ -153,7 +153,7 @@ export class OnyxDiagnosticsExport {
 
 	/**
 	 * The last `limit` bytes of a log at most, read from where they start and
-	 * no further back (IA-16). When that start falls inside a line, the
+	 * no further back. When that start falls inside a line, the
 	 * partial line is dropped: a cut between `Bearer ` and its token would
 	 * leave a token nothing marks as one, and a cut inside a character would
 	 * leave half of it.

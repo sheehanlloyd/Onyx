@@ -5,7 +5,7 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { applyDatasheet, datasheetStaleness, describeDatasheet, IOnyxDatasheet, IOnyxTally, runtimeEnforcesSchema } from '../../common/onyxDatasheet.js';
+import { applyDatasheet, datasheetStaleness, describeDatasheet, describeDatasheetMarked, describeMeasuredMarks, IOnyxDatasheet, IOnyxTally, runtimeEnforcesSchema } from '../../common/onyxDatasheet.js';
 import { deriveHarnessConfig } from '../../common/onyxHarnessConfig.js';
 import { IOnyxModelProfile } from '../../common/onyxTypes.js';
 
@@ -127,6 +127,26 @@ suite('OnyxDatasheet', () => {
 			otherModel: 'it is for coder:7b',
 			nothingReportedEitherTime: undefined,
 			digestAppeared: 'the model\'s weights have changed since it was measured',
+		});
+	});
+
+	test('each line of a datasheet is led by its state mark: passed, failed or not measured (SURFACES.md item 8)', () => {
+		assert.deepStrictEqual({
+			key: describeMeasuredMarks(),
+			full: describeDatasheetMarked(sheet()).map(line => line.slice(0, 1)),
+			partial: describeDatasheetMarked(sheet({
+				nativeToolCalls: of(0, 0),
+				context: { recalledUpToTokens: null, failedFromTokens: null, serverReportedTokens: null, requestedTokens: null, verifiedTokens: null, cutObserved: false, mechanism: null, steps: [] },
+				speed: { coldFirstTokenMs: null, warmFirstTokenMs: null, tokensPerSecond: null },
+				unmeasured: [{ probe: 'cold first token', reason: 'the model was already loaded when the measurement began' }],
+			})).map(line => line.slice(0, 1)),
+			sameText: describeDatasheetMarked(sheet()).map(line => line.slice(2)),
+		}, {
+			key: '● measured and passed · ○ measured and failed · ◌ not measured',
+			// Tool calls 0 of 5, schema 3 of 3, a context limit found, cap and stop 3 of 3, reasoning seen in 3 replies, seed 3 of 3, speed.
+			full: ['○', '●', '○', '●', '●', '●', '●'],
+			partial: ['◌', '●', '◌', '●', '●', '●', '◌', '◌'],
+			sameText: describeDatasheet(sheet()),
 		});
 	});
 
