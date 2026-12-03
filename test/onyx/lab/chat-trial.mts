@@ -11,7 +11,8 @@
  *   node test/onyx/lab/chat-trial.mts --app <path/to/Lodvane.app> --runtime http://127.0.0.1:11501 --out <dir> \
  *        [--messages "hey|thank you"]
  *
- * For each message it records the reply shown and the milliseconds from Enter to its first text, and it copies
+ * For each message it records the reply the model gave, from the run's journal (`traceTurn` response text; the
+ * page can show a progress label first), the milliseconds from Enter to the first text shown, and it copies
  * every run journal into `<out>/journals/` so that `replay-snapshot.mts` can send a turn's exact request again.
  * It writes `<out>/session.json`. It starts no runtime and never uses the mock.
  */
@@ -151,10 +152,19 @@ async function main(): Promise<number> {
 	}
 	fs.mkdirSync(path.join(out, 'journals'), { recursive: true });
 	const journals = journalDir();
-	for (const name of journals ? fs.readdirSync(journals).filter(file => file.endsWith('.jsonl')).sort() : []) {
+	const names = journals ? fs.readdirSync(journals).filter(file => file.endsWith('.jsonl')).sort() : [];
+	for (const name of names) {
 		fs.copyFileSync(path.join(journals!, name), path.join(out, 'journals', name));
 	}
-	fs.writeFileSync(path.join(out, 'session.json'), JSON.stringify({ ranAt: new Date().toISOString(), product, runtime: `Ollama ${version.version}`, models: tags.models.map(model => `${model.name} ${model.digest.slice(0, 12)}`), turns }, undefined, '\t'));
+	// One run a message, in order: the reply is the last model turn's text in that run's journal.
+	names.forEach((name, index) => {
+		const events = fs.readFileSync(path.join(journals!, name), 'utf8').split('\n').filter(line => line.trim()).map(line => JSON.parse(line) as { kind: string; data?: { responseText?: string } });
+		const replied = events.filter(event => event.kind === 'traceTurn').at(-1)?.data?.responseText;
+		if (turns[index] && replied !== undefined) {
+			turns[index] = { ...turns[index], reply: replied };
+		}
+	});
+	fs.writeFileSync(path.join(out, 'session.json'), JSON.stringify({ ranAt: new Date().toISOString(), product: { nameShort: product.nameShort, commit: product.commit }, runtime: `Ollama ${version.version}`, models: tags.models.map(model => `${model.name} ${model.digest.slice(0, 12)}`), turns }, undefined, '\t'));
 	fs.rmSync(runDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
 	return 0;
 }

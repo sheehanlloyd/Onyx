@@ -1,0 +1,69 @@
+{
+	"journal": "run-1796268925931-1.jsonl",
+	"model": "qwen2.5-coder:7b",
+	"baseUrl": "http://127.0.0.1:11501/v1",
+	"protocol": "constrained-envelope",
+	"temperature": 0.2,
+	"seeds": [
+		1,
+		2,
+		3,
+		4,
+		5
+	],
+	"messages": 5,
+	"toolNames": [
+		"readFile",
+		"listDirectory",
+		"findFiles",
+		"grep",
+		"editFile",
+		"terminal",
+		"repoSymbols",
+		"docs"
+	],
+	"replies": [
+		{
+			"seed": 1,
+			"status": 200,
+			"action": "answer",
+			"answer": "You're welcome! How can I assist you with your code?",
+			"callsATool": false,
+			"acknowledges": true
+		},
+		{
+			"seed": 2,
+			"status": 200,
+			"action": "answer",
+			"answer": "You're welcome! How can I assist you further with your code?",
+			"callsATool": false,
+			"acknowledges": true
+		},
+		{
+			"seed": 3,
+			"status": 200,
+			"action": "answer",
+			"answer": "You're welcome! How can I assist you further with your code?",
+			"callsATool": false,
+			"acknowledges": true
+		},
+		{
+			"seed": 4,
+			"status": 200,
+			"action": "answer",
+			"answer": "You're welcome! How can I assist you further with your code?",
+			"callsATool": false,
+			"acknowledges": true
+		},
+		{
+			"seed": 5,
+			"status": 200,
+			"action": "answer",
+			"answer": "You're welcome! How can I assist you further with your code?",
+			"callsATool": false,
+			"acknowledges": true
+		}
+	],
+	"acknowledged": 5,
+	"calledATool": 0
+}
