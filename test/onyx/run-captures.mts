@@ -12,9 +12,9 @@
  * runtime, and these are captured, each only if what it shows actually happened:
  *   onyx-onboarding.png      the first-run dialog, with the runtime it found
  *   onyx-workbench.png       the window after the first run: editor, agent chat, the Experimental Alpha label
- *   onyx-model-library.png   Onyx: Manage Models
+ *   onyx-model-library.png   Lodvane: Manage Models
  *   onyx-inline-edit.png     Cmd+I on a function with the 7B model: the proposal shown as hunks, the file untouched
- *   onyx-commit-message.png  Onyx: Generate Commit Message on a staged change
+ *   onyx-commit-message.png  Lodvane: Generate Commit Message on a staged change
  *   onyx-agent-attempt.png   one agent request with the 7B model, whatever it did, with the control plane open
  *   onyx-demo.gif            (--gif) one frame a second through the inline edit, real time
  *   onyx-demo.mp4            (--gif) the same frames as a video
@@ -83,6 +83,12 @@ function value(output: string): string {
 }
 
 function shoot(file: string, note: string, model?: string) {
+	// A capture credited to a model must show that model's work. The app also finds runtimes on the default ports, so
+	// a test server left there (the end-to-end suite's mock answers as "mock-coder") could answer instead.
+	if (model && value(pw('run-code', 'async (page) => String((await page.locator(".interactive-session").allInnerTexts()).join(" ").includes("mock-coder"))')) === 'true') {
+		skip(file, `the chat was answered by a mock server on a default port, not ${model}; stop it and run again`);
+		return;
+	}
 	pw('screenshot', `--filename=${path.join(out, file)}`);
 	captures.push({ file, taken: true, note, model });
 	console.log(`  captured ${file}: ${note}`);
@@ -197,7 +203,7 @@ async function main(): Promise<number> {
 
 			await command('Lodvane: Manage Models');
 			await sleep(4000);
-			shoot('onyx-model-library.png', 'Onyx: Manage Models on this Mac');
+			shoot('onyx-model-library.png', 'Lodvane: Manage Models on this Mac');
 			pw('press', 'Escape');
 			await sleep(800);
 
@@ -299,14 +305,26 @@ async function main(): Promise<number> {
 
 			// The debugger: run the report under the debugger, continue to the third item (the null), and ask.
 			await command('Debug: Start Debugging');
+			// With no configuration chosen yet, the command asks which one; the seeded "report" is listed first.
+			await sleep(1500);
+			if (value(pw('run-code', 'async (page) => String(await page.locator(".quick-input-widget:visible").count() > 0)')) === 'true') {
+				pw('press', 'Enter');
+			}
+			// The variables are read from the Run and Debug view, which a fresh profile does not open on its own.
+			await sleep(3000);
+			await command('View: Show Run and Debug');
 			let pausedAt = '';
 			const debugBegan = Date.now();
 			for (let resumes = 0; Date.now() - debugBegan < 60_000 && resumes < 3;) {
 				await sleep(1500);
-				const item = value(pw('run-code', 'async (page) => page.evaluate(() => Array.from(document.querySelectorAll(".debug-view-content .monaco-list-row")).map(row => (row.textContent || "").trim()).find(text => text.startsWith("item:")) || "")'));
+				const item = value(pw('run-code', 'async (page) => page.evaluate(() => Array.from(document.querySelectorAll(".debug-view-content .monaco-list-row")).map(row => (row.textContent || "").trim()).find(text => /^item\\s*[:=]/.test(text)) || "")'));
 				if (item.includes('null')) {
 					pausedAt = item;
 					break;
+				}
+				if (!item) {
+					// The loop's block scope starts collapsed; open it so the item variable shows.
+					pw('run-code', 'async (page) => { const block = page.locator(".debug-view-content .monaco-list-row[aria-expanded=\\"false\\"]", { hasText: "Block:" }).first(); if (await block.count()) { await block.click(); } }');
 				}
 				if (item) {
 					await command('Debug: Continue');

@@ -320,8 +320,10 @@
 	padding-left: var(--vscode-spacing-size60);
 }
 
+/* The chat colours every codicon in a progress row with !important (chat.css, `.progress-container .codicon`), so the
+   disc's colour needs it too. */
 .interactive-session .progress-step:has(.codicon-circle-large-filled) .codicon.codicon-circle-large-filled {
-	color: var(--vscode-onyx-ok);
+	color: var(--vscode-onyx-ok) !important;
 }
 
 .progress-step:has(.codicon-circle-large-filled):has(del) {
@@ -329,7 +331,7 @@
 }
 
 .interactive-session .progress-step:has(.codicon-circle-large-filled):has(del) .codicon.codicon-circle-large-filled {
-	color: var(--vscode-onyx-error);
+	color: var(--vscode-onyx-error) !important;
 }
 
 .progress-step:has(.codicon-circle-large-filled) del {
