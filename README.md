@@ -618,7 +618,7 @@ What the table cannot tell you is which of these is better at writing code, how 
 ```bash
 # Node 24.22.1 or a newer 24.x, and the pnpm that package.json pins.
 # The repo's preinstall check refuses another major, an older 24.x, or npm.
-git clone https://github.com/sheehanlloyd/Onyx.git && cd Lodvane
+git clone https://github.com/sheehanlloyd/Onyx.git && cd Onyx
 corepack enable pnpm                      # ships with Node 24; reads the pin from package.json
 GIT_LFS_SKIP_SMUDGE=1 pnpm_config_frozen_lockfile=true pnpm install --frozen-lockfile
 pnpm run compile
