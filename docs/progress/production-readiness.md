@@ -1,8 +1,8 @@
 # Production readiness (D8)
 
-Candidate: the packaged build of the tip of `records-after-edit-path` (the records taken again after sheehanlloyd/Onyx#9 and #10 changed the application), built on the reference machine; the module gate ran on it (STATE.md names the revision). The soak, the budgets and the accessibility probe were taken on the build of `5d07499ac2c`, whose application inputs are the candidate's (the later commits change only records and documents; `candidate-evidence.mts` checks this for the soak and the budgets). The egress audit below is the module gate's, on the candidate.
+Candidate: the packaged Lodvane build of `737c0c4c8cb`, built on the reference machine on 2026-12-03 (wave 3; STATE.md names the revision the gates ran on). The soak, the budgets and the egress audit (2026-12-03, 08:50:35 to 09:31:16 UTC, 30 idle minutes, [egress-audit.json](./egress-audit.json): **passed**) were taken on that build; the later commits change only records, documents and tests (`candidate-evidence.mts` checks this for the soak and the budgets). The accessibility probe and the egress table below are older: the probe is from the build of `5d07499ac2c`, and the table from the first audit.
 
-**Summary.** The egress audit passed (R-60). The accessibility probe found no unnamed or unreachable control on any Onyx surface the suite opens. The budgets are measured and published as measurements. The open-source files are in place. Gitleaks found nothing. The one-hour soak passed on the candidate, after five earlier soaks that found the defects listed in its section. **This is not a clean bill of health:** the dependency audit found high-severity advisories in packages the application ships, all inherited from upstream 1.147.0 and none added by Onyx, and the final sweep therefore lists open P1 candidates that need the owner's decision under DEC-05.
+**Summary.** The egress audit passed (R-60). The accessibility probe found no unnamed or unreachable control on any Onyx surface the suite opens. The budgets are measured and published as measurements. The open-source files are in place. Gitleaks found nothing. The one-hour soak passed on the candidate; the earlier soaks, and the defects some of them found, are listed in its section. **This is not a clean bill of health:** the dependency audit found high-severity advisories in packages the application ships, all inherited from upstream 1.147.0 and none added by Onyx, and the final sweep therefore lists open P1 candidates that need the owner's decision under DEC-05.
 
 ## Egress audit (R-60)
 
@@ -39,12 +39,12 @@ Two product defaults were set for this rule (D1): extension update checks, auto-
 
 ## Stability: one-hour soak
 
-`node test/onyx/run-soak.mts --app ../VSCode-darwin-arm64/Onyx.app`, on the build of `5d07499ac2c` (after the edit path and the staged-change note), 2026-11-26 23:14:06 to 2026-11-27 00:28:54 UTC. Result in [soak.json](./soak.json): **passed**.
+`node test/onyx/run-soak.mts --app ../VSCode-darwin-arm64/Lodvane.app`, on the packaged Lodvane build of `737c0c4c8cb`, 2026-12-03 09:35:48 to 10:49:31 UTC. Result in [soak.json](./soak.json): **passed**.
 
-- **Power:** on mains for the whole window, battery 100% at the start and at the end, Low Power Mode off (`powermode 2`, high power). The lid was open; `pmset -g log` has no Sleep, Wake or DarkWake entry in the window. No speed figure is taken from this run.
-- **Suite:** 8 runs of the end-to-end suite on the packaged app, back to back, beside a second, idle instance of the app, in 74.8 minutes: all 75 checks passed in every run. Nothing was left running after any run; no crash report was written.
-- **Memory:** the suite's renderer peaked between 741 and 906 MB a run, with no growth from run to run (875 MB in the first, 765 MB in the last). The idle instance's renderer went from 558 MB to 229 MB over the hour.
-- **Campaign:** the full simulation campaign afterwards: 50,000 of 50,000 episodes with no violation, and 48 of 48 mutants detected.
+- **Power:** on mains for the whole window, battery 100% at the start and at the end, Low Power Mode off (`powermode 2`, high power).
+- **Suite:** 8 runs of the end-to-end suite on the packaged app, back to back, beside a second, idle instance of the app, in 73.7 minutes: all 75 checks passed in every run. Nothing was left running after any run; no crash report was written.
+- **Memory:** the suite's renderer peaked between 836 and 873 MB a run, with no growth from run to run (870 MB in the first, 873 MB in the last). The idle instance's renderer went from 539 MB to 537 MB over the hour.
+- **Campaign:** the full simulation campaign afterwards: 50,000 of 50,000 episodes with no violation; 42 of 48 mutants killed at a seed and the other 6 by a scripted scenario, so every mutant was detected. `write-assurance.mts` exits on that product assurance (`0db7f1023b5`); H-1, as registered (seed kills only), is still written refuted.
 
 **The soaks before this one, and what each found.** None of their results is used here.
 
@@ -57,26 +57,28 @@ Two product defaults were set for this rule (D1): extension update checks, auto-
 | 2026-11-26 05:11 | `0a8e3023a19` | failed | the campaign found a dialog that Stop did not close: the memory confirmation, after which a note could still be stored (fixed: `f0f059b0ccd`) |
 | 2026-11-26 06:36 | `f0f059b0ccd` | passed, replaced | the soak of the Module 5 candidate (72.6 minutes, 43 of 43 mutants); replaced because the follow-up changed the application |
 | 2026-11-26 16:57 | `7b44eaa5c38` | passed, replaced | the soak of the follow-up's candidate (74.3 minutes, 8 runs of 73 checks, 48 of 48 mutants); replaced because sheehanlloyd/Onyx#9 and #10 changed the application |
+| 2026-11-26 23:14 | `5d07499ac2c` | passed, replaced | 74.8 minutes, 8 runs of 75 checks, 48 of 48 mutants; replaced because the Lodvane rename changed the application |
+| 2026-12-03 01:56 | `74f4e9d118c` | failed, replaced | 8 runs of 75 checks passed; the campaign script exited 1 because it then exited on H-1 as registered (42 of 48 seed kills, 6 by a script only); replaced because the application changed again |
 
 ## Measured budgets
 
-`node test/onyx/run-budgets.mts --app … --runtime http://127.0.0.1:11500`, 2026-12-03, 01:51:26 to 01:55:59 UTC, on the packaged Lodvane build of `74f4e9d118c`, on mains (the adapter reported 82 W), battery 100% at the start and at the end, one-minute load 0.9 at the start and 1.1 at the end, no sleep in the window; a private Ollama 0.33.0 on that port, started for this session. [budgets.json](./budgets.json). The owner's other applications were open; swap use was 0.84 GB of 2 GB. Both models had been used earlier in the session; the 1.5B's cold first token is a load from memory, the 7B's (2,478 ms, of which 2,313 ms loading) is closer to a load from disk. Copied into `docs/SUPPORT.md` as measurements. It replaces the measurement on the build of `5d07499ac2c` (7B 51.2 tokens a second, 1.5B 169.0), because the application changed.
+`node test/onyx/run-budgets.mts --app … --runtime http://127.0.0.1:11500`, 2026-12-03, 09:31:16 to 09:35:48 UTC, on the packaged Lodvane build of `737c0c4c8cb`, on mains (the adapter reported 82 W), battery 100% at the start and at the end, one-minute load 1.3 at the start and at the end, no sleep in the window; a private Ollama 0.33.0 on that port, started for this session. [budgets.json](./budgets.json). The owner's other applications were open; swap use was 0.82 GB of 2 GB. Both models had been used earlier in the session, so both cold first tokens are loads from memory, not from disk. Copied into `docs/SUPPORT.md` as measurements. It replaces the measurement on the build of `74f4e9d118c` (7B 51.7 tokens a second, 1.5B 171.2; the 7B's cold first token there, 2,478 ms, was closer to a load from disk), because the application changed.
 
 | | `qwen2.5-coder:7b` | `qwen2.5-coder:1.5b` |
 |---|---|---|
-| First token, cold (model not loaded) | 2,478 ms (load 2,313 ms) | 852 ms (load 798 ms) |
+| First token, cold (model not loaded) | 977 ms (load 813 ms) | 850 ms (load 797 ms) |
 | First token, warm | 23 ms | 9 ms |
-| Tokens a second (median of 3) | 51.7 | 171.2 |
-| Model process resident memory | 4,730 MB | 1,146 MB |
+| Tokens a second (median of 3) | 52.2 | 171.5 |
+| Model process resident memory | 4,795 MB | 1,146 MB |
 
 The warm first-token figure is for the same prompt sent again, whose prefix the runtime has cached; a new prompt of the same length waits for its evaluation. It is the floor, not the typical case.
 
 | Application | Measured |
 |---|---|
-| Start to a workbench with an editor area (fresh profile, files in the disk cache) | median 933 ms over 5 starts (931 to 980) |
-| Idle, two minutes after the first run, CPU (all processes, % of one core) | mean 2.1, highest sample 3.9 |
-| Idle, resident memory, all processes | median 1,382 MB (renderer 638 MB) |
-| One agent request with the 7B model ("add a multiplyNumbers function") | completed in 5 s with no proposal; application peak 1,501 MB, model process peak 4,831 MB |
+| Start to a workbench with an editor area (fresh profile, files in the disk cache) | median 936 ms over 5 starts (933 to 938) |
+| Idle, two minutes after the first run, CPU (all processes, % of one core) | mean 2.2, highest sample 3.9 |
+| Idle, resident memory, all processes | median 1,386 MB (renderer 638 MB) |
+| One agent request with the 7B model ("add a multiplyNumbers function") | completed in 5 s with no proposal; application peak 1,421 MB, model process peak 4,836 MB |
 
 Resident memory of an Electron application's processes moves a great deal on macOS (compression, the GPU process), so read those figures as a range on this machine, not a bound. An earlier attempt of this measurement had a filter that missed Ollama's runner process and reported 0 MB for it; the filter was fixed and the measurement taken again.
 
