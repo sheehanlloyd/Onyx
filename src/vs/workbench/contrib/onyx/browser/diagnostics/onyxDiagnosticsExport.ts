@@ -60,7 +60,7 @@ export class OnyxDiagnosticsExport {
 		const confirmation = await this._dialogService.confirm({
 			message: localize('onyx.diagnostics.confirm', "Export Lodvane diagnostics?"),
 			detail: localize('onyx.diagnostics.detail',
-				"The bundle contains: {0} run journals, per-model capability profiles, the machine profile, discovered runtimes, Lodvane settings, and recent logs. Unless you opt in below, it holds what happened and how long it took, and none of the content: prompt text, tool parameters and results, command text and output, file paths, run titles and log messages are replaced by their lengths. Endpoint API keys and the credentials in URLs are never included. Nothing is uploaded: the zip is saved where you choose.",
+				"The bundle contains: {0} run journals, per-model capability profiles, the machine profile, discovered runtimes, Lodvane settings, and recent logs. Unless you opt in below, it holds what happened and how long it took, and none of the content: prompt text, tool parameters and results, command text and output, file paths, run titles and log messages are replaced by their lengths. Stored endpoint API keys, credentials in URLs and tokens in the shapes Lodvane knows are removed; a credential in another shape is not recognised, so read the file before you share it. Nothing is uploaded: the zip is saved where you choose.",
 				runs.length),
 			primaryButton: localize('onyx.diagnostics.export', "Save Diagnostics…"),
 			checkbox: {

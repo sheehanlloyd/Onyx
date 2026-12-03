@@ -77,7 +77,7 @@ export function renderOnyxRuntimeOnboardingStep(
 	}
 
 	const note = append(wrapper, $('p.onyx-onboarding-note'));
-	note.textContent = localize('onyx.onboarding.note', "Nothing you type leaves this machine. Lodvane has no account and makes no network calls beyond the endpoints you point it at.");
+	note.textContent = localize('onyx.onboarding.note', "By default, prompts go only to a runtime on this machine, and Lodvane has no account. Lodvane also contacts the endpoints you add, the extension gallery (open-vsx.org) when you open Extensions, and api.github.com when you check for updates; settings such as onyx.inference.allowLan send prompts further.");
 
 	// Live confirmation: the step is only really done when a runtime answers.
 	if (CommandsRegistry.getCommand(ONYX_DETECT_RUNTIMES_COMMAND_ID)) {

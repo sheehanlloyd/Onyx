@@ -72,7 +72,7 @@ export class OnyxMeasureModel {
 			};
 		}), {
 			title: localize('onyx.measure.title', "Measure a model"),
-			placeHolder: localize('onyx.measure.placeholder', "About a minute of short requests to the model's own runtime. Nothing leaves this machine."),
+			placeHolder: localize('onyx.measure.placeholder', "About a minute of short requests, sent only to the model's own runtime."),
 		}))?.model;
 		if (!model) {
 			return;
