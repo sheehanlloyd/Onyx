@@ -76,19 +76,18 @@ defaults are asserted in `onyxChatDefaults.test.ts`.
 ## Measured budgets (D8)
 
 One day's measurements on the reference machine (Apple M4 Pro, 24 GB, macOS 26.5.1), on the packaged Lodvane build of
-`6d13cc12584`, 2026-12-02, on mains (an 82 W adapter), with the owner's other applications open. They are what happened
-there, not promises; on another Mac they will differ. Both models had been used earlier that day, so the cold first
-token is a load from memory, not from disk. Source and method:
+`74f4e9d118c`, 2026-12-03, on mains (an 82 W adapter), with the owner's other applications open. They are what happened
+there, not promises; on another Mac they will differ. Source and method:
 `docs/progress/production-readiness.md`, raw: `docs/progress/budgets.json`.
 
 | | Measured |
 |---|---|
-| Start to a usable window | median 954 ms (5 starts, 944 to 974; each on a fresh profile with the application's files already in the disk cache) |
-| Idle CPU, all processes | mean 1.7% of one core over two minutes |
-| Idle memory, all processes (resident) | about 1,390 MB (on 2026-11-24 it moved between 650 and 1,370 MB within seconds) |
-| `qwen2.5-coder:7b`: first token cold, tokens a second | 954 ms (most of it loading the model), 51.7 |
-| `qwen2.5-coder:1.5b`: first token cold, tokens a second | 840 ms, 171.2 |
-| Model memory in the runtime | 7B about 4.8 GB, 1.5B about 1.1 GB |
+| Start to a usable window | median 933 ms (5 starts, 931 to 980; each on a fresh profile with the application's files already in the disk cache) |
+| Idle CPU, all processes | mean 2.1% of one core over two minutes |
+| Idle memory, all processes (resident) | about 1,380 MB (on 2026-11-24 it moved between 650 and 1,370 MB within seconds) |
+| `qwen2.5-coder:7b`: first token cold, tokens a second | 2,478 ms (most of it loading the model), 51.7 |
+| `qwen2.5-coder:1.5b`: first token cold, tokens a second | 852 ms, 171.2 |
+| Model memory in the runtime | 7B about 4.7 GB, 1.5B about 1.1 GB |
 
 ## Target alpha contract: tools
 
