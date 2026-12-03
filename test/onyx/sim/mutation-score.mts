@@ -66,3 +66,25 @@ export function scoreMutation(rows: readonly IMutantRow[], candidateViolations: 
 		outcome: candidateViolations === 0 && rows.length > 0 && survivors.length === 0 ? 'supported' : 'refuted',
 	};
 }
+
+/** The product assurance the campaign gives, apart from H-1's registered outcome. */
+export interface IProductAssurance {
+	/** Zero violations on the candidate, and every mutant of the table detected by its script and by the campaign (at a seed or by a scripted scenario). */
+	readonly passed: boolean;
+	/** Mutants detected by neither a seed nor a scripted scenario, or not killed by their own script. */
+	readonly undetected: readonly string[];
+	readonly candidateViolations: number;
+	/** Mutants in the table that have no row: a run that lost rows cannot pass. */
+	readonly missingRows: readonly string[];
+}
+
+/**
+ * What R-52-campaign and the soak's campaign step require: the candidate shows no violation and no mutant goes
+ * undetected, whether a seed or a scripted scenario found it. This is the pass rule as it stood before seed-only
+ * scoring (2026-12-01); H-1's registered outcome (`scoreMutation`) is decided apart and is not changed by it.
+ */
+export function productAssurance(rows: readonly IMutantRow[], candidateViolations: number, tableIds: readonly string[]): IProductAssurance {
+	const undetected = rows.filter(row => !row.killedByItsScript || mutantKill(row) === 'not-killed').map(row => row.id);
+	const missingRows = tableIds.filter(id => !rows.some(row => row.id === id));
+	return { passed: candidateViolations === 0 && rows.length > 0 && undetected.length === 0 && missingRows.length === 0, undetected, candidateViolations, missingRows };
+}

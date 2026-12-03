@@ -58,7 +58,7 @@
 		},
 		{
 			"id": "D8-soak",
-			"title": "D8 the committed one-hour soak passed and is for this candidate: no failed suite run, no process left behind, no crash report, the full simulation campaign green",
+			"title": "D8 the committed one-hour soak passed and is for this candidate: no failed suite run, no process left behind, no crash report, and the full simulation campaign's product assurance passed (no violation on the candidate, every mutant detected at a seed or by a scripted scenario; H-1's registered outcome does not decide it)",
 			"layer": "procedure",
 			"files": ["test/onyx/run-soak.mts", "docs/progress/soak.json"],
 			"command": ["node", "test/onyx/checks/candidate-evidence.mts", "--require", "soak"]

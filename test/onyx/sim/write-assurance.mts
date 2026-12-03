@@ -26,7 +26,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateManifest } from '../lab/manifest.mts';
 import { sourceState } from '../run-fresh.mts';
-import { type IMutantRow, scoreMutation } from './mutation-score.mts';
+import { type IMutantRow, productAssurance, scoreMutation } from './mutation-score.mts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const flag = (name: string): string | undefined => {
@@ -154,5 +154,9 @@ if (!validation.ok) {
 	process.exit(1);
 }
 fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, undefined, '\t') + '\n');
-console.log(`H-1: ${supported ? 'supported' : 'refuted'}; wrote ${path.relative(repoRoot, outDir)}`);
-process.exit(supported ? 0 : 1);
+// Two facts, printed apart: H-1's registered outcome (the research record above) and the product assurance, which
+// alone decides the exit status. A zero exit does not mean H-1 is supported.
+const assurance = productAssurance(report?.mutants ?? [], zeroViolations ? 0 : Math.max(1, episodes - ran), table.SIM_MUTANTS.map(mutant => mutant.id));
+console.log(`H-1 (registered, seed kills only): ${supported ? 'supported' : 'refuted'}; wrote ${path.relative(repoRoot, outDir)}`);
+console.log(`product assurance: ${assurance.passed ? 'passed' : 'FAILED'}: ${assurance.candidateViolations === 0 ? 'no violation on the candidate' : 'the candidate shows a violation'}; ${assurance.undetected.length ? `undetected by seed and script: ${assurance.undetected.join(', ')}` : 'every mutant detected, at a seed or by a scripted scenario'}${assurance.missingRows.length ? `; no row for ${assurance.missingRows.join(', ')}` : ''}`);
+process.exit(assurance.passed ? 0 : 1);
