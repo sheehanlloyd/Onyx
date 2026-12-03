@@ -74,13 +74,13 @@ Until then, [build from source](#building-from-source). Updating, rolling back a
 Lodvane treats the model as an untrusted component and measures it. Ten hypotheses were registered with their thresholds before their data existed ([PREREGISTRATION.md](./docs/research/PREREGISTRATION.md)). The figure and every number below regenerate from committed data, and the full account, with every hypothesis, is [REPORT.md](./docs/research/REPORT.md).
 
 <!-- generated:outcome-tally -->
-Three of the ten hypotheses are supported, two are refuted and five are inconclusive. H-1 is counted as refuted under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 1).
+Two of the ten hypotheses are supported, one is refuted and seven are inconclusive. H-1 is counted as refuted under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 1); H-3 is counted as inconclusive under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 2); H-5 is counted as inconclusive under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 2).
 <!-- /generated:outcome-tally -->
 
 **The tool-call protocol decides whether a small model edits at all.** With the campaign engine fixed (Amendment 5), the 7B staged an edit in 0 of 40 runs under the product's constrained envelope, 9 of 40 under repaired text and 15 of 40 under the envelope with no answer until an edit is staged. A staged edit is not a solved task:
 
 <!-- generated:protocol-by-tests -->
-Scored by running each task's tests on original tasks (Amendment 6, held-out half), the 7B solved 0, 10 and 13 of 33 under those three protocols, the 14B 14, 16 and 13, and the 1.5B 0, 0 and 1. The registered decision rule ends inconclusive at a floor, because the 1.5B solved too few, so the product keeps its default protocol (REPORT.md, section 6.13).
+Scored by running each task's tests on original tasks (Amendment 6, held-out half), the 7B solved 0, 10 and 13 of 33 under those three protocols, the 14B 14, 16 and 13, and the 1.5B 0, 0 and 1. The registered decision rule ends inconclusive at a floor, because the 1.5B solved too few, so the product keeps its default protocol (REPORT.md, section 6.13). The protocol mattered for the 7B and little for the 14B. Each run is single, and the 33 held-out tasks are 11 template families of three; resampling whole families widens the 7B's leads to [0.091, 0.545] and [0.121, 0.667].
 <!-- /generated:protocol-by-tests -->
 
 **No model reproduced a real task, and most hypotheses could not be decided.** 0 of 3,739 attempts reproduced a task, or 0 of 3,379 without the two superseded campaigns. Under the product's constrained envelope, 0 of 320 agent runs of H-2's campaign got as far as an edit entry. H-2, H-7 and H-10 are inconclusive at a floor of zero successes, H-4 has no pair to compare, and H-8 had 6 of 120 labelled hunks correct; H-5 is refuted, with grounded edits 0.021 higher where 0.05 was registered.

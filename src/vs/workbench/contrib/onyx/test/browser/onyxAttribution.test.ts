@@ -5,7 +5,7 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { attribute, coalitionValues, decideH2, IOnyxAttribution, IOnyxInterval, kendallTau, mainEffects, pairedDifference, pairwiseInteractions, seededRandom, shapleyValues, wilsonInterval } from '../../common/onyxAttribution.js';
+import { attribute, clusteredPairedDifference, coalitionValues, decideH2, IOnyxAttribution, IOnyxInterval, kendallTau, mainEffects, pairedDifference, pairwiseInteractions, seededRandom, shapleyValues, wilsonInterval } from '../../common/onyxAttribution.js';
 
 /**
  * R-53 (L13): the attribution estimators, on outcomes whose true values are
@@ -120,6 +120,38 @@ suite('OnyxAttribution', () => {
 			anotherComponentAbove: { outcome: 'refuted', reason: 'for the smaller model, the interval of elision lies wholly above that of protocol' },
 			overlapping: 'inconclusive',
 			floor: { outcome: 'inconclusive', reason: 'no configuration succeeded on any task for either model: every value is zero, which is a floor and not evidence of equal worth' },
+		});
+	});
+
+	test('a paired difference resampled by cluster keeps a cluster whole, is wider than by task when tasks of a cluster agree, and is one task per cluster at the limit', () => {
+		// Six clusters of three tasks; inside a cluster the three tasks have the same outcome, so the cluster, not the task, is the unit.
+		const clusters = ['a', 'a', 'a', 'b', 'b', 'b', 'c', 'c', 'c', 'd', 'd', 'd', 'e', 'e', 'e', 'f', 'f', 'f'];
+		const first = [1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1];
+		const second = [0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1];
+		const byTask = pairedDifference(first, second, { seed: 1 });
+		const byCluster = clusteredPairedDifference(first, second, clusters, { seed: 1 });
+		const singletons = clusteredPairedDifference(first, second, first.map((_, index) => `t${index}`), { seed: 1 });
+		const same = clusteredPairedDifference(first, second, clusters, { seed: 1 });
+		// Every resampled mean is a multiple of 1/6: one of six clusters, whole, either differs or does not.
+		const constant = clusteredPairedDifference([1, 1, 1, 1], [0, 0, 0, 0], ['a', 'a', 'b', 'b'], { seed: 2 });
+		assert.deepStrictEqual({
+			value: [byTask.value, byCluster.value],
+			clusters: byCluster.clusters,
+			wider: byCluster.high - byCluster.low > byTask.high - byTask.low,
+			bothCoverTheValue: byCluster.low <= byCluster.value && byCluster.value <= byCluster.high,
+			wholeClusters: [byCluster.low * 6, byCluster.high * 6].map(edge => Math.abs(edge - Math.round(edge)) < 1e-9),
+			singletonsAreTasks: singletons.clusters,
+			seeded: [same.low, same.high],
+			constant: [constant.value, constant.low, constant.high, constant.clusters],
+		}, {
+			value: [1 / 3, 1 / 3],
+			clusters: 6,
+			wider: true,
+			bothCoverTheValue: true,
+			wholeClusters: [true, true],
+			singletonsAreTasks: 18,
+			seeded: [byCluster.low, byCluster.high],
+			constant: [1, 1, 1, 2],
 		});
 	});
 

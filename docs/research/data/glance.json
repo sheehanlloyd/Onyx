@@ -69,7 +69,7 @@
 				}
 			],
 			"floor": null,
-			"verdict": "supported",
+			"verdict": "inconclusive",
 			"source": "docs/research/results/2026-11-22-edit-mechanisms/outcome-H-3.json"
 		},
 		{
@@ -113,7 +113,7 @@
 				}
 			],
 			"floor": null,
-			"verdict": "refuted",
+			"verdict": "inconclusive",
 			"source": "docs/research/results/2026-11-22-edit-mechanisms/outcome-H-5.json"
 		},
 		{

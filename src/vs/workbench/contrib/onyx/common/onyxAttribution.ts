@@ -331,6 +331,31 @@ export function pairedDifference(first: readonly number[], second: readonly numb
 	return interval(mean(all), samples);
 }
 
+/**
+ * The paired difference of two arms by task, with a percentile bootstrap that resamples clusters of tasks
+ * (template families) whole, with replacement, instead of single tasks: tasks of one family share an idea and are
+ * not independent. Each resample's estimate is the mean difference over every task of the drawn clusters, so a
+ * cluster drawn twice counts twice. `clusters[index]` names the cluster of task `index`.
+ */
+export function clusteredPairedDifference(first: readonly number[], second: readonly number[], clusters: readonly string[], options: { readonly resamples?: number; readonly seed?: number } = {}): IOnyxInterval & { readonly clusters: number } {
+	const tasks = Math.min(first.length, second.length, clusters.length);
+	const random = seededRandom(options.seed ?? 1);
+	const members = new Map<string, number[]>();
+	for (let index = 0; index < tasks; index++) {
+		const rows = members.get(clusters[index]) ?? [];
+		rows.push(index);
+		members.set(clusters[index], rows);
+	}
+	const groups = [...members.keys()].sort().map(name => members.get(name)!);
+	const mean = (rows: readonly number[]) => rows.reduce((sum, row) => sum + first[row] - second[row], 0) / (rows.length || 1);
+	const samples: number[] = [];
+	for (let resample = 0; resample < (options.resamples ?? 1000) && groups.length > 0; resample++) {
+		samples.push(mean(groups.flatMap(() => groups[Math.floor(random() * groups.length)])));
+	}
+	const all = Array.from({ length: tasks }, (_, index) => index);
+	return { ...interval(mean(all), samples.length ? samples : [0]), clusters: groups.length };
+}
+
 /** A Wilson score interval for a proportion, 95%. */
 export function wilsonInterval(successes: number, trials: number): IOnyxInterval {
 	if (trials === 0) {
