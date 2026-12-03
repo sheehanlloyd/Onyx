@@ -834,7 +834,9 @@
    release notes and the profile icon list. In this product it is the Streak glyph, in whatever colour the icon is given:
    one rule here rather than an edit at each place that names the codicon. */
 .codicon.codicon-vscode::before,
-.codicon.codicon-vscode-insiders::before {
+.codicon.codicon-vscode-compact::before,
+.codicon.codicon-vscode-insiders::before,
+.codicon.codicon-vscode-insiders-compact::before {
 	content: '' !important;
 	display: inline-block;
 	width: 1em;

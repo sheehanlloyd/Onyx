@@ -17,6 +17,7 @@
  *   onyx-commit-message.png  Onyx: Generate Commit Message on a staged change
  *   onyx-agent-attempt.png   one agent request with the 7B model, whatever it did, with the control plane open
  *   onyx-demo.gif            (--gif) one frame a second through the inline edit, real time
+ *   onyx-demo.mp4            (--gif) the same frames as a video
  *
  * With --light, the profile picks Lodvane Light and only the window after the first run is taken, as
  * onyx-light.png, with its record in captures-light.json.
@@ -125,6 +126,24 @@ function seed() {
 	].join('\n'));
 	fs.writeFileSync(path.join(workspace, 'src', 'invoice.test.js'), 'import { test } from \'node:test\';\nimport assert from \'node:assert\';\nimport { invoiceTotal } from \'./invoice.js\';\n\ntest(\'sums line items\', () => {\n\tassert.strictEqual(invoiceTotal([{ price: 250, quantity: 2 }]), 500);\n});\n');
 	fs.writeFileSync(path.join(workspace, 'README.md'), '# invoice-demo\n\nA tiny repository for screenshots.\n');
+	// For the debugger capture: a report over line items, one of which is missing, paused where it is read.
+	fs.writeFileSync(path.join(workspace, 'src', 'report.js'), [
+		'/** The average price of the line items. */',
+		'function averagePrice(items) {',
+		'\tlet sum = 0;',
+		'\tfor (const item of items) {',
+		'\t\tdebugger;',
+		'\t\tsum += item.price;',
+		'\t}',
+		'\treturn sum / items.length;',
+		'}',
+		'',
+		'const items = [{ price: 250 }, { price: 400 }, null];',
+		'console.log(averagePrice(items));',
+		'',
+	].join('\n'));
+	fs.mkdirSync(path.join(workspace, '.vscode'), { recursive: true });
+	fs.writeFileSync(path.join(workspace, '.vscode', 'launch.json'), JSON.stringify({ version: '0.2.0', configurations: [{ type: 'node', request: 'launch', name: 'report', program: '${workspaceFolder}/src/report.js' }] }, undefined, '\t'));
 	git('init', '-q');
 	git('add', '-A');
 	git('commit', '-q', '-m', 'Add invoice totals');
@@ -226,6 +245,11 @@ async function main(): Promise<number> {
 			if (gif) {
 				const count = fs.readdirSync(frames).length;
 				const made = count > 3 && spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '2', '-i', path.join(frames, '%04d.png'), '-vf', 'scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse', path.join(out, 'onyx-demo.gif')]).status === 0;
+				// The same frames as a video, for the README's link (onyx-demo.mp4), at the same speed.
+				const video = made && spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '2', '-i', path.join(frames, '%04d.png'), '-vf', 'scale=1280:-2:flags=lanczos', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', path.join(out, 'onyx-demo.mp4')]).status === 0;
+				if (video) {
+					captures.push({ file: 'onyx-demo.mp4', taken: true, note: `the frames of onyx-demo.gif as a video, ${count} frames at two a second`, model: MODEL });
+				}
 				if (made) {
 					captures.push({ file: 'onyx-demo.gif', taken: true, note: `inline edit with ${MODEL}, one frame a second of real time played at two frames a second (labelled as sped up twice); ${count} frames`, model: MODEL });
 				} else {
@@ -238,7 +262,9 @@ async function main(): Promise<number> {
 			git('add', '-A');
 			await command('Lodvane: Generate Commit Message');
 			await sleep(2000);
-			pw('press', `${mod}+Shift+g`);
+			// The Source Control view, by its command: Cmd+Shift+G in an editor is Find Previous, which opened a Find widget
+			// in the editor instead and left the commit input off screen.
+			await command('View: Show Source Control');
 			let message = '';
 			const commitBegan = Date.now();
 			while (Date.now() - commitBegan < 90_000 && !message) {
@@ -270,6 +296,40 @@ async function main(): Promise<number> {
 			await sleep(3000);
 			shoot('onyx-agent-attempt.png', staged > 0 ? `an agent request to ${MODEL}: ${staged} file(s) with a proposal waiting for review` : `an agent request to ${MODEL}: it ended without proposing an edit, as the project's measurements say is usual`, MODEL);
 			captures[captures.length - 1].note += ` (${Math.round((Date.now() - agentBegan) / 1000)} s)`;
+
+			// The debugger: run the report under the debugger, continue to the third item (the null), and ask.
+			await command('Debug: Start Debugging');
+			let pausedAt = '';
+			const debugBegan = Date.now();
+			for (let resumes = 0; Date.now() - debugBegan < 60_000 && resumes < 3;) {
+				await sleep(1500);
+				const item = value(pw('run-code', 'async (page) => page.evaluate(() => Array.from(document.querySelectorAll(".debug-view-content .monaco-list-row")).map(row => (row.textContent || "").trim()).find(text => text.startsWith("item:")) || "")'));
+				if (item.includes('null')) {
+					pausedAt = item;
+					break;
+				}
+				if (item) {
+					await command('Debug: Continue');
+					resumes++;
+				}
+			}
+			if (pausedAt) {
+				await command('Lodvane: Explain This Failure');
+				const explainBegan = Date.now();
+				while (Date.now() - explainBegan < 180_000) {
+					await sleep(4000);
+					const busy = value(pw('run-code', 'async (page) => String(await page.locator(".chat-response-loading, .interactive-item-container.loading").count() > 0)'));
+					const answered = value(pw('run-code', 'async (page) => String(await page.locator(".interactive-response .rendered-markdown").count() > 0)'));
+					if (answered === 'true' && busy === 'false') {
+						break;
+					}
+				}
+				await sleep(2000);
+				shoot('onyx-debug.png', `paused at the third line item (${pausedAt}) in src/report.js, then Lodvane: Explain This Failure with ${MODEL}; the reply is what the model said (${Math.round((Date.now() - explainBegan) / 1000)} s)`, MODEL);
+			} else {
+				skip('onyx-debug.png', 'the debugger did not stop with the third item, null, in view within 60 s');
+			}
+			await command('Debug: Stop');
 		}
 		try {
 			pw('close');

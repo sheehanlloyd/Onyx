@@ -4,7 +4,7 @@
   "themeLabelDarkHC": "Lodvane Dark High Contrast",
   "themeLabelLightHC": "Lodvane Light High Contrast",
   "walkthrough.title": "Welcome to Lodvane",
-  "walkthrough.description": "The model proposes and you decide. A proposal stays dashed until you accept it, and a model is measured on this machine before its numbers are used.",
+  "walkthrough.description": "The model proposes and you decide. Proposals stay dashed until you accept them, and models are measured here first.",
   "walkthrough.marks.title": "Learn the four marks",
   "walkthrough.marks.description": "Every proposal, check and decision in Lodvane is drawn with one of four marks. This is where they are explained; everywhere else the marks speak for themselves.",
   "walkthrough.marks.altText": "Four cards. Proposed: a dashed ring, a change or command the model wants. Accepted: a solid green disc. Refused: a solid red disc. Not checked: a dotted ring.",

@@ -1191,7 +1191,12 @@ async function main() {
 	check('the approval offers Run Once and Deny, and nothing that outlives the invocation (B2)', /buttons=Deny\+Run Once$/.test(approval), approval.slice(0, 400));
 	await sleep(6000);
 	const terminalNotes = readRuns().flatMap(run => run.events).filter(event => event.kind === 'note').map(event => String(event.data?.label ?? ''));
-	screenshot('chat-after-command.png');
+	if (screenshotDir) {
+		// The last run's steps, opened, so the line the decided command left is on show.
+		pw('run-code', 'async (page) => { const toggles = page.locator(".interactive-response .monaco-button", { hasText: "Completed" }); const count = await toggles.count(); if (count) { await toggles.nth(count - 1).click(); } }');
+		await sleep(1000);
+		screenshot('chat-after-command.png');
+	}
 	if (screenshotDir) {
 		await runCommand('Open Lodvane Control Plane');
 		await sleep(1500);
