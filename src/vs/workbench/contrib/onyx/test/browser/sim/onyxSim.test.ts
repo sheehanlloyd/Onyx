@@ -416,7 +416,7 @@ suite('OnyxSim', () => {
 		}
 	});
 
-	test('mutants: every resurrected defect is detected by its script and by the seeded campaign, and the unmutated harness is not', async function () {
+	test('mutants: every resurrected defect is detected by its script and by the campaign (at a seed or by a scripted scenario, recorded apart), and the unmutated harness is not', async function () {
 		// Up to this many seeded episodes per mutant; the seed search stops at the first detection, so the cost is
 		// paid only by a mutant that is rare to trigger or not detected at all. The scripted workflows and the
 		// injection corpus are run for every mutant, whether a seed killed it or not: the two kills are recorded
@@ -457,6 +457,7 @@ suite('OnyxSim', () => {
 				// `firstDetectedAt` (the seed, else the scenario) are derived from them, for the readers of earlier runs' rows.
 				mutants: SIM_MUTANTS.map(mutant => ({
 					id: mutant.id, fixedBy: mutant.fixedBy, generic: mutant.generic ?? null, detects: mutant.detects, killedByItsScript: outcomes[mutant.id].scriptDetects,
+					cleanWithoutMutant: outcomes[mutant.id].cleanWithoutMutant, hasClass: outcomes[mutant.id].hasClass,
 					killedAtSeed: killedAtSeed[mutant.id] ?? null, killedByScenario: killedByScenario[mutant.id] ?? null,
 					killedByTheCampaign: outcomes[mutant.id].campaignDetects, firstDetectedAt: killedAtSeed[mutant.id] ?? killedByScenario[mutant.id] ?? null,
 				})),

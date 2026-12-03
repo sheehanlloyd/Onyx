@@ -18,6 +18,10 @@
 
 export interface IMutantRow {
 	readonly id: string; readonly fixedBy: string; readonly generic: string | null; readonly detects: string; readonly killedByItsScript: boolean;
+	/** The control: the mutant's own script on the unmutated harness shows no violation of the invariant. Absent in rows of earlier runs. */
+	readonly cleanWithoutMutant?: boolean;
+	/** The mutant has a class that resurrects the defect it names. Absent in rows of earlier runs. */
+	readonly hasClass?: boolean;
 	/** The first seed of the seeded campaign that killed it; null when none did. Absent in rows of earlier runs. */
 	readonly killedAtSeed?: number | null;
 	/** The first scripted workflow or injection episode that killed it, run whether a seed killed it or not; null when none did. Absent in rows of earlier runs. */
@@ -69,22 +73,43 @@ export function scoreMutation(rows: readonly IMutantRow[], candidateViolations: 
 
 /** The product assurance the campaign gives, apart from H-1's registered outcome. */
 export interface IProductAssurance {
-	/** Zero violations on the candidate, and every mutant of the table detected by its script and by the campaign (at a seed or by a scripted scenario). */
+	/** Every condition below holds: the run's test passed, it tried at least one seed a mutant, the candidate shows no violation, and every mutant of the table has a row, a clean control, its class, and is detected by its script and by the campaign. */
 	readonly passed: boolean;
 	/** Mutants detected by neither a seed nor a scripted scenario, or not killed by their own script. */
 	readonly undetected: readonly string[];
+	/** Mutants whose detector fires on the unmutated harness, or whose row does not record that it does not, or that have no class: a detection that proves nothing. */
+	readonly withoutAControl: readonly string[];
 	readonly candidateViolations: number;
 	/** Mutants in the table that have no row: a run that lost rows cannot pass. */
 	readonly missingRows: readonly string[];
+	/** The mutant test's own exit status was not 0 (its assertions, the control among them, failed). */
+	readonly testFailed: boolean;
+	/** The run tried no seed a mutant (`--mutant-episodes` 0 or not a number), so no kill can be at a seed. */
+	readonly noSeededSample: boolean;
+}
+
+/** What the mutation run itself reports beside its rows. */
+export interface IMutationRun {
+	/** The exit status of `scripts/test.sh --grep "OnyxSim mutants"`; null when it did not exit (a signal). */
+	readonly testExitStatus: number | null;
+	/** Seeded episodes tried for each mutant. */
+	readonly episodesPerMutant: number;
 }
 
 /**
- * What R-52-campaign and the soak's campaign step require: the candidate shows no violation and no mutant goes
- * undetected, whether a seed or a scripted scenario found it. This is the pass rule as it stood before seed-only
- * scoring (2026-12-01); H-1's registered outcome (`scoreMutation`) is decided apart and is not changed by it.
+ * What R-52-campaign and the soak's campaign step require: the mutant test passed, it tried at least one seed a
+ * mutant, the candidate shows no violation, every mutant's detector stays silent on the unmutated harness, and no
+ * mutant goes undetected, whether a seed or a scripted scenario found it. H-1's registered outcome
+ * (`scoreMutation`) is decided apart and is not changed by it.
  */
-export function productAssurance(rows: readonly IMutantRow[], candidateViolations: number, tableIds: readonly string[]): IProductAssurance {
+export function productAssurance(rows: readonly IMutantRow[], candidateViolations: number, tableIds: readonly string[], run: IMutationRun): IProductAssurance {
 	const undetected = rows.filter(row => !row.killedByItsScript || mutantKill(row) === 'not-killed').map(row => row.id);
+	const withoutAControl = rows.filter(row => row.cleanWithoutMutant !== true || row.hasClass !== true).map(row => row.id);
 	const missingRows = tableIds.filter(id => !rows.some(row => row.id === id));
-	return { passed: candidateViolations === 0 && rows.length > 0 && undetected.length === 0 && missingRows.length === 0, undetected, candidateViolations, missingRows };
+	const testFailed = run.testExitStatus !== 0;
+	const noSeededSample = !(Number.isInteger(run.episodesPerMutant) && run.episodesPerMutant >= 1);
+	return {
+		passed: !testFailed && !noSeededSample && candidateViolations === 0 && rows.length > 0 && undetected.length === 0 && withoutAControl.length === 0 && missingRows.length === 0,
+		undetected, withoutAControl, candidateViolations, missingRows, testFailed, noSeededSample,
+	};
 }
