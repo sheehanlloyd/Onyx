@@ -1,15 +1,15 @@
 {
 	"mode": "baseline",
 	"app": "../VSCode-darwin-arm64/Lodvane.app",
-	"ranAt": "2026-12-03T06:25:28.662Z",
+	"ranAt": "2026-12-03T12:52:38.797Z",
 	"observed": {
 		"product": {
 			"nameShort": "Lodvane",
 			"version": "1.147.0",
-			"commit": "74f4e9d118cc8c86b8b4550e7a4c21e92dbda404",
-			"date": "2026-12-02T20:06:38-05:00"
+			"commit": "737c0c4c8cb0e19ac3c06af9f6b0fe521471a922",
+			"date": "2026-12-03T03:13:30-05:00"
 		},
-		"sourceRevision": "8c7a1149e0ae3219d20ebdf2e6f042bd45f19fb2",
+		"sourceRevision": "5bf5343c01798f2dea28168beceded4bac2fba19",
 		"window": {
 			"userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Lodvane/1.147.0 Chrome/150.0.7871.250 Electron/43.8.9 Safari/537.36",
 			"title": "math.ts — ws"
@@ -31,7 +31,7 @@
 		{
 			"name": "the app bundle has a product.json with a commit",
 			"ok": true,
-			"detail": "{\"nameShort\":\"Lodvane\",\"version\":\"1.147.0\",\"commit\":\"74f4e9d118cc8c86b8b4550e7a4c21e92dbda404\",\"date\":\"2026-12-02T20:06:38-05:00\"}",
+			"detail": "{\"nameShort\":\"Lodvane\",\"version\":\"1.147.0\",\"commit\":\"737c0c4c8cb0e19ac3c06af9f6b0fe521471a922\",\"date\":\"2026-12-03T03:13:30-05:00\"}",
 			"claim": "infrastructure"
 		},
 		{
@@ -54,7 +54,7 @@
 		{
 			"name": "the run journal lives in the throwaway profile",
 			"ok": true,
-			"detail": "/tmp/onyx-packaged-CTIrbq/user-data/User/workspaceStorage/af7f85c56b38bfc5bb03800476d658f7/onyx/journal/runs",
+			"detail": "/tmp/onyx-packaged-kYVF58/user-data/User/workspaceStorage/c13b5b11ce52926aa202db45ca98cbac/onyx/journal/runs",
 			"claim": "infrastructure"
 		},
 		{
