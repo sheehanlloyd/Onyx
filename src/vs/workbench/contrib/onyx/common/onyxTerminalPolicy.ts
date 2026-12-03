@@ -15,6 +15,7 @@
  * about what the command looks like, and it is not a sandbox.
  */
 
+import { localize } from '../../../../nls.js';
 import { classifyShellCommand, IOnyxCommandWarning, OnyxCommandCategory } from './onyxCommandClassifier.js';
 
 /** What the user can decide about one invocation. */
@@ -95,6 +96,17 @@ function whitespaceNotes(command: string): string[] {
 	}
 	if (command !== command.trim()) {
 		notes.push('begins or ends with whitespace');
+	}
+	if (/[\u202A-\u202E\u2066-\u2069]/.test(command)) {
+		// These reorder what the dialog draws: the text on screen is not the order the shell reads.
+		notes.push(localize('onyx.terminal.bidiControls', "contains bidirectional text control characters"));
+	}
+	if (/[\u200B-\u200D\u2060\uFEFF]/.test(command)) {
+		notes.push(localize('onyx.terminal.zeroWidth', "contains zero-width characters"));
+	}
+	if (/\r(?!\n)/.test(command)) {
+		// A terminal returns to the start of the line at a bare carriage return, so what follows hides what came before.
+		notes.push(localize('onyx.terminal.carriageReturn', "contains a carriage return that is not part of a line break"));
 	}
 	return notes;
 }

@@ -29,7 +29,9 @@
  * Only a complete run can produce the gate's record. `--only` must name ids
  * the gate files declare (an unknown id is refused before anything runs), and
  * a filtered run writes `gate-module-<n>.partial.json` with its filter, never
- * the canonical file, and never prints or records a gate pass. A run with no
+ * the canonical file, and never prints or records a gate pass; when its
+ * subset passed it exits 4, never 0. A complete run refuses (exit 3, as for
+ * stale output) while the harness has uncommitted entries. A run with no
  * result fails. The canonical record lists the manifest of every declared
  * check id and passes only when each has exactly one result. It also records
  * a digest of the harness inputs (`test/onyx`, `build`, `extensions`,
@@ -358,6 +360,15 @@ function main(): number {
 	if (only) {
 		console.log(`filtered run (--only ${only.join(',')}): writes ${path.relative(repoRoot, resultsFile)} and is not a gate result`);
 	}
+	// A complete run records a gate result, which has to be reproducible from a commit: uncommitted changes to the
+	// harness (test/onyx, build, extensions, product.json) are refused, as stale output is. A filtered run is never a
+	// gate result and may run on a working tree.
+	if (!only && harness.dirtyEntries > 0) {
+		const reason = `the harness has ${harness.dirtyEntries} uncommitted ${harness.dirtyEntries === 1 ? 'entry' : 'entries'} under ${harness.scope.join(', ')}; commit or remove them`;
+		console.error(`refusing to run: ${reason}`);
+		writeRecord({ module: moduleNumber, ...filter, revision: state.revision, dirtyDigest: state.dirtyDigest, dirtyEntries: state.dirtyEntries, harness, ranAt: new Date().toISOString(), refused: reason, build: freshness.stamp?.build, results: [], passed: false });
+		return 3;
+	}
 	if (!freshness.fresh) {
 		console.error(`refusing to run on stale output: ${freshness.reason}`);
 		writeRecord({ module: moduleNumber, ...filter, revision: state.revision, dirtyDigest: state.dirtyDigest, dirtyEntries: state.dirtyEntries, harness, ranAt: new Date().toISOString(), refused: freshness.reason, build: freshness.stamp?.build, results: [], passed: false });
@@ -421,7 +432,8 @@ function main(): number {
 	} else {
 		console.log(checksPassed ? `module ${moduleNumber} gate: PASSED` : `module ${moduleNumber} gate: FAILED`);
 	}
-	return checksPassed ? 0 : 1;
+	// A filtered run that passed exits 4, not 0: its subset passed, and it is not a gate result.
+	return checksPassed ? (only ? 4 : 0) : 1;
 }
 
 process.exit(main());

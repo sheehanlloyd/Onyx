@@ -73,7 +73,8 @@ interface ILabModule {
 	parseLabRecords(text: string): ILabRecord[];
 	scoreLabRecord(record: ILabRecord, before: string, after: string): ILabResult;
 	labProposedFile(record: ILabRecord, before: string): string | undefined;
-	labTestOutcome(runs: object, proposed: boolean): { verdict: string; keepsPassing: boolean | null; solved: boolean; notRun: boolean };
+	labTestOutcome(runs: object, proposed: boolean): { verdict: string; keepsPassing: boolean | null; solved: boolean; notRun: boolean; confirmedByTheRunner: boolean | null };
+	labTestReport(output: string): { tests: number; passed: number; failed: number } | undefined;
 	summarizeLabResults(results: readonly ILabResult[]): unknown[];
 	estimateLabDuration(plan: readonly ILabUnit[], speeds: Record<string, { tokensPerSecond: number } | undefined>, shape: unknown): { seconds: number | null; unmeasuredModels: readonly string[]; units: number };
 	describeLabEstimate(estimate: { seconds: number | null; unmeasuredModels: readonly string[]; units: number }): string;
@@ -209,7 +210,7 @@ async function testScorer(): Promise<LabTestScorer | undefined> {
 		return undefined;
 	}
 	const { OnyxCommandRunner } = await import(out('vs/platform/onyxRuntime/node/onyxCommandRunner.js'));
-	const oracleNode: { probeOracleSandbox(runner: unknown, platform: string, scratch: string): Promise<{ available: boolean; reason?: string }>; runOracleCommand(runner: unknown, worktree: string, command: string, timeoutMs: number): Promise<{ exitCode: number | undefined; timedOut: boolean; refusal: unknown; durationMs: number }> } = await import(out('vs/platform/onyxRuntime/node/onyxOracle.js'));
+	const oracleNode: { probeOracleSandbox(runner: unknown, platform: string, scratch: string): Promise<{ available: boolean; reason?: string }>; runOracleCommand(runner: unknown, worktree: string, command: string, timeoutMs: number): Promise<{ exitCode: number | undefined; timedOut: boolean; refusal: unknown; durationMs: number; output: string }> } = await import(out('vs/platform/onyxRuntime/node/onyxOracle.js'));
 	const oracleCommon: { oracleGate(probe: unknown, consent: unknown, command: string, runsSoFar: number): { allowed: boolean; reason?: string } } = await import(out('vs/platform/onyxRuntime/common/onyxOracle.js'));
 	const runner = new OnyxCommandRunner();
 	const probe = await oracleNode.probeOracleSandbox(runner, process.platform, os.tmpdir());
@@ -218,7 +219,8 @@ async function testScorer(): Promise<LabTestScorer | undefined> {
 	const gate = consentGate((command, runs) => oracleCommon.oracleGate(probe, consent ? { command, maxRuns: consent.maxRunsPerCommand } : undefined, command, runs));
 	const sandboxed = async (worktree: string, command: string, timeoutMs: number): Promise<ILabCommandRun> => {
 		const result = await oracleNode.runOracleCommand(runner, worktree, command, timeoutMs);
-		return { exitCode: result.timedOut || result.refusal ? undefined : result.exitCode, durationMs: result.durationMs, ...(result.timedOut ? { note: 'timed out' } : result.refusal ? { note: 'refused by the runner' } : {}) };
+		const finished = !result.timedOut && !result.refusal;
+		return { exitCode: finished ? result.exitCode : undefined, durationMs: result.durationMs, ...(finished ? { report: lab.labTestReport(result.output) ?? null } : {}), ...(result.timedOut ? { note: 'timed out' } : result.refusal ? { note: 'refused by the runner' } : {}) };
 	};
 	const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-lab-tests-')));
 	return new LabTestScorer(repo, scratch, (runs, proposed) => lab.labTestOutcome(runs, proposed), sandboxed, gate);
@@ -253,7 +255,7 @@ async function writeResults(): Promise<{ readonly results: ILabResult[]; readonl
 			continue;
 		}
 		const scored = lab.scoreLabRecord(record, before, after);
-		const tests = scorer && task.test && record.outcome === 'attempted' ? await scorer.score(task, lab.labProposedFile(record, before)) : undefined;
+		const tests = scorer && task.test && record.outcome === 'attempted' ? await scorer.score(task, lab.labProposedFile(record, before), after) : undefined;
 		results.push(tests ? { ...scored, tests } : scored);
 	}
 	scorer?.dispose();
@@ -523,7 +525,9 @@ async function runApplication(workDir: string, worktree: string, heartbeatPath: 
 
 async function runTierA(units: readonly ILabUnit[], evictions: object[], notes: string[]): Promise<void> {
 	// What a launcher that was killed left behind: its folder, its worktree and perhaps its application.
-	for (const entry of fs.readdirSync(os.tmpdir()).filter(name => name.startsWith('onyx-lab-'))) {
+	// Only a launcher's folder, which holds its launcher.pid: the test scorer's scratch (onyx-lab-tests-*) and any other
+	// onyx-lab-* folder belong to a process that may still be running and are not this sweep's to remove.
+	for (const entry of fs.readdirSync(os.tmpdir()).filter(name => name.startsWith('onyx-lab-') && fs.existsSync(path.join(os.tmpdir(), name, 'launcher.pid')))) {
 		const stale = path.join(os.tmpdir(), entry);
 		const pidOf = (file: string) => { try { return Number(fs.readFileSync(path.join(stale, file), 'utf8')); } catch { return 0; } };
 		const alive = (pid: number) => { try { return pid > 0 && (process.kill(pid, 0), true); } catch { return false; } };

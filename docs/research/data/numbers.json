@@ -113,6 +113,14 @@
 			]
 		},
 		{
+			"name": "a6-family-intervals",
+			"command": "node test/onyx/lab/analyze-family-intervals.mts docs/research/results/2026-12-02-test-protocol",
+			"run": "on every run without --skip-analyses",
+			"outputsComparedByteForByte": [
+				"docs/research/results/2026-12-02-test-protocol/family-intervals.json"
+			]
+		},
+		{
 			"name": "a6-attribution-held-out",
 			"command": "node test/onyx/lab/analyze-attribution.mts docs/research/results/2026-12-02-test-attribution --success tests --half held-out",
 			"run": "on every run without --skip-analyses",
@@ -3494,7 +3502,7 @@
 		},
 		{
 			"id": "outcomes.supported",
-			"value": 3,
+			"value": 2,
 			"denominator": 10,
 			"source": "docs/research/results/*/outcome*.json",
 			"path": "outcome files that say \"supported\"",
@@ -3503,7 +3511,7 @@
 		},
 		{
 			"id": "outcomes.refuted",
-			"value": 2,
+			"value": 1,
 			"denominator": 10,
 			"source": "docs/research/results/*/outcome*.json",
 			"path": "outcome files that say \"refuted\"",
@@ -3512,7 +3520,7 @@
 		},
 		{
 			"id": "outcomes.inconclusive",
-			"value": 5,
+			"value": 7,
 			"denominator": 10,
 			"source": "docs/research/results/*/outcome*.json",
 			"path": "outcome files that say \"inconclusive\"",
@@ -5701,6 +5709,43 @@
 			"command": "node test/onyx/lab/analyze-test-protocol.mts docs/research/results/2026-12-02-test-protocol",
 			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
 			"note": "times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.family.7B.heldOut.repairedLessEnvelope",
+			"value": 0.303,
+			"interval": [
+				0.091,
+				0.545
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/family-intervals.json",
+			"path": "rows / 12 / byFamily",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-family-intervals.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "not registered: families resampled whole; times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.family.7B.heldOut.editFirstLessEnvelope",
+			"value": 0.394,
+			"interval": [
+				0.121,
+				0.667
+			],
+			"source": "docs/research/results/2026-12-02-test-protocol/family-intervals.json",
+			"path": "rows / 13 / byFamily",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-family-intervals.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses",
+			"note": "not registered: families resampled whole; times 1, rounded to 3 decimals"
+		},
+		{
+			"id": "a6.family.heldOutFamilies",
+			"value": 11,
+			"source": "docs/research/results/2026-12-02-test-protocol/family-intervals.json",
+			"path": "rows / 12 / families",
+			"derivation": "analysis",
+			"command": "node test/onyx/lab/analyze-family-intervals.mts docs/research/results/2026-12-02-test-protocol",
+			"rerun": "on every run of `node test/onyx/lab/make-report.mts` without --skip-analyses"
 		},
 		{
 			"id": "a6.h2.heldOut.secondary.7B.protocolShapley",

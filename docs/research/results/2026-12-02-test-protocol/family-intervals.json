@@ -1,0 +1,389 @@
+{
+	"question": "Do the protocol comparison's paired differences (Amendment 6, A6.6) keep their reading when the bootstrap resamples template families instead of tasks?",
+	"registered": false,
+	"decides": "nothing: a sensitivity analysis written after the records existed; the registered analysis resamples tasks",
+	"runs": "single: one seed (1), temperature 0, one repetition a unit",
+	"howItIsCounted": "Solved by tests, paired by task as in analyze-test-protocol.mts. byTask: the registered percentile bootstrap over tasks. byFamily: the same statistic, with families (three tasks each) drawn whole with replacement. Both 1,000 resamples, seed 1. An arm leads when the interval excludes 0.",
+	"rows": [
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"half": "held-out",
+			"first": "repaired-text",
+			"second": "constrained-envelope",
+			"tasks": 33,
+			"families": 11,
+			"byTask": {
+				"value": 0,
+				"low": 0,
+				"high": 0
+			},
+			"byFamily": {
+				"value": 0,
+				"low": 0,
+				"high": 0
+			},
+			"leadsByTask": null,
+			"leadsByFamily": null,
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"half": "held-out",
+			"first": "constrained-edit-first",
+			"second": "constrained-envelope",
+			"tasks": 33,
+			"families": 11,
+			"byTask": {
+				"value": 0.030303030303030304,
+				"low": 0,
+				"high": 0.09090909090909091
+			},
+			"byFamily": {
+				"value": 0.030303030303030304,
+				"low": 0,
+				"high": 0.09090909090909091
+			},
+			"leadsByTask": null,
+			"leadsByFamily": null,
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"half": "held-out",
+			"first": "constrained-edit-first",
+			"second": "repaired-text",
+			"tasks": 33,
+			"families": 11,
+			"byTask": {
+				"value": 0.030303030303030304,
+				"low": 0,
+				"high": 0.09090909090909091
+			},
+			"byFamily": {
+				"value": 0.030303030303030304,
+				"low": 0,
+				"high": 0.09090909090909091
+			},
+			"leadsByTask": null,
+			"leadsByFamily": null,
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"half": "development",
+			"first": "repaired-text",
+			"second": "constrained-envelope",
+			"tasks": 30,
+			"families": 10,
+			"byTask": {
+				"value": 0,
+				"low": 0,
+				"high": 0
+			},
+			"byFamily": {
+				"value": 0,
+				"low": 0,
+				"high": 0
+			},
+			"leadsByTask": null,
+			"leadsByFamily": null,
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"half": "development",
+			"first": "constrained-edit-first",
+			"second": "constrained-envelope",
+			"tasks": 30,
+			"families": 10,
+			"byTask": {
+				"value": 0,
+				"low": 0,
+				"high": 0
+			},
+			"byFamily": {
+				"value": 0,
+				"low": 0,
+				"high": 0
+			},
+			"leadsByTask": null,
+			"leadsByFamily": null,
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:1.5b",
+			"half": "development",
+			"first": "constrained-edit-first",
+			"second": "repaired-text",
+			"tasks": 30,
+			"families": 10,
+			"byTask": {
+				"value": 0,
+				"low": 0,
+				"high": 0
+			},
+			"byFamily": {
+				"value": 0,
+				"low": 0,
+				"high": 0
+			},
+			"leadsByTask": null,
+			"leadsByFamily": null,
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:14b",
+			"half": "held-out",
+			"first": "repaired-text",
+			"second": "constrained-envelope",
+			"tasks": 33,
+			"families": 11,
+			"byTask": {
+				"value": 0.06060606060606061,
+				"low": 0,
+				"high": 0.15151515151515152
+			},
+			"byFamily": {
+				"value": 0.06060606060606061,
+				"low": 0,
+				"high": 0.15151515151515152
+			},
+			"leadsByTask": null,
+			"leadsByFamily": null,
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:14b",
+			"half": "held-out",
+			"first": "constrained-edit-first",
+			"second": "constrained-envelope",
+			"tasks": 33,
+			"families": 11,
+			"byTask": {
+				"value": -0.030303030303030304,
+				"low": -0.09090909090909091,
+				"high": 0
+			},
+			"byFamily": {
+				"value": -0.030303030303030304,
+				"low": -0.09090909090909091,
+				"high": 0
+			},
+			"leadsByTask": null,
+			"leadsByFamily": null,
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:14b",
+			"half": "held-out",
+			"first": "constrained-edit-first",
+			"second": "repaired-text",
+			"tasks": 33,
+			"families": 11,
+			"byTask": {
+				"value": -0.09090909090909091,
+				"low": -0.21212121212121213,
+				"high": 0
+			},
+			"byFamily": {
+				"value": -0.09090909090909091,
+				"low": -0.24242424242424243,
+				"high": 0
+			},
+			"leadsByTask": null,
+			"leadsByFamily": null,
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:14b",
+			"half": "development",
+			"first": "repaired-text",
+			"second": "constrained-envelope",
+			"tasks": 30,
+			"families": 10,
+			"byTask": {
+				"value": -0.03333333333333333,
+				"low": -0.1,
+				"high": 0
+			},
+			"byFamily": {
+				"value": -0.03333333333333333,
+				"low": -0.1,
+				"high": 0
+			},
+			"leadsByTask": null,
+			"leadsByFamily": null,
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:14b",
+			"half": "development",
+			"first": "constrained-edit-first",
+			"second": "constrained-envelope",
+			"tasks": 30,
+			"families": 10,
+			"byTask": {
+				"value": 0.03333333333333333,
+				"low": -0.06666666666666667,
+				"high": 0.16666666666666666
+			},
+			"byFamily": {
+				"value": 0.03333333333333333,
+				"low": 0,
+				"high": 0.1
+			},
+			"leadsByTask": null,
+			"leadsByFamily": null,
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:14b",
+			"half": "development",
+			"first": "constrained-edit-first",
+			"second": "repaired-text",
+			"tasks": 30,
+			"families": 10,
+			"byTask": {
+				"value": 0.06666666666666667,
+				"low": 0,
+				"high": 0.16666666666666666
+			},
+			"byFamily": {
+				"value": 0.06666666666666667,
+				"low": 0,
+				"high": 0.16666666666666666
+			},
+			"leadsByTask": null,
+			"leadsByFamily": null,
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"half": "held-out",
+			"first": "repaired-text",
+			"second": "constrained-envelope",
+			"tasks": 33,
+			"families": 11,
+			"byTask": {
+				"value": 0.30303030303030304,
+				"low": 0.15151515151515152,
+				"high": 0.45454545454545453
+			},
+			"byFamily": {
+				"value": 0.30303030303030304,
+				"low": 0.09090909090909091,
+				"high": 0.5454545454545454
+			},
+			"leadsByTask": "repaired-text",
+			"leadsByFamily": "repaired-text",
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"half": "held-out",
+			"first": "constrained-edit-first",
+			"second": "constrained-envelope",
+			"tasks": 33,
+			"families": 11,
+			"byTask": {
+				"value": 0.3939393939393939,
+				"low": 0.24242424242424243,
+				"high": 0.5757575757575758
+			},
+			"byFamily": {
+				"value": 0.3939393939393939,
+				"low": 0.12121212121212122,
+				"high": 0.6666666666666666
+			},
+			"leadsByTask": "constrained-edit-first",
+			"leadsByFamily": "constrained-edit-first",
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"half": "held-out",
+			"first": "constrained-edit-first",
+			"second": "repaired-text",
+			"tasks": 33,
+			"families": 11,
+			"byTask": {
+				"value": 0.09090909090909091,
+				"low": -0.030303030303030304,
+				"high": 0.21212121212121213
+			},
+			"byFamily": {
+				"value": 0.09090909090909091,
+				"low": -0.06060606060606061,
+				"high": 0.30303030303030304
+			},
+			"leadsByTask": null,
+			"leadsByFamily": null,
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"half": "development",
+			"first": "repaired-text",
+			"second": "constrained-envelope",
+			"tasks": 30,
+			"families": 10,
+			"byTask": {
+				"value": 0.36666666666666664,
+				"low": 0.2,
+				"high": 0.5333333333333333
+			},
+			"byFamily": {
+				"value": 0.36666666666666664,
+				"low": 0.16666666666666666,
+				"high": 0.6
+			},
+			"leadsByTask": "repaired-text",
+			"leadsByFamily": "repaired-text",
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"half": "development",
+			"first": "constrained-edit-first",
+			"second": "constrained-envelope",
+			"tasks": 30,
+			"families": 10,
+			"byTask": {
+				"value": 0.3333333333333333,
+				"low": 0.16666666666666666,
+				"high": 0.5
+			},
+			"byFamily": {
+				"value": 0.3333333333333333,
+				"low": 0.1,
+				"high": 0.5666666666666667
+			},
+			"leadsByTask": "constrained-edit-first",
+			"leadsByFamily": "constrained-edit-first",
+			"readingHolds": true
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"half": "development",
+			"first": "constrained-edit-first",
+			"second": "repaired-text",
+			"tasks": 30,
+			"families": 10,
+			"byTask": {
+				"value": -0.03333333333333333,
+				"low": -0.16666666666666666,
+				"high": 0.06666666666666667
+			},
+			"byFamily": {
+				"value": -0.03333333333333333,
+				"low": -0.13333333333333333,
+				"high": 0.06666666666666667
+			},
+			"leadsByTask": null,
+			"leadsByFamily": null,
+			"readingHolds": true
+		}
+	],
+	"readingsThatDoNotHold": [],
+	"regenerate": "node test/onyx/lab/analyze-family-intervals.mts docs/research/results/2026-12-02-test-protocol"
+}

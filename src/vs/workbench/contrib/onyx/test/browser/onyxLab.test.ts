@@ -100,8 +100,9 @@ suite('OnyxLab', () => {
 		}, { same: true, indentationAside: true, oneLineMore: false, aKeptLineRemoved: false, nothingChanged: false });
 	});
 
-	test('Amendment 6: a unit is solved by tests only when the change\'s tests fail before and pass after, kept tests pass on both sides, and a proposal exists', () => {
-		const run = (exitCode: number | undefined) => ({ exitCode, durationMs: 10 });
+	test('Amendment 6: a unit is solved by tests only when the change\'s tests fail before and pass after by their exit codes and the runner\'s own summary, kept tests pass on both sides, and a proposal exists', () => {
+		// A finished run carries the runner's own summary, as the scorer records it: passed when the exit code is 0.
+		const run = (exitCode: number | undefined) => ({ exitCode, durationMs: 10, ...(exitCode === undefined ? {} : { report: exitCode === 0 ? { tests: 2, passed: 2, failed: 0 } : { tests: 2, passed: 1, failed: 1 } }) });
 		const outcome = (failToPass: [number | undefined, number | undefined], passToPass?: [number | undefined, number | undefined], proposed = true) => {
 			const result = labTestOutcome({ failToPass: { before: run(failToPass[0]), after: run(failToPass[1]) }, ...(passToPass ? { passToPass: { before: run(passToPass[0]), after: run(passToPass[1]) } } : {}) }, proposed);
 			return [result.verdict, result.keepsPassing, result.solved, result.notRun].join(' ');
@@ -115,6 +116,8 @@ suite('OnyxLab', () => {
 			timedOut: outcome([1, undefined], [0, 0]),
 			noKeptTests: outcome([1, 0]),
 			noProposal: outcome([1, 1], [0, 0], false),
+			// Exit code 0 with no summary from the runner: the code under test ended the process before any test ran.
+			exitZeroWithoutASummary: [labTestOutcome({ failToPass: { before: run(1), after: { exitCode: 0, durationMs: 10, report: null } } }, true)].map(result => [result.verdict, result.solved, result.confirmedByTheRunner].join(' '))[0],
 		}, {
 			solved: 'fail-to-pass true true false',
 			keptTestBroken: 'fail-to-pass false false false',
@@ -124,6 +127,7 @@ suite('OnyxLab', () => {
 			timedOut: 'not-run true false true',
 			noKeptTests: 'fail-to-pass  true false',
 			noProposal: 'no-proposal  false false',
+			exitZeroWithoutASummary: 'fail-to-pass false false',
 		});
 	});
 

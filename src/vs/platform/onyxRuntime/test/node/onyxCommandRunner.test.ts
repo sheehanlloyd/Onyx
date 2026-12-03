@@ -148,4 +148,11 @@ suite('OnyxCommandRunner', () => {
 			// `KEYBOARD_LAYOUT` is withheld too: the rule is a name pattern, and it errs towards withholding.
 			{ environment: { HOME: '/home/u' }, withheld: ['API_TOKEN', 'KEYBOARD_LAYOUT', 'Secret_Sauce'] });
 	});
+
+	test('commandEnvironment also withholds personal access tokens, auth values, DSNs, database URLs and the SSH agent socket', () => {
+		assert.deepStrictEqual(
+			commandEnvironment({ PATH: '/usr/bin', GITHUB_PAT: 'p', NPM_AUTH: 'a', SENTRY_DSN: 'd', DATABASE_URL: 'u', SSH_AUTH_SOCK: 's', PATTERN: 'x', AUTHOR: 'y', DSN_HOST: 'z' }, false),
+			// Only the suffix counts for `_PAT`, `_AUTH` and `_DSN`: `PATTERN`, `AUTHOR` and `DSN_HOST` are passed.
+			{ environment: { PATH: '/usr/bin', PATTERN: 'x', AUTHOR: 'y', DSN_HOST: 'z' }, withheld: ['DATABASE_URL', 'GITHUB_PAT', 'NPM_AUTH', 'SENTRY_DSN', 'SSH_AUTH_SOCK'] });
+	});
 });

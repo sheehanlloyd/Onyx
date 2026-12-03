@@ -11,7 +11,8 @@
  * can look at the executable and its arguments instead of matching a regular
  * expression against the whole string.
  *
- * It is a reader, not a shell. Nothing is expanded: `$HOME`, globs and
+ * It is a reader, not a shell. Nothing is expanded (a `$'…'` string is
+ * decoded, as quoting, not expansion): `$HOME`, globs and
  * aliases stay as text, and a construct it cannot follow is reported as a
  * problem rather than guessed at. The text of every quoted string and of
  * every comment is kept, so the classifier can deliberately over-warn on
@@ -77,6 +78,8 @@ class ShellReader {
 	readonly heredocs: string[] = [];
 	readonly problems: string[] = [];
 	private _pipeline = 0;
+	/** How many `${…}` and `$((…))` the reader is inside; they nest without a substitution's depth. */
+	private _expansionNesting = 0;
 
 	parse(text: string, depth: number, context: string, parent: number): void {
 		if (depth > MAX_DEPTH) {
@@ -308,6 +311,14 @@ class ShellReader {
 				position++;
 				continue;
 			}
+			if (character === '$' && text[position + 1] === '\'') {
+				const read = this._readAnsiC(text, position + 2);
+				this.quoted.push(read.value);
+				value += read.value;
+				position = read.end;
+				quotedAnywhere = true;
+				continue;
+			}
 			if (character === '\'') {
 				const close = text.indexOf('\'', position + 1);
 				if (close === -1) {
@@ -343,14 +354,21 @@ class ShellReader {
 				continue;
 			}
 			if (character === '$' && text[position + 1] === '(') {
-				if (text[position + 2] === '(') {
-					const close = text.indexOf('))', position + 3);
-					const stop = close === -1 ? text.length : close + 2;
-					value += text.slice(position, stop); // arithmetic: not a command
-					position = stop;
-					continue;
-				}
 				const close = this._matching(text, position + 1, '(', ')');
+				if (text[position + 2] === '(') {
+					// Arithmetic only when the inner parenthesis closes right before the outer one, as the shell decides:
+					// `$((rm -rf ~); true)` is a command substitution that starts with a subshell.
+					const inner = this._matching(text, position + 2, '(', ')');
+					if (close === -1 || inner + 1 === close) {
+						const doubleClose = close === -1 ? text.indexOf('))', position + 3) : inner;
+						const stop = doubleClose === -1 ? text.length : doubleClose + 2;
+						// Arithmetic is not a command, but a substitution inside it runs.
+						this._readSubstitutions(text.slice(position + 3, doubleClose === -1 ? text.length : doubleClose), depth, owner);
+						value += text.slice(position, stop);
+						position = stop;
+						continue;
+					}
+				}
 				if (close === -1) {
 					this.problems.push('a command substitution is never closed');
 					this.parse(text.slice(position + 2), depth + 1, '$()', owner);
@@ -374,8 +392,12 @@ class ShellReader {
 				continue;
 			}
 			if (character === '$' && text[position + 1] === '{') {
-				const close = text.indexOf('}', position + 2);
+				// The brace that closes this expansion, past nested ones and quoted text; the first brace when there is none.
+				const matched = this._matching(text, position + 1, '{', '}');
+				const close = matched === -1 ? text.indexOf('}', position + 2) : matched;
 				const stop = close === -1 ? text.length : close + 1;
+				// The expansion is not a command, but a substitution in it (`${x:-$(…)}`) runs.
+				this._readSubstitutions(text.slice(position + 2, close === -1 ? text.length : close), depth, owner);
 				value += text.slice(position, stop);
 				position = stop;
 				continue;
@@ -390,6 +412,61 @@ class ShellReader {
 			position++;
 		}
 		return { value, raw: text.slice(start, position), end: position, quotedAnywhere };
+	}
+
+	/** Reads every substitution in the text of an expansion (`${…}`, `$((…))`) as commands; the text itself is not one. */
+	private _readSubstitutions(text: string, depth: number, owner: number): void {
+		if (this._expansionNesting >= MAX_DEPTH) {
+			this.problems.push('nested too deeply to read');
+			return;
+		}
+		this._expansionNesting++;
+		let position = 0;
+		while (position < text.length) {
+			const end = this._readWord(text, position, depth, owner).end;
+			position = end > position ? end : position + 1;
+		}
+		this._expansionNesting--;
+	}
+
+	/** Reads and decodes a `$'…'` string from just after its opening quote, as bash and zsh do. */
+	private _readAnsiC(text: string, position: number): { value: string; end: number } {
+		let value = '';
+		while (position < text.length) {
+			const character = text[position];
+			if (character === '\'') {
+				return { value, end: position + 1 };
+			}
+			if (character !== '\\' || position + 1 >= text.length) {
+				value += character;
+				position++;
+				continue;
+			}
+			const simple = ANSI_C_ESCAPES[text[position + 1]];
+			if (simple !== undefined) {
+				value += simple;
+				position += 2;
+				continue;
+			}
+			ANSI_C_NUMERIC.lastIndex = position;
+			const match = ANSI_C_NUMERIC.exec(text);
+			if (match?.groups) {
+				const { octal, hex, unicode, wide, control } = match.groups;
+				if (control !== undefined) {
+					value += String.fromCharCode(control.charCodeAt(0) & 0x1F);
+				} else {
+					const code = octal !== undefined ? parseInt(octal, 8) : parseInt(hex ?? unicode ?? wide, 16);
+					value += code <= 0x10FFFF ? String.fromCodePoint(code) : '';
+				}
+				position += match[0].length;
+				continue;
+			}
+			// An unknown escape is kept as written.
+			value += text.slice(position, position + 2);
+			position += 2;
+		}
+		this.problems.push('an ANSI-C quoted string is never closed');
+		return { value, end: text.length };
 	}
 
 	private _readDoubleQuoted(text: string, position: number, depth: number, owner: number): { value: string; end: number } {
@@ -489,6 +566,11 @@ class ShellReader {
 		return -1;
 	}
 }
+
+/** The single-character escapes of a `$'…'` string. */
+/** The numeric and control escapes of a `$'…'` string, read at a backslash. */
+const ANSI_C_NUMERIC = /\\(?:(?<octal>[0-7]{1,3})|x(?<hex>[0-9A-Fa-f]{1,2})|u(?<unicode>[0-9A-Fa-f]{1,4})|U(?<wide>[0-9A-Fa-f]{1,8})|c(?<control>[\s\S]))/y;
+const ANSI_C_ESCAPES: Readonly<Record<string, string>> = { a: '\x07', b: '\b', e: '\x1B', E: '\x1B', f: '\f', n: '\n', r: '\r', t: '\t', v: '\v', '\\': '\\', '\'': '\'', '"': '"', '?': '?' };
 
 /** Control-flow words that introduce a command without being one. */
 const RESERVED = new Set(['if', 'then', 'else', 'elif', 'fi', 'for', 'while', 'until', 'do', 'done', 'case', 'esac', 'in', 'function', 'select', '!', 'time']);

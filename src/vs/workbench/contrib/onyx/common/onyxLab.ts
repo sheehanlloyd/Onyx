@@ -240,16 +240,94 @@ export function scoreLabRecord(record: IOnyxLabUnitRecord, before: string, autho
 	};
 }
 
+/** What a test runner itself reported at the end of a run: how many tests it ran, passed and failed. */
+export interface IOnyxLabTestReport {
+	readonly tests: number;
+	readonly passed: number;
+	readonly failed: number;
+	/**
+	 * The names of the tests reported as passed, sorted, with their nesting (`node --test` only; unittest's quiet
+	 * output names none). A file that ends the process before its tests run is reported under the file's name.
+	 */
+	readonly passedNames?: readonly string[];
+}
+
 /** One run of a task's test command by the sandboxed oracle: its exit code, undefined when it did not finish or could not be sandboxed. */
 export interface IOnyxLabTestRun {
 	readonly exitCode: number | undefined;
 	readonly durationMs: number;
+	/** The runner's own summary, parsed from its output (`labTestReport`); null when the output has none; absent when the output was not kept. */
+	readonly report?: IOnyxLabTestReport | null;
 }
 
-/** A task's tests, run on the parent commit as it is (`before`) and with the proposed file in place (`after`). */
+/**
+ * A task's tests, run on the parent commit as it is (`before`), with the proposed file in place (`after`), and,
+ * for the change's tests, with the author's file in place (`reference`), once a task.
+ */
 export interface IOnyxLabTestRuns {
-	readonly failToPass: { readonly before: IOnyxLabTestRun; readonly after?: IOnyxLabTestRun };
+	readonly failToPass: { readonly before: IOnyxLabTestRun; readonly after?: IOnyxLabTestRun; readonly reference?: IOnyxLabTestRun };
 	readonly passToPass?: { readonly before: IOnyxLabTestRun; readonly after?: IOnyxLabTestRun };
+}
+
+/**
+ * The summary a test runner prints when it ends, read from a run's output: `node --test` (`ℹ tests N`, `ℹ pass N`,
+ * `ℹ fail N`, or `# tests N` and so on with the TAP reporter) and Python's unittest (`Ran N tests in …s`, then `OK`
+ * or `FAILED (failures=a, errors=b)`, with `skipped=c` in either). The last summary in the output is the one read:
+ * the runner prints its own after everything the tests printed. Undefined when the output holds no complete summary,
+ * as when the code under test ends the process before the runner reports.
+ */
+export function labTestReport(output: string): IOnyxLabTestReport | undefined {
+	const last = (pattern: RegExp): number | undefined => {
+		let value: number | undefined;
+		for (const match of output.matchAll(pattern)) {
+			value = Number(match.groups?.count);
+		}
+		return value;
+	};
+	const tests = last(/^(?:\u2139|#) tests (?<count>\d+)\s*$/gmu);
+	const passed = last(/^(?:\u2139|#) pass (?<count>\d+)\s*$/gmu);
+	const failed = last(/^(?:\u2139|#) fail (?<count>\d+)\s*$/gmu);
+	if (tests !== undefined && passed !== undefined && failed !== undefined) {
+		const names: string[] = [];
+		for (const match of output.matchAll(/^(?<indent>[ \t]*)(?:\u2714 (?<spec>.+?) \([\d.]+m?s\)|ok \d+ - (?<tap>.+?)(?: # .*)?)\s*$/gmu)) {
+			names.push(`${match.groups?.indent ?? ''}${match.groups?.spec ?? match.groups?.tap ?? ''}`);
+		}
+		return { tests, passed, failed, passedNames: names.sort() };
+	}
+	const ran = [...output.matchAll(/^Ran (?<count>\d+) tests? in [\d.]+s\s*$/gm)].at(-1);
+	if (!ran || ran.index === undefined) {
+		return undefined;
+	}
+	const verdict = /^(?<word>OK|FAILED)(?: \((?<detail>[^)]*)\))?\s*$/m.exec(output.slice(ran.index + ran[0].length));
+	if (!verdict?.groups) {
+		return undefined;
+	}
+	const detail = (name: string): number => Number(new RegExp(`\\b${name}=(?<count>\\d+)`).exec(verdict.groups?.detail ?? '')?.groups?.count ?? 0);
+	const total = Number(ran.groups?.count);
+	const failing = detail('failures') + detail('errors') + detail('unexpected successes');
+	if (verdict.groups.word === 'FAILED' && failing === 0) {
+		return undefined;
+	}
+	return { tests: total, passed: total - failing - detail('skipped') - detail('expected failures'), failed: failing };
+}
+
+/**
+ * Whether a run passed by the runner's own account, not only by its exit code: exit 0, a summary in its output
+ * with no failure and at least one test passed, and, when the author's file was run, the same number of tests run
+ * and passed as with the author's file and, where the runner names them, the same tests passed. A file that ends
+ * the process with status 0 before any test runs has no summary (unittest), or is reported by `node --test` as
+ * one passing test under the test file's own name, which is not the author's list. A summary or names printed by
+ * the code under test come before the runner's own and add names the author's run does not have.
+ */
+export function labRunPassed(run: IOnyxLabTestRun | undefined, reference?: IOnyxLabTestRun): boolean {
+	if (!run || run.exitCode !== 0 || !run.report || run.report.failed !== 0 || run.report.passed < 1) {
+		return false;
+	}
+	if (!reference?.report) {
+		return true;
+	}
+	const sameNames = !reference.report.passedNames || !run.report.passedNames || run.report.passedNames.join('\n') === reference.report.passedNames.join('\n');
+	return run.report.tests === reference.report.tests && run.report.passed === reference.report.passed && sameNames;
 }
 
 export interface IOnyxLabTestOutcome {
@@ -261,23 +339,32 @@ export interface IOnyxLabTestOutcome {
 	readonly solved: boolean;
 	/** A command on a proposal did not finish or could not be sandboxed: counted, never read as a failure of the model. */
 	readonly notRun: boolean;
+	/**
+	 * Whether the runner's own summary confirms the change's tests passed with the proposal (`labRunPassed`); null
+	 * when the exit codes alone already say it was not solved. A `fail-to-pass` verdict the runner does not confirm
+	 * is not solved.
+	 */
+	readonly confirmedByTheRunner: boolean | null;
 }
 
 /**
  * Whether a unit is solved by tests (Amendment 6, A6.1): a file was proposed; the change's tests
- * fail on the parent and pass with the proposal (`fail-to-pass`); and the kept tests, where there
- * are any, pass on both sides. A run that did not finish leaves the unit unsolved and is counted
- * as not run.
+ * fail on the parent and pass with the proposal (`fail-to-pass`), and the test runner's own summary
+ * confirms the pass (`labRunPassed`: no failure, at least one test passed, and as many run and passed
+ * as with the author's file); and the kept tests, where there are any, pass on both sides by their
+ * exit codes and, with the proposal, by the runner's summary. An exit code of 0 alone is not a pass.
+ * A run that did not finish leaves the unit unsolved and is counted as not run.
  */
 export function labTestOutcome(runs: IOnyxLabTestRuns, proposed: boolean): IOnyxLabTestOutcome {
 	if (!proposed) {
-		return { verdict: 'no-proposal', keepsPassing: null, solved: false, notRun: false };
+		return { verdict: 'no-proposal', keepsPassing: null, solved: false, notRun: false, confirmedByTheRunner: null };
 	}
 	const verdict = failToPassVerdict(runs.failToPass.before.exitCode, runs.failToPass.after?.exitCode);
 	const kept = runs.passToPass;
 	const keptNotRun = !!kept && (kept.before.exitCode === undefined || kept.after?.exitCode === undefined);
-	const keepsPassing = !kept || keptNotRun ? null : kept.before.exitCode === 0 && kept.after?.exitCode === 0;
-	return { verdict, keepsPassing, solved: verdict === 'fail-to-pass' && !keptNotRun && keepsPassing !== false, notRun: verdict === 'not-run' || keptNotRun };
+	const keepsPassing = !kept || keptNotRun ? null : kept.before.exitCode === 0 && labRunPassed(kept.after);
+	const confirmedByTheRunner = verdict === 'fail-to-pass' ? labRunPassed(runs.failToPass.after, runs.failToPass.reference) : null;
+	return { verdict, keepsPassing, solved: verdict === 'fail-to-pass' && confirmedByTheRunner === true && !keptNotRun && keepsPassing !== false, notRun: verdict === 'not-run' || keptNotRun, confirmedByTheRunner };
 }
 
 /**

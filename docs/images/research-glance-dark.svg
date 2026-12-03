@@ -33,8 +33,8 @@
 <line x1="417.7" y1="167" x2="445.9" y2="167" stroke="#7AA7E0" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
 <circle cx="431.8" cy="167" r="4" fill="#7AA7E0"/>
 <text x="480" y="171" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace" font-size="11" fill="#DDE1E6">28.7 pts</text>
-<circle cx="588" cy="167" r="5" fill="#5DC08E"/>
-<text x="598" y="171" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#5DC08E">supported</text>
+<circle cx="588" cy="167" r="4.5" fill="none" stroke="#8C939F" stroke-width="1.5" stroke-dasharray="1.5 2"/>
+<text x="598" y="171" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#8C939F">inconclusive</text>
 <line x1="16" y1="184" x2="764" y2="184" stroke="#262A31" stroke-width="1"/>
 <text x="16" y="205" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace" font-size="12" font-weight="600" fill="#DDE1E6">H-4</text>
 <text x="58" y="205" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#AEB4BE">refusals, anchors less free-form</text>
@@ -52,8 +52,8 @@
 <line x1="304.5" y1="235" x2="383.7" y2="235" stroke="#7AA7E0" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
 <circle cx="342.5" cy="235" r="4" fill="#7AA7E0"/>
 <text x="480" y="239" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace" font-size="11" fill="#DDE1E6">0.021</text>
-<circle cx="588" cy="235" r="5" fill="#EF6F78"/><line x1="584" y1="235" x2="592" y2="235" stroke="#15171B" stroke-width="2"/>
-<text x="598" y="239" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#EF6F78">refuted</text>
+<circle cx="588" cy="235" r="4.5" fill="none" stroke="#8C939F" stroke-width="1.5" stroke-dasharray="1.5 2"/>
+<text x="598" y="239" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#8C939F">inconclusive</text>
 <line x1="16" y1="252" x2="764" y2="252" stroke="#262A31" stroke-width="1"/>
 <text x="16" y="273" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace" font-size="12" font-weight="600" fill="#DDE1E6">H-6</text>
 <text x="58" y="273" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#AEB4BE">trajectories repeated exactly</text>
