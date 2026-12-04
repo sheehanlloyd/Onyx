@@ -14,6 +14,7 @@ import { localize } from '../../../../../nls.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
 import { IMarkerData, IMarkerService, MarkerSeverity } from '../../../../../platform/markers/common/markers.js';
+import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { IOnyxRuntimeService } from '../../../../../platform/onyxRuntime/common/onyxRuntime.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { IActivityService, NumberBadge } from '../../../../services/activity/common/activity.js';
@@ -68,6 +69,7 @@ export class OnyxIdleReviewContribution extends Disposable {
 		@IMarkerService private readonly _markerService: IMarkerService,
 		@IActivityService private readonly _activityService: IActivityService,
 		@ILogService private readonly _logService: ILogService,
+		@IProductService private readonly _productService: IProductService,
 	) {
 		super();
 		this._idleScheduler = this._register(new RunOnceScheduler(() => this._maybeReview(), IDLE_DELAY_MS));
@@ -184,15 +186,15 @@ export class OnyxIdleReviewContribution extends Disposable {
 			entries.push({
 				resource: joinPath(folder.uri, resolved.relativePath),
 				marker: {
-					// A background reviewer's opinion is at most a warning — the
-					// Problems panel must never turn red because a model mused.
-					severity: finding.severity === 'high' ? MarkerSeverity.Warning : MarkerSeverity.Info,
-					message: `${finding.title} — ${finding.detail}`,
+					// A model's review is an opinion, not a compiler's finding: always Info, and every message says
+					// whose opinion it is, so the Problems panel never mistakes it for a check.
+					severity: MarkerSeverity.Info,
+					message: localize('onyx.review.marker', "Model review: {0} — {1}", finding.title, finding.detail),
 					startLineNumber: finding.line,
 					startColumn: 1,
 					endLineNumber: finding.line,
 					endColumn: 1,
-					source: 'onyx',
+					source: this._productService.nameShort,
 				},
 			});
 		}
