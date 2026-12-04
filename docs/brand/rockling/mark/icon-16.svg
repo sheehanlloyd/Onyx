@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+	<!-- Rockling at 16 px, drawn for its pixel grid: the stone's flat base on a pixel edge, the line in whole pixels
+	     stepping up one row per piece. -->
+	<defs><linearGradient id="o16-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2B31"/><stop offset="1" stop-color="#111A1E"/></linearGradient><clipPath id="o16-clip"><path transform="translate(-2.768 -2.188) scale(0.02085)" d="M250 670 C214 666 200 636 206 594 C214 520 262 430 352 390 C430 356 520 350 600 366 C716 390 800 456 824 552 C838 616 816 662 772 670 C600 684 420 684 250 670 Z"/></clipPath></defs>
+	<rect x="1" y="1" width="14" height="14" rx="3.2" fill="url(#o16-ink)"/>
+	<path transform="translate(-2.768 -2.188) scale(0.02085)" d="M250 670 C214 666 200 636 206 594 C214 520 262 430 352 390 C430 356 520 350 600 366 C716 390 800 456 824 552 C838 616 816 662 772 670 C600 684 420 684 250 670 Z" fill="#E4DCCE"/>
+	<g clip-path="url(#o16-clip)" shape-rendering="crispEdges"><rect x="3" y="10" width="3" height="1" fill="#0E171B"/><rect x="7" y="9" width="7" height="1" fill="#0E171B"/></g>
+</svg>

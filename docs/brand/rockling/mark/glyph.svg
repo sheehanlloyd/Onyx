@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-	<!-- The Rockling glyph: the stone with its lateral line cut through it, one dash then the stroke. currentColor,
-	     one bit of alpha, for the title bar, menus, empty states and anywhere the mark is drawn in one colour. -->
-	<path transform="translate(-4.789 -4.879) scale(0.02477)" fill-rule="evenodd" fill="currentColor" d="M214 590 C200 470 300 352 470 330 C640 308 800 370 818 500 C834 620 740 702 560 712 C380 722 228 700 214 590 Z M295.5 608.6 L362.8 599.6 A41 41 0 0 0 351.9 518.3 L284.5 527.4 A41 41 0 0 0 295.5 608.6 Z M499.6 581.2 L757.5 546.6 A41 41 0 0 0 746.5 465.4 L488.7 500.0 A41 41 0 0 0 499.6 581.2 Z"/>
+	<!-- The Rockling glyph on the 16 grid: the stone with its lateral line cut through it, one dash then the stroke a
+	     row higher. currentColor, one path (fill-rule evenodd), for the title bar, menus, empty states and anywhere the
+	     mark is drawn in one colour. -->
+	<path fill-rule="evenodd" fill="currentColor" d="M1.59 12.75 C0.72 12.65 0.39 11.93 0.53 10.92 C0.72 9.14 1.88 6.97 4.04 6.01 C5.92 5.19 8.09 5.05 10.01 5.43 C12.80 6.01 14.82 7.60 15.40 9.91 C15.74 11.45 15.21 12.55 14.15 12.75 C10.01 13.08 5.68 13.08 1.59 12.75 Z M3 10 h3 v2 h-3 Z M7 9 h7 v2 h-7 Z"/>
 </svg>

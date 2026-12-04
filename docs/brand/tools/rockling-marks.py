@@ -1,17 +1,20 @@
 # Copyright (c) Microsoft Corporation. All rights reserved.
 # Licensed under the MIT License. See License.txt in the project root for license information.
-"""Writes the Rockling mark: a stone carrying its lateral line, drawn in pencil, then ink.
+"""Writes the Rockling mark: a stone at rest carrying its lateral line, drawn in pencil, then ink.
 
-A warm stone pebble lies in tide-pool ink. Across it runs one line, the way a rockling's lateral line runs along its
-side: two gold dashes where the line is still a proposal, then one solid stroke cut into the stone where it has been
-accepted. Every colour comes from docs/brand/tokens/rockling.json (`brand`, and the four themes for the watermarks and
-theme tiles). Run from the repository root:
+A warm stone lies in tide-pool ink, flat underneath, its left shoulder a little higher than its right. Across it rises
+one line, the way a rockling's lateral line runs along its side: two gold dashes where the line is still a proposal,
+then one solid stroke cut into the stone where it has been accepted. The stone is one flat colour; nothing is shaded.
+
+Every colour comes from docs/brand/tokens/rockling.json (`brand`, and the four themes for the watermarks and theme
+tiles). Run from the repository root:
 
     python3 docs/brand/tools/rockling-marks.py
 
 Writes docs/brand/rockling/mark/*.svg. Render the PNGs with `node docs/brand/tools/render-identity.mts rockling`.
 """
 import json
+import math
 import pathlib
 
 root = pathlib.Path(__file__).resolve().parents[3]
@@ -21,67 +24,22 @@ themes = tokens['themes']
 out = root / 'docs/brand/rockling/mark'
 out.mkdir(parents=True, exist_ok=True)
 
-# The stone and its line, drawn once on a 1024 canvas. The stone is flatter underneath than on top, and heavier at
-# the left, like a beach pebble lying on its side; the line follows its long axis and rises a little to the right.
-STONE = 'M214 590 C200 470 300 352 470 330 C640 308 800 370 818 500 C834 620 740 702 560 712 C380 722 228 700 214 590 Z'
-LINE = 'M268 574 C400 526 580 502 772 506'
-# The heavier line of the small drawing and the glyph starts and ends further in, so its round caps keep clear of the
-# rim. (Run out through the rim, the cut made the glyph read as a letter C.)
-LINE_HEAVY = 'M290 570 C420 524 590 500 752 506'
-STONE_BOX = (212.7, 325.6, 607.1, 388.5)  # x, y, width, height of the stone, measured from the path
+# The stone, drawn once on a 1024 canvas: a flat base, the left shoulder higher and rounder, the right one longer and
+# lower. Its bounding box is measured from the path.
+STONE = 'M250 670 C214 666 200 636 206 594 C214 520 262 430 352 390 C430 356 520 350 600 366 C716 390 800 456 824 552 C838 616 816 662 772 670 C600 684 420 684 250 670 Z'
+STONE_BOX = (204.7, 357.5, 623.5, 323.0)  # x, y, width, height
+STONE_BASE = STONE_BOX[1] + STONE_BOX[3]
+# The line rises 12 degrees to the right: it breaks the "face" reading of dots in a round shape, and keeps the old
+# streak's direction. Straight, so the same geometry serves strokes, capsules and pixel drawings.
+TILT = math.radians(12)
 
 
-def line(width, dashes, colour_dash, colour_ink, dash, gap, path=LINE):
-	"""The lateral line: `dashes` dashes of visible length `dash` with visible gaps `gap`, then the solid stroke.
-	Round caps add half the width at each end, so the dash pattern is shortened by the width and the gaps lengthened."""
-	pattern = []
-	for _ in range(dashes):
-		pattern += [f'{dash - width:g}', f'{gap + width:g}']
-	ink_start = dashes * (dash + gap)
-	return (f'<path d="{path}" fill="none" stroke="{colour_dash}" stroke-width="{width:g}" stroke-linecap="round" stroke-dasharray="{" ".join(pattern)} 4000"/>'
-		f'<path d="{path}" fill="none" stroke="{colour_ink}" stroke-width="{width:g}" stroke-linecap="round" stroke-dasharray="4000 4000" stroke-dashoffset="{-ink_start:g}"/>')
+def line_points(x0, x1, y_mid=560):
+	rise = (x1 - x0) * math.tan(TILT)
+	return (x0, y_mid + rise / 2), (x1, y_mid - rise / 2)
 
 
-def defs(prefix):
-	ink, stone = brand['ink'], brand['stone']
-	return (f'<defs><linearGradient id="{prefix}-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{ink["top"]}"/><stop offset="1" stop-color="{ink["bottom"]}"/></linearGradient>'
-		f'<linearGradient id="{prefix}-stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{stone["top"]}"/><stop offset="1" stop-color="{stone["bottom"]}"/></linearGradient>'
-		f'<clipPath id="{prefix}-clip"><path d="{STONE}"/></clipPath>'
-		f'<filter id="{prefix}-shadow" x="-10%" y="-10%" width="120%" height="124%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="12"/>'
-		'<feComponentTransfer><feFuncA type="linear" slope="0.3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>')
-
-
-def stone_and_line(prefix, dashes, width, dash, gap, path=LINE):
-	return (f'<path d="{STONE}" fill="url(#{prefix}-stone)"/>'
-		+ f'<g clip-path="url(#{prefix}-clip)">' + line(width, dashes, brand['goldOnStone'], brand['line'], dash, gap, path) + '</g>')
-
-
-def icon(full):
-	"""The app icon on a 1024 canvas: the macOS grid (824 body, radius 185, soft shadow) or full bleed."""
-	body = ('<rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#r-ink)"/>'
-		'<rect x="1.5" y="1.5" width="1021" height="1021" rx="222.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="3"/>') if full else (
-		'<rect x="100" y="100" width="824" height="824" rx="185" fill="url(#r-ink)" filter="url(#r-shadow)"/>'
-		'<rect x="101.5" y="101.5" width="821" height="821" rx="183.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="3"/>')
-	scale = 'transform="translate(512 512) scale(1.2) translate(-512 -512)"' if full else ''
-	note = 'full bleed, for Linux, Windows tiles and the web manifest' if full else 'macOS grid: 824 body, radius 185'
-	return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">\n'
-		f'\t<!-- Rockling. A warm stone in tide-pool ink, carrying its lateral line: two gold dashes (proposed), then one\n'
-		f'\t     stroke cut into the stone (accepted). {note}. -->\n'
-		f'\t{defs("r")}\n\t{body}\n\t<g {scale}>{stone_and_line("r", 2, 50, 92, 38)}</g>\n</svg>\n')
-
-
-def icon_small():
-	"""16 to 40 px: the stone fills more of the body, one dash instead of two, and a heavier line."""
-	s = 25 / STONE_BOX[2]
-	tx = 16 - (STONE_BOX[0] + STONE_BOX[2] / 2) * s
-	ty = 16.6 - (STONE_BOX[1] + STONE_BOX[3] / 2) * s
-	return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">\n'
-		'\t<!-- Rockling, redrawn for 16 to 40 px: the stone fills more of the body, one dash instead of two (two do not\n'
-		'\t     survive at this size) and a heavier line. -->\n'
-		f'\t{defs("rs")}\n'
-		'\t<rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="url(#rs-ink)"/>\n'
-		'\t<rect x="2" y="2" width="28" height="28" rx="6.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1"/>\n'
-		f'\t<g transform="translate({tx:.3f} {ty:.3f}) scale({s:.5f})">{stone_and_line("rs", 1, 80, 120, 58, LINE_HEAVY)}</g>\n</svg>\n')
+LINE_FROM, LINE_TO = line_points(300, 764)
 
 
 def capsule(p, q, r):
@@ -94,27 +52,84 @@ def capsule(p, q, r):
 		f'L{f(p[0] - nx, p[1] - ny)} A{r:g} {r:g} 0 0 0 {f(p[0] + nx, p[1] + ny)} Z')
 
 
-# The glyph's line, straight (the curve of the icon's line is below a pixel at glyph sizes): one dash, then the stroke,
-# as holes in the stone. One path with fill-rule evenodd, so it works inline any number of times, as a CSS mask and as
-# a template image, with no <mask> or ids.
-GLYPH_FROM, GLYPH_TO, GLYPH_WIDTH = (290, 568), (752, 506), 82
-GLYPH_DASH, GLYPH_GAP = 150, 56
+def segments(start, end, width, dashes, dash, gap):
+	"""The line as capsules: `dashes` dashes of visible length `dash`, gaps of `gap`, then the stroke to the end.
+	Lengths are visible lengths, caps included. Returns ([dash capsules], stroke capsule)."""
+	(x0, y0), (x1, y1) = start, end
+	length = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+	ux, uy = (x1 - x0) / length, (y1 - y0) / length
+	r = width / 2
+	at = lambda d: (x0 + ux * d, y0 + uy * d)
+	pieces, d = [], -r
+	for _ in range(dashes):
+		pieces.append(capsule(at(d + r), at(d + dash - r), r))
+		d += dash + gap
+	return pieces, capsule(at(d + r), at(length), r)
+
+
+def icon(full):
+	"""The app icon on a 1024 canvas: the macOS grid (824 body, radius 185, soft shadow) or full bleed."""
+	ink = brand['ink']
+	body = ('<rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#r-ink)"/>') if full else (
+		'<rect x="100" y="100" width="824" height="824" rx="185" fill="url(#r-ink)" filter="url(#r-shadow)"/>'
+		'<rect x="101.5" y="101.5" width="821" height="821" rx="183.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="3"/>')
+	scale = 'transform="translate(512 512) scale(1.2) translate(-512 -512)"' if full else ''
+	note = 'full bleed, for Linux, Windows tiles and the web manifest' if full else 'macOS grid: 824 body, radius 185'
+	dashes, stroke = segments(LINE_FROM, LINE_TO, 54, 2, 100, 40)
+	return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">\n'
+		f'\t<!-- Rockling. A warm stone at rest in tide-pool ink, carrying its lateral line: two gold dashes (proposed), then\n'
+		f'\t     one stroke cut into the stone (accepted). {note}. -->\n'
+		f'\t<defs><linearGradient id="r-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{ink["top"]}"/><stop offset="1" stop-color="{ink["bottom"]}"/></linearGradient>'
+		'<filter id="r-shadow" x="-10%" y="-10%" width="120%" height="124%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="12"/>'
+		'<feComponentTransfer><feFuncA type="linear" slope="0.3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>\n'
+		f'\t{body}\n'
+		f'\t<g {scale}><path d="{STONE}" fill="{brand["stone"]}"/><path d="{" ".join(dashes)}" fill="{brand["goldOnStone"]}"/><path d="{stroke}" fill="{brand["line"]}"/></g>\n</svg>\n')
+
+
+# Optical sizes. Each is drawn for its own pixel grid: the body and the stone's flat base sit on pixel edges, the line
+# is whole-pixel rectangles stepping up one row per piece (a 12 degree line cannot be drawn crisply at these sizes;
+# the step carries the rise). The stroke is about three times a dash, so the pieces read as a line, not as eyes. At 16 px
+# the line is one pixel and the dash is cut in ink like the stroke, because a gold pixel sinks into the stone at that
+# size; from 20 px the dashes are a deeper gold that holds against the stone.
+OPTICAL = {
+	# size: (body inset, body radius, stone width, stone base row, [(x, y, w, h, colour)])
+	16: (1, 3.2, 13, 12, [(3, 10, 3, 1, 'line'), (7, 9, 7, 1, 'line')]),
+	20: (1, 4, 16, 15, [(4, 12, 3, 2, 'goldSmall'), (8, 11, 9, 2, 'line')]),
+	24: (1, 5, 19, 18, [(4, 14, 3, 2, 'goldSmall'), (8, 13, 3, 2, 'goldSmall'), (12, 12, 9, 2, 'line')]),
+	32: (1.5, 7, 25, 24, [(5, 19, 4, 2, 'goldSmall'), (10, 18, 4, 2, 'goldSmall'), (15, 17, 12, 2, 'line')]),
+}
+
+
+def stone_transform(size, width, base):
+	s = width / STONE_BOX[2]
+	tx = size / 2 - (STONE_BOX[0] + STONE_BOX[2] / 2) * s
+	ty = base - STONE_BASE * s
+	return f'translate({tx:.3f} {ty:.3f}) scale({s:.5f})'
+
+
+def icon_optical(size):
+	inset, radius, width, base, rects = OPTICAL[size]
+	ink = brand['ink']
+	pieces = ''.join(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{brand[c]}"/>' for x, y, w, h, c in rects)
+	return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">\n'
+		f'\t<!-- Rockling at {size} px, drawn for its pixel grid: the stone\'s flat base on a pixel edge, the line in whole pixels\n'
+		f'\t     stepping up one row per piece. -->\n'
+		f'\t<defs><linearGradient id="o{size}-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{ink["top"]}"/><stop offset="1" stop-color="{ink["bottom"]}"/></linearGradient>'
+		f'<clipPath id="o{size}-clip"><path transform="{stone_transform(size, width, base)}" d="{STONE}"/></clipPath></defs>\n'
+		f'\t<rect x="{inset}" y="{inset}" width="{size - 2 * inset}" height="{size - 2 * inset}" rx="{radius}" fill="url(#o{size}-ink)"/>\n'
+		f'\t<path transform="{stone_transform(size, width, base)}" d="{STONE}" fill="{brand["stone"]}"/>\n'
+		f'\t<g clip-path="url(#o{size}-clip)" shape-rendering="crispEdges">{pieces}</g>\n</svg>\n')
 
 
 def glyph_path():
-	(x0, y0), (x1, y1) = GLYPH_FROM, GLYPH_TO
-	length = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
-	ux, uy = (x1 - x0) / length, (y1 - y0) / length
-	r = GLYPH_WIDTH / 2
-	at = lambda d: (x0 + ux * d, y0 + uy * d)
-	# Visible extents along the line, caps included: the dash from -r, the stroke after the gap to length + r.
-	dash = capsule(at(0), at(GLYPH_DASH - 2 * r), r)
-	stroke = capsule(at(GLYPH_DASH + GLYPH_GAP), at(length), r)
-	return f'{STONE} {dash} {stroke}'
+	"""The one-colour glyph at large sizes: the stone with one dash and the stroke as holes (fill-rule evenodd)."""
+	start, end = line_points(318, 742)
+	dashes, stroke = segments(start, end, 84, 1, 150, 54)
+	return f'{STONE} {" ".join(dashes)} {stroke}'
 
 
 def glyph_group(size, fill):
-	"""The glyph as one path, scaled to fit a `size` box."""
+	"""The large glyph as one path, scaled to fit a `size` box (lockup, watermark)."""
 	s = (size * 0.94) / STONE_BOX[2]
 	tx = size / 2 - (STONE_BOX[0] + STONE_BOX[2] / 2) * s
 	ty = size / 2 - (STONE_BOX[1] + STONE_BOX[3] / 2) * s
@@ -122,21 +137,32 @@ def glyph_group(size, fill):
 
 
 def glyph():
-	group = glyph_group(16, 'currentColor')
+	"""The UI glyph on the 16 grid: the stone's base on a pixel edge and the line as whole-pixel holes, one dash then the
+	stroke a row higher. One path, fill-rule evenodd: no ids, so it inlines any number of times and works as a CSS mask."""
+	width, base = 15, 13
+	s = width / STONE_BOX[2]
+	tx = 8 - (STONE_BOX[0] + STONE_BOX[2] / 2) * s
+	ty = base - STONE_BASE * s
+	# The stone's path mapped into the 16 grid, so the holes can share one path with it.
+	numbers = iter(float(v) for v in STONE.replace('M', ' ').replace('C', ' ').replace('Z', ' ').split())
+	pairs = [(x * s + tx, y * s + ty) for x, y in zip(numbers, numbers)]
+	f = lambda point: f'{point[0]:.2f} {point[1]:.2f}'
+	stone = f'M{f(pairs[0])} ' + ' '.join(f'C{f(pairs[i])} {f(pairs[i + 1])} {f(pairs[i + 2])}' for i in range(1, len(pairs), 3)) + ' Z'
+	holes = ' '.join(f'M{x} {y} h{w} v{h} h{-w} Z' for x, y, w, h in [(3, 10, 3, 2), (7, 9, 7, 2)])
 	return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">\n'
-		'\t<!-- The Rockling glyph: the stone with its lateral line cut through it, one dash then the stroke. currentColor,\n'
-		'\t     one bit of alpha, for the title bar, menus, empty states and anywhere the mark is drawn in one colour. -->\n'
-		f'\t{group}\n</svg>\n')
+		'\t<!-- The Rockling glyph on the 16 grid: the stone with its lateral line cut through it, one dash then the stroke a\n'
+		'\t     row higher. currentColor, one path (fill-rule evenodd), for the title bar, menus, empty states and anywhere the\n'
+		'\t     mark is drawn in one colour. -->\n'
+		f'\t<path fill-rule="evenodd" fill="currentColor" d="{stone} {holes}"/>\n</svg>\n')
 
 
 def letterpress(mode):
-	"""Empty-editor watermark: the glyph, faint, in the theme's text colour."""
+	"""Empty-editor watermark: the large glyph, faint, in the theme's text colour."""
 	p = themes[mode]
 	opacity = {'dark': 0.1, 'light': 0.1, 'hcDark': 0.22, 'hcLight': 0.22}[mode]
-	group = glyph_group(260, p['fg'])
 	return (f'<svg width="260" height="260" viewBox="0 0 260 260" opacity="{opacity}" xmlns="http://www.w3.org/2000/svg">\n'
-		f'\t<!-- Empty-editor watermark for Rockling {mode}: the glyph in the theme text colour, kept faint. -->\n'
-		f'\t{group}\n</svg>\n')
+		f'\t<!-- Empty-editor watermark for {tokens["labels"][mode]}: the glyph in the theme text colour, kept faint. -->\n'
+		f'\t{glyph_group(260, p["fg"])}\n</svg>\n')
 
 
 def theme_tile(mode):
@@ -168,10 +194,11 @@ def theme_tile(mode):
 
 (out / 'icon.svg').write_text(icon(False))
 (out / 'icon-full.svg').write_text(icon(True))
-(out / 'icon-small.svg').write_text(icon_small())
+for size in OPTICAL:
+	(out / f'icon-{size}.svg').write_text(icon_optical(size))
+(out / 'icon-small.svg').unlink(missing_ok=True)
 (out / 'glyph.svg').write_text(glyph())
 for mode in themes:
 	(out / f'letterpress-{mode}.svg').write_text(letterpress(mode))
-for mode in themes:
 	(out / f'theme-preview-rockling-{mode}.svg').write_text(theme_tile(mode))
 print('ok')
