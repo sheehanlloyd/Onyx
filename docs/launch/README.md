@@ -17,7 +17,6 @@ Rules these drafts follow, and that an edit must keep:
 - A quoted number should link to the committed file that holds it. If a number changes in `docs/research/data/numbers.json`, change it here. The drafts have not been checked against this rule beyond the entries in [docs/CLAIMS.md](../CLAIMS.md).
 - The unflattering result is the lead, not a footnote.
 - The campaigns before Amendment 6 predate the harness changes of 2026-11-26 and 2026-12-01; the six campaigns of Amendment 6 ran on 2026-12-02 on build `9e0be2bcb1f`, which contains those changes, and their results are in `docs/research/REPORT.md`, section 6.13. A draft that quotes an Amendment 6 figure points to the report instead of restating a number the report may revise.
-- The product was renamed Lodvane on 2026-12-02 and Rockling on 2026-12-04, and returned to the name Onyx the same day. The repository has kept the name Onyx throughout, so the links are right as they are.
 - Nothing is posted before a signed release exists and its links resolve.
 
 ## Repository description and social card: proposal
