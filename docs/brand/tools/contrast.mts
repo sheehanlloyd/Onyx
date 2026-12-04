@@ -140,10 +140,10 @@ const themes = args.length
 		return { label: theme.name as string, theme };
 	})
 	: [
-		{ label: 'Rockling Dark', theme: load('../../../extensions/theme-touchstone/themes/rockling-dark-color-theme.json') },
-		{ label: 'Rockling Light', theme: load('../../../extensions/theme-touchstone/themes/rockling-light-color-theme.json') },
-		{ label: 'Rockling Dark High Contrast', theme: load('../../../extensions/theme-onyx/themes/rockling-hcDark-color-theme.json') },
-		{ label: 'Rockling Light High Contrast', theme: load('../../../extensions/theme-onyx/themes/rockling-hcLight-color-theme.json') },
+		{ label: 'Onyx Dark', theme: load('../../../extensions/theme-touchstone/themes/onyx-dark-color-theme.json') },
+		{ label: 'Onyx Light', theme: load('../../../extensions/theme-touchstone/themes/onyx-light-color-theme.json') },
+		{ label: 'Onyx Dark High Contrast', theme: load('../../../extensions/theme-onyx/themes/onyx-hcDark-color-theme.json') },
+		{ label: 'Onyx Light High Contrast', theme: load('../../../extensions/theme-onyx/themes/onyx-hcLight-color-theme.json') },
 	];
 
 const out: string[] = [];

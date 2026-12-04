@@ -15,7 +15,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	/* Rockling: a solid scrim in the shadow colour, no blur behind it (shell spec b3, c). */
+	/* Onyx: a solid scrim in the shadow colour, no blur behind it (shell spec b3, c). */
 	background: var(--vscode-widget-shadow);
 	opacity: 0;
 	transition: opacity 160ms cubic-bezier(0.2, 0, 0, 1);
@@ -959,7 +959,7 @@
 	}
 }
 
-/* Rockling: also follow workbench.reduceMotion, which defaults to the system setting but can be set either way. */
+/* Onyx: also follow workbench.reduceMotion, which defaults to the system setting but can be set either way. */
 .monaco-reduce-motion .onboarding-a-overlay,
 .monaco-reduce-motion .onboarding-a-card,
 .monaco-reduce-motion .onboarding-a-progress-dot,

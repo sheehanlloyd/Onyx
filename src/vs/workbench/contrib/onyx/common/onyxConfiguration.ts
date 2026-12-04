@@ -122,8 +122,8 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
  */
 Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerDefaultConfigurations([{
 	overrides: {
-		// Follow the system's light or dark appearance, between Rockling Dark
-		// and Rockling Light (the preferred themes' own defaults). Picking a
+		// Follow the system's light or dark appearance, between Onyx Dark
+		// and Onyx Light (the preferred themes' own defaults). Picking a
 		// single theme in onboarding turns this off.
 		'window.autoDetectColorScheme': true,
 		// Menus and the Command Palette are a solid overlay with a shadow: no

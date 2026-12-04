@@ -12,16 +12,16 @@
   "contributes": {
     "themes": [
       {
-        "id": "Rockling Dark High Contrast",
+        "id": "Onyx Dark High Contrast",
         "label": "%themeLabelDarkHC%",
         "uiTheme": "hc-black",
-        "path": "./themes/rockling-hcDark-color-theme.json"
+        "path": "./themes/onyx-hcDark-color-theme.json"
       },
       {
-        "id": "Rockling Light High Contrast",
+        "id": "Onyx Light High Contrast",
         "label": "%themeLabelLightHC%",
         "uiTheme": "hc-light",
-        "path": "./themes/rockling-hcLight-color-theme.json"
+        "path": "./themes/onyx-hcLight-color-theme.json"
       }
     ],
     "walkthroughs": [

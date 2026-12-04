@@ -40,10 +40,10 @@ export enum ThemeSettings {
 }
 
 export namespace ThemeSettingDefaults {
-	export const COLOR_THEME_DARK = 'Rockling Dark';
-	export const COLOR_THEME_LIGHT = 'Rockling Light';
-	export const COLOR_THEME_HC_DARK = 'Rockling Dark High Contrast';
-	export const COLOR_THEME_HC_LIGHT = 'Rockling Light High Contrast';
+	export const COLOR_THEME_DARK = 'Onyx Dark';
+	export const COLOR_THEME_LIGHT = 'Onyx Light';
+	export const COLOR_THEME_HC_DARK = 'Onyx Dark High Contrast';
+	export const COLOR_THEME_HC_LIGHT = 'Onyx Light High Contrast';
 
 	export const FILE_ICON_THEME = 'vs-seti';
 	export const PRODUCT_ICON_THEME = 'Default';
@@ -72,8 +72,8 @@ export function migrateThemeSettingsId(settingsId: string): string {
 
 /**
  * First-paint colours for the default themes, used until the theme file has loaded. They are the values of
- * `extensions/theme-touchstone/themes/rockling-{dark,light}-color-theme.json` for these keys, so the first frame is
- * already Rockling. Keys the theme leaves unset are left out here too, so they take the same registry default.
+ * `extensions/theme-touchstone/themes/onyx-{dark,light}-color-theme.json` for these keys, so the first frame is
+ * already Onyx. Keys the theme leaves unset are left out here too, so they take the same registry default.
  */
 export const COLOR_THEME_DARK_INITIAL_COLORS = {
 	'activityBar.activeBorder': '#E6E0D7',

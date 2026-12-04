@@ -1,6 +1,6 @@
 {
 	"$schema": "vscode://schemas/color-theme",
-	"name": "Rockling Light High Contrast",
+	"name": "Onyx Light High Contrast",
 	"type": "hcLight",
 	"semanticHighlighting": true,
 	"colors": {

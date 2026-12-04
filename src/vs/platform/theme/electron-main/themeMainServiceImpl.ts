@@ -19,7 +19,7 @@ import { ILogService, LogLevel } from '../../log/common/log.js';
 import { IThemeMainService } from './themeMainService.js';
 
 // These default colors match our default themes
-// editor background color ("Rockling Dark", "Rockling Light", and the two high contrast themes)
+// editor background color ("Onyx Dark", "Onyx Light", and the two high contrast themes)
 const DEFAULT_BG_LIGHT = '#FBF9F6';
 const DEFAULT_BG_DARK = '#131A1D';
 const DEFAULT_BG_HC_BLACK = '#000000';

@@ -1,6 +1,6 @@
 {
 	"$schema": "vscode://schemas/color-theme",
-	"name": "Rockling Dark",
+	"name": "Onyx Dark",
 	"type": "dark",
 	"semanticHighlighting": true,
 	"colors": {

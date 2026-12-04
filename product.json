@@ -205,27 +205,27 @@
 	],
 	"onboardingThemes": [
 		{
-			"id": "rockling-dark",
-			"label": "Rockling Dark",
-			"themeId": "Rockling Dark",
+			"id": "onyx-dark",
+			"label": "Onyx Dark",
+			"themeId": "Onyx Dark",
 			"type": "dark"
 		},
 		{
-			"id": "rockling-light",
-			"label": "Rockling Light",
-			"themeId": "Rockling Light",
+			"id": "onyx-light",
+			"label": "Onyx Light",
+			"themeId": "Onyx Light",
 			"type": "light"
 		},
 		{
-			"id": "rockling-dark-hc",
-			"label": "Rockling Dark High Contrast",
-			"themeId": "Rockling Dark High Contrast",
+			"id": "onyx-dark-hc",
+			"label": "Onyx Dark High Contrast",
+			"themeId": "Onyx Dark High Contrast",
 			"type": "hcDark"
 		},
 		{
-			"id": "rockling-light-hc",
-			"label": "Rockling Light High Contrast",
-			"themeId": "Rockling Light High Contrast",
+			"id": "onyx-light-hc",
+			"label": "Onyx Light High Contrast",
+			"themeId": "Onyx Light High Contrast",
 			"type": "hcLight"
 		},
 		{

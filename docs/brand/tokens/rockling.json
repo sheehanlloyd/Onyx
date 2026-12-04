@@ -1,12 +1,12 @@
 {
 	"$comment": "Rockling: the single source of the identity. docs/brand/tools/themes.py writes the four themes from `themes`; the mark, icon, wordmark and sheet tools read `brand`; IDENTITY.md documents `type`, `space`, `radius` and `motion`. Change a colour here and regenerate; never edit a generated theme. Keys inkFill, inkFillHover, inkOnFill and ink mark the Rockling rules in themes.py: ink primary buttons, gold decision buttons (onyx.decisionButton.*), an onyx.ink colour for acceptance, and no onyx.glow.",
-	"name": "Rockling",
-	"themeFile": "rockling-{mode}-color-theme.json",
+	"name": "Onyx",
+	"themeFile": "onyx-{mode}-color-theme.json",
 	"labels": {
-		"dark": "Rockling Dark",
-		"light": "Rockling Light",
-		"hcDark": "Rockling Dark High Contrast",
-		"hcLight": "Rockling Light High Contrast"
+		"dark": "Onyx Dark",
+		"light": "Onyx Light",
+		"hcDark": "Onyx Dark High Contrast",
+		"hcLight": "Onyx Light High Contrast"
 	},
 	"brand": {
 		"ink": {

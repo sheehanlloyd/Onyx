@@ -19,7 +19,7 @@
  *   onyx-demo.gif            (--gif) one frame a second through the inline edit, real time
  *   onyx-demo.mp4            (--gif) the same frames as a video
  *
- * With --light, the profile picks Rockling Light and only the window after the first run is taken, as
+ * With --light, the profile picks Onyx Light and only the window after the first run is taken, as
  * onyx-light.png, with its record in captures-light.json.
  *
  * It writes `captures.json` beside them: for each file, whether it was taken, the model, the runtime
@@ -155,7 +155,7 @@ function seed() {
 	git('commit', '-q', '-m', 'Add invoice totals');
 	const profile = path.join(runDir, 'user-data', 'User');
 	fs.mkdirSync(profile, { recursive: true });
-	fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ 'onyx.endpoints': [{ baseUrl: `${runtime}/v1` }], 'window.dialogStyle': 'custom', 'window.autoDetectColorScheme': false, 'workbench.colorTheme': light ? 'Rockling Light' : 'Rockling Dark' }, undefined, '\t'));
+	fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ 'onyx.endpoints': [{ baseUrl: `${runtime}/v1` }], 'window.dialogStyle': 'custom', 'window.autoDetectColorScheme': false, 'workbench.colorTheme': light ? 'Onyx Light' : 'Onyx Dark' }, undefined, '\t'));
 }
 
 async function main(): Promise<number> {
@@ -197,7 +197,7 @@ async function main(): Promise<number> {
 		}
 		await sleep(3000);
 		if (light) {
-			shoot('onyx-light.png', 'the window after the first run in Rockling Light, with the demo repository open', MODEL);
+			shoot('onyx-light.png', 'the window after the first run in Onyx Light, with the demo repository open', MODEL);
 		} else {
 			shoot('onyx-workbench.png', 'the window after the first run, with the demo repository open', MODEL);
 

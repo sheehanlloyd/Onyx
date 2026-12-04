@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 82" fill="none">
-	<!-- Onboarding tile for "Match macOS": Rockling Light and Rockling Dark, split on the diagonal (the window follows the system appearance). -->
+	<!-- Onboarding tile for "Match macOS": Onyx Light and Onyx Dark, split on the diagonal (the window follows the system appearance). -->
 	<defs>
 		<clipPath id="match-system-light"><polygon points="0,0 170,0 110,82 0,82"/></clipPath>
 		<clipPath id="match-system-dark"><polygon points="170,0 280,0 280,82 110,82"/></clipPath>

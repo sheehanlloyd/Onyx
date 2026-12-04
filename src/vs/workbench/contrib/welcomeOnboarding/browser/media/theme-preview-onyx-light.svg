@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 82" fill="none">
-	<!-- Onboarding tile for Rockling Light: same layout as the other theme-preview tiles; the dashed line is a proposal. -->
+	<!-- Onboarding tile for Onyx Light: same layout as the other theme-preview tiles; the dashed line is a proposal. -->
 	<rect width="280" height="82" rx="4" fill="#FBF9F6"/>
 	<rect width="22" height="82" fill="#F0ECE6"/>
 	<line x1="22" y1="0" x2="22" y2="82" stroke="#E0D9CF"/>
