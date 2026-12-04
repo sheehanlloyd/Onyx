@@ -6,9 +6,9 @@
 import { $ } from '../../../../base/browser/dom.js';
 
 /**
- * The product mark, the Onyx glyph: a stone at rest with its lateral line cut
- * through it, one dash (a proposal) then the stroke (what a person accepted), a
- * row higher. One path with fill-rule evenodd on a 16-unit grid, no ids, in
+ * The product mark, the Onyx glyph: the onyx tile with its band cut through it,
+ * two dashes (a proposal) then the stroke (what a person accepted), each a row
+ * higher. One path with fill-rule evenodd on a 16-unit grid, no ids, in
  * `currentColor`, so it takes whatever colour the caller's container sets and can
  * be drawn any number of times on a page. Used sparingly: the onboarding hero, the
  * chat welcome and the empty states. The path is docs/brand/identity/mark/glyph.svg.
@@ -25,7 +25,7 @@ export function renderOnyxGem(size: number): SVGElement {
 
 	svg.appendChild($.SVG('path', {
 		'fill-rule': 'evenodd',
-		d: 'M1.59 12.75 C0.72 12.65 0.39 11.93 0.53 10.92 C0.72 9.14 1.88 6.97 4.04 6.01 C5.92 5.19 8.09 5.05 10.01 5.43 C12.80 6.01 14.82 7.60 15.40 9.91 C15.74 11.45 15.21 12.55 14.15 12.75 C10.01 13.08 5.68 13.08 1.59 12.75 Z M3 10 h3 v2 h-3 Z M7 9 h7 v2 h-7 Z',
+		d: 'M4.5 1 H11.5 A3.5 3.5 0 0 1 15 4.5 V11.5 A3.5 3.5 0 0 1 11.5 15 H4.5 A3.5 3.5 0 0 1 1 11.5 V4.5 A3.5 3.5 0 0 1 4.5 1 Z M2 9 h2 v2 h-2 Z M5 8 h2 v2 h-2 Z M8 7 h7 v2 h-7 Z',
 	}));
 
 	return svg;

@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20">
-	<!-- Onyx at 20 px, drawn for its pixel grid: the stone's flat base on a pixel edge, the band in whole pixels
-	     stepping up one row per piece. -->
-	<defs><linearGradient id="o20-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2B31"/><stop offset="1" stop-color="#111A1E"/></linearGradient><clipPath id="o20-clip"><path transform="translate(-3.253 -2.463) scale(0.02566)" d="M250 670 C214 666 200 636 206 594 C214 520 262 430 352 390 C430 356 520 350 600 366 C716 390 800 456 824 552 C838 616 816 662 772 670 C600 684 420 684 250 670 Z"/></clipPath></defs>
-	<rect x="1" y="1" width="18" height="18" rx="4" fill="url(#o20-ink)"/>
-	<path transform="translate(-3.253 -2.463) scale(0.02566)" d="M250 670 C214 666 200 636 206 594 C214 520 262 430 352 390 C430 356 520 350 600 366 C716 390 800 456 824 552 C838 616 816 662 772 670 C600 684 420 684 250 670 Z" fill="#E4DCCE"/>
-	<g clip-path="url(#o20-clip)" shape-rendering="crispEdges"><rect x="4" y="12" width="3" height="2" fill="#93600D"/><rect x="8" y="11" width="9" height="2" fill="#0E171B"/></g>
+	<!-- Onyx at 20 px (the tile is the stone), drawn for its pixel grid: the band in whole pixels stepping up
+	     one row per piece. -->
+	<defs><linearGradient id="o20-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22201E"/><stop offset="1" stop-color="#12100E"/></linearGradient></defs>
+	<rect x="1" y="1" width="18" height="18" rx="4.5" fill="url(#o20-tile)"/>
+	<g shape-rendering="crispEdges"><rect x="3" y="11" width="3" height="2" fill="#E3A93B"/><rect x="7" y="10" width="3" height="2" fill="#E3A93B"/><rect x="11" y="9" width="8" height="2" fill="#EEE8DC"/></g>
 </svg>

@@ -9,19 +9,28 @@
 		"hcLight": "Onyx Light High Contrast"
 	},
 	"brand": {
-		"ink": {
-			"top": "#1D2B31",
-			"bottom": "#111A1E",
-			"$comment": "ink: the icon body (a quiet vertical tone, no 3D shading on the stone)"
+		"direction": "a",
+		"$direction": "Which mark ships: a, the tile is the stone (a black onyx squircle carrying the band); b, a black stone on an ivory tile; c, a black stone on a charcoal tile with a lighter edge. identity-marks.py draws all three into identity/explorations/ and the chosen one into identity/mark/.",
+		"onyx": {
+			"top": "#22201E",
+			"bottom": "#12100E",
+			"$comment": "polished onyx: the icon body (direction a) or the stone (b, c); near-black, slightly warm. A quiet vertical tone whose three channels fall by the same amount, so 8-bit steps never shift its hue; no shine"
 		},
-		"stone": "#E4DCCE",
+		"ivory": "#EEE8DC",
 		"gold": "#E3A93B",
-		"goldOnStone": "#B97C17",
-		"line": "#0E171B",
+		"goldSmall": "#E3A93B",
+		"ivoryTile": {
+			"top": "#F2ECE1",
+			"bottom": "#DDD4C4"
+		},
+		"charcoal": {
+			"top": "#35322E",
+			"bottom": "#22201D"
+		},
+		"edge": "#5C574F",
 		"paper": "#F3F0EB",
 		"paperText": "#1E2427",
-		"muted": "#968F85",
-		"goldSmall": "#93600D"
+		"muted": "#968F85"
 	},
 	"type": {
 		"ui": "the platform font (-apple-system, BlinkMacSystemFont, system-ui), on the workbench ramp; no bundled font",

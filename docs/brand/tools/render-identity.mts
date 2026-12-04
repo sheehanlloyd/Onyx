@@ -88,6 +88,15 @@ for (const size of [32, 128, 512]) {
 for (const name of ['1-banded-stone', '2-streak-on-stone', '3-horizon-line']) {
 	jobs.push({ source: `identity/explorations/${name}.svg`, out: `identity/explorations/png/${name}-256.png`, width: 256, height: 256 });
 }
+// The three directions explored for Onyx: 16 and 32 px from their pixel drawings, 128 and 512 px from the master.
+for (const direction of ['a', 'b', 'c']) {
+	for (const size of [16, 32]) {
+		jobs.push({ source: `identity/explorations/onyx-${direction}-${size}.svg`, out: `identity/explorations/png/onyx-${direction}-${size}.png`, width: size, height: size });
+	}
+	for (const size of [128, 512]) {
+		jobs.push({ source: `identity/explorations/onyx-${direction}.svg`, out: `identity/explorations/png/onyx-${direction}-${size}.png`, width: size, height: size });
+	}
+}
 jobs.push({ source: 'identity/social-card.svg', out: 'identity/social-card.png', width: 1280, height: 640 });
 for (const file of existsSync(join(brand, 'mockups')) ? readdirSync(join(brand, 'mockups')) : []) {
 	const match = /^(?<name>.+)\.html$/.exec(file);
