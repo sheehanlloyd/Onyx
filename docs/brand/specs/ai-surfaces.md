@@ -686,7 +686,10 @@ Built on the Rockling identity (`IDENTITY.md`, the generated themes). Each item 
 - Rejections are counted for the session and fired as an event. They are not written to the run journal: a new trace record kind would change trace conformance, so that is left for a separate change.
 - The chat agent's avatar uses the glyph codicon, not an image URI, so it follows the text colour in every theme.
 
+**Done after the first hand-over**
+- The agent loop's activity strings are localised; the English is unchanged, so the simulation baselines and trace replay still pass.
+- Run-control commands: `onyx.run.pause`, `onyx.run.resume`, `onyx.run.stop` and `onyx.run.redirect` (Command Palette), acting on the selected run when it can take the control, otherwise the latest run that can (`common/onyxRunControl.ts`).
+
 **Not done in this branch (follow-ups)**
-- Localising the agent loop's activity strings (`onyxAgentLoop.ts`, about 30). The simulation baselines quote them, so they need their own change.
-- Run-control commands (`onyx.run.pause` and the others), and replacing the debug codicons on the run header. The e2e suite selects `.codicon-debug-stop`.
+- Replacing the debug codicons on the run header: the e2e suite selects `.codicon-debug-stop`, so the icons change together with that suite in phase 4.
 - Per-run re-rendering in Agent Activity; raw enum values in the accessible view.
