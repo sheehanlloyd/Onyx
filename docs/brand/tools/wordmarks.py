@@ -114,11 +114,10 @@ if 'rockling' in sys.argv[2:]:
 	with contextlib.redirect_stdout(io.StringIO()):
 		spec.loader.exec_module(marks)
 	G2=200; gap=60
-	mask,group=marks.glyph_group(G2,'currentColor',mask_id='lockup-cut')
+	group=marks.glyph_group(G2,'currentColor')
 	L=pad+G2+gap+w+pad
 	(out/f'{name}-lockup.svg').write_text(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {L:.0f} 300" width="{L:.0f}" height="300">
 	<!-- rockling lockup: the glyph and the wordmark. Glyph box = 200 units (two x-heights) centred on the x-height; gap = 0.3 of the box. One colour. -->
-	<defs>{mask}</defs>
 	<g transform="translate({pad} {150-G2/2:.0f})">{group}</g>
 	<path transform="translate({pad+G2+gap} 0)" d="{p}" fill="none" stroke="currentColor" stroke-width="{SW}" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

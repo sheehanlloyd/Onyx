@@ -84,33 +84,59 @@ def icon_small():
 		f'\t<g transform="translate({tx:.3f} {ty:.3f}) scale({s:.5f})">{stone_and_line("rs", 1, 80, 120, 58, LINE_HEAVY)}</g>\n</svg>\n')
 
 
-def glyph_group(size, fill, cut='#000', mask_id='rg-cut'):
-	"""The stone with its line cut out, scaled to fit a `size` box: one colour, one bit of alpha."""
+def capsule(p, q, r):
+	"""A capsule (a line with round caps) from p to q, radius r, as closed path data."""
+	dx, dy = q[0] - p[0], q[1] - p[1]
+	length = (dx * dx + dy * dy) ** 0.5
+	nx, ny = -dy / length * r, dx / length * r
+	f = lambda x, y: f'{x:.1f} {y:.1f}'
+	return (f'M{f(p[0] + nx, p[1] + ny)} L{f(q[0] + nx, q[1] + ny)} A{r:g} {r:g} 0 0 0 {f(q[0] - nx, q[1] - ny)} '
+		f'L{f(p[0] - nx, p[1] - ny)} A{r:g} {r:g} 0 0 0 {f(p[0] + nx, p[1] + ny)} Z')
+
+
+# The glyph's line, straight (the curve of the icon's line is below a pixel at glyph sizes): one dash, then the stroke,
+# as holes in the stone. One path with fill-rule evenodd, so it works inline any number of times, as a CSS mask and as
+# a template image, with no <mask> or ids.
+GLYPH_FROM, GLYPH_TO, GLYPH_WIDTH = (290, 568), (752, 506), 82
+GLYPH_DASH, GLYPH_GAP = 150, 56
+
+
+def glyph_path():
+	(x0, y0), (x1, y1) = GLYPH_FROM, GLYPH_TO
+	length = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+	ux, uy = (x1 - x0) / length, (y1 - y0) / length
+	r = GLYPH_WIDTH / 2
+	at = lambda d: (x0 + ux * d, y0 + uy * d)
+	# Visible extents along the line, caps included: the dash from -r, the stroke after the gap to length + r.
+	dash = capsule(at(0), at(GLYPH_DASH - 2 * r), r)
+	stroke = capsule(at(GLYPH_DASH + GLYPH_GAP), at(length), r)
+	return f'{STONE} {dash} {stroke}'
+
+
+def glyph_group(size, fill):
+	"""The glyph as one path, scaled to fit a `size` box."""
 	s = (size * 0.94) / STONE_BOX[2]
 	tx = size / 2 - (STONE_BOX[0] + STONE_BOX[2] / 2) * s
 	ty = size / 2 - (STONE_BOX[1] + STONE_BOX[3] / 2) * s
-	width, dash, gap = 82, 118, 60
-	mask = (f'<mask id="{mask_id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="#fff"/>'
-		+ line(width, 1, cut, cut, dash, gap, LINE_HEAVY) + '</mask>')
-	return mask, f'<g transform="translate({tx:.3f} {ty:.3f}) scale({s:.5f})"><path d="{STONE}" fill="{fill}" mask="url(#{mask_id})"/></g>'
+	return f'<path transform="translate({tx:.3f} {ty:.3f}) scale({s:.5f})" fill-rule="evenodd" fill="{fill}" d="{glyph_path()}"/>'
 
 
 def glyph():
-	mask, group = glyph_group(16, 'currentColor')
+	group = glyph_group(16, 'currentColor')
 	return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">\n'
 		'\t<!-- The Rockling glyph: the stone with its lateral line cut through it, one dash then the stroke. currentColor,\n'
 		'\t     one bit of alpha, for the title bar, menus, empty states and anywhere the mark is drawn in one colour. -->\n'
-		f'\t<defs>{mask}</defs>\n\t{group}\n</svg>\n')
+		f'\t{group}\n</svg>\n')
 
 
 def letterpress(mode):
 	"""Empty-editor watermark: the glyph, faint, in the theme's text colour."""
 	p = themes[mode]
 	opacity = {'dark': 0.1, 'light': 0.1, 'hcDark': 0.22, 'hcLight': 0.22}[mode]
-	mask, group = glyph_group(260, p['fg'], mask_id=f'lp-{mode}')
+	group = glyph_group(260, p['fg'])
 	return (f'<svg width="260" height="260" viewBox="0 0 260 260" opacity="{opacity}" xmlns="http://www.w3.org/2000/svg">\n'
 		f'\t<!-- Empty-editor watermark for Rockling {mode}: the glyph in the theme text colour, kept faint. -->\n'
-		f'\t<defs>{mask}</defs>\n\t{group}\n</svg>\n')
+		f'\t{group}\n</svg>\n')
 
 
 def theme_tile(mode):
