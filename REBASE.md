@@ -70,6 +70,7 @@ own behaviour depends on them.
 | `.github/ISSUE_TEMPLATE/config.yml` | Replaced: `blank_issues_enabled: false` plus three Rockling contact links. GitHub allows only one `ISSUE_TEMPLATE` directory, so this one file cannot be moved out of upstream's way. **On conflict take the Rockling side.** |
 | `.github/pull_request_template.md` | Replaced with Rockling's checklist (the gates, plus the fork rules: Rockling-owned paths, a REBASE.md row for any upstream touch, no non-local network calls, DCO sign-off). The uppercase alternative path resolves to the same file on macOS, so this cannot be moved either. **On conflict take the Rockling side.** |
 | `src/vs/platform/theme/electron-main/themeMainServiceImpl.ts` | Two values: `DEFAULT_BG_LIGHT` and `DEFAULT_BG_DARK` are the Rockling Light and Dark editor background (`base`), the native window colour before the first paint. The high-contrast pair is upstream's and already matches. Keep ours on conflict. |
+| `src/vs/workbench/contrib/preferences/browser/settingsLayout.ts` | Additive: a `rockling` entry first in `tocData` (four sections over the `onyx.*` settings, which register under their own `rockling` node in `onyxConfiguration.ts`), and three `onyx.*` keys at the top of `COMMONLY_USED_SETTINGS`. On conflict keep both sides; `OnyxShellDefaults` fails if an `onyx.*` setting has no section or two. |
 
 **`CONTRIBUTING.md`, `SECURITY.md` and the code of conduct are deliberately NOT
 in this table.** GitHub resolves community health files from `.github/` before
@@ -149,6 +150,12 @@ one. `src/vs/workbench/contrib/onyx/common/onyxConfiguration.ts` calls
   check; a renamed setting shows there as a request to the gallery at idle.
 - `extensions.verifySignature: false` (D1): what the Settings editor shows matches the one-line
   change in `extensionManagementService.ts` above.
+- The shell's defaults (`docs/brand/specs/shell.md`, d1, d2, b1), in their own block:
+  `window.autoDetectColorScheme: true` (the window follows the system appearance between Rockling Dark and
+  Light; picking one theme in onboarding turns it off), `workbench.modernUIFrostedGlass: false` (overlays are
+  solid, with no blur), and on macOS only `editor.fontFamily` = `ui-monospace, Menlo, Monaco, 'Courier New',
+  monospace` (the system monospace, upstream's list behind it). The unit suite `OnyxShellDefaults` reads them
+  from the registry.
 
 If a merge changes one of those setting ids, the override silently stops
 applying; the symptom is Copilot chrome reappearing on a fresh profile.

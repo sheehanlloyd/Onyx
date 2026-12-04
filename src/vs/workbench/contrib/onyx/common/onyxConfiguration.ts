@@ -3,12 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isMacintosh } from '../../../../base/common/platform.js';
 import { localize } from '../../../../nls.js';
 import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
-import { workbenchConfigurationNodeBase } from '../../../common/configuration.js';
 import { ONYX_INDEX_MAX_FILES } from './onyxIndexOptions.js';
+
+/** The editor font Rockling ships on macOS: `ui-monospace` is the system's monospace (SF Mono), not a bundled font. */
+export const ROCKLING_MAC_EDITOR_FONT_FAMILY = 'ui-monospace, Menlo, Monaco, \'Courier New\', monospace';
 
 export const enum OnyxSettingId {
 	Endpoints = 'onyx.endpoints',
@@ -110,11 +113,33 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 	},
 }]);
 
+/**
+ * The shell's defaults (docs/brand/specs/shell.md, d1, d2 and b1). Each is a
+ * default the user can change, not a patch to the upstream setting.
+ */
+Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerDefaultConfigurations([{
+	overrides: {
+		// Follow the system's light or dark appearance, between Rockling Dark
+		// and Rockling Light (the preferred themes' own defaults). Picking a
+		// single theme in onboarding turns this off.
+		'window.autoDetectColorScheme': true,
+		// Menus and the Command Palette are a solid overlay with a shadow: no
+		// blur behind them, which also costs GPU on every open.
+		'workbench.modernUIFrostedGlass': false,
+		// The system monospace (SF Mono) on macOS, with upstream's list behind it.
+		...(isMacintosh ? { 'editor.fontFamily': ROCKLING_MAC_EDITOR_FONT_FAMILY } : {}),
+	},
+}]);
+
 Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration({
-	...workbenchConfigurationNodeBase,
+	id: 'rockling',
+	order: 1,
+	title: localize('rocklingConfigurationTitle', "Rockling"),
+	type: 'object',
 	properties: {
 		[OnyxSettingId.Endpoints]: {
 			type: 'array',
+			order: 5,
 			scope: ConfigurationScope.MACHINE,
 			default: [],
 			markdownDescription: localize('onyx.endpoints', "Additional OpenAI-compatible inference endpoints to use besides the auto-discovered local runtimes. Each entry needs a `baseUrl` (for example `http://localhost:11434/v1`) and may set an explicit `models` list and a `contextWindow` override. An API key is not written here: run **Rockling: Set Endpoint API Key**, which keeps it in the system's secret storage."),
@@ -131,12 +156,14 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		},
 		[OnyxSettingId.DiscoveryEnabled]: {
 			type: 'boolean',
+			order: 4,
 			scope: ConfigurationScope.MACHINE,
 			default: true,
 			description: localize('onyx.discovery.enabled', "Automatically discover local inference runtimes (Ollama, LM Studio, llama.cpp, vLLM) on their well-known localhost ports."),
 		},
 		[OnyxSettingId.RoutingMode]: {
 			type: 'string',
+			order: 20,
 			scope: ConfigurationScope.APPLICATION,
 			enum: ['auto', 'manual'],
 			enumDescriptions: [
@@ -148,30 +175,35 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		},
 		[OnyxSettingId.ControlPlaneAnimations]: {
 			type: 'boolean',
+			order: 33,
 			scope: ConfigurationScope.APPLICATION,
 			default: true,
 			description: localize('onyx.controlPlane.animations', "Enable animations in the Rockling control plane views."),
 		},
 		[OnyxSettingId.AutocompleteEnabled]: {
 			type: 'boolean',
+			order: 22,
 			scope: ConfigurationScope.APPLICATION,
 			default: true,
 			description: localize('onyx.autocomplete.enabled', "Enable Rockling inline autocomplete from a local fill-in-the-middle model."),
 		},
 		[OnyxSettingId.AutocompleteModel]: {
 			type: 'string',
+			order: 23,
 			scope: ConfigurationScope.MACHINE,
 			default: '',
 			markdownDescription: localize('onyx.autocomplete.model', "Model to use for inline autocomplete, as `host:port/modelId` (see *Rockling: Show Local Runtimes*). When empty, the smallest discovered model is used."),
 		},
 		[OnyxSettingId.AutocompleteContext]: {
 			type: 'boolean',
+			order: 24,
 			scope: ConfigurationScope.APPLICATION,
 			default: true,
 			description: localize('onyx.autocomplete.context', "Include short commented snippets from the most relevant other open files in inline autocomplete prompts."),
 		},
 		[OnyxSettingId.SpeculativePairs]: {
 			type: 'object',
+			order: 25,
 			scope: ConfigurationScope.APPLICATION,
 			default: {},
 			additionalProperties: { type: 'string' },
@@ -179,12 +211,14 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		},
 		[OnyxSettingId.VerificationTask]: {
 			type: 'string',
+			order: 11,
 			scope: ConfigurationScope.RESOURCE,
 			default: '',
 			markdownDescription: localize('onyx.verification.task', "Project check to run after a Rockling agent run that used tools, with the pass/fail verdict posted to the run's timeline. Use `build` or `test` for the workspace's default build or test task, any other value for a task with that name, or leave empty to disable."),
 		},
 		[OnyxSettingId.NetworkTools]: {
 			type: 'boolean',
+			order: 3,
 			// Application scope: a repository's settings file cannot opt in on the user's behalf.
 			scope: ConfigurationScope.APPLICATION,
 			default: false,
@@ -192,6 +226,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		},
 		[OnyxSettingId.InferenceStrictLocal]: {
 			type: 'boolean',
+			order: 1,
 			// User settings: a workspace cannot loosen where prompts may go.
 			scope: ConfigurationScope.APPLICATION,
 			default: true,
@@ -199,12 +234,14 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		},
 		[OnyxSettingId.InferenceAllowLan]: {
 			type: 'boolean',
+			order: 2,
 			scope: ConfigurationScope.APPLICATION,
 			default: false,
 			markdownDescription: localize('onyx.inference.allowLan', "Use inference endpoints on your local network. Off by default: adding a network address to `onyx.endpoints` lists its models and does not send them anything. With this on, prompts and code are sent to that machine, and whatever else can reach it can use it too."),
 		},
 		[OnyxSettingId.IndexMaxFiles]: {
 			type: 'integer',
+			order: 30,
 			// A user setting: a workspace cannot raise the memory Onyx uses for it.
 			scope: ConfigurationScope.APPLICATION,
 			default: ONYX_INDEX_MAX_FILES.default,
@@ -214,6 +251,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		},
 		[OnyxSettingId.LabRequestTasks]: {
 			type: 'boolean',
+			order: 31,
 			// Decided for one workspace at a time: it is that workspace's journal the tasks are made from.
 			scope: ConfigurationScope.RESOURCE,
 			default: false,
@@ -221,6 +259,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		},
 		[OnyxSettingId.ContextRequestTokens]: {
 			type: 'integer',
+			order: 26,
 			// A user setting: a workspace cannot raise the memory a model takes on this machine.
 			scope: ConfigurationScope.APPLICATION,
 			default: 16384,
@@ -230,6 +269,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		},
 		[OnyxSettingId.TerminalPassEnvironment]: {
 			type: 'boolean',
+			order: 10,
 			// A user setting: a workspace cannot turn it on for itself.
 			scope: ConfigurationScope.APPLICATION,
 			default: false,
@@ -237,12 +277,14 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		},
 		[OnyxSettingId.BackgroundReview]: {
 			type: 'boolean',
+			order: 32,
 			scope: ConfigurationScope.RESOURCE,
 			default: false,
-			description: localize('onyx.review.background', "When the machine is idle, plugged in and thermally comfortable, quietly review uncommitted changes with a local model and file findings in the Problems panel under the \"onyx\" source. Any activity cancels the review instantly."),
+			description: localize('onyx.review.background', "When the machine is idle, plugged in and thermally comfortable, quietly review uncommitted changes with a local model and file findings in the Problems panel. Any activity cancels the review instantly."),
 		},
 		[OnyxSettingId.EnergyPolicy]: {
 			type: 'string',
+			order: 21,
 			scope: ConfigurationScope.APPLICATION,
 			enum: ['balanced', 'performance', 'efficiency'],
 			default: 'balanced',

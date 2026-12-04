@@ -29,6 +29,9 @@ export interface ITOCEntry<T> {
 }
 
 const COMMONLY_USED_SETTINGS: readonly string[] = [
+	'onyx.inference.strictLocal',
+	'onyx.inference.allowLan',
+	'onyx.agent.networkTools',
 	'editor.fontSize',
 	'editor.formatOnSave',
 	'files.autoSave',
@@ -71,6 +74,33 @@ export const tocData: ITOCEntry<string> = {
 	id: 'root',
 	label: 'root',
 	children: [
+		{
+			// Rockling's own settings, directly after Commonly Used: where data may go first, then what asks first.
+			id: 'rockling',
+			label: localize('rockling', "Rockling"),
+			children: [
+				{
+					id: 'rockling/privacy',
+					label: localize('rocklingPrivacy', "Privacy and Network"),
+					settings: ['onyx.inference.*', 'onyx.agent.networkTools', 'onyx.discovery.*', 'onyx.endpoints']
+				},
+				{
+					id: 'rockling/approvals',
+					label: localize('rocklingApprovals', "Approvals"),
+					settings: ['onyx.terminal.*', 'onyx.verification.*']
+				},
+				{
+					id: 'rockling/models',
+					label: localize('rocklingModels', "Models and Routing"),
+					settings: ['onyx.routing.*', 'onyx.energy.*', 'onyx.autocomplete.*', 'onyx.speculative.*', 'onyx.context.*']
+				},
+				{
+					id: 'rockling/workspace',
+					label: localize('rocklingWorkspace', "Workspace and Lab"),
+					settings: ['onyx.index.*', 'onyx.lab.*', 'onyx.review.*', 'onyx.controlPlane.*']
+				}
+			]
+		},
 		{
 			id: 'editor',
 			label: localize('textEditor', "Text Editor"),
