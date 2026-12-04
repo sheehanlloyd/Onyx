@@ -8,8 +8,6 @@ import { localize } from '../../../../nls.js';
 import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
-import product from '../../../../platform/product/common/product.js';
-import { knownTermMappings } from '../../preferences/common/preferences.js';
 import { ONYX_INDEX_MAX_FILES } from './onyxIndexOptions.js';
 
 /** The editor font Rockling ships on macOS: `ui-monospace` is the system's monospace (SF Mono), not a bundled font. */
@@ -67,13 +65,6 @@ export function getOnyxEndpointSettings(configurationService: IConfigurationServ
 	const raw = configurationService.getValue<readonly IOnyxEndpointSetting[]>(OnyxSettingId.Endpoints);
 	return Array.isArray(raw) ? raw.filter(e => typeof e?.baseUrl === 'string' && e.baseUrl.length > 0) : [];
 }
-
-/**
- * The Settings editor names a setting's category from its id, so every `onyx.*` setting read "Onyx › …"
- * after the rename. The ids keep the first name (renaming them would drop users' settings); the label says the
- * product's name, through the same term mapping upstream uses for "GitHub" and "TypeScript".
- */
-knownTermMappings.set('onyx', product.nameShort);
 
 /**
  * Onyx has no account, so the chat stack's account-oriented chrome has nothing
