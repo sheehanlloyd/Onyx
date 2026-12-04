@@ -3,7 +3,7 @@
 > **Note:** the `SECURITY.md` in the repository root belongs to upstream Visual
 > Studio Code and routes reports to the Microsoft Security Response Center. That
 > is the right destination for vulnerabilities in VS Code itself. This file takes
-> precedence on GitHub and covers Lodvane's own code.
+> precedence on GitHub and covers Rockling's own code.
 
 ## Reporting a vulnerability
 
@@ -15,22 +15,22 @@ this repository. Expect an acknowledgement within a week. If a report is valid I
 will tell you the fix timeline and credit you in the advisory unless you prefer
 otherwise.
 
-If the bug is in upstream VS Code rather than in Lodvane code, report it to
+If the bug is in upstream VS Code rather than in Rockling code, report it to
 [MSRC](https://msrc.microsoft.com/create-report) instead — they own that code and
-have the resources to handle it. Lodvane's own surface is the paths listed in
+have the resources to handle it. Rockling's own surface is the paths listed in
 [`NOTICE.md`](../NOTICE.md); when in doubt, report to me and I will route it.
 
 ## Threat model
 
-Lodvane's security posture is different from a cloud AI editor's, and the
+Rockling's security posture is different from a cloud AI editor's, and the
 differences run in both directions.
 
-**What being local removes.** Lodvane has no vendor account, no server-side prompt
+**What being local removes.** Rockling has no vendor account, no server-side prompt
 log, no retention policy to read, and no service of its own that your code is
 sent to. The hosts it contacts, by default, are: model runtime endpoints (the
 ones it discovers on `127.0.0.1` and the ones you configure); open-vsx.org when
 you open the Extensions view, search it or install from it; and api.github.com
-when you run `Lodvane: Check for Updates`. The egress audit (`R-60`,
+when you run `Rockling: Check for Updates`. The egress audit (`R-60`,
 `test/onyx/run-egress-audit.mts`) recorded connections by host on the reference
 machine, and found none to another host at startup or while the window was idle;
 `docs/progress/production-readiness.md` has the table and says what the method
@@ -46,7 +46,7 @@ the agent's network tools (`onyx.agent.networkTools`); each sends prompts or
 page requests to the host you chose.
 
 **Two built-in extensions can reach other hosts, and are off until you turn
-them on.** Both ship in upstream VS Code, and Lodvane changes their defaults to off
+them on.** Both ship in upstream VS Code, and Rockling changes their defaults to off
 (`json.schemaDownload.enable` and `npm.fetchOnlinePackageInfo`); a settings file
 that sets either to `true` turns it back on, and then:
 
@@ -67,21 +67,21 @@ from a capture. With the JSON setting on, opening a `package.json` also asks
 **Extensions are code you install.** They come from Open VSX over HTTPS. This
 build cannot verify an extension's signature (the verifier is not
 redistributable), there is no malicious-extension blocklist, and an extension
-runs with your permissions and can make its own network requests. Lodvane's
+runs with your permissions and can make its own network requests. Rockling's
 approval and staging gates do not cover an extension's own behaviour.
 
-**What that does and does not establish.** With the default settings, Lodvane sends
+**What that does and does not establish.** With the default settings, Rockling sends
 prompts only to a runtime on this machine, and only for models that runtime
 identifies and reports as ones it runs itself; it does not use a model the
 runtime reports as cloud-backed, a server that does not say what it is, an
 endpoint on the internet, or (without a separate opt-in) one on your network.
 The location fixtures and R-17 test these rules. All of it rests on what the
-runtime reports. Lodvane cannot establish what a runtime, or
-anything between Lodvane and it, does with a request after receiving it, and a
+runtime reports. Rockling cannot establish what a runtime, or
+anything between Rockling and it, does with a request after receiving it, and a
 loopback address is evidence of where a request was sent and of nothing else.
 The README's "Where inference happens" lists exactly which fields are read.
 
-**What being local does not remove.** Lodvane runs a language model's output against
+**What being local does not remove.** Rockling runs a language model's output against
 your machine, and a model is not a trusted party:
 
 - **A model can propose a destructive command.** The terminal tool asks before
@@ -105,11 +105,11 @@ your machine, and a model is not a trusted party:
 
 - **An approved command runs as you.** It is started with `/bin/sh -c` in the
   workspace folder, or in a directory inside it that the model named and the
-  dialog showed, with your user's permissions. The limits Lodvane puts on it are
+  dialog showed, with your user's permissions. The limits Rockling puts on it are
   these:
   - It is killed, with its whole process group, when its timeout passes
     (60 seconds unless the model asks for more, 10 minutes at most), when you
-    stop it, when the window closes, and when Lodvane's runtime process ends. A
+    stop it, when the window closes, and when Rockling's runtime process ends. A
     process that deliberately leaves its group (`setsid`, a daemon) is not
     reached. If the window crashes instead of closing, the timeout is what
     ends the command.
@@ -140,9 +140,9 @@ your machine, and a model is not a trusted party:
 
 - **Content you feed the model is untrusted input.** Retrieved files, indexed
   documentation, and command output can all contain text aimed at steering the
-  model. Lodvane's mitigation is structural: the model cannot act without a tool
+  model. Rockling's mitigation is structural: the model cannot act without a tool
   call, and the consequential tools are gated behind human approval. Workspace
-  context goes into the user message, labelled as data gathered by Lodvane, and
+  context goes into the user message, labelled as data gathered by Rockling, and
   repository strings in it are reduced to one sanitised line each; that removes
   system-role authority and line structure, and does not stop a model from
   obeying an instruction written in a file name. A tool call written as text runs
@@ -150,27 +150,27 @@ your machine, and a model is not a trusted party:
   is shown with a note. Treat a repository you did not write like a web page you
   did not write.
 
-- **Model weights are code you are choosing to trust.** Lodvane does not verify what
+- **Model weights are code you are choosing to trust.** Rockling does not verify what
   you pull from a model registry, any more than your package manager verifies the
   intent of a dependency. Get weights from sources you trust.
 
 **Local endpoints are unauthenticated.** Ollama and LM Studio listen without
-authentication by design. Lodvane defaults to loopback addresses. If you point it at
+authentication by design. Rockling defaults to loopback addresses. If you point it at
 a runtime on your network, anything on that network can use that runtime too —
-that is a property of the runtime, not of Lodvane, but it is worth knowing before
+that is a property of the runtime, not of Rockling, but it is worth knowing before
 you change the default.
 
 **An endpoint's API key is kept in the system's secret storage**, not in
-`settings.json`. Set it with `Lodvane: Set Endpoint API Key`. A key that an earlier
+`settings.json`. Set it with `Rockling: Set Endpoint API Key`. A key that an earlier
 build let you write into `onyx.endpoints` is moved to the secret storage and
-removed from the setting the next time Lodvane reads its endpoints; if the setting
+removed from the setting the next time Rockling reads its endpoints; if the setting
 cannot be rewritten, the key stays in plain text in `onyx.endpoints`, keeps
-working, and Lodvane shows a warning once a session with an **Open User Settings
-(JSON)** button. While Lodvane
+working, and Rockling shows a warning once a session with an **Open User Settings
+(JSON)** button. While Rockling
 runs, the key is in memory, and it is sent to the endpoint you configured as a
 bearer token on each request.
 
-**`Lodvane: Export Diagnostics` writes a file and uploads nothing.** By default the
+**`Rockling: Export Diagnostics` writes a file and uploads nothing.** By default the
 bundle says what happened and how long it took, and carries none of the
 content: prompt text, tool parameters and results, command text and output,
 file paths, run titles and log messages are replaced by their lengths. You can
@@ -187,5 +187,5 @@ statuses), so a model you named after a client is in the bundle under that name.
 
 ## Supported versions
 
-Lodvane is a single-developer project without a release train. Security fixes land
+Rockling is a single-developer project without a release train. Security fixes land
 on `main`. If you are running a build, rebuild from `main`.

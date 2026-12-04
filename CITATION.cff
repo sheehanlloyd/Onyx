@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software or its research package, please cite it as below."
-title: "Lodvane: a local-model code editor with a simulated, measured agent harness"
+title: "Rockling: a local-model code editor with a simulated, measured agent harness"
 type: software
 authors:
   - family-names: Lloyd

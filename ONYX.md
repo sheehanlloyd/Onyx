@@ -1,9 +1,9 @@
-# Lodvane — a local-first AI IDE
+# Rockling — a local-first AI IDE
 
-Lodvane is a macOS-first AI code editor forked from [Code - OSS](https://github.com/microsoft/vscode).
+Rockling is a macOS-first AI code editor forked from [Code - OSS](https://github.com/microsoft/vscode).
 Requests go to a model runtime on your machine (Ollama is the supported one; LM
 Studio, llama.cpp, vLLM and other OpenAI-compatible servers are best effort), and
-where a model then runs is what that runtime reports. Lodvane has no telemetry of its
+where a model then runs is what that runtime reports. Rockling has no telemetry of its
 own. Its other outbound requests are to Open VSX when you use the Extensions view
 and to GitHub when you run the update check ([docs/SUPPORT.md](./docs/SUPPORT.md)).
 
@@ -28,7 +28,7 @@ exactly what the agent is doing, what it costs in compute, and why.
 
 1. **Local-first is architectural, not a provider option.** One
    OpenAI-compatible client covers every runtime; no provider-specific code.
-2. **Rebaseable forever.** All Lodvane code lives in new directories; upstream
+2. **Rebaseable forever.** All Rockling code lives in new directories; upstream
    files carry only one-line registration edits. See [REBASE.md](./REBASE.md).
 3. **The harness adapts to the model.** Prompt style, tool count, temperature,
    and context budget derive from a per-model capability profile — seeded from
@@ -58,7 +58,7 @@ exactly what the agent is doing, what it costs in compute, and why.
 │  models/onyxModelLibrary          ← catalog + RAM-aware advice + one-click pull│
 │  scm/onyxCommitMessage            ← staged diff → local model → SCM input      │
 │  review/onyxReviewChanges         ← adversarial review → timeline + file:line  │
-│  editor/onyxCodeActions           ← "Fix with Lodvane" / "Explain with Lodvane"      │
+│  editor/onyxCodeActions           ← "Fix with Rockling" / "Explain with Rockling"      │
 │  editor/onyxInlineEditController  ← ⌘I inline edit + per-hunk accept/reject   │
 │  tournament/onyxTournament        ← N models, N git worktrees, pick a winner  │
 │  config/onyxProjectConfigService  ← .onyx/config.json, merged under settings  │
@@ -105,19 +105,19 @@ Integration points consumed (imports only, never patched):
 | Area | What ships |
 |---|---|
 | **Local inference** | Runtime auto-discovery across Ollama, LM Studio, llama.cpp and vLLM; streaming OpenAI-compatible provider; per-model capability profiles seeded from metadata and sharpened by measurement; an adaptive router with human-readable reasons; a synthetic **Auto** model |
-| **Trust and review** | Lodvane Changes (every agent edit staged, per-hunk accept/reject, crash-surviving, rebased on drift); the approval-gated terminal with un-allowlistable dangerous commands; change-risk badges; post-run verification against the marker baseline |
+| **Trust and review** | Rockling Changes (every agent edit staged, per-hunk accept/reject, crash-surviving, rebased on drift); the approval-gated terminal with un-allowlistable dangerous commands; change-risk badges; post-run verification against the marker baseline |
 | **Repo intelligence** | Embedding-free BM25 retrieval blended with symbol matches and co-change; call-graph expansion; persistent agent memory; the offline docs mirror; the architecture map |
 | **The editor** | ⌘I inline edit with per-hunk undo; FIM autocomplete with cross-file context; Fix/Explain code actions; local commit messages; the adversarial reviewer; the multi-file refactor engine; the debug-aware assistant |
-| **Observability** | The control plane (timeline, gates, context budget, compute); the run journal and Inspector replay down to the wire prompt; the compute ledger; resumable runs; the Lodvane Hub |
+| **Observability** | The control plane (timeline, gates, context budget, compute); the run journal and Inspector replay down to the wire prompt; the compute ledger; resumable runs; the Rockling Hub |
 | **Measurement** | Model benchmarks, on-your-repo benchmarks feeding the router, prompt-cache measurement, speculative-decoding pairing with an honest readout, energy- and thermal-aware scheduling |
-| **Product** | Lodvane branding and icon; four Lodvane themes including high contrast; de-branded first run with no account step; accessibility help and accessible views; project config in `.onyx/`; playbooks; the diagnostics bundle; tournament mode |
+| **Product** | Rockling branding and icon; four Rockling themes including high contrast; de-branded first run with no account step; accessibility help and accessible views; project config in `.onyx/`; playbooks; the diagnostics bundle; tournament mode |
 
 <details>
 <summary><b>The full list</b> — every shipped item, each verified in the running app</summary>
 
 <br/>
 
-- [x] Branding: Lodvane app name/bundle/data folder; telemetry-free product.json
+- [x] Branding: Rockling app name/bundle/data folder; telemetry-free product.json
 - [x] Localhost runtime auto-discovery with model metadata (family, params,
       quantization, context length, tool/vision capability)
 - [x] Streaming OpenAI-compatible provider; models appear in the chat model
@@ -126,12 +126,12 @@ Integration points consumed (imports only, never patched):
       TTFT, tool-call parse failures, accept rate (machine-local storage)
 - [x] Adaptive router: task classification (quick-edit/implement/debug/plan/
       chat) → scored model choice with human-readable reasons
-- [x] Lodvane default chat agent: multi-turn loop, tool schema translation,
+- [x] Rockling default chat agent: multi-turn loop, tool schema translation,
       malformed-tool-call repair, profile-based tool trimming and prompt style
 - [x] AI Control Plane (auxiliary bar): Agent Activity timeline (route/turn/
       tool/result entries with reasons), pause / stop / redirect gates,
       Context Budget breakdown, Compute panel (tok/s, TTFT, live state)
-- [x] `Lodvane: Show Local Runtimes` command; `Open Lodvane Control Plane` (⌘⌃O)
+- [x] `Rockling: Show Local Runtimes` command; `Open Rockling Control Plane` (⌘⌃O)
 - [x] Run journal persisted per workspace (index + JSONL per run, 200-run cap).
       The Agent Activity view is deliberately *live* — it shows this window's
       runs and starts empty after a reload, saying so and pointing at the
@@ -140,7 +140,7 @@ Integration points consumed (imports only, never patched):
       turn sent, and the routing (schemas and options are not recorded)
 - [x] Accept/reject learning: chat votes and kept/copied code feed per-model
       accept rates, which shift routing
-- [x] `Lodvane: Benchmark Local Models`: measured tok/s, TTFT and tool-call
+- [x] `Rockling: Benchmark Local Models`: measured tok/s, TTFT and tool-call
       compliance per model, recorded into routing profiles
 - [x] Status bar presence with live in-flight tok/s
 - [x] Local FIM inline autocomplete (`/v1/completions` with suffix) from the
@@ -155,7 +155,7 @@ Integration points consumed (imports only, never patched):
 - [x] Timeline renders incrementally (append-only fast path) with a
       150-entry DOM cap per run; older steps collapse behind an
       "earlier steps" expander
-- [x] Lodvane app icon set (the Streak, rendered by `docs/brand/tools/` and
+- [x] Rockling app icon set (the Streak, rendered by `docs/brand/tools/` and
       packed via iconutil into resources/darwin/code.icns; it replaced the
       earlier faceted gem at the rename)
 - [x] `repoSymbols` language-model tool (ILanguageModelToolsService):
@@ -181,38 +181,38 @@ Integration points consumed (imports only, never patched):
       with a plain-references fallback
 - [x] Persistent per-workspace agent memory: a pinned `remember` tool
       stores durable facts (deduplicated, capped, machine-local); every
-      later prompt in the workspace carries them; `Lodvane: Clear Agent
+      later prompt in the workspace carries them; `Rockling: Clear Agent
       Memory` wipes them
-- [x] Lodvane visual identity: `extensions/theme-touchstone` ships the
-      Lodvane Dark theme (graphite chrome, one gold accent for what waits on
+- [x] Rockling visual identity: `extensions/theme-touchstone` ships the
+      Rockling Dark theme (graphite chrome, one gold accent for what waits on
       the user, full token + semantic colors; `docs/brand/IDENTITY.md`) as
       the product default, and `extensions/theme-onyx` the "Get Started with
-      Lodvane" walkthrough on the Welcome page
+      Rockling" walkthrough on the Welcome page
 - [x] Distribution: `LAUNCH.md` documents the notarized-DMG channel
       (build → Developer ID signing → notarization → DMG) with the
       pre-flight checklist
 - [x] De-branded first run: onboarding step 1 is **Connect a Local Runtime**
       (live runtime detection, three copyable commands), the title bar's
       "Sign In" pill is off by a registered settings default, the featured
-      walkthrough is Lodvane's, and the hosted-AI setup steps are gone. A fresh
+      walkthrough is Rockling's, and the hosted-AI setup steps are gone. A fresh
       install never mentions another vendor's assistant or asks for an account
-- [x] Lodvane Light: the paper companion of the same identity, with its own
+- [x] Rockling Light: the paper companion of the same identity, with its own
       onboarding tile and preview
 - [x] Designed resting states: a shared "no local model yet" empty state
-      (Lodvane mark, plain-language body, copyable install commands) in chat and
+      (Rockling mark, plain-language body, copyable install commands) in chat and
       across the control plane, replacing raw connection errors
-- [x] Model Library (`Lodvane: Manage Models`): installed models plus a curated
+- [x] Model Library (`Rockling: Manage Models`): installed models plus a curated
       catalog, sized against this Mac's unified memory (fit is `comfortable` /
       `tight` / `needs more memory`, with per-tier quantization and context
       advice) and one-click `ollama pull` with live progress
 - [x] Local commit messages: an SCM input action that turns the staged diff
       into a commit message with a local model (deterministic prompt, diff
       capped and elided per file, model scaffolding stripped)
-- [x] `Lodvane: Review My Changes`: the working-tree diff through an adversarial
+- [x] `Rockling: Review My Changes`: the working-tree diff through an adversarial
       reviewer prompt; findings land on the control-plane timeline with
       clickable `file:line` links. Report only — it never edits
-- [x] Editor quick actions: **Fix with Lodvane** on a diagnostic and **Explain
-      with Lodvane** on a selection, both routed through the normal chat surface
+- [x] Editor quick actions: **Fix with Rockling** on a diagnostic and **Explain
+      with Rockling** on a selection, both routed through the normal chat surface
       with the relevant range attached
 - [x] Compute dashboard: per-model requests, tokens, average tok/s and TTFT,
       accept rate and a `B·s` energy proxy (billions of parameters × seconds
@@ -224,7 +224,7 @@ Integration points consumed (imports only, never patched):
       SEARCH/REPLACE edit streams in as reviewable hunks — ⌘⏎ keeps one, ⌘⌫
       restores the original lines, F7 walks them. An unparseable reply changes
       nothing and says so
-- [x] Tournament mode (`Lodvane: Run in Parallel`): one instruction raced across
+- [x] Tournament mode (`Rockling: Run in Parallel`): one instruction raced across
       several local models, each in its own detached `git worktree`, compared
       side by side with timings and diffs; the winner is applied with `git
       apply`, the rest discarded, and the pick feeds per-model accept rates
@@ -264,13 +264,13 @@ Integration points consumed (imports only, never patched):
 - [x] Project configuration (`.onyx/config.json`): pinned models per task kind,
       verification task, context pins, review severity threshold and disabled
       tools — JSON-schema-backed, merged **under** user settings, with
-      `Lodvane: Show Effective Project Configuration`
-- [x] Diagnostics bundle (`Lodvane: Export Diagnostics`): one zip of journals,
+      `Rockling: Show Effective Project Configuration`
+- [x] Diagnostics bundle (`Rockling: Export Diagnostics`): one zip of journals,
       profiles, machine profile, runtimes, settings and recent logs, written
       where you choose, with prompt text redacted unless you opt in
-- [x] The Lodvane Hub (⌘⌃H): one quick pick fronting every Lodvane surface with live
+- [x] The Rockling Hub (⌘⌃H): one quick pick fronting every Rockling surface with live
       state in the descriptions — models ready, runs today, what is resident
-- [x] Lodvane Dark High Contrast and Lodvane Light High Contrast, pinned as the
+- [x] Rockling Dark High Contrast and Rockling Light High Contrast, pinned as the
       product's HC defaults with their own onboarding tiles
 - [x] Accessibility: an accessibility help dialog and a plain-text accessible
       view for the control plane, help for inline edit, and polite aria-live
@@ -280,8 +280,8 @@ Integration points consumed (imports only, never patched):
 - [x] End-to-end harness: `test/onyx/run-e2e.mts` launches the workbench
       against the mock runtime and asserts on the run journal; `.github/
       workflows/onyx-ci.yml` runs typecheck, layers, ESLint, stylelint and the
-      Lodvane unit tests on every push
-- [x] Lodvane Changes: every agent edit is STAGED, never written — a control-plane
+      Rockling unit tests on every push
+- [x] Rockling Changes: every agent edit is STAGED, never written — a control-plane
       view lists each file with per-hunk accept/reject, accept/reject-all, a
       change-risk badge, crash-surviving persistence and rebase-on-drift; the
       `editFile` tool (SEARCH/REPLACE) is the agent's only write path
@@ -291,15 +291,15 @@ Integration points consumed (imports only, never patched):
       no session or persistent grant, and `.onyx/config.json`'s legacy
       `terminalAllowlist` is read as suggestions only. Dangerous-command
       heuristics are named in the prompt, output streams to the timeline, and
-      a hard timeout plus `Lodvane: Kill Running Terminal Command` end it
+      a hard timeout plus `Rockling: Kill Running Terminal Command` end it
 - [x] Offline documentation mirror: workspace markdown, dependency READMEs and
       the JSDoc inside type declarations in a second BM25 corpus (capped,
       freshness-stamped); the `docs` tool searches it and the control plane
       notes exactly which documents an answer used
 - [x] Speculative decoding: every runtime that supports it configures the draft
       when the model **loads** (verified against LM Studio 0.4.23, which
-      rejects a per-request draft outright), so Lodvane never puts one on the
-      wire. `Lodvane: Measure Speculative Decoding` pairs a draft, measures the
+      rejects a per-request draft outright), so Rockling never puts one on the
+      wire. `Rockling: Measure Speculative Decoding` pairs a draft, measures the
       target as it stands, tells you the exact command for your runtime, waits,
       then re-measures — the Compute view reports only what was observed here,
       including "no measured effect"
@@ -310,17 +310,17 @@ Integration points consumed (imports only, never patched):
 - [x] Agent playbooks: checked-in recipes at `.onyx/playbooks/*.md`
       (frontmatter-validated, Problems-panel markers, frontmatter completion),
       a one-line index in the agent's prompt, a `playbook` tool to fetch them,
-      `Lodvane: Run a Playbook` + a Hub entry, three built-ins for this repo
+      `Rockling: Run a Playbook` + a Hub entry, three built-ins for this repo
 - [x] Resumable runs: crashed/stopped/failed runs are found in the journal,
       distilled into a resume briefing (original request, progress, explicit
       caveats — vanished model, moved git HEAD, still-staged edits) and
       continued through the ordinary chat surface; staged edits survive crashes
 - [x] Debug-aware assistant: a read-only `debugState` tool (paused stack,
-      frames, variables) and `Lodvane: Explain This Failure`, which puts the full
+      frames, variables) and `Rockling: Explain This Failure`, which puts the full
       snapshot in the visible chat request — nothing is redacted silently
 - [x] Multi-file refactor engine: rename / extract function / move symbol,
       where language services compute every edit and the local model only
-      proposes names; results stage into Lodvane Changes and an error-marker
+      proposes names; results stage into Rockling Changes and an error-marker
       verification pass reports after accept
 - [x] Architecture map: a sidebar view of the workspace as modules with
       dependency edges, churn × fan-in hot spots and one-line local-model
@@ -328,7 +328,7 @@ Integration points consumed (imports only, never patched):
       off the startup path
 
 - [x] LM Studio: models are read through its native `/api/v0/models` as well,
-      so embedding models are never routed a chat request and Lodvane picks up
+      so embedding models are never routed a chat request and Rockling picks up
       the architecture, quantization and context length it reports
 
 - [x] Speculative decoding measured against a real LM Studio 0.4.23 install
@@ -365,13 +365,13 @@ Integration points consumed (imports only, never patched):
 
       Measured against three real Ollama models on a quiesced M4 Pro:
 
-      | model | tok/s | TTFT warm / cold | native tool calls | after Lodvane repair | constrained | repo-bench F1 |
+      | model | tok/s | TTFT warm / cold | native tool calls | after Rockling repair | constrained | repo-bench F1 |
       |---|---|---|---|---|---|---|
       | qwen2.5-coder:7b   | 49.0  | 26 ms / 1.00 s | **0%** | 100% | 100% | 0.25 |
       | llama3.2:3b        | 94.9  | 15 ms / 1.36 s | 100%   | 100% | 100% | 0.11 |
       | qwen2.5-coder:1.5b | 151.6 | 11 ms / 0.87 s | **0%** | 100% | 83%  | 0.13 |
 
-      Two of the three emit no usable native `tool_calls` at all; Lodvane recovers a
+      Two of the three emit no usable native `tool_calls` at all; Rockling recovers a
       valid call from prose in 6/6 requests for both. The repo-bench F1 reproduced
       exactly across three independent runs (temperature 0), and on quick edits
       the 1.5B ties the 7B at 0.34 while running 3× faster — the routing signal
@@ -384,8 +384,8 @@ Integration points consumed (imports only, never patched):
       from one the model got wrong, and the published numbers come from a
       single-runtime run on an idle machine.
 - [x] Project identity and community files: `NOTICE.md` (who owns what, and why
-      Lodvane's own files still carry the upstream lint header), `TRADEMARK.md`
-      (the name and mark are reserved; the code is not), and Lodvane's
+      Rockling's own files still carry the upstream lint header), `TRADEMARK.md`
+      (the name and mark are reserved; the code is not), and Rockling's
       `CONTRIBUTING.md` / `SECURITY.md` / `CODE_OF_CONDUCT.md` placed in
       `.github/`, where GitHub resolves them ahead of the repository root — so
       upstream's copies stay byte-identical and the fork gains no new conflict
@@ -428,7 +428,7 @@ are worth knowing before trusting a small local model:
 
 - **qwen2.5-coder never uses the native tool-call channel.** 0/6 across four
   model/runtime combinations, while llama3.2:3b managed 6/6. Ollama advertises
-  `tools` capability for it and the model still writes the call as prose. Lodvane's
+  `tools` capability for it and the model still writes the call as prose. Rockling's
   text-repair path is the only reason these models can call tools at all — the
   benchmark now reports that as its own number.
 - **A model's own tool-free answer poisons the rest of the session.** Asked to
@@ -490,7 +490,7 @@ pnpm run typecheck-client && pnpm run valid-layers-check && pnpm run stylelint
 pnpm run oxlint src/vs/platform/onyxRuntime src/vs/workbench/contrib/onyx
 ```
 
-CI runs those gates plus the Lodvane unit tests on every push —
+CI runs those gates plus the Rockling unit tests on every push —
 [.github/workflows/onyx-ci.yml](./.github/workflows/onyx-ci.yml).
 
 To test without a real model runtime, use the mock server and the end-to-end

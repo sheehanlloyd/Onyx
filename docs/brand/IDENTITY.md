@@ -4,8 +4,8 @@
 
 The descriptor takes the indefinite article: "the" would read as a superlative that nothing on record supports.
 
-This is the identity for the rename from Lodvane to Rockling (branch `rockling-identity`, 2026-12-04). It is brand files only; nothing under `src/`, `extensions/`, `resources/` or `build/` changed. Supporting documents:
-- [REBRAND-CHECKLIST.md](REBRAND-CHECKLIST.md): how the rename sweep wires the identity in.
+This is the product's identity since the rename from Lodvane to Rockling (designed on `rockling-identity`, wired in on `rockling-rename`, 2026-12-04). The four themes are installed in `extensions/theme-touchstone/themes/` and `extensions/theme-onyx/themes/`, the icons under `resources/` and `build/darwin/`, and the glyph in `onyxGem.ts` and the control-plane CSS. Supporting documents:
+- [REBRAND-CHECKLIST.md](REBRAND-CHECKLIST.md): what the rename swapped, and what is left.
 - [SURFACES.md](SURFACES.md): the markup and CSS changes the design needs.
 - [CONTRAST.md](CONTRAST.md): contrast for all four themes.
 - `sheet-rockling-dark.png` and `sheet-rockling-light.png`: the review sheets.
@@ -239,8 +239,9 @@ The values are in `tokens/rockling.json` → `motion`.
 From the repository root, with Node 24 and Pillow:
 
 ```sh
+python3 docs/brand/tools/themes.py docs/brand/tokens/rockling.json --install      # the product's themes
 python3 docs/brand/tools/themes.py docs/brand/tokens/rockling.json docs/brand/rockling/themes
-node docs/brand/tools/contrast.mts docs/brand/rockling/themes/rockling-{dark,light,hcDark,hcLight}-color-theme.json > docs/brand/CONTRAST.md
+node docs/brand/tools/contrast.mts > docs/brand/CONTRAST.md                     # the four installed themes
 python3 docs/brand/tools/rockling-marks.py
 python3 docs/brand/tools/wordmarks.py docs/brand/rockling/wordmarks rockling
 node docs/brand/tools/render-identity.mts rockling
@@ -250,11 +251,11 @@ python3 docs/brand/tools/inno-bitmaps.py docs/brand/tokens/rockling.json docs/br
 node docs/brand/tools/rockling-sheet.mts
 ```
 
-Run without the Rockling arguments, `themes.py`, `package-icons.py`, `dmg-background.py` and `inno-bitmaps.py` still write the current Touchstone and Streak files byte for byte.
+`package-icons.py` without arguments writes the Rockling platform files straight into `resources/`; `dmg-background.py` and `inno-bitmaps.py` take the token file and a folder (`build/darwin`, `resources/win32`) for the product's files, and draw the retired Touchstone versions only when run without arguments.
 
 ## What this replaces
 
-Until the rename sweep, the product still ships the Lodvane identity: the Streak on graphite, with Touchstone Dark and Light. Its files stay in `mark/`, `wordmarks/` and `tokens/touchstone.json`, and its description is in this file's history (`git log -- docs/brand/IDENTITY.md`).
+The Lodvane identity (the Streak on graphite, with Touchstone Dark and Light) was retired at the rename on 2026-12-04. Its files stay in `mark/`, `wordmarks/` and `tokens/touchstone.json`, and its description is in this file's history (`git log -- docs/brand/IDENTITY.md`).
 
 | Kept from Lodvane | Changed |
 | --- | --- |

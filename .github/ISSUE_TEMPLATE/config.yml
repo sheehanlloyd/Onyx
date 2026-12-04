@@ -2,10 +2,10 @@ blank_issues_enabled: false
 contact_links:
   - name: Setting up a local runtime
     url: https://github.com/sheehanlloyd/Onyx/blob/main/README.md#local-inference-by-design
-    about: Lodvane needs a local model runtime — start here before filing a bug.
+    about: Rockling needs a local model runtime — start here before filing a bug.
   - name: Security vulnerability
     url: https://github.com/sheehanlloyd/Onyx/security/advisories/new
     about: Report these privately, never as a public issue.
   - name: A bug in stock VS Code behaviour
     url: https://github.com/microsoft/vscode/issues
-    about: Lodvane is a fork; behaviour it did not change belongs upstream.
+    about: Rockling is a fork; behaviour it did not change belongs upstream.

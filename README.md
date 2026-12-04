@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/onyx-icon.png" width="96" alt="Lodvane" />
+  <img src="docs/images/onyx-icon.png" width="96" alt="Rockling" />
 </p>
 
-<h1 align="center">Lodvane</h1>
+<h1 align="center">Rockling</h1>
 
 <p align="center">
   <b>An experimental code editor for macOS that uses coding models through local runtimes by default. A model's edit is a proposal until you accept it, and an agent's shell command runs only after you approve it.</b>
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/onyx-workbench.png" alt="Lodvane, the packaged build: the editor, the agent chat and the Experimental Alpha label in the title bar" width="900" />
+  <img src="docs/images/onyx-workbench.png" alt="Rockling, the packaged build: the editor, the agent chat and the Experimental Alpha label in the title bar" width="900" />
 </p>
 
 <p align="center">
@@ -27,11 +27,11 @@
   <a href="./ROADMAP.md">Status</a>
 </p>
 
-- **Edits are staged, and commands ask.** A model's edit is staged in Lodvane Changes and is written to your file only when you accept a hunk. It is placed only where its quoted text matches your file exactly, once; otherwise it is refused and your file is untouched. Every shell command the agent proposes asks before it runs, with Run Once or Deny. [SUPPORT.md](./docs/SUPPORT.md) names the checks (R-01 to R-15). An approved command runs with your privileges.
-- **It measures what it can.** A model's profile is seeded from the metadata its runtime reports and then adjusted by measurement: a one-minute datasheet run on your Mac, and `Lodvane: Measure Models for This Repository`, which scores your models on tasks from your own git history, on your machine. What the datasheet chooses is not shown to be the best choice. For both pinned models it selects the constrained envelope. In H-2's campaign the envelope runs (four configurations of 80 runs each, one with the product's configuration hash) produced no edit entry in 320 runs. The repaired-text runs produced 79 edit calls for the 7B (25 staged) and 139 for the 1.5B (53 edit entries, 2 staged) ([REPORT.md](./docs/research/REPORT.md), "Limits of these verdicts"). All campaign figures predate the harness changes of 2026-11-26 and 2026-12-01.
+- **Edits are staged, and commands ask.** A model's edit is staged in Rockling Changes and is written to your file only when you accept a hunk. It is placed only where its quoted text matches your file exactly, once; otherwise it is refused and your file is untouched. Every shell command the agent proposes asks before it runs, with Run Once or Deny. [SUPPORT.md](./docs/SUPPORT.md) names the checks (R-01 to R-15). An approved command runs with your privileges.
+- **It measures what it can.** A model's profile is seeded from the metadata its runtime reports and then adjusted by measurement: a one-minute datasheet run on your Mac, and `Rockling: Measure Models for This Repository`, which scores your models on tasks from your own git history, on your machine. What the datasheet chooses is not shown to be the best choice. For both pinned models it selects the constrained envelope. In H-2's campaign the envelope runs (four configurations of 80 runs each, one with the product's configuration hash) produced no edit entry in 320 runs. The repaired-text runs produced 79 edit calls for the 7B (25 staged) and 139 for the 1.5B (53 edit entries, 2 staged) ([REPORT.md](./docs/research/REPORT.md), "Limits of these verdicts"). All campaign figures predate the harness changes of 2026-11-26 and 2026-12-01.
 - **The evidence is in the repository, including the unflattering part.** A written harness contract, a simulation that checks it, and ten pre-registered hypotheses with their outcomes. [REPRODUCE.md](./docs/research/REPRODUCE.md) gives the commands for the report's numbers, and `node test/onyx/lab/make-report.mts --check` compares the numbers in the report's generated prose with the committed data. With the two small models it is tested with, the agent rarely proposed an edit on a real task. [Research](#research) says how rarely.
 
-> **Status: experimental alpha, not yet released.** There is no download yet. Lodvane is a fork of [Code - OSS](https://github.com/microsoft/vscode). The reference record is one MacBook Pro (Apple M4 Pro, 24 GB, macOS 26.5) with Ollama and two pinned models. macOS 14 and 16 GB are the stated targets and have not been tested ([SUPPORT.md](./docs/SUPPORT.md)); everything else is best effort. [ROADMAP.md](./ROADMAP.md) says what is done and what is waiting. Lodvane was formerly Onyx; the repository and its links keep the old name for now.
+> **Status: experimental alpha, not yet released.** There is no download yet. Rockling is a fork of [Code - OSS](https://github.com/microsoft/vscode). The reference record is one MacBook Pro (Apple M4 Pro, 24 GB, macOS 26.5) with Ollama and two pinned models. macOS 14 and 16 GB are the stated targets and have not been tested ([SUPPORT.md](./docs/SUPPORT.md)); everything else is best effort. [ROADMAP.md](./ROADMAP.md) says what is done and what is waiting. Rockling was formerly Onyx; the repository and its links keep the old name for now.
 
 ---
 
@@ -44,7 +44,7 @@
 | [What you get](#what-you-get) | The feature set, grouped |
 | [Benchmark results](#benchmark-results) | Numbers from real models, and the scope they were measured in |
 | [Known failure cases](#known-failure-cases) | Where local models failed, in detail |
-| [How Lodvane compares](#how-lodvane-compares) | By task, from each project's own documentation |
+| [How Rockling compares](#how-rockling-compares) | By task, from each project's own documentation |
 | [Building from source](#building-from-source) | How to run it today |
 | [Testing](#testing) | What runs where |
 | [Documentation](#documentation) | Where everything else lives |
@@ -56,7 +56,7 @@
 
 **Not published yet.** No release exists. The plan for `v0.1.0-alpha.1` is one signed, notarized disk image for Apple-silicon Macs, attached to the GitHub Release with its SHA-256:
 
-`https://github.com/sheehanlloyd/Onyx/releases/download/v0.1.0-alpha.1/Lodvane-0.1.0-alpha.1-darwin-arm64.dmg`
+`https://github.com/sheehanlloyd/Onyx/releases/download/v0.1.0-alpha.1/Rockling-0.1.0-alpha.1-darwin-arm64.dmg`
 
 That address does not resolve today. The plan is not to publish an unsigned release, and if macOS refuses to open a download, do not bypass the check; report it. The release workflow builds only from `main`, for a commit on which CI succeeded on a push to `main` and the packaged build and smoke job succeeded on a push to `main` (a pull request's run does not count), and staples the app and the disk image; it has not been run with signing credentials, so nothing here shows that a notarized build exists ([docs/RELEASING.md](./docs/RELEASING.md), [STATE.md](./docs/progress/STATE.md)).
 
@@ -71,7 +71,7 @@ Until then, [build from source](#building-from-source). Updating, rolling back a
   <img alt="Each registered hypothesis with its threshold, its measured value and interval, and its verdict; below, the share of runs with a staged edit and of runs that solved the task under each tool-call protocol, for two models scored by line overlap and three scored by tests (Amendment 6)" src="docs/images/research-glance-light.svg">
 </picture>
 
-Lodvane treats the model as an untrusted component and measures it. Ten hypotheses were registered with their thresholds before their data existed ([PREREGISTRATION.md](./docs/research/PREREGISTRATION.md)). The figure and the numbers below come from committed data, and `node test/onyx/lab/make-report.mts --check` tests that each number appears among that data's values (it does not tell which value a number was drawn from). The full account, with every hypothesis, is [REPORT.md](./docs/research/REPORT.md).
+Rockling treats the model as an untrusted component and measures it. Ten hypotheses were registered with their thresholds before their data existed ([PREREGISTRATION.md](./docs/research/PREREGISTRATION.md)). The figure and the numbers below come from committed data, and `node test/onyx/lab/make-report.mts --check` tests that each number appears among that data's values (it does not tell which value a number was drawn from). The full account, with every hypothesis, is [REPORT.md](./docs/research/REPORT.md).
 
 <!-- generated:outcome-tally -->
 Two of the ten hypotheses are supported, one is refuted and seven are inconclusive. H-1 is counted as refuted under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 1); H-3 is counted as inconclusive under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 2); H-5 is counted as inconclusive under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 2).
@@ -107,15 +107,15 @@ These results come from one laptop (an M4 Pro with 24 GB), one runtime (Ollama),
 
 ### Local inference, by design
 
-<img src="docs/images/onyx-model-library.png" alt="The Lodvane model library, sized against this Mac's unified memory" width="900" />
+<img src="docs/images/onyx-model-library.png" alt="The Rockling model library, sized against this Mac's unified memory" width="900" />
 
 - **One client for several runtimes.** A single OpenAI-compatible client is
   used for Ollama, LM Studio, llama.cpp and vLLM. Ollama is the supported
-  runtime; LM Studio appears in the benchmark and context measurements. Lodvane
+  runtime; LM Studio appears in the benchmark and context measurements. Rockling
   probes the default local addresses and the endpoints in `onyx.endpoints` and
   lists the models they report. Requests go to the address of the runtime you
   select; where the model then runs is what the runtime reports, and
-  [Lodvane says which is which](#where-inference-happens).
+  [Rockling says which is which](#where-inference-happens).
 - **The harness adapts to the model.** Prompt style, tool count, temperature and
   context budget come from a per-model capability profile, seeded from model
   metadata and adjusted by measurements on your hardware and by which answers
@@ -125,7 +125,7 @@ These results come from one laptop (an M4 Pro with 24 GB), one runtime (Ollama),
   the router picks well is not measured yet: the reference run has 0 of 0
   tournaments and 0 of 0 routed runs with a recorded outcome
   ([L11](./docs/progress/L11.md)).
-- **A model library with a memory estimate.** `Lodvane: Manage Models` compares
+- **A model library with a memory estimate.** `Rockling: Manage Models` compares
   each listed model's estimated size with this Mac's unified memory and pulls
   models with live progress. The estimate has not been checked against a
   measured load for every listed model.
@@ -134,13 +134,13 @@ These results come from one laptop (an M4 Pro with 24 GB), one runtime (Ollama),
   view shows the malformed-call rate free-form versus constrained.
 - **Prompt layout for cache reuse.** The system prompt prefix is kept stable
   and workspace context goes last, inside the user message, labelled as data
-  gathered by Lodvane; repository strings in it are reduced to one sanitised line
+  gathered by Rockling; repository strings in it are reduced to one sanitised line
   each. The Compute view shows the prompt tokens the runtime reports as reused,
   and shows nothing for a runtime that reports none.
 - **Battery and heat as inputs.** Power and thermal state are read as inputs to
   routing and autocomplete, and the energy figure is a proxy (`B·s`), not a
   power measurement ([L18](./docs/progress/L18.md)).
-- **Speculative decoding, measured.** `Lodvane: Measure Speculative Decoding`
+- **Speculative decoding, measured.** `Rockling: Measure Speculative Decoding`
   measures your target as it stands, gives the command for your runtime, waits,
   asks the runtime whether the draft is attached (LM Studio reports it; a
   runtime that does not say is reported as unknown), then runs the same code and
@@ -149,7 +149,7 @@ These results come from one laptop (an M4 Pro with 24 GB), one runtime (Ollama),
 
 #### Where inference happens
 
-Lodvane keeps two facts apart, because they are different facts.
+Rockling keeps two facts apart, because they are different facts.
 
 - **Where requests are sent** is read off the address: this machine
   (loopback), your network, or the internet.
@@ -157,40 +157,40 @@ Lodvane keeps two facts apart, because they are different facts.
   on this machine can forward a model to a service somewhere else, and an
   address cannot show that.
 
-What the runtimes report, and what Lodvane reads:
+What the runtimes report, and what Rockling reads:
 
-| Runtime | How Lodvane knows it is that runtime | What it reports about a model |
+| Runtime | How Rockling knows it is that runtime | What it reports about a model |
 |---|---|---|
-| Ollama | it answers `/api/tags` | `remote_model` and `remote_host` on a model it forwards to an upstream host instead of running. Lodvane treats such a model, and any whose name ends in `-cloud` or `:cloud`, as cloud-backed. A model without them is one Ollama says it serves itself |
+| Ollama | it answers `/api/tags` | `remote_model` and `remote_host` on a model it forwards to an upstream host instead of running. Rockling treats such a model, and any whose name ends in `-cloud` or `:cloud`, as cloud-backed. A model without them is one Ollama says it serves itself |
 | LM Studio | it answers `/api/v0/models` | its loaded and downloaded models; LM Studio runs what it lists |
 | llama.cpp, vLLM | `owned_by` in their model list | the model the server was started with |
 | anything else | it does not say | nothing. A well-known port is not an identification |
 
-By default (`onyx.inference.strictLocal`) Lodvane uses a model only when the
+By default (`onyx.inference.strictLocal`) Rockling uses a model only when the
 runtime identified itself and reports that it runs the model itself, and the
 address is this machine. It does not use a cloud-backed model even through a
 runtime on this machine, a server that does not say what it is, or an endpoint
 on the internet. An endpoint on your network needs its own opt-in
 (`onyx.inference.allowLan`); adding its address to `onyx.endpoints` lists its
 models and sends them nothing. Models that were found and are not used stay
-in the model picker, labelled, with the reason, and `Lodvane: Show Where Inference
+in the model picker, labelled, with the reason, and `Rockling: Show Where Inference
 Happens` lists every model with both facts.
 
 What cannot be established: whether a runtime, or anything standing between
-Lodvane and it (a proxy on the same port, a tunnel), sends requests on somewhere
-without saying so. Lodvane reports what it is told: its labels say what the
+Rockling and it (a proxy on the same port, a tunnel), sends requests on somewhere
+without saying so. Rockling reports what it is told: its labels say what the
 runtime reported, not that the location was verified.
 
 ### Edits and commands go through review
 
-<img src="docs/images/onyx-changes.png" alt="Lodvane Changes: two staged hunks of one file, each with its dashed rule, what was checked for it, and accept and reject" width="900" />
+<img src="docs/images/onyx-changes.png" alt="Rockling Changes: two staged hunks of one file, each with its dashed rule, what was checked for it, and accept and reject" width="900" />
 
 <img src="docs/images/onyx-terminal-approval.png" alt="The approval for one command: Run this command?, the exact command, its folder and time limit, and Run Once or Deny" width="900" />
 
 <sub>The packaged build, 2026-12-03, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
 - **Agent edits stage before they land.** The agent's `editFile` tool stages its
-  edits in Lodvane Changes: a diff per file, per-hunk accept and reject,
+  edits in Rockling Changes: a diff per file, per-hunk accept and reject,
   accept-all and reject-all, and a risk badge. Core's own `editFile` and
   `rename` write without staging and are excluded from the agent; the terminal
   tool can change files once you approve a command ([SUPPORT.md](./docs/SUPPORT.md#tool-capability-contract-b3-dec-03)).
@@ -225,9 +225,9 @@ runtime reported, not that the location was verified.
   `python3 script.py`). That is a warning to read, not a verdict: the
   classifier is a set of patterns, it has not been shown to cover all shell
   syntax, and silence is not a finding of safety. Output streams to the
-  timeline. A timeout (60 s by default) and `Lodvane: Kill Running Terminal
+  timeline. A timeout (60 s by default) and `Rockling: Kill Running Terminal
   Command` end the command's process group; a process that left the group is
-  not reached. `Lodvane: Show Terminal Approval History` lists past decisions,
+  not reached. `Rockling: Show Terminal Approval History` lists past decisions,
   which are a record and never a permission. Stop cancels a pending stage, and a
   dialog that Stop closed is not recorded as a denial.
   </details>
@@ -241,8 +241,8 @@ runtime reported, not that the location was verified.
   file. A file counts as staged only when the change set kept a proposal, and
   each file that was not staged is reported with its reason (`OnyxRefactor`
   tests). Whether a result is correct across files is up to the language
-  service and your review; Lodvane does not check it beyond the verification below.
-- **Verification of what you accepted.** After you accept a hunk, Lodvane waits up
+  service and your review; Rockling does not check it beyond the verification below.
+- **Verification of what you accepted.** After you accept a hunk, Rockling waits up
   to 15 seconds for diagnostics of that file, compares them with the problems
   it had just before, and posts one status to the timeline. The status is
   **verified** only when diagnostics for the file arrive after the acceptance
@@ -253,7 +253,7 @@ runtime reported, not that the location was verified.
   "not checked", because the marker service sends nothing when an empty set
   stays empty. The other statuses are *not applied* (staged and not accepted),
   *running*, *new problems*, *timed out* and *stale* (`OnyxVerification`, C2
-  tests). On the saved file Lodvane can also run your project's check task,
+  tests). On the saved file Rockling can also run your project's check task,
   after asking.
 
   <details><summary>The two "not checked" lines and the "verified" line</summary>
@@ -265,13 +265,13 @@ runtime reported, not that the location was verified.
 
 ### It adapts to your repository
 
-<img src="docs/images/onyx-architecture.png" alt="The Lodvane architecture map: a module with its files, lines, fan-in, commits and a model summary" width="900" />
+<img src="docs/images/onyx-architecture.png" alt="The Rockling architecture map: a module with its files, lines, fan-in, commits and a model summary" width="900" />
 
 <sub>The packaged build, 2026-12-03, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
 - **An architecture map of the workspace.** Modules with dependency edges, hot
   spots by churn and fan-in, and a one-line local-model summary for each. The map shows
-  inherited source as well as Lodvane's own: in a map of this repository
+  inherited source as well as Rockling's own: in a map of this repository
   `extensions/copilot` is visible because the source is in the tree, although
   the packaged application does not include that extension.
 - **Semantic search without embeddings.** An incremental BM25 index over your
@@ -286,7 +286,7 @@ runtime reported, not that the location was verified.
   declarations, with a `docs` tool the agent can query and a control-plane note
   naming which documents an answer used. The mirror is built from files already
   on disk; the tool makes no network request.
-- **Benchmarks from your own git history.** `Lodvane: Benchmark on This Repo` turns
+- **Benchmarks from your own git history.** `Rockling: Benchmark on This Repo` turns
   real past commits into tasks: the model sees the file as it was plus the commit
   message and must reproduce the change. Scores are F1 over the lines the author
   added and removed, capped at 0.5 when the model deletes a line the author
@@ -319,7 +319,7 @@ runtime reported, not that the location was verified.
 
   <details><summary>Why SEARCH/REPLACE instead of a diff</summary>
 
-  Lodvane asks for SEARCH/REPLACE blocks rather than a unified diff, and
+  Rockling asks for SEARCH/REPLACE blocks rather than a unified diff, and
   repairs the markers of what comes back — echoed markers, missing dividers,
   truncated output. It does not repair the quoted text: a SEARCH block is placed
   only where it is in the file exactly, and exactly once, with no trimming or
@@ -329,26 +329,26 @@ runtime reported, not that the location was verified.
 
 - **Local autocomplete.** Ghost text from a small model via fill-in-the-middle.
   No committed measurement of its quality or latency is cited here.
-- **Two commands in the editor.** **Fix with Lodvane** on a diagnostic and **Explain
-  with Lodvane** on a selection, both routed through the normal chat surface with
+- **Two commands in the editor.** **Fix with Rockling** on a diagnostic and **Explain
+  with Rockling** on a selection, both routed through the normal chat surface with
   the right range attached.
 - **Local commit messages and local review.** Generate a commit message from the
-  staged diff without leaving the SCM input, and run `Lodvane: Review My Changes` to
+  staged diff without leaving the SCM input, and run `Rockling: Review My Changes` to
   put your working tree past an adversarial reviewer whose findings land on the
   timeline as clickable `file:line` links.
 
   <img src="docs/images/onyx-commit-message.png" alt="A commit message written by qwen2.5-coder:7b from one staged change, in the SCM input" width="900" />
 
 <sub>The packaged build with qwen2.5-coder:7b, 2026-12-03. The first line matches the diff; two of the bullets describe changes the diff does not make (`docs/images/MANIFEST.md`).</sub>
-- **The debugger, in the conversation.** While a session is paused, **Lodvane:
+- **The debugger, in the conversation.** While a session is paused, **Rockling:
   Explain This Failure** sends the stack, frames and variable values through
   normal chat as part of the request.
 
-<img src="docs/images/onyx-debug.png" alt="Lodvane: Explain This Failure paused on a debugger statement, with the stack, the variables and qwen2.5-coder:7b's reply" width="900" />
+<img src="docs/images/onyx-debug.png" alt="Rockling: Explain This Failure paused on a debugger statement, with the stack, the variables and qwen2.5-coder:7b's reply" width="900" />
 
 <sub>The packaged build with qwen2.5-coder:7b, 2026-12-03. The stack and the variable values go into the request; this reply names the null in the array and proposes checking for it. Whether that fix is right is yours to judge (`docs/images/MANIFEST.md`).</sub>
 
-- **Tournament mode.** `Lodvane: Run in Parallel` races one instruction across
+- **Tournament mode.** `Rockling: Run in Parallel` races one instruction across
   several local models, each in its own `git worktree`. You compare the diffs
   side by side and pick a winner, which is applied to your tree; the pick is
   recorded as a routing signal. The committed reference run has 0 of 0
@@ -357,11 +357,11 @@ runtime reported, not that the location was verified.
 
 ### Everything is observable
 
-<img src="docs/images/onyx-control-plane.png" alt="The Lodvane control plane: a run's route and turns, what the model was sent by category, and the runs to inspect" width="900" />
+<img src="docs/images/onyx-control-plane.png" alt="The Rockling control plane: a run's route and turns, what the model was sent by category, and the runs to inspect" width="900" />
 
 <sub>The packaged build, 2026-12-03, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
-- **The Lodvane Control Plane (`⌘⌃O`)** shows routing decisions, model turns and
+- **The Rockling Control Plane (`⌘⌃O`)** shows routing decisions, model turns and
   tool calls as they happen, with controls to pause and stop a run, plus an
   estimated context budget and an inspector that lists, for a past run, the
   messages and tool names each turn sent (schemas and options are not
@@ -371,14 +371,14 @@ runtime reported, not that the location was verified.
   time: requests, tokens, average tok/s and time-to-first-token, accept rate, and
   a `B·s` energy proxy — billions of parameters held for seconds of generation.
 - **Interrupted work you can pick back up.** If a run crashes or you stop it,
-  `Lodvane: Resume an Interrupted Run` rebuilds it from the journal — the original
+  `Rockling: Resume an Interrupted Run` rebuilds it from the journal — the original
   request, what already happened, and an explicit list of what changed since: the
   model is gone, git HEAD moved, edits are still staged (`OnyxResume` tests).
-- **A hub view (`⌘⌃H`).** The Lodvane Hub lists commands with live state: models
+- **A hub view (`⌘⌃H`).** The Rockling Hub lists commands with live state: models
   ready, runs today, which model is resident, playbooks checked in, files
   awaiting review.
 
-<img src="docs/images/onyx-compute.png" alt="The Lodvane compute view: the model in use, throughput, first token, prompt-cache reuse and compute spent" width="900" />
+<img src="docs/images/onyx-compute.png" alt="The Rockling compute view: the model in use, throughput, first token, prompt-cache reuse and compute spent" width="900" />
 
 <sub>The packaged build, 2026-12-03, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
@@ -387,18 +387,18 @@ runtime reported, not that the location was verified.
 
 <br/>
 
-<img src="docs/images/onyx-onboarding.png" alt="Lodvane first run: Connect a Local Runtime, with live runtime detection" width="720" />
+<img src="docs/images/onyx-onboarding.png" alt="Rockling first run: Connect a Local Runtime, with live runtime detection" width="720" />
 
 *First run on the packaged build: Connect a Local Runtime, with live runtime
 detection. This screen has no account step.*
 
-<img src="docs/images/onyx-workbench.png" alt="The packaged build in Lodvane Dark after the first run: the editor and the empty chat" width="900" />
+<img src="docs/images/onyx-workbench.png" alt="The packaged build in Rockling Dark after the first run: the editor and the empty chat" width="900" />
 
-<img src="docs/images/onyx-light.png" alt="The same window in Lodvane Light" width="900" />
+<img src="docs/images/onyx-light.png" alt="The same window in Rockling Light" width="900" />
 
 <sub>The packaged build, 2026-12-03 (`docs/images/MANIFEST.md`).</sub>
 
-*Lodvane Dark and Lodvane Light use graphite and one gold accent that marks what waits for your decision
+*Rockling Dark and Rockling Light use graphite and one gold accent that marks what waits for your decision
 ([docs/brand/IDENTITY.md](docs/brand/IDENTITY.md)). Both themes ship with high-contrast variants, pinned as the product defaults.*
 
 </details>
@@ -448,14 +448,14 @@ this hardware with these models and has not been repeated on another machine.
 
 ### Tool calling
 
-<img src="docs/images/chart-toolcalls.svg" alt="Tool-call validity: the model's own channel, plus Lodvane's repair, plus a grammar-constrained envelope" width="820" />
+<img src="docs/images/chart-toolcalls.svg" alt="Tool-call validity: the model's own channel, plus Rockling's repair, plus a grammar-constrained envelope" width="820" />
 
 All five qwen2.5-coder variants, two on Ollama and three on LM Studio, used the
 native tool-call channel in 0 of 6 requests, even though both runtimes advertise
 tool support for them. They write the call as prose instead. `llama3.2:3b` used
 the channel as designed, 6 of 6.
 
-Lodvane's repair path recovered an executable call from that prose in 6 of 6
+Rockling's repair path recovered an executable call from that prose in 6 of 6
 requests for both Ollama qwen models and the LM Studio 7B, 4 of 6 for the LM
 Studio 1.5B and 3 of 6 for the 0.5B. With `response_format: json_schema`
 constraining the turn, every model reached 6 of 6 except the Ollama 1.5B, 5 of 6.
@@ -476,7 +476,7 @@ five rounds a prompt gave the same split, 1.43x and 0.94x, and showed the 1.5B
 draft is worse on both, 1.23x and 0.80x
 ([results](./docs/research/results/2026-11-24-speculative/summary.json)).
 
-Lodvane's measurement now runs both kinds of prompt, takes the median of three rounds, and
+Rockling's measurement now runs both kinds of prompt, takes the median of three rounds, and
 checks with the runtime that the draft really is attached; if it is not, it says
 so instead of reporting a speed.
 
@@ -488,7 +488,7 @@ reproduced and is withdrawn.
 
 <img src="docs/images/chart-speed.svg" alt="Generation speed per model" width="720" />
 
-Lodvane can measure this per model, and the router can use it. Cold numbers are the
+Rockling can measure this per model, and the router can use it. Cold numbers are the
 first request after the model is evicted, which is the cost of switching models.
 On this machine the 7B's best of three warm rounds was about 49 tok/s on each
 runtime (49.29 on one, 49.13 on the other), one measurement each.
@@ -518,7 +518,7 @@ sample and the caveats are in
 with its commit, score and reason, is in the
 [raw report](./docs/benchmarks/2026-11-24/report.json).
 
-The same measurement is a command in the product, `Lodvane: Measure Models for
+The same measurement is a command in the product, `Rockling: Measure Models for
 This Repository`. Run on this machine on 2026-11-22 over 18 held-out tasks a
 model, it gave mean scores of 0.08, 0.01 and 0.01, and no model reproduced a
 task exactly. Its
@@ -586,7 +586,7 @@ edit just before it failed too; on 2026-12-02 and 2026-12-03 it proposed one (on
 capture runs: the first got no usable edit in 120 s). The screenshot is from the latest run
 ([MANIFEST.md](./docs/images/MANIFEST.md)).
 
-<img src="docs/images/onyx-agent-attempt.png" alt="The packaged build after an agent request to qwen2.5-coder:7b: the Lodvane Changes view says No proposed changes" width="900" />
+<img src="docs/images/onyx-agent-attempt.png" alt="The packaged build after an agent request to qwen2.5-coder:7b: the Rockling Changes view says No proposed changes" width="900" />
 
 Staging, tool-call repair or constraint, command approval and the control plane
 are aimed at these failure modes. This section does not measure whether they
@@ -594,11 +594,11 @@ remove them.
 
 ---
 
-## How Lodvane compares
+## How Rockling compares
 
 By what you are trying to do, from each project's own documentation, repository or release data, read on 2026-11-22. Where the documentation read was silent, the cell says so; that is not a "no". This table makes no claim that another tool cannot work offline, and no performance number for another product appears, because none was measured. The sources, with what could not be opened, are in [docs/COMPARISON.md](./docs/COMPARISON.md).
 
-| You want to | Lodvane | Cline | Zed | VS Code with your own model | Void | Continue |
+| You want to | Rockling | Cline | Zed | VS Code with your own model | Void | Continue |
 |---|---|---|---|---|---|---|
 | Know it is alive | Experimental alpha, unreleased | Active | Active | Active | Archived by its owner in June 2026; its README says deprecated | Its site says it was acquired (no date given); its README says it is no longer maintained |
 | Use a local model | Ollama supported; other OpenAI-compatible servers best effort | Ollama, LM Studio and others documented | llama.cpp, Ollama, LM Studio, OpenAI-compatible | Custom endpoints and provider extensions; documented to work without an account or internet for local models | Ollama, vLLM, OpenAI-compatible shown | Ollama guide; a documented no-internet setup |
@@ -608,7 +608,7 @@ By what you are trying to do, from each project's own documentation, repository 
 | Know what is sent home | A recorded capture of what the application sent on the reference machine ([report](./docs/progress/production-readiness.md)); [SECURITY.md](./.github/SECURITY.md) lists the hosts it can contact | Telemetry on by default, with a setting to turn it off | Telemetry, with settings to turn it off | Telemetry levels, including off | Not stated in the docs read | Its README says the final release removed anonymous telemetry |
 | Run it on | macOS on Apple silicon is the target; no other platform is built here | VS Code, JetBrains, a CLI, a desktop app | macOS, Linux, Windows | Windows, macOS, Linux | macOS, Windows and Linux builds of its last release | VS Code, JetBrains, a CLI |
 
-What the table cannot tell you is which of these is better at writing code, how mature each is, or which models each works well with. [Research](#research) reports what Lodvane's own measuring found.
+What the table cannot tell you is which of these is better at writing code, how mature each is, or which models each works well with. [Research](#research) reports what Rockling's own measuring found.
 
 ---
 
@@ -626,28 +626,28 @@ pnpm run compile
 
 Install frozen. An unfrozen `pnpm install` can rewrite `pnpm-lock.yaml` in place.
 
-You also need a local model runtime. The supported one is Ollama with `qwen2.5-coder:7b` and `qwen2.5-coder:1.5b`, at the versions in [docs/SUPPORT.md](./docs/SUPPORT.md). On first run Lodvane probes the default local addresses for a runtime.
+You also need a local model runtime. The supported one is Ollama with `qwen2.5-coder:7b` and `qwen2.5-coder:1.5b`, at the versions in [docs/SUPPORT.md](./docs/SUPPORT.md). On first run Rockling probes the default local addresses for a runtime.
 
-To build the application bundle yourself, `pnpm run gulp vscode-darwin-arm64-min` writes `../VSCode-darwin-arm64/Lodvane.app`. It is not signed for distribution; do not hand it to someone else.
+To build the application bundle yourself, `pnpm run gulp vscode-darwin-arm64-min` writes `../VSCode-darwin-arm64/Rockling.app`. It is not signed for distribution; do not hand it to someone else.
 
 ---
 
 ## Testing
 
 ```bash
-./scripts/test.sh --grep Onyx      # the Lodvane unit tests, including parser fuzzing, the simulation smoke and the trace replay
+./scripts/test.sh --grep Onyx      # the Rockling unit tests, including parser fuzzing, the simulation smoke and the trace replay
 node test/onyx/mock-ollama.mts     # an OpenAI-compatible mock, no model needed
 node test/onyx/run-e2e.mts         # the end-to-end suite against a real workbench; it prints its own count
 node test/onyx/run-benchmarks.mts  # the benchmark charts' numbers, re-measured
-ONYX_PACKAGED_APP=../VSCode-darwin-arm64/Lodvane.app node test/onyx/run-module-gate.mts --module 5   # everything, on a packaged build
+ONYX_PACKAGED_APP=../VSCode-darwin-arm64/Rockling.app node test/onyx/run-module-gate.mts --module 5   # everything, on a packaged build
 ```
 
 What runs where — [.github/workflows/onyx-ci.yml](./.github/workflows/onyx-ci.yml):
 
 - **On every push to `main` and every pull request into it:** a scoped hygiene
   job (NUL bytes, stale identity strings, URL allowlist, image manifest) and the
-  main job: typecheck, layer check, oxlint with the project's rules on the Lodvane
-  paths, stylelint, compile, the Lodvane unit tests, the end-to-end suite under
+  main job: typecheck, layer check, oxlint with the project's rules on the Rockling
+  paths, stylelint, compile, the Rockling unit tests, the end-to-end suite under
   Xvfb, the deterministic benchmarks (the marker-leak, fuzz-crash, hunk
   round-trip and labelled-command checks in them fail the job:
   `r23-benchmark-asserts.test.mts`), and the harness's own self-checks
@@ -689,17 +689,17 @@ What runs where — [.github/workflows/onyx-ci.yml](./.github/workflows/onyx-ci.
 | [docs/UPDATING.md](./docs/UPDATING.md) · [docs/RELEASING.md](./docs/RELEASING.md) | Manual update, rollback and uninstall; how a release is made |
 | [docs/BENCHMARKS.md](./docs/BENCHMARKS.md) | The benchmark charts: what each measures and how to reproduce it |
 | [SECURITY](./.github/SECURITY.md) · [CONTRIBUTING](./.github/CONTRIBUTING.md) · [CODE_OF_CONDUCT](./.github/CODE_OF_CONDUCT.md) | The threat model and how to report; how to contribute; conduct |
-| [ONYX.md](./ONYX.md) · [REBASE.md](./REBASE.md) | Architecture; the upstream files Lodvane modifies and the merge record |
+| [ONYX.md](./ONYX.md) · [REBASE.md](./REBASE.md) | Architecture; the upstream files Rockling modifies and the merge record |
 | [NOTICE.md](./NOTICE.md) · [TRADEMARK.md](./TRADEMARK.md) · [CITATION.cff](./CITATION.cff) | Notices and attribution; the name; how to cite |
 
 ---
 
 ## Who built what
 
-Lodvane is a fork of [Code - OSS](https://github.com/microsoft/vscode) with the upstream history preserved. The editor, the extension host, the language features and nearly all of the code in this repository are the work of Microsoft and the upstream contributors, under the MIT licence.
+Rockling is a fork of [Code - OSS](https://github.com/microsoft/vscode) with the upstream history preserved. The editor, the extension host, the language features and nearly all of the code in this repository are the work of Microsoft and the upstream contributors, under the MIT licence.
 
-The Lodvane part is in [`src/vs/platform/onyxRuntime/`](./src/vs/platform/onyxRuntime), [`src/vs/workbench/contrib/onyx/`](./src/vs/workbench/contrib/onyx), [`extensions/theme-onyx/`](./extensions/theme-onyx), [`extensions/theme-touchstone/`](./extensions/theme-touchstone), [`docs/brand/`](./docs/brand) and [`test/onyx/`](./test/onyx), plus the documents listed above. It was written by Sheehan Lloyd with heavy use of AI coding assistants, and is contributed under the same MIT licence ([LICENSE.txt](./LICENSE.txt)). Which lines were written by a person and which by a tool is not recorded. [REBASE.md](./REBASE.md) lists the upstream files Lodvane modifies. Lodvane added no third-party dependency to the upstream set.
+The Rockling part is in [`src/vs/platform/onyxRuntime/`](./src/vs/platform/onyxRuntime), [`src/vs/workbench/contrib/onyx/`](./src/vs/workbench/contrib/onyx), [`extensions/theme-onyx/`](./extensions/theme-onyx), [`extensions/theme-touchstone/`](./extensions/theme-touchstone), [`docs/brand/`](./docs/brand) and [`test/onyx/`](./test/onyx), plus the documents listed above. It was written by Sheehan Lloyd with heavy use of AI coding assistants, and is contributed under the same MIT licence ([LICENSE.txt](./LICENSE.txt)). Which lines were written by a person and which by a tool is not recorded. [REBASE.md](./REBASE.md) lists the upstream files Rockling modifies. Rockling added no third-party dependency to the upstream set.
 
-- **Licence headers.** Lodvane's own new files carry the upstream MIT header because the repository's inherited lint rule requires one. The header is a build requirement, not a statement of authorship; [NOTICE.md](./NOTICE.md) records ownership and attribution.
-- **The name and the mark.** "Lodvane", the word mark, the logo and the application icon are not licensed with the code. Fork the code freely and ship it under your own name ([TRADEMARK.md](./TRADEMARK.md)). The product was renamed on 2026-12-02; the repository, its URL and internal identifiers keep the old name for now ([ROADMAP.md](./ROADMAP.md)).
+- **Licence headers.** Rockling's own new files carry the upstream MIT header because the repository's inherited lint rule requires one. The header is a build requirement, not a statement of authorship; [NOTICE.md](./NOTICE.md) records ownership and attribution.
+- **The name and the mark.** "Rockling", the word mark, the logo and the application icon are not licensed with the code. Fork the code freely and ship it under your own name ([TRADEMARK.md](./TRADEMARK.md)). The product was renamed Lodvane on 2026-12-02 and Rockling on 2026-12-04; the repository, its URL and internal identifiers keep the first name, Onyx, for now ([ROADMAP.md](./ROADMAP.md)).
 - **Community files** live in `.github/` because the repository root still carries upstream's `CONTRIBUTING.md` and `SECURITY.md`. GitHub looks in `.github/` before the repository root for these files.

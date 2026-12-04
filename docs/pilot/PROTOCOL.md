@@ -24,7 +24,7 @@ For each task the participant records on the sheet, at the time, not afterwards:
 - how many shell commands they were asked to approve, and how many they denied;
 - minutes of manual repair: time spent editing by hand to make the acceptance criteria pass;
 - whether they pressed Stop, and whether the run stopped;
-- **lost work**: any text of theirs that changed or disappeared without their accepting it. The expected number is zero. One instance is a P0 and the session's run journal is exported with `Lodvane: Export Diagnostics` (default options) and attached.
+- **lost work**: any text of theirs that changed or disappeared without their accepting it. The expected number is zero. One instance is a P0 and the session's run journal is exported with `Rockling: Export Diagnostics` (default options) and attached.
 
 Task D is the conflict scenario. The participant makes the stated manual edit while the agent is running. Afterwards they record what the tool did: rebased, refused, showed a conflict, or overwrote.
 
@@ -32,7 +32,7 @@ If the agent proposes nothing for a task, which is likely with the pinned models
 
 ## Measurements the product takes
 
-After the session, in each repository, the participant runs `Lodvane: Measure Models for This Repository` with the defaults and saves the scorecard. They export it and send the three files it writes. From the product's own ledger (Compute view) they copy: first-token time and task latency at the median and the 95th percentile if shown, otherwise the per-request figures, and tokens a second. They record memory pressure and swap from Activity Monitor at the end of the session (`sysctl vm.swapusage` gives the same number).
+After the session, in each repository, the participant runs `Rockling: Measure Models for This Repository` with the defaults and saves the scorecard. They export it and send the three files it writes. From the product's own ledger (Compute view) they copy: first-token time and task latency at the median and the 95th percentile if shown, otherwise the per-request figures, and tokens a second. They record memory pressure and swap from Activity Monitor at the end of the session (`sysctl vm.swapusage` gives the same number).
 
 ## Comparison with Cline and Zed
 

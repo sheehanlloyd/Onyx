@@ -2,6 +2,8 @@
 
 Preliminary research, not legal clearance.
 
+**Final name (2026-12-04): Rockling.** The product was renamed from Lodvane to Rockling on the branch `rockling-rename`; the identity is in `docs/brand/IDENTITY.md`. The record below is kept as it was.
+
 **Decision (2026-12-02): Lodvane.** The owner delegated the choice; the editor was renamed from Onyx to Lodvane on the branch `rename-lodvane` ([RENAME-PROCEDURE.md](RENAME-PROCEDURE.md)). The GitHub repository keeps the name `Onyx` until the owner renames it. The rest of this folder is the research as it was.
 
 Date of all checks: 2026-11-22. This folder holds the shortlist research for renaming the editor currently called "Onyx". The owner picks the name; this document only supplies evidence.

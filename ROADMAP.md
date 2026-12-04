@@ -17,7 +17,7 @@ Not released. There is no download. `v0.1.0-alpha.1` is defined in [docs/SUPPORT
 | Manual update, rollback, uninstall; update check command | Done | `docs/progress/D3.md` |
 | Production readiness pass | Done, with what it could not cover stated | `docs/progress/production-readiness.md` |
 | Signed, notarized download | **Blocked on the owner**: needs Apple Developer enrolment, a certificate and a notary key. The workflow exists, builds only from `main` for a commit with green CI and packaged smoke, and staples the app and the disk image; its signed path has never run | `docs/RELEASING.md` |
-| Rename and new logo | **Done in the product on 2026-12-02** (the name is Lodvane). **Waiting on the owner**: a clearance search by a person, the domain and organisation, and the repository rename; the repository URL and internal identifiers keep "onyx" | `docs/naming/`, `docs/brand/` |
+| Rename and new logo | **Done in the product on 2026-12-04** (the name is Rockling; it was Lodvane from 2026-12-02). **Waiting on the owner**: a clearance search by a person, the domain and organisation, and the repository rename; the repository URL and internal identifiers keep "onyx" | `docs/naming/`, `docs/brand/` |
 | Clean-machine install run | **Waiting**: needs the signed download and a person | `docs/RUNBOOK-clean-install.md` |
 | Pilot with outside developers | **Not started**: the kit is prepared, nobody has been contacted | `docs/pilot/` |
 | Tag and publish | **Not done**, and not before everything above | |

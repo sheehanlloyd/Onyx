@@ -1,5 +1,7 @@
 # Rename procedure
 
+**Applied on 2026-12-04: Lodvane → Rockling** (branch `rockling-rename`), with these choices: the theme ids changed to `Rockling Dark`, `Rockling Light`, `Rockling Dark High Contrast` and `Rockling Light High Contrast` (no settings migration: the data folder changes with the name, so a renamed build starts with fresh settings anyway); no data migration, stated in `docs/UPDATING.md` and the release-notes template; bundle identifier `com.rockling.editor`; the repository URL stays `sheehanlloyd/Onyx`.
+
 **Applied on 2026-12-02: Onyx → Lodvane** (branch `rename-lodvane`). Steps 2 to 8 were done in that change with these choices: theme ids kept (`Touchstone Dark`/`Touchstone Light` for the new defaults, the old high-contrast ids unchanged, labels say Lodvane); no data migration, stated in `docs/UPDATING.md` and the release-notes template with the one `cp -R` command; the repository URL stays `sheehanlloyd/Onyx` (`--repository sheehanlloyd/Onyx`). Steps 1 and 10 are the owner's and are open. The text below is the procedure as it was prepared.
 
 Preliminary research, not legal clearance, applies to the name itself; this page is only the engineering. Nothing here has been done. The product is still Onyx everywhere. It becomes something else only after the owner picks a name (DEC-01) and a logo direction (`docs/brand/`).
