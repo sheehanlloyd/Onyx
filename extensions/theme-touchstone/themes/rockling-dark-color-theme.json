@@ -259,7 +259,7 @@
 		"quickInputList.focusIconForeground": "#F6F2EC",
 		"commandCenter.background": "#0F1518",
 		"commandCenter.foreground": "#BAB3A8",
-		"commandCenter.activeBackground": "#28343A",
+		"commandCenter.activeBackground": "#1F292E",
 		"commandCenter.border": "#243036",
 		"commandCenter.inactiveBorder": "#00000000",
 		"notifications.background": "#1B2428",

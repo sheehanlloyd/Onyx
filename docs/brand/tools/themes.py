@@ -130,7 +130,7 @@ def colors(p,dark,hc=False):
   # the gold allow-list.
   border=p['line']
   for k,v in {
-   'commandCenter.background':p['recessed'],'commandCenter.inactiveBorder':'#00000000',
+   'commandCenter.background':p['recessed'],'commandCenter.activeBackground':p['hover'],'commandCenter.inactiveBorder':'#00000000',
    'badge.foreground':p['fgStrong'],
    'tab.activeBorderTop':'#00000000','tab.unfocusedActiveBorderTop':'#00000000',
    'statusBarItem.remoteForeground':p['fgMuted'],
