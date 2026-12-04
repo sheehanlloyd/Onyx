@@ -17,6 +17,12 @@ import { ViewPaneContainer } from '../../../../browser/parts/views/viewPaneConta
 import { Extensions as ViewExtensions, IViewContainersRegistry, IViewsRegistry, ViewContainer, ViewContainerLocation } from '../../../../common/views.js';
 import { OnyxChangesViewPane } from '../changes/onyxChangesView.js';
 import { IOnyxChangeSetService } from '../changes/onyxChangeSetService.js';
+import { IOnyxTerminalService } from '../terminal/onyxTerminalTool.js';
+import { whatIsWaiting } from '../../common/onyxWaiting.js';
+import { Action2, registerAction2 } from '../../../../../platform/actions/common/actions.js';
+import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IViewsService } from '../../../../services/views/common/viewsService.js';
+import * as aria from '../../../../../base/browser/ui/aria/aria.js';
 import { Disposable } from '../../../../../base/common/lifecycle.js';
 import { IContextKeyService, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../common/contributions.js';
@@ -120,3 +126,39 @@ class OnyxAcceptedProposalContribution extends Disposable implements IWorkbenchC
 }
 
 registerWorkbenchContribution2(OnyxAcceptedProposalContribution.ID, OnyxAcceptedProposalContribution, WorkbenchPhase.AfterRestored);
+
+/**
+ * Takes the user to what is waiting for their decision (improvement c.2): an open approval is a dialog that already
+ * has focus, so it is announced; otherwise the first staged hunk in Rockling Changes. When nothing waits, it says so.
+ */
+registerAction2(class FocusOnyxWaitingAction extends Action2 {
+	constructor() {
+		super({
+			id: 'onyx.focusWaiting',
+			title: localize2('onyx.focusWaiting', "Rockling: Go to What Is Waiting for You"),
+			f1: true,
+		});
+	}
+	async run(accessor: ServicesAccessor): Promise<void> {
+		const changeSetService = accessor.get(IOnyxChangeSetService);
+		const terminalService = accessor.get(IOnyxTerminalService);
+		const viewsService = accessor.get(IViewsService);
+		const waiting = whatIsWaiting({
+			approvalRuns: terminalService.waitingRuns.get(),
+			stagedByRun: changeSetService.files.get().map(file => ({ runId: file.runId, hunks: file.hunks.length })),
+			runs: [],
+		});
+		if (waiting.approvals > 0) {
+			aria.alert(waiting.approvals === 1
+				? localize('onyx.focusWaiting.approval.one', "A command is waiting for your approval in the open dialog.")
+				: localize('onyx.focusWaiting.approval', "{0} commands are waiting for your approval; the first is in the open dialog.", waiting.approvals));
+			return;
+		}
+		if (waiting.hunks > 0) {
+			const view = await viewsService.openView<OnyxChangesViewPane>(OnyxChangesViewPane.ID, true);
+			view?.focusHunk(1);
+			return;
+		}
+		aria.status(localize('onyx.focusWaiting.nothing', "Nothing is waiting for you."));
+	}
+});

@@ -131,6 +131,8 @@ export interface IOnyxChangeSetService {
 	readonly onDidReject: Event<IOnyxRejectedEvent>;
 	/** Hunks the user accepted and rejected this session. */
 	readonly decisions: IObservable<IOnyxProposalDecisions>;
+	/** Whether the user accepted anything a run staged, this session: a finished run's mark is ink only then (improvement c.2). */
+	hasAcceptance(runId: string): boolean;
 	/** Fires for every edit a tool asked to stage, placed or refused, with the text as it was sent (L9: a campaign keeps every attempt). */
 	readonly onDidAttemptStage: Event<IOnyxStageAttempt>;
 	/**
@@ -216,6 +218,11 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 
 	private readonly _decisionsObs: ISettableObservable<IOnyxProposalDecisions> = observableValue(this, { accepted: 0, rejected: 0 });
 	readonly decisions: IObservable<IOnyxProposalDecisions> = this._decisionsObs;
+	private readonly _acceptedRuns = new Set<string>();
+
+	hasAcceptance(runId: string): boolean {
+		return this._acceptedRuns.has(runId);
+	}
 
 	/** The last generation given out. Every staging of a file takes the next one. */
 	private _generation = 0;
@@ -559,6 +566,9 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 			const outcome = await this._apply(staged, hunkId);
 			const accepted = hunkId === undefined ? staged.hunks : staged.hunks.filter(hunk => hunk.id === hunkId);
 			if (outcome.applied) {
+				if (staged.runId) {
+					this._acceptedRuns.add(staged.runId);
+				}
 				const decisions = this._decisionsObs.get();
 				this._decisionsObs.set({ ...decisions, accepted: decisions.accepted + accepted.length }, undefined);
 			}

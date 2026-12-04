@@ -178,6 +178,8 @@ export interface IOnyxTerminalService {
 	readonly running: IObservable<readonly IOnyxRunningCommand[]>;
 	/** How many commands are waiting for the user's Run Once or Deny right now (SURFACES.md item 7). */
 	readonly waitingForApproval: IObservable<number>;
+	/** The run each open command approval belongs to (undefined for one outside a run), one entry an approval (improvement c.2). */
+	readonly waitingRuns: IObservable<readonly (string | undefined)[]>;
 	/** `cwd` is a directory inside the workspace, relative to its root; the root when omitted. */
 	runCommand(command: string, cwd: string | undefined, timeoutMs: number, chatRequestId: string | undefined, token: CancellationToken): Promise<IToolResult>;
 	/** Asks for this one execution; resolves true only on an explicit Run Once. */
@@ -210,6 +212,9 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 	/** Who proposed each invocation waiting for approval, for its card. */
 	private readonly _proposers = new WeakMap<IOnyxCommandInvocation, string>();
 	readonly waitingForApproval: IObservable<number> = this._waitingObs;
+	private readonly _waitingEntries: { readonly runId: string | undefined }[] = [];
+	private readonly _waitingRunsObs: ISettableObservable<readonly (string | undefined)[]> = observableValue(this, []);
+	readonly waitingRuns: IObservable<readonly (string | undefined)[]> = this._waitingRunsObs;
 	private _peakRetainedOutputChars = 0;
 	private _campaignPolicy = false;
 	private _campaignDenials = 0;
@@ -277,7 +282,7 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 		if (byPolicy) {
 			this._campaignDenials++;
 		}
-		const decision = byPolicy ? 'deny' : await this._waitForDecision(invocation, token);
+		const decision = byPolicy ? 'deny' : await this._waitForDecision(invocation, runId, token);
 		if (token.isCancellationRequested) {
 			// Stop while the dialog was open (B10, I-05): Stop closed the dialog, and whatever it said, nothing runs.
 			// No decision of the user's is recorded: the user stopped the run, they did not answer the question.
@@ -470,12 +475,17 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 	}
 
 	/** Asks for the invocation, counted as waiting for the user while the question is open. */
-	private async _waitForDecision(invocation: IOnyxCommandInvocation, token: CancellationToken): Promise<OnyxTerminalDecision> {
+	private async _waitForDecision(invocation: IOnyxCommandInvocation, runId: string | undefined, token: CancellationToken): Promise<OnyxTerminalDecision> {
+		const waiting = { runId };
 		this._waitingObs.set(this._waitingObs.get() + 1, undefined);
+		this._waitingEntries.push(waiting);
+		this._waitingRunsObs.set(this._waitingEntries.map(entry => entry.runId), undefined);
 		try {
 			return await this._authorize(invocation, token);
 		} finally {
 			this._waitingObs.set(this._waitingObs.get() - 1, undefined);
+			this._waitingEntries.splice(this._waitingEntries.indexOf(waiting), 1);
+			this._waitingRunsObs.set(this._waitingEntries.map(entry => entry.runId), undefined);
 		}
 	}
 

@@ -14,7 +14,6 @@ import { IOnyxControlPlaneService } from './controlPlane/onyxControlPlaneService
 import { IOnyxModelService } from './model/onyxLanguageModelProvider.js';
 import { IOnyxChangeSetService } from './changes/onyxChangeSetService.js';
 import { onyxAccentForeground } from './onyxColors.js';
-import { OnyxChangesViewPane } from './changes/onyxChangesView.js';
 import { IOnyxTerminalService } from './terminal/onyxTerminalTool.js';
 import { IOnyxDatasheetService } from './models/onyxDatasheetService.js';
 
@@ -110,7 +109,7 @@ export class OnyxStatusBarContribution extends Disposable {
 			ariaLabel: text,
 			tooltip,
 			color: themeColorFromId(onyxAccentForeground),
-			command: `${OnyxChangesViewPane.ID}.focus`,
+			command: 'onyx.focusWaiting',
 		};
 	}
 
@@ -122,8 +121,9 @@ export class OnyxStatusBarContribution extends Disposable {
 			name: localize('onyx.status.waiting.name', "Commands Waiting for Approval"),
 			text: `$(terminal) ${text}`,
 			ariaLabel: text,
-			tooltip: localize('onyx.status.waiting.tooltip', "The agent proposed a command. It runs only if you choose Run Once."),
+			tooltip: localize('onyx.status.waiting.tooltip', "The model proposed a command. It runs only if you choose Run Once."),
 			color: themeColorFromId(onyxAccentForeground),
+			command: 'onyx.focusWaiting',
 		};
 	}
 
@@ -132,9 +132,10 @@ export class OnyxStatusBarContribution extends Disposable {
 		const models = this._modelService.getKnownModels();
 		const modelCount = models.length;
 		const measured = models.filter(model => this._datasheetService.current(model.key, model.discovered) !== undefined).length;
+		// No icon and nothing that moves while idle: the status bar is calm. The accent is for decisions only.
 		const text = compute.inFlight
-			? `$(pulse) ${compute.tokensPerSecond !== undefined ? `${Math.round(compute.tokensPerSecond)} tok/s` : localize('onyx.status.generating', "generating…")}`
-			: `$(pulse) ${this._productService.nameShort}${modelCount === 0 ? '' : ` · ${describeMeasured(measured, modelCount)}`}`;
+			? (compute.tokensPerSecond !== undefined ? localize('onyx.status.tokensPerSecond', "{0} tok/s", Math.round(compute.tokensPerSecond)) : localize('onyx.status.generating', "generating…"))
+			: `${this._productService.nameShort}${modelCount === 0 ? '' : ` · ${describeMeasured(measured, modelCount)}`}`;
 		const tooltip = modelCount === 0
 			? localize('onyx.status.noModels', "{0} — no local models found. Start Ollama, LM Studio, llama.cpp or vLLM.", this._productService.nameShort)
 			: localize('onyx.status.models', "{0} — {1} local models ready, {2}. Click to open the control plane.", this._productService.nameShort, modelCount, describeMeasured(measured, modelCount));
