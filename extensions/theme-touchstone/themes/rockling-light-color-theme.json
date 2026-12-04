@@ -364,6 +364,7 @@
 		"onyx.decisionButton.foreground": "#1E2427",
 		"onyx.ink": "#1E2427",
 		"onyx.proposalInsertedBackground": "#D9972A1F",
+		"surface.border": "#E0D9CF",
 		"editorLightBulb.foreground": "#4B4640",
 		"editorLightBulbAutoFix.foreground": "#2C6396",
 		"editorLightBulbAi.foreground": "#4B4640",

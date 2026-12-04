@@ -144,6 +144,9 @@ def colors(p,dark,hc=False):
    'charts.yellow':p['ansi']['yellow'],
    # The code-action lightbulb offers, it does not ask for a decision: secondary text, not upstream's yellow; the auto-fix
    # bulb is information (steel), not upstream's blue.
+   # The floating cards of upstream's modern layout draw their edge in surface.border, which only that layout uses:
+   # Hairline, like every other part border (shell spec b1), instead of upstream's foreground-at-15% blend.
+   'surface.border':border,
    'editorLightBulb.foreground':p['fgSecondary'],'editorLightBulbAutoFix.foreground':p['steel'],'editorLightBulbAi.foreground':p['fgSecondary'],
   }.items(): a(k,v)
   c.pop('onyx.glow',None)
