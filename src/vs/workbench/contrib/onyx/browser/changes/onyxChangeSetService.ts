@@ -28,7 +28,7 @@ import { traceDigest } from '../../common/onyxTrace.js';
 import { IOnyxChangeRisk } from '../../common/onyxChangeRisk.js';
 import { resolveAnchorEdit } from '../../common/onyxAnchorEdit.js';
 import { addedLineDigests } from '../../common/onyxLabTasks.js';
-import { anchorPairText, certificateForHunk, certifiedEdit, certifyEdit, groundAnchor, IOnyxCertifiedEdit, IOnyxCertifyInput, IOnyxEditCertificate, IOnyxPromptEvidence } from '../../common/onyxEditCertificate.js';
+import { anchorPairText, certificateForHunk, certifiedEdit, editForHunk, certifyEdit, groundAnchor, IOnyxCertifiedEdit, IOnyxCertifyInput, IOnyxEditCertificate, IOnyxPromptEvidence } from '../../common/onyxEditCertificate.js';
 import { countOccurrences, IOnyxEditBlock, IOnyxEditHunk, placeEditBlock } from '../../common/onyxInlineEdit.js';
 import { decodeNumberedSearch, replacementCarriesNumbering } from '../../common/onyxReadTools.js';
 import { resolveWorkspacePath, workspacePathProblem } from '../../common/onyxWorkspacePaths.js';
@@ -316,7 +316,8 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 	private _persist(): void {
 		// A proposal is stored with the certificates of its edits (they hold digests and counts, no text) and
 		// with its conflicts, which are not in the proposed content and would otherwise be lost.
-		const proposals = this._filesObs.get().map(file => ({ ...file.proposal, edits: file.edits, conflicts: file.conflicts }));
+		// Which run staged an edit is not stored: a restored proposal belongs to no run of this window.
+		const proposals = this._filesObs.get().map(file => ({ ...file.proposal, edits: file.edits.map(({ runId, ...edit }) => edit), conflicts: file.conflicts }));
 		this._storageService.store(GENERATION_STORAGE_KEY, this._generation, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 		if (proposals.length === 0) {
 			this._storageService.remove(STAGED_STORAGE_KEY, StorageScope.WORKSPACE);
@@ -348,8 +349,8 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 	 * Certifies the edits of one staging (L6) and writes each certificate
 	 * into the run's journal with the hunks it accounts for.
 	 */
-	private _certify(staged: IOnyxStagedFile, edits: readonly IOnyxCertifiedEdit[]): IOnyxStagedFile {
-		const certified: IOnyxStagedFile = { ...staged, edits: [...staged.edits, ...edits] };
+	private _certify(staged: IOnyxStagedFile, edits: readonly IOnyxCertifiedEdit[], runId: string | undefined): IOnyxStagedFile {
+		const certified: IOnyxStagedFile = { ...staged, edits: [...staged.edits, ...edits.map(edit => ({ ...edit, runId }))] };
 		if (staged.runId) {
 			for (const edit of edits) {
 				const hunks = certified.hunks.filter(hunk => certificateForHunk(certified.edits, hunk) === edit.certificate).map(hunk => hunk.id);
@@ -433,7 +434,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 			placedAgainst = placed.ok ? placed.text : placedAgainst;
 			return certifiedEdit(certificate, touched?.removed, touched?.added);
 		});
-		this._upsert(this._certify(staged, edits));
+		this._upsert(this._certify(staged, edits, runId));
 		this._scoreRisk(staged.proposal).catch(() => { /* risk stays unknown */ });
 		const summary = summarizeChangeSet([result.file]);
 		return {
@@ -500,7 +501,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		const staged: IOnyxStagedFile = { proposal, hunks: opened.review.hunks, conflicts: [], generation: opened.review.generation, baseVersion: { versionId: read.versionId, contentHash: traceDigest(proposal.base) }, risk: undefined, runId, edits: [] };
 		// The certificate (L6): what was quoted is the pair of anchors, and each was found to be exactly one line.
 		const certificate = this._certifyEdit({ path, protocol: 'constrained-anchors', call: origin?.call ?? null, block: 0, base: proposal.base, baseVersionId: read.versionId, search: anchorPairText(startAnchor, endAnchor), matchCount: 1, evidence: runId ? this._promptEvidence.get(runId) : undefined });
-		this._upsert(this._certify(staged, [certifiedEdit(certificate, resolved.replaced, replace)]));
+		this._upsert(this._certify(staged, [certifiedEdit(certificate, resolved.replaced, replace)], runId));
 		this._scoreRisk(proposal).catch(() => { /* risk stays unknown */ });
 		const summary = summarizeChangeSet([proposal]);
 		return { ok: true, retained: true, summary: `Staged an edit of lines ${resolved.startLine} to ${resolved.endLine} of ${path} (+${summary.addedLines} −${summary.removedLines}). The user reviews it in Onyx Changes before anything is applied — do not re-apply the same edit.` };
@@ -530,7 +531,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		const staged: IOnyxStagedFile = { proposal, hunks: opened.review.hunks, conflicts: [], generation: opened.review.generation, baseVersion: { versionId: read?.versionId, contentHash: traceDigest(proposal.base) }, risk: undefined, runId, edits: [] };
 		// The whole proposal is one edit without an anchor: the user's own selection, or a whole-file result (L6).
 		const certificate = certifyEdit({ path, protocol: read === undefined ? 'new-file' : origin?.protocol ?? 'whole-file', call: origin?.call ?? null, block: 0, base: proposal.base, baseVersionId: read?.versionId ?? null, search: undefined, matchCount: 0, evidence: runId ? this._promptEvidence.get(runId) : undefined });
-		this._upsert(this._certify(staged, [certifiedEdit(certificate, undefined, undefined)]));
+		this._upsert(this._certify(staged, [certifiedEdit(certificate, undefined, undefined)], runId));
 		this._scoreRisk(proposal).catch(() => { /* risk stays unknown */ });
 		const summary = summarizeChangeSet([proposal]);
 		return { ok: true, retained: true, summary: `Staged ${path} (+${summary.addedLines} −${summary.removedLines}).` };
@@ -1002,6 +1003,23 @@ function wholeLines(text: string, start: number, length: number): string {
 }
 
 /** The user-facing name of the review surface, shared by view, tool text and help. */
+/**
+ * The staged hunks of each run (improvement c.2): a hunk belongs to the run whose edit it came from, so two
+ * runs that staged into one file each have their own hunks waiting. A hunk no edit on record accounts for
+ * belongs to the run that last staged into its file.
+ */
+export function stagedByRun(files: readonly IOnyxStagedFile[]): readonly { readonly runId: string | undefined; readonly hunks: number }[] {
+	const counts = new Map<string | undefined, number>();
+	for (const file of files) {
+		for (const hunk of file.hunks) {
+			const edit = editForHunk(file.edits, hunk);
+			const runId = edit ? edit.runId : file.runId;
+			counts.set(runId, (counts.get(runId) ?? 0) + 1);
+		}
+	}
+	return [...counts].map(([runId, hunks]) => ({ runId, hunks }));
+}
+
 export function onyxChangesViewTitle(): string {
 	return localize('onyx.changes.title', "Onyx Changes");
 }

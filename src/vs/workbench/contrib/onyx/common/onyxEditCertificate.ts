@@ -195,6 +195,8 @@ export interface IOnyxCertifiedEdit {
 	readonly seal: string;
 	/** Null for an edit that covers the whole proposal: a new file, a whole-file proposal, an inline edit. */
 	readonly lines: { readonly removed: readonly string[]; readonly added: readonly string[] } | null;
+	/** The run that staged the edit, if one did. Not part of the certificate or its seal. */
+	readonly runId?: string;
 }
 
 function lineDigests(text: string): string[] {
@@ -208,17 +210,22 @@ export function certifiedEdit(certificate: IOnyxEditCertificate, removed: string
 
 /** The certificate of the edit a hunk came from, or undefined when no edit on record accounts for it. */
 export function certificateForHunk(edits: readonly IOnyxCertifiedEdit[], hunk: { readonly originalLines: readonly string[]; readonly newLines: readonly string[] }): IOnyxEditCertificate | undefined {
+	return editForHunk(edits, hunk)?.certificate;
+}
+
+/** The edit a hunk came from: the latest that took out every line the hunk takes out, or put in every line it puts in. */
+export function editForHunk(edits: readonly IOnyxCertifiedEdit[], hunk: { readonly originalLines: readonly string[]; readonly newLines: readonly string[] }): IOnyxCertifiedEdit | undefined {
 	const removed = lineDigests(hunk.originalLines.join('\n'));
 	const added = lineDigests(hunk.newLines.join('\n'));
 	for (let index = edits.length - 1; index >= 0; index--) {
 		const edit = edits[index];
 		if (edit.lines === null) {
-			return edit.certificate;
+			return edit;
 		}
 		const tookOut = removed.length > 0 && removed.every(line => edit.lines!.removed.includes(line));
 		const putIn = added.length > 0 && added.every(line => edit.lines!.added.includes(line));
 		if (tookOut || putIn) {
-			return edit.certificate;
+			return edit;
 		}
 	}
 	return undefined;

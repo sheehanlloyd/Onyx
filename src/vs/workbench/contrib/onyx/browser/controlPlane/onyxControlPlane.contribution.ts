@@ -16,7 +16,7 @@ import { SyncDescriptor } from '../../../../../platform/instantiation/common/des
 import { ViewPaneContainer } from '../../../../browser/parts/views/viewPaneContainer.js';
 import { Extensions as ViewExtensions, IViewContainersRegistry, IViewsRegistry, ViewContainer, ViewContainerLocation } from '../../../../common/views.js';
 import { OnyxChangesViewPane } from '../changes/onyxChangesView.js';
-import { IOnyxChangeSetService } from '../changes/onyxChangeSetService.js';
+import { IOnyxChangeSetService, stagedByRun } from '../changes/onyxChangeSetService.js';
 import { IOnyxTerminalService } from '../terminal/onyxTerminalTool.js';
 import { whatIsWaiting } from '../../common/onyxWaiting.js';
 import { Action2, registerAction2 } from '../../../../../platform/actions/common/actions.js';
@@ -148,7 +148,7 @@ registerAction2(class FocusOnyxWaitingAction extends Action2 {
 		const viewsService = accessor.get(IViewsService);
 		const waiting = whatIsWaiting({
 			approvalRuns: terminalService.waitingRuns.get(),
-			stagedByRun: changeSetService.files.get().map(file => ({ runId: file.runId, hunks: file.hunks.length })),
+			stagedByRun: stagedByRun(changeSetService.files.get()),
 			runs: [],
 		});
 		if (waiting.approvals > 0) {

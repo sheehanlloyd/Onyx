@@ -12,7 +12,7 @@ import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { runOnChange } from '../../../../../base/common/observable.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { IOnyxStagedFile, OnyxChangeSetService } from '../../browser/changes/onyxChangeSetService.js';
+import { IOnyxStagedFile, OnyxChangeSetService, stagedByRun } from '../../browser/changes/onyxChangeSetService.js';
 import { onyxProposalUri } from '../../browser/changes/onyxProposalDiff.js';
 import { SIM_LINK_PATH, SIM_OUTSIDE_CANARY, SIM_OUTSIDE_PATH } from './sim/onyxSimCanary.js';
 import { OnyxSimRig } from './sim/onyxSimRig.js';
@@ -453,6 +453,26 @@ suite('OnyxChangeSetService', () => {
 			staged: ['g1.h1: multi-edit block 0, found 1, unknown', 'g1.h2: multi-edit block 1, found 1, unknown'],
 			reloaded: ['gN.h1: multi-edit block 0, found 1, unknown', 'gN.h2: multi-edit block 1, found 1, unknown'],
 			whole: 'whole-file',
+		});
+	});
+
+	test('c.2: two runs that staged into one file each have their own hunks waiting, whichever staged last; after one run\'s hunk is accepted only the other waits; a reload belongs to no run', async () => {
+		const result = await withRig(async rig => {
+			await rig.changeSet.stage(PATH, [ADD], 'run-a');
+			await rig.changeSet.stage(PATH, [SUB], 'run-b');
+			const both = stagedByRun(rig.changeSet.files.get());
+			const lastStaged = rig.changeSet.files.get()[0].runId;
+			const runAHunk = rig.changeSet.files.get()[0].hunks.find(hunk => hunk.newLines.some(line => line.includes('// first')))!;
+			await rig.changeSet.acceptHunk(PATH, runAHunk.id);
+			const afterAccept = stagedByRun(rig.changeSet.files.get());
+			const reloaded = stagedByRun(rig.reloadChangeSet().files.get());
+			return { both, lastStaged, afterAccept, reloaded };
+		});
+		assert.deepStrictEqual(result, {
+			both: [{ runId: 'run-a', hunks: 1 }, { runId: 'run-b', hunks: 1 }],
+			lastStaged: 'run-b',
+			afterAccept: [{ runId: 'run-b', hunks: 1 }],
+			reloaded: [{ runId: undefined, hunks: 1 }],
 		});
 	});
 

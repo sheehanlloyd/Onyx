@@ -31,7 +31,7 @@ import { IOnyxModelService } from '../model/onyxLanguageModelProvider.js';
 import { onyxNoRuntimeState, renderOnyxEmptyState } from './onyxEmptyState.js';
 import { IOnyxActivityEntry, IOnyxControlPlaneService, IOnyxLiveRun } from './onyxControlPlaneService.js';
 import { IOnyxOutcomeService } from '../outcomes/onyxOutcomeService.js';
-import { IOnyxChangeSetService } from '../changes/onyxChangeSetService.js';
+import { IOnyxChangeSetService, stagedByRun } from '../changes/onyxChangeSetService.js';
 import { IOnyxTerminalService } from '../terminal/onyxTerminalTool.js';
 import { OnyxRunMark, runMark, whatIsWaiting } from '../../common/onyxWaiting.js';
 
@@ -255,7 +255,7 @@ export class OnyxActivityViewPane extends ViewPane {
 	private _mark(run: IOnyxLiveRun): OnyxRunMark {
 		const waiting = whatIsWaiting({
 			approvalRuns: this._terminalService.waitingRuns.get(),
-			stagedByRun: this._changeSetService.files.get().map(file => ({ runId: file.runId, hunks: file.hunks.length })),
+			stagedByRun: stagedByRun(this._changeSetService.files.get()),
 			runs: [{ runId: run.runId, status: run.status.get() }],
 		});
 		return runMark(run.status.get(), waiting.runs.length > 0, this._changeSetService.hasAcceptance(run.runId));
