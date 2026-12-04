@@ -143,7 +143,7 @@ It never uses the gold hue, green-as-ok or red-as-error at full strength.
 
 ## The mark: the tile is the stone
 
-A squircle of polished black onyx carries one band, rising at 12 degrees. The band runs through the stone: it starts inside the tile as two gold dashes (proposed) and continues as one solid ivory stroke (accepted) that runs off the tile's right edge. Hard, dark and simple: it reads as a black stone at Dock size and keeps the old streak's direction. The ends of every piece are cut square; nothing is rounded into a pill, so no two pieces read as eyes.
+A squircle of polished black onyx carries one band, rising at 12 degrees. The band runs through the stone: it starts one corner radius in from the tile's left edge as two gold dashes (proposed) and continues as one solid ivory stroke (accepted) that runs off the tile's right edge. Hard, dark and simple: it reads as a black stone at Dock size and keeps the old streak's direction. The ends of every piece are cut square; nothing is rounded into a pill, so no two pieces read as eyes.
 
 Three directions were drawn and compared at 16, 32, 128 and 512 px (`identity/explorations/onyx-{a,b,c}*`, and the review sheets):
 - **a, the tile is the stone** (chosen): the clearest at 16 px, where the two gold dashes and the ivory stroke stay distinct, and the hardest-looking.

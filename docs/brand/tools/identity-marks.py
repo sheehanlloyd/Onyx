@@ -93,8 +93,9 @@ def segments(start, end, width, dashes, dash, gap):
 
 DIRECTION = brand['direction']
 # Direction a: the tile is the stone. The band crosses the tile, centred, from margin to margin.
-# The band runs through the stone: the dashes start inside the tile and the stroke runs off its right edge (clipped).
-BAND_FROM, BAND_TO = line_points(196, 1010, 502)
+# The band runs through the stone: the first dash starts one corner radius in from the tile's left edge, and the
+# stroke runs off its right edge (clipped).
+BAND_FROM, BAND_TO = line_points(285, 1010, 512)
 
 
 def grad(gid, colours):
@@ -121,7 +122,7 @@ def icon(full, direction=None):
 	scale = 'transform="translate(512 512) scale(1.2) translate(-512 -512)"' if full else ''
 	note = 'full bleed, for Linux, Windows tiles and the web manifest' if full else 'macOS grid: 824 body, radius 185'
 	if d == 'a':
-		dashes, stroke = bars(BAND_FROM, BAND_TO, 48, 2, 88, 40)
+		dashes, stroke = bars(BAND_FROM, BAND_TO, 62, 2, 92, 40)
 		soft = 'stroke-width="4" stroke-linejoin="round"'
 		inner = (f'<clipPath id="o-clip"><path d="{squircle(100, 100, 824, 824, 185)}"/></clipPath><g clip-path="url(#o-clip)">'
 			f'<path d="{" ".join(dashes)}" fill="{brand["gold"]}" stroke="{brand["gold"]}" {soft}/>'
@@ -197,7 +198,7 @@ def glyph_path():
 	"""The one-colour glyph at large sizes, on the 1024 canvas: in direction a the tile with the band as holes; in b and c
 	the stone with one dash and the stroke as holes (fill-rule evenodd)."""
 	if DIRECTION == 'a':
-		dashes, stroke = bars(BAND_FROM, line_points(196, 924, 502)[1], 60, 2, 88, 44)
+		dashes, stroke = bars(BAND_FROM, line_points(285, 924, 512)[1], 78, 2, 92, 44)
 		return f'{squircle(100, 100, 824, 824, 185)} {" ".join(dashes)} {stroke}'
 	start, end = line_points(318, 742)
 	dashes, stroke = segments(start, end, 84, 1, 150, 54)
