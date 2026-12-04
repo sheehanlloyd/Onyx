@@ -1,8 +1,16 @@
 # Rockling messaging
 
-Status: phase 1 draft, 2026-12-04. Nothing here is published and no existing document has been edited. Phase 3 applies it after the rename sweep merges.
+Status: approved by the coordinator on 2026-12-04 with the decisions in section 0, and applied to the README, ROADMAP and launch documents in phase 3. Nothing here is published.
 
 This file says what Rockling is, who it is for, and how it talks. It is the source for the README, the launch texts and the product's own strings. Where a sentence states a fact, the fact carries a record.
+
+## 0. Decisions that override the draft below
+
+1. The descriptor is **"A local-first AI code editor."** with the indefinite article everywhere. The definite article is dropped, so the "if the owner approves" branch in section 1 and the table in section 2 no longer apply.
+2. The tagline "Your machine. Your code. Your call." appears only where the "by default" line can sit directly beneath it (the README hero does). The social card and the repository description use the descriptor instead.
+3. README hero order: tagline, then "The model proposes. You decide." as the subline, then "Proposals in pencil. Accepted work in ink." as the figure caption.
+4. No rights claim for the name anywhere. ROADMAP.md keeps its clearance-search line, written for Rockling.
+5. Accepting a proposal is "in ink", never "verified" or "ok". Green and "verified" are for results that were checked (C-13).
 
 ## How to read the citations
 
@@ -386,3 +394,22 @@ Each of these has appeared, or is likely to appear, in a draft. None has a recor
 - "Production-ready", "stable", "enterprise", "audited".
 - "Fast", "lightweight", "responsive" for the editor itself. No measurement covers it.
 - A star count, a user count or an adoption prediction.
+
+## 8. Product strings: proposals for the UI sessions
+
+These are text only. They live in `src/` and `extensions/`, which phase 3 does not edit. Each ledger-pinned string changes together with its ledger entry.
+
+| Where | Today (after the rename) | Proposal | Note |
+|---|---|---|---|
+| About dialog | none | "Rockling is an experimental code editor, a fork of Code - OSS. By default its models run on this Mac, through a runtime you choose. What they write is a proposal until you accept it." (one more paragraph with the name story, if there is room) | Records: C-24, C-61, C-03 |
+| First-run welcome, lede | the walkthrough description in `extensions/theme-onyx/package.nls.json` (C-68 is a different string) | "Rockling runs models on this Mac by default. What they propose waits in pencil until you decide." | Keep the C-62 sentence ("By default, models run on this machine — there is no account to create") as the line after it, so the first-run screen still says there is no account |
+| Accepted state | wherever a string says an accepted hunk is "verified" or "ok" | "In ink" for acceptance; "verified" only for the verification status (C-13) | Design review rule (decision 5) |
+| `onyxEmptyState.ts` (C-61), `onboardingTypes.ts` (C-62), `gettingStarted.ts` (C-63), `onyxChatAgent.ts` (C-64), `onyxRuntimeStep.ts` (C-60) | already say "by default" | no change proposed | These already follow the voice rules |
+
+## 9. Figures the README references that do not exist yet (phase 4)
+
+| Path | What it shows | Mode |
+|---|---|---|
+| `docs/images/rockling-changes.png` | The hero. Rockling Changes with two proposed hunks of one file, each with its dashed gold rule and its accept and reject controls, and one hunk accepted and drawn solid, in the packaged build driven by the end-to-end suite (scripted mock model, said in the caption). Replaces `onyx-changes.png` as the hero image | Dark first; a light variant if the README adopts a `<picture>` element |
+
+Every other image keeps its `onyx-*` file name in this phase. Phase 4 retakes them under those names (the hygiene check requires each in `docs/images/MANIFEST.md`), and `docs/images/rockling-changes.png` needs its own MANIFEST row when it is added.
