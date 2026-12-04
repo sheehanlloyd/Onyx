@@ -95,6 +95,19 @@ export interface IOnyxAppliedEvent {
 	readonly runId: string | undefined;
 }
 
+/** Fires when the user rejects staged hunks: how many, of which file, staged by which run. Conflicts dismissed are not counted. */
+export interface IOnyxRejectedEvent {
+	readonly path: string;
+	readonly hunks: number;
+	readonly runId: string | undefined;
+}
+
+/** What the user decided about proposals this session (improvement c.1): counts only, in memory, never persisted. */
+export interface IOnyxProposalDecisions {
+	readonly accepted: number;
+	readonly rejected: number;
+}
+
 /** What an accept came to. `applied: false` always has the reason the user is shown. */
 export type OnyxAcceptOutcome =
 	| { readonly applied: true }
@@ -114,6 +127,12 @@ export interface IOnyxChangeSetService {
 	readonly onWillApply: Event<{ readonly path: string }>;
 	/** Fires when an accept has changed a file: which proposal generation the accepted hunks belonged to, and the run that staged them. */
 	readonly onDidApply: Event<IOnyxAppliedEvent>;
+	/** Fires when the user rejects staged hunks, so a rejection leaves a record as an acceptance does. */
+	readonly onDidReject: Event<IOnyxRejectedEvent>;
+	/** Hunks the user accepted and rejected this session. */
+	readonly decisions: IObservable<IOnyxProposalDecisions>;
+	/** Whether the user accepted anything a run staged, this session: a finished run's mark is ink only then (improvement c.2). */
+	hasAcceptance(runId: string): boolean;
 	/** Fires for every edit a tool asked to stage, placed or refused, with the text as it was sent (L9: a campaign keeps every attempt). */
 	readonly onDidAttemptStage: Event<IOnyxStageAttempt>;
 	/**
@@ -193,6 +212,17 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 
 	private readonly _onDidAttemptStage = this._register(new Emitter<IOnyxStageAttempt>());
 	readonly onDidAttemptStage = this._onDidAttemptStage.event;
+
+	private readonly _onDidReject = this._register(new Emitter<IOnyxRejectedEvent>());
+	readonly onDidReject = this._onDidReject.event;
+
+	private readonly _decisionsObs: ISettableObservable<IOnyxProposalDecisions> = observableValue(this, { accepted: 0, rejected: 0 });
+	readonly decisions: IObservable<IOnyxProposalDecisions> = this._decisionsObs;
+	private readonly _acceptedRuns = new Set<string>();
+
+	hasAcceptance(runId: string): boolean {
+		return this._acceptedRuns.has(runId);
+	}
 
 	/** The last generation given out. Every staging of a file takes the next one. */
 	private _generation = 0;
@@ -534,8 +564,15 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 	private async _applySafely(staged: IOnyxStagedFile, hunkId: string | undefined): Promise<OnyxAcceptOutcome> {
 		try {
 			const outcome = await this._apply(staged, hunkId);
+			const accepted = hunkId === undefined ? staged.hunks : staged.hunks.filter(hunk => hunk.id === hunkId);
+			if (outcome.applied) {
+				if (staged.runId) {
+					this._acceptedRuns.add(staged.runId);
+				}
+				const decisions = this._decisionsObs.get();
+				this._decisionsObs.set({ ...decisions, accepted: decisions.accepted + accepted.length }, undefined);
+			}
 			if (outcome.applied && staged.runId) {
-				const accepted = hunkId === undefined ? staged.hunks : staged.hunks.filter(hunk => hunk.id === hunkId);
 				this._controlPlaneService.recordAcceptance(staged.runId, { path: staged.proposal.path, hunk: hunkId ?? 'all', added: addedLineDigests(accepted.flatMap(hunk => hunk.newLines)) });
 			}
 			return outcome;
@@ -547,7 +584,21 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 	}
 
 	rejectFile(path: string): void {
+		const staged = this._filesObs.get().find(file => file.proposal.path === path);
 		this._remove(path);
+		if (staged) {
+			this._recordRejection(staged, staged.hunks.length);
+		}
+	}
+
+	/** A rejection leaves a record too (improvement c.1): counted for the session, and announced to listeners. */
+	private _recordRejection(staged: IOnyxStagedFile, hunks: number): void {
+		if (hunks === 0) {
+			return;
+		}
+		const decisions = this._decisionsObs.get();
+		this._decisionsObs.set({ ...decisions, rejected: decisions.rejected + hunks }, undefined);
+		this._onDidReject.fire({ path: staged.proposal.path, hunks, runId: staged.runId });
 	}
 
 	rejectHunk(path: string, hunkId: string): void {
@@ -557,6 +608,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		}
 		const review = rejectReviewHunk({ generation: staged.generation, hunks: staged.hunks, conflicts: staged.conflicts }, hunkId);
 		this._keepReview(staged, staged.proposal.base, review);
+		this._recordRejection(staged, staged.hunks.length - review.hunks.length);
 	}
 
 	/** Puts a review back as the staged state of its file, or removes the file when nothing of it is left. */
@@ -595,7 +647,11 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 	}
 
 	rejectAll(): void {
+		const staged = this._filesObs.get();
 		this._filesObs.set([], undefined);
+		for (const file of staged) {
+			this._recordRejection(file, file.hunks.length);
+		}
 		this._persist();
 	}
 

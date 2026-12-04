@@ -393,7 +393,7 @@ registerAction2(class GenerateCommitMessageAction extends Action2 {
 		super({
 			id: 'onyx.generateCommitMessage',
 			title: localize2('onyx.generateCommitMessage', "Rockling: Generate Commit Message"),
-			icon: Codicon.sparkle,
+			icon: Codicon.gitCommit,
 			f1: true,
 			menu: {
 				id: MenuId.SCMInputBox,

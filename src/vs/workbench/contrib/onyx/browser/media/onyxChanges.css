@@ -44,16 +44,7 @@
 	outline-offset: 2px;
 }
 
-/* Accept All is the view's one primary decision: the only filled control. */
-.onyx-changes .onyx-text-button.primary {
-	border-color: transparent;
-	background: var(--vscode-button-background);
-	color: var(--vscode-button-foreground);
-}
-
-.onyx-changes .onyx-text-button.primary:hover {
-	background: var(--vscode-button-hoverBackground);
-}
+/* Accept All is the view's one decision button: the only filled control, drawn by onyxInk.css (.onyx-decision). */
 
 /* Accepting a file or a hunk is a decision too: its icon takes the accent on intent. */
 .onyx-change-file-header .onyx-icon-button.codicon-check:hover,
@@ -120,14 +111,16 @@
 	margin-left: auto;
 }
 
-.onyx-chip.onyx-risk-moderate {
+/* Risk asks for closer reading; it is not a failure, so it is ember (warn), never error. Moderate is text only;
+   elevated adds an outline, so the two differ by shape as well as by weight. */
+.onyx-chip.onyx-risk-moderate,
+.onyx-chip.onyx-risk-elevated {
 	color: var(--vscode-onyx-warn);
-	background: color-mix(in srgb, var(--vscode-onyx-warn) 14%, transparent);
+	background: transparent;
 }
 
 .onyx-chip.onyx-risk-elevated {
-	color: var(--vscode-onyx-error);
-	background: color-mix(in srgb, var(--vscode-onyx-error) 14%, transparent);
+	border: var(--vscode-strokeThickness) solid var(--vscode-onyx-warn);
 }
 
 .onyx-change-file-body {
@@ -138,24 +131,15 @@
 	border-top: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
 }
 
-/* Proposed: pencil. A dashed accent rule down the hunk's edge. */
-.onyx-change-hunk {
-	border-left: 2px dashed var(--vscode-onyx-accent);
+/* Proposed: pencil. Each staged hunk carries .onyx-pencil, the dashed gold rule down its edge; on accept the
+   rule closes into ink, holds and fades (onyxInk.css). The current hunk (keyboard) gets a focus outline. */
+.onyx-change-hunk:focus {
+	outline: none;
 }
 
-/* Accepted: ink. For a moment after an accept the dashed rule closes into a solid ok rule (spec item 5); the
-   change of colour is the only motion, and only when motion is allowed. While it shows, the view takes no clicks. */
-.onyx-change-hunk.accepted {
-	border-left-style: solid;
-	border-left-color: var(--vscode-onyx-ok);
-}
-
-.monaco-enable-motion .onyx-change-hunk {
-	transition: border-color 160ms ease-out;
-}
-
-.onyx-changes.settling {
-	pointer-events: none;
+.onyx-change-hunk:focus-visible {
+	outline: var(--vscode-strokeThickness) solid var(--vscode-focusBorder);
+	outline-offset: calc(var(--vscode-strokeThickness) * -1);
 }
 
 /* Refused by the file itself (a conflict, not applied): a solid error rule, lines struck. */
@@ -208,14 +192,16 @@
 	white-space: pre;
 }
 
+/* A proposal is not a git diff: code stays in the editor's own colour, on the proposal wash where it would be added
+   and on the removed-line background where it would be replaced. The sign carries the meaning before colour does. */
 .onyx-change-line.added {
-	color: var(--vscode-gitDecoration-addedResourceForeground);
-	background: color-mix(in srgb, var(--vscode-gitDecoration-addedResourceForeground) 8%, transparent);
+	color: var(--vscode-editor-foreground);
+	background: var(--vscode-onyx-proposalInsertedBackground);
 }
 
 .onyx-change-line.removed {
-	color: var(--vscode-gitDecoration-deletedResourceForeground);
-	background: color-mix(in srgb, var(--vscode-gitDecoration-deletedResourceForeground) 8%, transparent);
+	color: var(--vscode-editor-foreground);
+	background: var(--vscode-diffEditor-removedLineBackground, var(--vscode-diffEditor-removedTextBackground));
 }
 
 /* Where verification stands for each file: a plain sentence a line, never a badge that says more than was checked. */
@@ -269,9 +255,10 @@
 }
 
 /* The command approval as a proposal (SURFACES.md item 6). Only the dialog that carries `onyx-approval-card`
-   is styled; the workbench dialog is otherwise untouched. Run Once is the dialog's primary button, which the
-   Rockling themes already draw in the accent through `button.background`. Inner tier, a dashed accent border, the command in a
-   code block, the facts in label2, the keys that answer it at the foot. */
+   is styled; the workbench dialog is otherwise untouched. Run Once is the dialog's primary button: a decision
+   button, the one gold fill (`onyx.decisionButton.*`); every other primary button is ink. Inner tier, a dashed
+   accent border, the command in a code block, the facts in label2, the keys that answer it at the foot. The same
+   card asks for commands, network calls and project checks. */
 /* The dialog widget sets its border, background and icon colour inline, so these three need !important. */
 .monaco-dialog-box:has(.onyx-approval-card) {
 	border: var(--vscode-strokeThickness) dashed var(--vscode-onyx-accent) !important;
@@ -279,8 +266,19 @@
 	background-color: var(--vscode-editorWidget-background) !important;
 }
 
-.monaco-dialog-box:has(.onyx-approval-card) .dialog-icon.codicon-terminal {
+.monaco-dialog-box:has(.onyx-approval-card) .dialog-icon:not(.codicon-warning) {
 	color: var(--vscode-onyx-accent) !important;
+}
+
+/* The button widget sets its colours inline, so the decision fill needs !important. */
+.monaco-dialog-box:has(.onyx-approval-card) .monaco-button:not(.secondary) {
+	background-color: var(--vscode-onyx-decisionButton-background) !important;
+	color: var(--vscode-onyx-decisionButton-foreground) !important;
+	border-color: transparent !important;
+}
+
+.monaco-dialog-box:has(.onyx-approval-card) .monaco-button:not(.secondary):hover {
+	background-color: var(--vscode-onyx-decisionButton-hoverBackground) !important;
 }
 
 .monaco-dialog-box:has(.onyx-approval-card) .dialog-message-text {
@@ -312,29 +310,37 @@
 	color: var(--vscode-descriptionForeground);
 }
 
-/* The line a decided command leaves in the chat (SURFACES.md item 6): led by the disc Rockling writes into it, drawn as ink,
-   a solid rule beside it, in the ok colour for a command you allowed and the error colour for one you refused (its
-   command is struck through). Only rows that carry that disc are touched. */
-.progress-step:has(.codicon-circle-large-filled) {
-	border-left: 2px solid var(--vscode-onyx-ok);
+/* The line a decided command leaves in the chat (SURFACES.md item 6, improvement c.3). Markdown cannot carry a class,
+   so the marks Rockling writes into the line select it: a solid disc for a command you allowed (ink: allowing is a
+   decision, not a check), a slashed circle for one you denied (error, the command struck through). After the line, a
+   failed command ends with an error mark and a stopped one with an open muted ring; exit 0 ends with none. A solid
+   rule beside the line follows the decision. Only chat progress rows that lead with one of these marks are touched. */
+.interactive-session .progress-step:has(.codicon-circle-large-filled),
+.interactive-session .progress-step:has(.codicon-circle-slash) {
+	border-left: 2px solid var(--vscode-onyx-ink);
 	padding-left: var(--vscode-spacing-size60);
 }
 
-/* The chat colours every codicon in a progress row with !important (chat.css, `.progress-container .codicon`), so the
-   disc's colour needs it too. */
-.interactive-session .progress-step:has(.codicon-circle-large-filled) .codicon.codicon-circle-large-filled {
-	color: var(--vscode-onyx-ok) !important;
-}
-
-.progress-step:has(.codicon-circle-large-filled):has(del) {
+.interactive-session .progress-step:has(.codicon-circle-slash) {
 	border-left-color: var(--vscode-onyx-error);
 }
 
-.interactive-session .progress-step:has(.codicon-circle-large-filled):has(del) .codicon.codicon-circle-large-filled {
+/* The chat colours every codicon in a progress row with !important (chat.css, `.progress-container .codicon`), so the
+   marks' colours need it too. */
+.interactive-session .progress-step:has(.codicon-circle-large-filled) .codicon.codicon-circle-large-filled {
+	color: var(--vscode-onyx-ink) !important;
+}
+
+.interactive-session .progress-step:has(.codicon-circle-slash) .codicon.codicon-circle-slash,
+.interactive-session .progress-step:has(.codicon-circle-large-filled) .codicon.codicon-error {
 	color: var(--vscode-onyx-error) !important;
 }
 
-.progress-step:has(.codicon-circle-large-filled) del {
+.interactive-session .progress-step:has(.codicon-circle-large-filled) .codicon.codicon-circle-large {
+	color: var(--vscode-descriptionForeground) !important;
+}
+
+.interactive-session .progress-step:has(.codicon-circle-slash) del {
 	color: var(--vscode-descriptionForeground);
 }
 
@@ -363,4 +369,12 @@
 
 .chat-welcome-view:has(> .chat-welcome-view-icon.custom-icon:not(.large-icon)) .chat-welcome-view-tips li:hover {
 	background-color: var(--vscode-list-hoverBackground);
+}
+
+/* The decision record (improvement c.1): one quiet line of counts, above the proposals. */
+.onyx-changes-record {
+	padding: var(--vscode-spacing-size40) var(--vscode-spacing-size80) 0;
+	font-size: var(--vscode-fontSize-label2);
+	color: var(--vscode-descriptionForeground);
+	font-variant-numeric: tabular-nums;
 }

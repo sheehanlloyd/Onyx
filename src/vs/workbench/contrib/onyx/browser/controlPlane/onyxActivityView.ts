@@ -31,6 +31,9 @@ import { IOnyxModelService } from '../model/onyxLanguageModelProvider.js';
 import { onyxNoRuntimeState, renderOnyxEmptyState } from './onyxEmptyState.js';
 import { IOnyxActivityEntry, IOnyxControlPlaneService, IOnyxLiveRun } from './onyxControlPlaneService.js';
 import { IOnyxOutcomeService } from '../outcomes/onyxOutcomeService.js';
+import { IOnyxChangeSetService } from '../changes/onyxChangeSetService.js';
+import { IOnyxTerminalService } from '../terminal/onyxTerminalTool.js';
+import { OnyxRunMark, runMark, whatIsWaiting } from '../../common/onyxWaiting.js';
 
 const $ = DOM.$;
 
@@ -91,6 +94,8 @@ export class OnyxActivityViewPane extends ViewPane {
 		@IEditorService private readonly _editorService: IEditorService,
 		@IWorkspaceContextService private readonly _workspaceService: IWorkspaceContextService,
 		@IOnyxOutcomeService private readonly _outcomeService: IOnyxOutcomeService,
+		@IOnyxChangeSetService private readonly _changeSetService: IOnyxChangeSetService,
+		@IOnyxTerminalService private readonly _terminalService: IOnyxTerminalService,
 	) {
 		super(options, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
 		this._register(this._outcomeService.onDidChangeRuns(() => this._refreshJournaledRunCount()));
@@ -126,6 +131,10 @@ export class OnyxActivityViewPane extends ViewPane {
 				run.status.read(reader);
 				run.activity.read(reader);
 			}
+			// What waits for the user changes each run's mark (improvement c.2): staged edits, open approvals, acceptances.
+			this._changeSetService.files.read(reader);
+			this._changeSetService.decisions.read(reader);
+			this._terminalService.waitingRuns.read(reader);
 			this._render(runs, selected);
 		}));
 		// The empty state distinguishes "no runtime" from "nothing run yet", so a
@@ -239,19 +248,32 @@ export class OnyxActivityViewPane extends ViewPane {
 
 	private _signature(run: IOnyxLiveRun, isSelected: boolean): string {
 		const expanded = this._expandedRuns.has(run.runId) || run.status.get() === 'running' || run.status.get() === 'paused';
-		return `${run.status.get()}|${expanded}|${isSelected}|${this._showAllRuns.has(run.runId)}`;
+		return `${run.status.get()}|${this._mark(run)}|${expanded}|${isSelected}|${this._showAllRuns.has(run.runId)}`;
+	}
+
+	/** The run's mark (improvement c.2): waiting beats every status; a finished run is ink only when something of it was accepted. */
+	private _mark(run: IOnyxLiveRun): OnyxRunMark {
+		const waiting = whatIsWaiting({
+			approvalRuns: this._terminalService.waitingRuns.get(),
+			stagedByRun: this._changeSetService.files.get().map(file => ({ runId: file.runId, hunks: file.hunks.length })),
+			runs: [{ runId: run.runId, status: run.status.get() }],
+		});
+		return runMark(run.status.get(), waiting.runs.length > 0, this._changeSetService.hasAcceptance(run.runId));
 	}
 
 	private _renderRun(parent: HTMLElement, run: IOnyxLiveRun, isSelected: boolean): void {
 		const status = run.status.get();
-		const runElement = DOM.append(parent, $(`.onyx-run.${status}`));
+		const mark = this._mark(run);
+		const runElement = DOM.append(parent, $(`.onyx-run.${status}.mark-${mark}`));
 		runElement.classList.toggle('selected', isSelected);
 
 		const header = DOM.append(runElement, $('.onyx-run-header'));
 		// The dot's colour is not the only word on how the run ended (B10): each status has its own name.
 		const statusDot = DOM.append(header, $('.onyx-run-status'));
-		statusDot.title = runStatusLabel(status);
-		statusDot.setAttribute('aria-label', runStatusLabel(status));
+		const statusLabel = runMarkLabel(mark, status);
+		statusDot.title = statusLabel;
+		statusDot.setAttribute('role', 'img');
+		statusDot.setAttribute('aria-label', statusLabel);
 		const title = DOM.append(header, $('.onyx-run-title'));
 		title.textContent = run.title || localize('onyx.activity.untitled', "Untitled run");
 		title.title = run.title;
@@ -396,6 +418,16 @@ function entryKindLabel(kind: IOnyxActivityEntry['kind']): string {
 		case 'route': return localize('onyx.entry.route', "route");
 		case 'steer': return localize('onyx.entry.steer', "steer");
 		default: return localize('onyx.entry.note', "note");
+	}
+}
+
+/** What a run's mark says, in words: its status, and what it waits for or what came of it (improvement c.2). */
+function runMarkLabel(mark: OnyxRunMark, status: OnyxRunStatus): string {
+	switch (mark) {
+		case 'waiting': return localize('onyx.run.mark.waiting', "{0} · waiting for you", runStatusLabel(status));
+		case 'accepted': return localize('onyx.run.mark.accepted', "{0} · you accepted some of its changes", runStatusLabel(status));
+		case 'nothing-accepted': return localize('onyx.run.mark.nothingAccepted', "{0} · nothing of it was accepted", runStatusLabel(status));
+		default: return runStatusLabel(status);
 	}
 }
 

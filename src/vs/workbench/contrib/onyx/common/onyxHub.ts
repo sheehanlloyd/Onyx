@@ -92,7 +92,7 @@ export function buildHubEntries(state: IOnyxHubState): IOnyxHubEntry[] {
 		{
 			id: 'commit',
 			commandId: 'onyx.generateCommitMessage',
-			label: `$(sparkle) ${localize('onyx.hub.commit', "Generate Commit Message")}`,
+			label: `$(git-commit) ${localize('onyx.hub.commit', "Generate Commit Message")}`,
 			description: localize('onyx.hub.commitDetail', "from the staged diff"),
 		},
 		{

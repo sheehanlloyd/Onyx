@@ -15,8 +15,10 @@ import { IViewDescriptorService } from '../../../../common/views.js';
 import { ViewDescriptorService } from '../../../../services/views/browser/viewDescriptorService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { IOnyxChangeSetService, IOnyxStagedFile, OnyxAcceptOutcome } from '../../browser/changes/onyxChangeSetService.js';
-import { ACCEPTANCE_MOMENT_MS, OnyxChangesViewPane } from '../../browser/changes/onyxChangesView.js';
+import { OnyxChangesViewPane } from '../../browser/changes/onyxChangesView.js';
+import { ONYX_INK_CLOSE_MS, ONYX_INK_MS } from '../../browser/onyxInk.js';
 import { IOnyxVerificationService } from '../../browser/verification/onyxVerificationService.js';
+import { IOnyxTerminalService } from '../../browser/terminal/onyxTerminalTool.js';
 import { IOnyxReviewHunk } from '../../common/onyxChangeSet.js';
 import { IOnyxVerificationResult } from '../../common/onyxVerification.js';
 
@@ -31,8 +33,9 @@ class OnyxMotionAccessibilityService extends TestAccessibilityService {
 }
 
 /**
- * The acceptance moment in Rockling Changes (SURFACES.md item 5): the accept happens on the click, and the
- * accepted hunk shows as accepted for a moment before the view re-renders, unless motion is reduced.
+ * The acceptance moment in Rockling Changes (IDENTITY.md, Motion): the accept happens on the click, and the
+ * accepted hunk's rule closes into ink, holds and fades before the view re-renders, unless motion is reduced.
+ * And the keyboard path: move between hunks, accept or reject the one the keyboard is on.
  */
 suite('OnyxChangesView', () => {
 
@@ -54,10 +57,12 @@ suite('OnyxChangesView', () => {
 	function renderView(reducedMotion: boolean, disposables: DisposableStore) {
 		const files: ISettableObservable<readonly IOnyxStagedFile[]> = observableValue('files', [stagedFile([hunk('g1.h1', 0), hunk('g1.h2', 4)])]);
 		const accepted: string[] = [];
+		const rejected: string[] = [];
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		instantiationService.stub(IAccessibilityService, new OnyxMotionAccessibilityService(reducedMotion));
 		instantiationService.stub(IOnyxChangeSetService, {
 			files,
+			decisions: observableValue('decisions', { accepted: 0, rejected: 0 }),
 			certificateFor: () => undefined,
 			refresh: async () => { },
 			acceptHunk: async (path: string, hunkId: string): Promise<OnyxAcceptOutcome> => {
@@ -66,7 +71,13 @@ suite('OnyxChangesView', () => {
 				files.set(remaining.length ? [stagedFile(remaining)] : [], undefined);
 				return { applied: true };
 			},
+			rejectHunk: (path: string, hunkId: string) => {
+				rejected.push(hunkId);
+				const remaining = files.get()[0].hunks.filter(candidate => candidate.id !== hunkId);
+				files.set(remaining.length ? [stagedFile(remaining)] : [], undefined);
+			},
 		});
+		instantiationService.stub(IOnyxTerminalService, { approvalHistory: () => [] });
 		instantiationService.stub(IOnyxVerificationService, { results: observableValue<readonly IOnyxVerificationResult[]>('results', []) });
 		instantiationService.stub(IViewDescriptorService, disposables.add(instantiationService.createInstance(ViewDescriptorService)));
 		const view = disposables.add(instantiationService.createInstance(OnyxChangesViewPane, { id: OnyxChangesViewPane.ID, title: 'Rockling Changes', expanded: true }));
@@ -74,23 +85,27 @@ suite('OnyxChangesView', () => {
 		const root = view.element;
 		root.querySelector<HTMLElement>('.onyx-change-file-header')!.click();
 		const shown = () => ({
-			hunks: [...root.querySelectorAll<HTMLElement>('.onyx-change-hunk')].map(element => `${element.querySelector('.onyx-change-line.added')?.textContent}${element.classList.contains('accepted') ? ' (accepted)' : ''}`),
-			settling: root.querySelector('.onyx-changes')!.classList.contains('settling'),
+			hunks: [...root.querySelectorAll<HTMLElement>('.onyx-change-hunk')].map(element => `${element.querySelector('.onyx-change-line.added')?.textContent}${element.classList.contains('inked') ? ' (inked)' : ''}${element.classList.contains('faded') ? ' (faded)' : ''}${element === element.ownerDocument.activeElement ? ' (focused)' : ''}`),
+			settling: root.querySelector('.onyx-changes')!.classList.contains('onyx-settling'),
 			accepted: [...accepted],
+			rejected: [...rejected],
 		});
 		const acceptFirst = () => root.querySelector<HTMLButtonElement>('.onyx-change-hunk button.codicon-check')!.click();
-		return { shown, acceptFirst };
+		return { view, shown, acceptFirst };
 	}
 
-	test('with motion allowed, an accepted hunk is accepted on the click, shows its solid rule while the view takes no clicks, and the view re-renders after the moment', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
+	test('with motion allowed, an accepted hunk is accepted on the click, its rule closes into ink while the view takes no clicks, holds and fades, and the view re-renders after the moment', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
 		const disposables = store.add(new DisposableStore());
 		const { shown, acceptFirst } = renderView(false, disposables);
 		acceptFirst();
-		const during = shown();
-		await timeout(ACCEPTANCE_MOMENT_MS + 1);
-		assert.deepStrictEqual({ during, after: shown() }, {
-			during: { hunks: ['+ new g1.h1 (accepted)', '+ new g1.h2'], settling: true, accepted: ['g1.h1'] },
-			after: { hunks: ['+ new g1.h2'], settling: false, accepted: ['g1.h1'] },
+		const closing = shown();
+		await timeout(ONYX_INK_CLOSE_MS + 1);
+		const holding = shown();
+		await timeout(ONYX_INK_MS);
+		assert.deepStrictEqual({ closing, holding, after: shown() }, {
+			closing: { hunks: ['+ new g1.h1 (inked)', '+ new g1.h2'], settling: true, accepted: ['g1.h1'], rejected: [] },
+			holding: { hunks: ['+ new g1.h1 (inked)', '+ new g1.h2'], settling: false, accepted: ['g1.h1'], rejected: [] },
+			after: { hunks: ['+ new g1.h2'], settling: false, accepted: ['g1.h1'], rejected: [] },
 		});
 	}));
 
@@ -98,6 +113,22 @@ suite('OnyxChangesView', () => {
 		const disposables = store.add(new DisposableStore());
 		const { shown, acceptFirst } = renderView(true, disposables);
 		acceptFirst();
-		assert.deepStrictEqual(shown(), { hunks: ['+ new g1.h2'], settling: false, accepted: ['g1.h1'] });
+		assert.deepStrictEqual(shown(), { hunks: ['+ new g1.h2'], settling: false, accepted: ['g1.h1'], rejected: [] });
+	}));
+
+	test('the keyboard moves between hunks and decides the one it is on, then moves to the next', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
+		const disposables = store.add(new DisposableStore());
+		const { view, shown } = renderView(true, disposables);
+		document.body.appendChild(view.element);
+		disposables.add({ dispose: () => view.element.remove() });
+		view.focusHunk(1);
+		view.focusHunk(1);
+		const onSecond = shown();
+		view.focusHunk(1);
+		await view.decideFocusedHunk(false);
+		assert.deepStrictEqual({ onSecond, after: shown() }, {
+			onSecond: { hunks: ['+ new g1.h1', '+ new g1.h2 (focused)'], settling: false, accepted: [], rejected: [] },
+			after: { hunks: ['+ new g1.h2 (focused)'], settling: false, accepted: [], rejected: ['g1.h1'] },
+		});
 	}));
 });

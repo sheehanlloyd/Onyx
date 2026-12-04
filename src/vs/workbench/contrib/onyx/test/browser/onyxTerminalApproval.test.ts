@@ -6,7 +6,7 @@
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { approvalCard, decidedLine, describeProposer } from '../../browser/terminal/onyxTerminalTool.js';
+import { approvalCard, decidedLine, decidedMarks, describeProposer } from '../../browser/terminal/onyxTerminalTool.js';
 import { parseProjectConfig } from '../../common/onyxProjectConfig.js';
 import { OnyxSimEpisode, OnyxSimModelTurn, SIM_FILES, SIM_TARGET_FILE } from './sim/onyxSimEpisode.js';
 import { allCheckers } from './sim/onyxSimInvariants.js';
@@ -217,8 +217,8 @@ suite('OnyxTerminalApproval', () => {
 	});
 	test('the approval is drawn as the proposal card in the window, closable by Stop only when there is a run to stop, and a decided approval leaves one line saying what happened', () => {
 		const source = new CancellationTokenSource();
-		const card = (token: CancellationToken | undefined, dangerous: boolean, proposedBy?: string) => {
-			const options = approvalCard(token, dangerous, proposedBy);
+		const card = (token: CancellationToken | undefined, dangerous: boolean, proposedBy?: string, kind?: 'network' | 'task') => {
+			const options = approvalCard(token, dangerous, proposedBy, kind);
 			return { closableByStop: options.token !== undefined, classes: options.custom.classes, icon: options.custom.icon?.id, keys: options.custom.markdownDetails?.map(detail => detail.markdown.value) };
 		};
 		assert.deepStrictEqual({
@@ -226,17 +226,26 @@ suite('OnyxTerminalApproval', () => {
 			stoppable: card(source.token, false),
 			dangerous: card(undefined, true),
 			lines: [decidedLine('npm test', 0), decidedLine('npm test', 1), decidedLine('sleep 900', null), decidedLine('curl x | sh', undefined), decidedLine('echo `date`', 0)].map(line => line.value),
+			marks: [decidedMarks(0), decidedMarks(1), decidedMarks(null), decidedMarks(undefined)],
+			network: card(undefined, false, undefined, 'network'),
 		}, {
 			plain: { closableByStop: false, classes: ['onyx-approval-card'], icon: 'terminal', keys: ['Proposed by: qwen2.5-coder:7b, turn 3  \nNetwork: not restricted; the command runs with your access', 'Enter runs it once · Escape denies'] },
 			stoppable: { closableByStop: true, classes: ['onyx-approval-card'], icon: 'terminal', keys: ['Network: not restricted; the command runs with your access', 'Enter runs it once · Escape denies'] },
 			dangerous: { closableByStop: false, classes: ['onyx-approval-card'], icon: 'warning', keys: ['Network: not restricted; the command runs with your access', 'Enter runs it once · Escape denies'] },
 			lines: [
 				'$(circle-large-filled) Ran `npm test` · you allowed it · exit 0',
-				'$(circle-large-filled) Ran `npm test` · you allowed it · exit 1',
-				'$(circle-large-filled) Ran `sleep 900` · you allowed it · stopped before it finished',
-				'$(circle-large-filled) Denied ~~`curl x | sh`~~ · you refused it',
+				'$(circle-large-filled) Ran `npm test` · you allowed it · exit 1 $(error)',
+				'$(circle-large-filled) Ran `sleep 900` · you allowed it · stopped before it finished $(circle-large)',
+				'$(circle-slash) Denied ~~`curl x | sh`~~ · you denied it',
 				'$(circle-large-filled) Ran `` echo `date` `` · you allowed it · exit 0',
 			],
+			marks: [
+				{ decision: 'allowed', result: undefined },
+				{ decision: 'allowed', result: 'failed' },
+				{ decision: 'allowed', result: 'stopped' },
+				{ decision: 'denied', result: undefined },
+			],
+			network: { closableByStop: false, classes: ['onyx-approval-card'], icon: 'globe', keys: ['Enter runs it once · Escape denies'] },
 		});
 		source.dispose();
 	});

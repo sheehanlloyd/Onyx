@@ -7,7 +7,7 @@ import '../media/onyxInlineEdit.css';
 import * as DOM from '../../../../../base/browser/dom.js';
 import * as aria from '../../../../../base/browser/ui/aria/aria.js';
 import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
 import { autorun } from '../../../../../base/common/observable.js';
 import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
 import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
@@ -15,12 +15,15 @@ import { EditorAction2, registerEditorContribution, EditorContributionInstantiat
 import { Position } from '../../../../../editor/common/core/position.js';
 import { Range } from '../../../../../editor/common/core/range.js';
 import { IEditorContribution } from '../../../../../editor/common/editorCommon.js';
-import { IModelDeltaDecoration, TrackedRangeStickiness } from '../../../../../editor/common/model.js';
+import { IModelDeltaDecoration, OverviewRulerLane, TrackedRangeStickiness } from '../../../../../editor/common/model.js';
 import { ZoneWidget } from '../../../../../editor/contrib/zoneWidget/browser/zoneWidget.js';
 import { localize, localize2 } from '../../../../../nls.js';
 import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
 import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
+import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
+import { themeColorFromId } from '../../../../../platform/theme/common/themeService.js';
 import { registerAction2 } from '../../../../../platform/actions/common/actions.js';
 import { EditorContextKeys } from '../../../../../editor/common/editorContextKeys.js';
 import { ILabelService } from '../../../../../platform/label/common/label.js';
@@ -30,6 +33,9 @@ import { IOnyxWorkspaceAccessService } from '../intelligence/onyxWorkspaceAccess
 import { OnyxInlineEditSession } from './onyxInlineEditSession.js';
 import { IOnyxControlPlaneService } from '../controlPlane/onyxControlPlaneService.js';
 import { IOnyxModelService } from '../model/onyxLanguageModelProvider.js';
+import { onyxAccent } from '../onyxColors.js';
+import { inkThen } from '../onyxInk.js';
+import { renderOnyxGem } from '../onyxGem.js';
 
 export const CONTEXT_ONYX_INLINE_EDIT_ACTIVE = new RawContextKey<boolean>('onyxInlineEditActive', false);
 export const CONTEXT_ONYX_INLINE_EDIT_REVIEW = new RawContextKey<boolean>('onyxInlineEditReview', false);
@@ -68,6 +74,11 @@ export class OnyxInlineEditController implements IEditorContribution {
 	private _currentHunkId: string | undefined;
 	private _decorationIds: string[] = [];
 	private _zoneIds: string[] = [];
+	/** The proposal zone of each hunk on show, by hunk id: the accept closes the ink on it. */
+	private _zoneNodes = new Map<string, HTMLElement>();
+	/** While set, an accepted hunk's ink is closing, holding and fading, and the preview is not drawn again until it has. */
+	private readonly _inking = new MutableDisposable();
+	private _renderWaiting = false;
 	/** What lasts as long as the widget is open: the watch on the editor's model and on the change set. */
 	private readonly _sessionListeners = new DisposableStore();
 
@@ -79,6 +90,8 @@ export class OnyxInlineEditController implements IEditorContribution {
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IOnyxChangeSetService private readonly _changeSetService: IOnyxChangeSetService,
 		@IOnyxWorkspaceAccessService private readonly _workspaceAccessService: IOnyxWorkspaceAccessService,
+		@IKeybindingService private readonly _keybindingService: IKeybindingService,
+		@IAccessibilityService private readonly _accessibilityService: IAccessibilityService,
 	) {
 		this._activeKey = CONTEXT_ONYX_INLINE_EDIT_ACTIVE.bindTo(contextKeyService);
 		this._reviewKey = CONTEXT_ONYX_INLINE_EDIT_REVIEW.bindTo(contextKeyService);
@@ -86,6 +99,7 @@ export class OnyxInlineEditController implements IEditorContribution {
 
 	dispose(): void {
 		this._teardown();
+		this._inking.dispose();
 		this._sessionListeners.dispose();
 	}
 
@@ -192,6 +206,10 @@ export class OnyxInlineEditController implements IEditorContribution {
 		if (!model || this._state !== SessionState.Review) {
 			return;
 		}
+		if (this._inking.value) {
+			this._renderWaiting = true;
+			return;
+		}
 		const hunks = this._reviewHunks();
 		if (hunks.length === 0) {
 			// Everything was kept or rejected, or the proposal is no longer the one reviewed here.
@@ -204,18 +222,27 @@ export class OnyxInlineEditController implements IEditorContribution {
 		}
 		const lineCount = model.getLineCount();
 		const decorations: IModelDeltaDecoration[] = [];
-		const zones: { readonly afterLineNumber: number; readonly lines: readonly string[] }[] = [];
+		const zones: { readonly afterLineNumber: number; readonly lines: readonly string[]; readonly hunkId: string; readonly replaced: number }[] = [];
 		for (const hunk of hunks) {
 			const first = Math.min(Math.max(1, hunk.originalStart + 1), lineCount);
 			const last = Math.min(Math.max(first, hunk.originalStart + hunk.originalLength), lineCount);
 			if (hunk.originalLength > 0) {
 				decorations.push({
 					range: new Range(first, 1, last, model.getLineMaxColumn(last)),
-					options: { description: 'onyx-inline-edit-hunk', isWholeLine: true, className: hunk.newLines.length === 0 ? 'onyx-inline-hunk-deletion' : 'onyx-inline-hunk', stickiness: TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges },
+					// The lines a hunk would replace are not the proposal: struck through and muted, on the removed-line
+					// background. The proposal is the zone under them, in pencil. The current hunk's lines are marked in the overview ruler.
+					options: {
+						description: 'onyx-inline-edit-hunk',
+						isWholeLine: true,
+						className: hunk.newLines.length === 0 ? 'onyx-inline-hunk-deletion onyx-inline-replaced' : 'onyx-inline-hunk onyx-inline-replaced',
+						inlineClassName: 'onyx-inline-replaced-text',
+						overviewRuler: hunk.id === this._currentHunkId ? { color: themeColorFromId(onyxAccent), position: OverviewRulerLane.Left } : undefined,
+						stickiness: TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
+					},
 				});
 			}
 			if (hunk.newLines.length > 0) {
-				zones.push({ afterLineNumber: hunk.originalLength > 0 ? last : Math.min(hunk.originalStart, lineCount), lines: hunk.newLines });
+				zones.push({ afterLineNumber: hunk.originalLength > 0 ? last : Math.min(hunk.originalStart, lineCount), lines: hunk.newLines, hunkId: hunk.id, replaced: hunk.originalLength });
 			}
 		}
 		this._decorationIds = model.deltaDecorations(this._decorationIds, decorations);
@@ -223,9 +250,15 @@ export class OnyxInlineEditController implements IEditorContribution {
 			for (const id of this._zoneIds) {
 				accessor.removeZone(id);
 			}
+			this._zoneNodes.clear();
 			this._zoneIds = zones.map(zone => {
-				const domNode = DOM.$('.onyx-inline-proposal');
-				domNode.setAttribute('aria-label', localize('onyx.inlineEdit.proposalAria', "Proposed lines, not yet in the file"));
+				const domNode = DOM.$('.onyx-inline-proposal.onyx-pencil');
+				domNode.classList.toggle('current', zone.hunkId === this._currentHunkId);
+				this._zoneNodes.set(zone.hunkId, domNode);
+				domNode.setAttribute('role', 'region');
+				domNode.setAttribute('aria-label', zone.replaced > 0
+					? localize('onyx.inlineEdit.proposalAria.replace', "Proposed lines, not yet in the file: {0} lines would replace the {1} above", zone.lines.length, zone.replaced)
+					: localize('onyx.inlineEdit.proposalAria.insert', "Proposed lines, not yet in the file: {0} lines would be added here", zone.lines.length));
 				for (const line of zone.lines) {
 					DOM.append(domNode, DOM.$('.onyx-inline-proposal-line')).textContent = `+ ${line}`;
 				}
@@ -233,7 +266,23 @@ export class OnyxInlineEditController implements IEditorContribution {
 			});
 		});
 		const position = hunks.findIndex(hunk => hunk.id === this._currentHunkId);
-		this._widget?.setStatus(localize('onyx.inlineEdit.review', "Proposed, not yet in the file: hunk {0} of {1} — ⌘⏎ keep · ⌘⌫ reject · F7 next · ⌥D diff · esc discard the rest", position + 1, hunks.length), 'polite');
+		this._widget?.setStatus(localize('onyx.inlineEdit.review', "Proposed, not yet in the file: hunk {0} of {1} — {2} accept · {3} reject · {4} next · {5} diff · {6} discard the rest", position + 1, hunks.length,
+			this._key('onyx.inlineEdit.acceptHunk'), this._key('onyx.inlineEdit.rejectHunk'), this._key('onyx.inlineEdit.nextHunk'), this._key('onyx.inlineEdit.openDiff'), this._key('onyx.inlineEdit.cancel')), 'polite');
+	}
+
+	/** The key a command is bound to, as the user has it, for the hints; the command's name when it has none. */
+	private _key(commandId: string): string {
+		return this._keybindingService.lookupKeybinding(commandId)?.getLabel() ?? commandId;
+	}
+
+	/** Reads the current hunk's proposed lines aloud: the zone is not text a screen reader can move through. */
+	readCurrentProposal(): void {
+		const hunk = this._reviewHunks().find(candidate => candidate.id === this._currentHunkId);
+		if (hunk) {
+			aria.alert(hunk.newLines.length > 0
+				? localize('onyx.inlineEdit.read', "Proposed: {0}", hunk.newLines.join('\n'))
+				: localize('onyx.inlineEdit.readDeletion', "Proposed: remove {0} lines", hunk.originalLength));
+		}
 	}
 
 	private _focusHunk(): void {
@@ -265,11 +314,28 @@ export class OnyxInlineEditController implements IEditorContribution {
 		if (this._state !== SessionState.Review || !review || !hunkId) {
 			return;
 		}
+		// The acceptance moment (onyxInk.ts): the hunk's pencil closes into ink, holds and fades; the preview is drawn
+		// again after it. The accept itself happens now; only the drawing waits, and not at all with reduced motion.
+		const zone = this._zoneNodes.get(hunkId);
+		const container = this._editor.getDomNode();
+		if (zone && container) {
+			this._inking.value = inkThen([zone], container, this._accessibilityService.isMotionReduced(), () => {
+				this._inking.clear();
+				if (this._renderWaiting) {
+					this._renderWaiting = false;
+					this._renderReview();
+				}
+			});
+		}
 		const outcome = await this._changeSetService.acceptHunk(review.path, hunkId);
 		if (!outcome.applied) {
+			this._inking.clear();
+			this._renderWaiting = false;
+			this._renderReview();
 			this._widget?.setStatus(outcome.message, 'assertive');
 			return;
 		}
+		aria.status(localize('onyx.inlineEdit.accepted', "Accepted. The change is in the file; Undo takes it back."));
 		this._focusHunk();
 	}
 
@@ -304,8 +370,12 @@ export class OnyxInlineEditController implements IEditorContribution {
 		if (this._state === SessionState.Review) {
 			const review = this._review;
 			// Only the proposal reviewed here: one the agent staged since is not this review's to discard.
-			if (review && this._reviewHunks().length > 0) {
+			const left = this._reviewHunks().length;
+			if (review && left > 0) {
 				this._changeSetService.rejectFile(review.path);
+				aria.status(left === 1
+					? localize('onyx.inlineEdit.discarded.one', "Discarded the 1 hunk left of the proposal. Your file was not changed by it.")
+					: localize('onyx.inlineEdit.discarded', "Discarded the {0} hunks left of the proposal. Your file was not changed by them.", left));
 			}
 			this._teardown();
 			this._editor.focus();
@@ -315,6 +385,9 @@ export class OnyxInlineEditController implements IEditorContribution {
 	}
 
 	private _teardown(): void {
+		this._inking.clear();
+		this._renderWaiting = false;
+		this._zoneNodes.clear();
 		const model = this._editor.getModel();
 		if (model && this._decorationIds.length) {
 			model.deltaDecorations(this._decorationIds, []);
@@ -359,8 +432,9 @@ class OnyxInlineEditWidget extends ZoneWidget {
 	protected _fillContainer(container: HTMLElement): void {
 		const root = DOM.append(container, DOM.$('.onyx-inline-edit'));
 		const inputRow = DOM.append(root, DOM.$('.onyx-inline-edit-row'));
-		const gem = DOM.append(inputRow, DOM.$('span.codicon.codicon-sparkle.onyx-inline-edit-gem'));
+		const gem = DOM.append(inputRow, DOM.$('span.onyx-inline-edit-gem'));
 		gem.ariaHidden = 'true';
+		gem.appendChild(renderOnyxGem(14));
 		this._input = DOM.append(inputRow, DOM.$('input.onyx-inline-edit-input')) as HTMLInputElement;
 		this._input.placeholder = localize('onyx.inlineEdit.placeholder', "Describe the change — ⏎ to edit locally, esc to close");
 		this._input.setAttribute('aria-label', localize('onyx.inlineEdit.ariaLabel', "Rockling inline edit instruction"));
@@ -419,7 +493,7 @@ registerAction2(class OnyxInlineEditAcceptAction extends EditorAction2 {
 	constructor() {
 		super({
 			id: 'onyx.inlineEdit.acceptHunk',
-			title: localize2('onyx.inlineEdit.accept', "Rockling: Keep Current Inline Edit Hunk"),
+			title: localize2('onyx.inlineEdit.accept', "Rockling: Accept Current Inline Edit Hunk"),
 			precondition: CONTEXT_ONYX_INLINE_EDIT_REVIEW,
 			keybinding: { weight: KeybindingWeight.WorkbenchContrib + 10, primary: KeyMod.CtrlCmd | KeyCode.Enter, when: CONTEXT_ONYX_INLINE_EDIT_REVIEW },
 		});
@@ -491,10 +565,24 @@ registerAction2(class OnyxInlineEditCancelAction extends EditorAction2 {
 			id: 'onyx.inlineEdit.cancel',
 			title: localize2('onyx.inlineEdit.cancel', "Rockling: Close Inline Edit"),
 			precondition: CONTEXT_ONYX_INLINE_EDIT_ACTIVE,
-			keybinding: { weight: KeybindingWeight.WorkbenchContrib + 10, primary: KeyCode.Escape, when: CONTEXT_ONYX_INLINE_EDIT_ACTIVE },
+			keybinding: { weight: KeybindingWeight.WorkbenchContrib + 10, primary: KeyCode.Escape, when: ContextKeyExpr.and(CONTEXT_ONYX_INLINE_EDIT_ACTIVE, ContextKeyExpr.not('suggestWidgetVisible')) },
 		});
 	}
 	runEditorCommand(_accessor: ServicesAccessor, editor: ICodeEditor): void {
 		OnyxInlineEditController.get(editor)?.cancel();
+	}
+});
+
+registerAction2(class OnyxInlineEditReadProposalAction extends EditorAction2 {
+	constructor() {
+		super({
+			id: 'onyx.inlineEdit.readProposal',
+			title: localize2('onyx.inlineEdit.readProposal', "Rockling: Read Current Inline Edit Proposal"),
+			precondition: CONTEXT_ONYX_INLINE_EDIT_REVIEW,
+			keybinding: { weight: KeybindingWeight.WorkbenchContrib + 10, primary: KeyMod.Alt | KeyCode.F2, when: CONTEXT_ONYX_INLINE_EDIT_REVIEW },
+		});
+	}
+	runEditorCommand(_accessor: ServicesAccessor, editor: ICodeEditor): void {
+		OnyxInlineEditController.get(editor)?.readCurrentProposal();
 	}
 });

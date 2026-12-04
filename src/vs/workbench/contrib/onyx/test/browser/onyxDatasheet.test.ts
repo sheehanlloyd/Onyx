@@ -142,9 +142,9 @@ suite('OnyxDatasheet', () => {
 			})).map(line => line.slice(0, 1)),
 			sameText: describeDatasheetMarked(sheet()).map(line => line.slice(2)),
 		}, {
-			key: '● measured and passed · ○ measured and failed · ◌ not measured',
+			key: '● measured and passed · ✕ measured and failed · ◌ not measured',
 			// Tool calls 0 of 5, schema 3 of 3, a context limit found, cap and stop 3 of 3, reasoning seen in 3 replies, seed 3 of 3, speed.
-			full: ['○', '●', '○', '●', '●', '●', '●'],
+			full: ['✕', '●', '✕', '●', '●', '●', '●'],
 			partial: ['◌', '●', '◌', '●', '●', '●', '◌', '◌'],
 			sameText: describeDatasheet(sheet()),
 		});

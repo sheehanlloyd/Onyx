@@ -150,18 +150,16 @@ export class OnyxReviewChanges {
 					kind: 'note',
 					label: `${severityLabel(finding.severity)} ${finding.title}`,
 					reason: finding.detail,
-					ok: finding.severity === 'low',
 					location: { path: finding.file, line: finding.line },
 				});
 			}
 			handle.activity({
 				kind: 'note',
 				label: findings.length === 0
-					? localize('onyx.review.clean', "No problems found")
+					? localize('onyx.review.clean', "The model found no problems. A review, not a check")
 					: findings.length === 1
 						? localize('onyx.review.done.one', "1 finding")
 						: localize('onyx.review.done', "{0} findings", findings.length),
-				ok: findings.length === 0,
 			});
 			handle.complete('completed');
 			this._controlPlaneService.selectRun(handle.runId);

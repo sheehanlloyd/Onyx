@@ -45,7 +45,8 @@ export class OnyxChatAgentContribution extends Disposable {
 			isDefault: true,
 			isDynamic: true,
 			isCore: true,
-			metadata: { themeIcon: Codicon.sparkle, welcome: onyxChatWelcome() },
+			// The Rockling glyph, in the text colour: `codicon-vscode` is drawn as the glyph (onyxControlPlane.css). Never a sparkle.
+			metadata: { themeIcon: Codicon.vscode, welcome: onyxChatWelcome() },
 			slashCommands: [],
 			locations: [ChatAgentLocation.Chat],
 			modes: [ChatModeKind.Agent, ChatModeKind.Ask, ChatModeKind.Edit],

@@ -105,11 +105,10 @@
 	border-radius: var(--vscode-cornerRadius-medium);
 	background: var(--vscode-editorWidget-background);
 	overflow: hidden;
-	transition: border-color 180ms ease-out, box-shadow 240ms ease-out;
 }
 
-.monaco-workbench.monaco-reduce-motion .onyx-run {
-	transition: none;
+.monaco-enable-motion .onyx-run {
+	transition: border-color 180ms ease-out;
 }
 
 .onyx-run.selected {
@@ -146,26 +145,44 @@
 	background: var(--vscode-progressBar-background);
 }
 
-.monaco-enable-motion .onyx-run.running .onyx-run-status {
+.monaco-enable-motion .onyx-run.mark-running .onyx-run-status {
 	animation: onyx-pulse 1.6s ease-in-out infinite;
 }
 
-/* Paused means waiting on the user: the proposal mark, an open accent ring. */
-.onyx-run.paused .onyx-run-status {
+/* Run marks (improvement c.2): shape first, then colour, and gold only where a decision waits.
+   Waiting for you: a dashed gold ring. Paused: a muted open ring (the user paused it; nothing waits on them).
+   Finished with something accepted: a solid ink disc. Finished with nothing accepted: a solid muted disc.
+   Stopped or ended at its limit: a dotted muted ring. Failed: a solid error disc. Nothing here is green:
+   finishing is not a check. */
+.onyx-run.mark-waiting .onyx-run-status {
 	background: transparent;
-	box-shadow: inset 0 0 0 2px var(--vscode-onyx-accent);
+	border: var(--vscode-strokeThickness) dashed var(--vscode-onyx-accent);
+	box-sizing: border-box;
+	width: 10px;
+	height: 10px;
 }
 
-.onyx-run.completed .onyx-run-status {
-	background: var(--vscode-onyx-ok);
+.onyx-run.mark-paused .onyx-run-status {
+	background: transparent;
+	border: var(--vscode-strokeThickness) solid var(--vscode-descriptionForeground);
+	box-sizing: border-box;
 }
 
-.onyx-run.budget-exhausted .onyx-run-status {
-	background: var(--vscode-onyx-warn);
+.onyx-run.mark-accepted .onyx-run-status {
+	background: var(--vscode-onyx-ink);
 }
 
-.onyx-run.failed .onyx-run-status,
-.onyx-run.cancelled .onyx-run-status {
+.onyx-run.mark-nothing-accepted .onyx-run-status {
+	background: var(--vscode-descriptionForeground);
+}
+
+.onyx-run.mark-stopped .onyx-run-status {
+	background: transparent;
+	border: var(--vscode-strokeThickness) dotted var(--vscode-descriptionForeground);
+	box-sizing: border-box;
+}
+
+.onyx-run.mark-failed .onyx-run-status {
 	background: var(--vscode-onyx-error);
 }
 
@@ -260,14 +277,20 @@
 	width: 6px;
 	height: 6px;
 	border-radius: var(--vscode-cornerRadius-circle);
-	background: var(--vscode-descriptionForeground);
+	border: var(--vscode-strokeThickness) solid var(--vscode-descriptionForeground);
+	box-sizing: border-box;
 }
 
+/* Step marks differ by shape, not colour alone: a note is an open ring, a step that did what it was asked is a
+   solid neutral disc (done, not verified: never green), and a step that failed is a solid error square. */
 .onyx-timeline-entry.ok::before {
-	background: var(--vscode-onyx-ok);
+	border: none;
+	background: var(--vscode-foreground);
 }
 
 .onyx-timeline-entry.error::before {
+	border: none;
+	border-radius: 1px;
 	background: var(--vscode-onyx-error);
 }
 
@@ -357,11 +380,10 @@
 .onyx-budget-slice {
 	height: 100%;
 	min-width: 2px;
-	transition: width 320ms ease-out;
 }
 
-.monaco-workbench.monaco-reduce-motion .onyx-budget-slice {
-	transition: none;
+.monaco-enable-motion .onyx-budget-slice {
+	transition: width 320ms ease-out;
 }
 
 .onyx-budget-legend {
@@ -399,11 +421,6 @@
 	border-radius: var(--vscode-cornerRadius-medium);
 	background: var(--vscode-editorWidget-background);
 	border: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
-	transition: box-shadow 240ms ease-out;
-}
-
-.monaco-workbench.monaco-reduce-motion .onyx-stat {
-	transition: none;
 }
 
 .onyx-stat.live {

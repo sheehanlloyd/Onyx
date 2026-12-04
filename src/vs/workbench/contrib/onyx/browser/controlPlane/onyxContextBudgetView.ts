@@ -29,13 +29,18 @@ import { IOnyxControlPlaneService } from './onyxControlPlaneService.js';
 
 const $ = DOM.$;
 
+/**
+ * The slices are information, so they are drawn in tide (the information blue) and the neutrals, never in the
+ * decision gold or the state colours: none of them is a decision, a success or a failure. Each step of the ramp
+ * differs in lightness, and the legend names every slice, so colour is never the only key.
+ */
 const SLICE_COLORS: Record<IOnyxBudgetSlice['category'], string> = {
-	system: 'var(--vscode-onyx-accent)',
-	history: 'color-mix(in srgb, var(--vscode-onyx-accent) 55%, var(--vscode-foreground) 20%)',
-	attachments: 'var(--vscode-onyx-ok)',
-	toolSchemas: 'var(--vscode-onyx-warn)',
-	toolResults: 'color-mix(in srgb, var(--vscode-onyx-error) 70%, transparent)',
-	workspace: 'color-mix(in srgb, var(--vscode-onyx-ok) 55%, var(--vscode-foreground) 20%)',
+	system: 'color-mix(in srgb, var(--vscode-foreground) 75%, transparent)',
+	history: 'var(--vscode-textLink-foreground)',
+	attachments: 'color-mix(in srgb, var(--vscode-textLink-foreground) 60%, transparent)',
+	toolSchemas: 'var(--vscode-descriptionForeground)',
+	toolResults: 'color-mix(in srgb, var(--vscode-textLink-foreground) 30%, transparent)',
+	workspace: 'color-mix(in srgb, var(--vscode-foreground) 35%, transparent)',
 };
 
 /**
