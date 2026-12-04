@@ -12,6 +12,7 @@ import { localize } from '../../../../../nls.js';
 import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
 import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { renderOnyxGem } from '../onyxGem.js';
+import './onyxFirstProposal.js';
 
 /** Command Onyx registers to report reachable local runtimes to onboarding. */
 export const ONYX_DETECT_RUNTIMES_COMMAND_ID = 'onyx.detectRuntimes';
@@ -43,11 +44,11 @@ export function renderOnyxRuntimeOnboardingStep(
 ): void {
 	const wrapper = append(container, $('.onyx-onboarding'));
 
+	// The status card: what is on this Mac, as a checked result. The mark gives way to the text in a narrow card.
 	const hero = append(wrapper, $('.onyx-onboarding-hero'));
-	append(hero, renderOnyxGem(56));
+	append(hero, renderOnyxGem(40));
 
 	const status = append(hero, $('.onyx-onboarding-status'));
-	renderStatus(status, 'probing', []);
 
 	const steps: IOnboardingCommand[] = [
 		{
@@ -76,8 +77,14 @@ export function renderOnyxRuntimeOnboardingStep(
 		renderStep(list, step, clipboardService, disposables);
 	}
 
-	const note = append(wrapper, $('p.onyx-onboarding-note'));
+	// The facts behind "on this Mac", one click away rather than in front of the two that matter.
+	const disclosure = renderDisclosure(wrapper, disposables);
+	const note = append(disclosure, $('p.onyx-onboarding-note'));
 	note.textContent = localize('onyx.onboarding.note', "By default, prompts go only to a runtime on this machine, and Rockling has no account. Rockling also contacts the endpoints you add, the extension gallery (open-vsx.org) when you open Extensions, and api.github.com when you check for updates; settings such as onyx.inference.allowLan send prompts further.");
+	const contextHint = append(disclosure, $('p.onyx-onboarding-note.onyx-onboarding-context-hint'));
+	contextHint.textContent = runtimeContextHint();
+
+	renderStatus(status, 'probing', []);
 
 	// Live confirmation: the step is only really done when a runtime answers.
 	if (CommandsRegistry.getCommand(ONYX_DETECT_RUNTIMES_COMMAND_ID)) {
@@ -116,13 +123,13 @@ export function runtimesFoundHeadline(runtimes: readonly IOnyxDetectedRuntime[])
 	const models = runtimes.reduce((sum, runtime) => sum + runtime.modelCount, 0);
 	if (runtimes.length === 1) {
 		return models === 1
-			? localize('onyx.onboarding.found.one', "{0} is running — 1 model ready", runtimes[0].displayName)
-			: localize('onyx.onboarding.found', "{0} is running — {1} models ready", runtimes[0].displayName, models);
+			? localize('onyx.onboarding.found.one.dot', "{0} · 1 model ready", runtimes[0].displayName)
+			: localize('onyx.onboarding.found.dot', "{0} · {1} models ready", runtimes[0].displayName, models);
 	}
 	if (runtimes.length === 2) {
-		return localize('onyx.onboarding.found.two', "{0} and {1} are running — {2} models ready", runtimes[0].displayName, runtimes[1].displayName, models);
+		return localize('onyx.onboarding.found.two.dot', "{0} and {1} · {2} models ready", runtimes[0].displayName, runtimes[1].displayName, models);
 	}
-	return localize('onyx.onboarding.found.many', "{0} local runtimes are running — {1} models ready", runtimes.length, models);
+	return localize('onyx.onboarding.found.many.dot', "{0} local runtimes · {1} models ready", runtimes.length, models);
 }
 
 /** What a first-time user is told about context: the server's default is small, and how to ask for more. Pure, for tests. */
@@ -136,9 +143,18 @@ function renderStatus(status: HTMLElement, state: 'probing' | 'found' | 'none', 
 	// With a runtime found, the step leads with what is there, and the three commands give way to one line saying so.
 	status.closest('.onyx-onboarding')?.classList.toggle('runtime-found', state === 'found');
 
+	// The context hint only applies once there is a runtime to give a model its context.
+	const contextHint = status.closest('.onyx-onboarding')?.querySelector<HTMLElement>('.onyx-onboarding-context-hint');
+	if (contextHint) {
+		contextHint.hidden = state !== 'found';
+	}
+
 	const headline = append(status, $('.onyx-onboarding-status-headline'));
-	const dot = append(headline, $('span.onyx-onboarding-dot'));
-	dot.classList.add(state);
+	// Shape first (B3): a solid disc only for a runtime that answered, a dotted ring while looking or when nothing did.
+	const mark = append(headline, $('span.onyx-onboarding-dot'));
+	mark.classList.add(state);
+	mark.setAttribute('role', 'img');
+	mark.setAttribute('aria-label', runtimeStateLabel(state));
 	const text = append(headline, $('span'));
 
 	const detail = append(status, $('.onyx-onboarding-status-detail'));
@@ -150,14 +166,45 @@ function renderStatus(status: HTMLElement, state: 'probing' | 'found' | 'none', 
 		case 'found':
 			text.textContent = runtimesFoundHeadline(runtimes);
 			detail.textContent = runtimes.map(runtime => runtime.host).join(' · ');
-			// A default Ollama gives a model far less context than it was trained with, and says so nowhere (B15).
-			append(status, $('.onyx-onboarding-status-detail')).textContent = runtimeContextHint();
+			detail.classList.add('onyx-onboarding-hosts');
 			break;
 		case 'none':
-			text.textContent = localize('onyx.onboarding.none', "No local runtime yet");
-			detail.textContent = localize('onyx.onboarding.none.detail', "Run the three commands below, then reopen Rockling — models appear on their own.");
+			text.textContent = localize('onyx.onboarding.none.found', "No runtime found");
+			detail.textContent = localize('onyx.onboarding.none.detail.dot', "Run the three commands below, then reopen Rockling. Models appear on their own.");
 			break;
 	}
+}
+
+/** The word a state mark stands for, so the state is never colour or shape alone. Pure, for tests. */
+export function runtimeStateLabel(state: 'probing' | 'found' | 'none'): string {
+	switch (state) {
+		case 'probing': return localize('onyx.onboarding.state.probing', "Looking");
+		case 'found': return localize('onyx.onboarding.state.found', "Ready");
+		case 'none': return localize('onyx.onboarding.state.none', "Not found");
+	}
+}
+
+/** A collapsed "What leaves this Mac" section; returns the panel to fill. */
+function renderDisclosure(container: HTMLElement, disposables: DisposableStore): HTMLElement {
+	const section = append(container, $('.onyx-onboarding-disclosure'));
+	const toggle = append(section, $<HTMLButtonElement>('button.onyx-onboarding-disclosure-toggle'));
+	toggle.type = 'button';
+	toggle.setAttribute('aria-expanded', 'false');
+	const chevron = append(toggle, renderIcon(Codicon.chevronRight));
+	append(toggle, $('span')).textContent = localize('onyx.onboarding.whatLeaves', "What Leaves This Mac");
+
+	const panel = append(section, $('.onyx-onboarding-disclosure-panel'));
+	panel.id = 'onyx-onboarding-disclosure-panel';
+	panel.hidden = true;
+	toggle.setAttribute('aria-controls', panel.id);
+
+	disposables.add(addDisposableListener(toggle, EventType.CLICK, () => {
+		const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+		toggle.setAttribute('aria-expanded', String(expanded));
+		panel.hidden = !expanded;
+		chevron.classList.toggle('expanded', expanded);
+	}));
+	return panel;
 }
 
 function renderStep(list: HTMLElement, step: IOnboardingCommand, clipboardService: IClipboardService, disposables: DisposableStore): void {

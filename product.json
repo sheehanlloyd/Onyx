@@ -169,7 +169,7 @@
 	"onboardingKeymaps": [
 		{
 			"id": "vscode",
-			"label": "VS Code",
+			"label": "Default",
 			"description": "Default keyboard mapping"
 		},
 		{
@@ -214,18 +214,6 @@
 			"id": "rockling-light",
 			"label": "Rockling Light",
 			"themeId": "Rockling Light",
-			"type": "light"
-		},
-		{
-			"id": "dark-2026",
-			"label": "Dark 2026",
-			"themeId": "Dark 2026",
-			"type": "dark"
-		},
-		{
-			"id": "light-2026",
-			"label": "Light 2026",
-			"themeId": "Light 2026",
 			"type": "light"
 		},
 		{
