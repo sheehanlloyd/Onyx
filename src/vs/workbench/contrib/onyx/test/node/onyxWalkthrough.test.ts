@@ -46,4 +46,20 @@ suite('OnyxWalkthrough', () => {
 			solidErrorDisc: false,
 		});
 	});
+
+	test('every step says what it needs in its own description, so a narrow editor that hides the media loses nothing', () => {
+		// The walkthrough hides step media when the editor is 950 px wide or less (gettingStarted.ts, width-semi-constrained),
+		// which is the default editor width with the chat open.
+		const nls: Record<string, string> = JSON.parse(read('extensions/theme-onyx/package.nls.json'));
+		const manifest = JSON.parse(read('extensions/theme-onyx/package.json'));
+		const steps: { id: string; description: string }[] = manifest.contributes.walkthroughs[0].steps;
+		const description = (id: string) => nls[steps.find(step => step.id === id)!.description.replace(/%/g, '')];
+		const says = (id: string, phrases: string[]) => phrases.filter(phrase => !description(id).includes(phrase));
+		assert.deepStrictEqual({
+			marks: says('onyx.marks', ['Proposed', 'dashed', 'Accepted', 'ink', 'Verified', 'Denied', 'slash', 'Not checked', 'dotted']),
+			firstProposal: says('onyx.firstProposal', ['⌘I', 'dashed', 'Accept', '(command:onyx.openSampleProposal)']),
+			runtime: says('onyx.runtime', ['Ollama', '(command:onyx.showLocalRuntimes)']),
+			measure: says('onyx.measure', ['(command:onyx.measureModel)', '(command:onyx.manageModels)']),
+		}, { marks: [], firstProposal: [], runtime: [], measure: [] });
+	});
 });

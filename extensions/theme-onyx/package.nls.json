@@ -6,12 +6,12 @@
   "walkthrough.title": "Welcome to Onyx",
   "walkthrough.description": "A local-first AI code editor. Your machine. Your code. Your call. The model proposes and you decide: a proposal stays dashed until you accept it.",
   "walkthrough.marks.title": "Learn the five marks",
-  "walkthrough.marks.description": "Every proposal, check and decision in Onyx is drawn with one of five marks. This is where they are explained; everywhere else the marks speak for themselves.",
+  "walkthrough.marks.description": "Every proposal, check and decision in Onyx carries one of five marks, shape first and colour second. Here they are once; everywhere else the marks speak for themselves.\n**Proposed**, a dashed gold ring: an edit or command waiting on you.\n**Accepted**, a solid ink disc: your decision. Nothing was checked.\n**Verified**, a solid green disc: a check found no new problems.\n**Denied**, a red circle with a slash: nothing changed.\n**Not checked**, a dotted ring: nothing is claimed.",
   "walkthrough.marks.altText": "Five marks. Proposed: a dashed gold ring, an edit or command the model wants. Accepted: a solid ink disc, your decision. Verified: a solid green disc, a check found no new problems. Denied: a red circle with a slash. Not checked: a dotted ring.",
   "walkthrough.firstProposal.title": "Make your first proposal",
-  "walkthrough.firstProposal.description": "Ask for a change and accept it. It needs a local runtime with a model: if Onyx has not found one yet, connect one first (the next step).\n[Open a Sample File](command:onyx.openSampleProposal)",
+  "walkthrough.firstProposal.description": "Open any file or the sample, put the cursor in a function, press ⌘I and say what to change. The answer is dashed and gold: a proposal, and your file has not changed. Accept it and it becomes ink, ordinary code.\nIt needs a local runtime with a model: if Onyx has not found one yet, connect one first (the next step).\n[Open a Sample File](command:onyx.openSampleProposal)",
   "walkthrough.runtime.title": "Connect a local runtime",
-  "walkthrough.runtime.description": "Onyx sends its AI requests to a model runtime on your own machine and uses only models that runtime says it runs itself. It has no telemetry of its own.\n[Show Local Runtimes](command:onyx.showLocalRuntimes)",
+  "walkthrough.runtime.description": "Onyx sends its AI requests to a model runtime on your own machine and uses only models that runtime says it runs itself. It has no telemetry of its own.\nStart Ollama, LM Studio, llama.cpp or vLLM and Onyx finds it on its usual port; add others with the onyx.endpoints setting.\n[Show Local Runtimes](command:onyx.showLocalRuntimes)",
   "walkthrough.measure.title": "Measure and tune",
   "walkthrough.measure.description": "Run the probes against the model you will use, so the harness works from what this machine measured instead of defaults.\n[Measure This Model](command:onyx.measureModel)\nThen, if you like: [Manage Models](command:onyx.manageModels) · [Benchmark Local Models](command:onyx.benchmarkModels) · [Open Chat with Auto Routing](command:workbench.action.chat.open)"
 }
