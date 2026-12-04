@@ -5,6 +5,7 @@
 
 import '../media/onyxControlPlane.css';
 import '../media/onyxChanges.css';
+import '../media/onyxInk.css';
 import '../onyxColors.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
 import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
