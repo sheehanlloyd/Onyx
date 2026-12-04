@@ -40,10 +40,10 @@ export enum ThemeSettings {
 }
 
 export namespace ThemeSettingDefaults {
-	export const COLOR_THEME_DARK = 'Touchstone Dark';
-	export const COLOR_THEME_LIGHT = 'Touchstone Light';
-	export const COLOR_THEME_HC_DARK = 'Onyx Dark High Contrast';
-	export const COLOR_THEME_HC_LIGHT = 'Onyx Light High Contrast';
+	export const COLOR_THEME_DARK = 'Rockling Dark';
+	export const COLOR_THEME_LIGHT = 'Rockling Light';
+	export const COLOR_THEME_HC_DARK = 'Rockling Dark High Contrast';
+	export const COLOR_THEME_HC_LIGHT = 'Rockling Light High Contrast';
 
 	export const FILE_ICON_THEME = 'vs-seti';
 	export const PRODUCT_ICON_THEME = 'Default';
