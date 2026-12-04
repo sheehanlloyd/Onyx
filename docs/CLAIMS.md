@@ -604,7 +604,7 @@ File: `src/vs/workbench/contrib/welcomeOnboarding/common/onboardingTypes.ts`
 Support: `src/vs/workbench/contrib/onyx/common/onyxConfiguration.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
 
 ```text
-By default, models run on this machine — there is no account to create
+By default, prompts go only to a runtime on this machine, and there is no account to create.
 ```
 
 ## C-63
@@ -659,10 +659,10 @@ About a minute of short requests, sent only to the model's own runtime.
 
 ## C-68
 
-File: `extensions/theme-onyx/package.nls.json`
+File: `extensions/theme-onyx/media/measure.md`
 
 Support: `src/vs/workbench/contrib/onyx/common/onyxModelCatalog.ts`, `src/vs/workbench/contrib/onyx/browser/models/onyxModelLibrary.ts`
 
 ```text
-The model library compares each model's estimated memory needs with this machine's unified memory, marks the ones that fit tightly or need more, and recommends models for your memory — then pulls the one you pick.
+**Manage Models** compares each model's memory needs with this machine's memory.
 ```
