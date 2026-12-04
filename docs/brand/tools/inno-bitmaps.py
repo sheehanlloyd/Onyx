@@ -8,7 +8,7 @@ translating. Each size is the 1024 px render scaled down once (Lanczos); the siz
 Windows display scale.
 
 Run from the repository root, after `node docs/brand/tools/render-identity.mts`:
-    python3 docs/brand/tools/inno-bitmaps.py                                   # the Streak, into resources/win32
+    python3 docs/brand/tools/inno-bitmaps.py docs/brand/tokens/rockling.json docs/brand/rockling/mark/png/icon-1024.png resources/win32   # the product's files
     python3 docs/brand/tools/inno-bitmaps.py docs/brand/tokens/rockling.json docs/brand/rockling/mark/png/icon-1024.png docs/brand/rockling/platform/win32
 With a token file, the side panel's ground is its light theme's recessed colour.
 """
