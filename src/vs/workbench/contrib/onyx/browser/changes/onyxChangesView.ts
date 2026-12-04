@@ -41,6 +41,8 @@ const $ = DOM.$;
 /** When this window's session began: the decision record counts approvals from here on. */
 const SESSION_START = Date.now();
 
+/** Ids for the notes hunks are described by; unique in the window, whichever view drew them. */
+let nextNoteId = 0;
 
 /**
  * "Onyx Changes": the review surface for everything the agent wants to edit.
@@ -246,7 +248,18 @@ export class OnyxChangesViewPane extends ViewPane {
 			return;
 		}
 		const body = DOM.append(element, $('.onyx-change-file-body'));
-		for (const hunk of file.hunks) {
+		const notes = placeCertificateNotes(file.hunks.map(hunk => {
+			const certificate = this._changeSetService.certificateFor(file.proposal.path, hunk.id);
+			return certificate ? describeCertificate(certificate) : undefined;
+		}));
+		// The note most hunks share, said once for the file in secondary text; the routine note is not a warning.
+		let fileNote: HTMLElement | undefined;
+		if (notes.file) {
+			fileNote = DOM.append(body, $('.onyx-change-file-certificate'));
+			fileNote.id = `onyx-change-note-${nextNoteId++}`;
+			fileNote.textContent = notes.file.text;
+		}
+		for (const [index, hunk] of file.hunks.entries()) {
 			const hunkElement = DOM.append(body, $('.onyx-change-hunk.onyx-pencil'));
 			hunkElement.tabIndex = -1;
 			this._renderedHunks.push({ element: hunkElement, path: file.proposal.path, id: hunk.id });
@@ -271,13 +284,17 @@ export class OnyxChangesViewPane extends ViewPane {
 				this._changeSetService.acceptHunk(file.proposal.path, hunk.id);
 			});
 			this._iconButton(hunkActions, 'close', localize('onyx.changes.rejectHunk', "Reject this hunk"), () => this._changeSetService.rejectHunk(file.proposal.path, hunk.id));
-			// One calm line of what was checked for this hunk (L6). It marks a hunk for closer reading; it blocks nothing.
-			const certificate = this._changeSetService.certificateFor(file.proposal.path, hunk.id);
-			if (certificate) {
-				const described = describeCertificate(certificate);
+			// What was checked for this hunk (L6), only where it differs from the file's note; otherwise the hunk is
+			// described by the file's note. Ember only for a hunk that wants closer reading than its neighbours.
+			const note = notes.hunks[index];
+			if (note) {
 				const certificateLine = DOM.append(hunkElement, $('.onyx-change-hunk-certificate'));
-				certificateLine.classList.toggle('read-closely', described.readClosely);
-				certificateLine.textContent = described.text;
+				certificateLine.id = `onyx-change-note-${nextNoteId++}`;
+				certificateLine.classList.toggle('read-closely', note.readClosely);
+				certificateLine.textContent = note.text;
+				hunkElement.setAttribute('aria-describedby', certificateLine.id);
+			} else if (fileNote) {
+				hunkElement.setAttribute('aria-describedby', fileNote.id);
 			}
 			const lines = DOM.append(hunkElement, $('.onyx-change-hunk-lines'));
 			for (const removed of hunk.originalLines) {
@@ -451,20 +468,45 @@ export function describeHunkConfidence(decision: IOnyxHunkConfidenceDecision, es
 	return percent === undefined ? undefined : localize('onyx.changes.confidence', "Estimated {0}% likely to match what was asked · an estimate, not a check", percent);
 }
 
+/** A note of what was checked when a hunk was staged (L6). */
+export interface IOnyxCertificateNote {
+	readonly text: string;
+	readonly readClosely: boolean;
+}
+
 /**
- * The line a reviewer reads under a hunk (L6): what the harness checked
- * when the edit was staged. It never says the edit is right, because
- * nothing here checked that.
+ * The line a reviewer reads for a hunk, or for a file when its hunks share
+ * it (L6): what the harness checked when the edit was staged, in plain
+ * words. It never says the edit is right, because nothing here checked that.
  */
-export function describeCertificate(certificate: IOnyxEditCertificate): { readonly text: string; readonly readClosely: boolean } {
+export function describeCertificate(certificate: IOnyxEditCertificate): IOnyxCertificateNote {
 	switch (summarizeCertificate(certificate)) {
-		case 'anchored-seen': return { text: localize('onyx.changes.certificate.seen', "Anchored exactly once · seen this turn"), readClosely: false };
-		case 'anchored-not-seen': return { text: localize('onyx.changes.certificate.notSeen', "Anchored exactly once · not shown to the model this turn; read closely"), readClosely: true };
-		case 'anchored-unknown': return { text: localize('onyx.changes.certificate.unknown', "Anchored exactly once · what the model was shown is not on record"), readClosely: false };
-		case 'new-file': return { text: localize('onyx.changes.certificate.newFile', "New file · nothing existing was replaced"), readClosely: false };
-		case 'inline': return { text: localize('onyx.changes.certificate.inline', "From the lines you selected"), readClosely: false };
-		case 'whole-file': return { text: localize('onyx.changes.certificate.wholeFile', "Whole-file proposal · no quoted text to place"), readClosely: false };
+		case 'anchored-seen': return { text: localize('onyx.changes.certificate.seen', "Placed by exact match. The model was shown these lines this turn."), readClosely: false };
+		case 'anchored-not-seen': return { text: localize('onyx.changes.certificate.notSeen', "Placed by exact match. The model was not shown these lines this turn, so read them closely."), readClosely: true };
+		case 'anchored-unknown': return { text: localize('onyx.changes.certificate.unknown', "Placed by exact match. What the model was shown is not on record."), readClosely: false };
+		case 'new-file': return { text: localize('onyx.changes.certificate.newFile', "New file. Nothing existing was replaced."), readClosely: false };
+		case 'inline': return { text: localize('onyx.changes.certificate.inline', "From the lines you selected."), readClosely: false };
+		case 'whole-file': return { text: localize('onyx.changes.certificate.wholeFile', "Whole-file proposal. There was no quoted text to place."), readClosely: false };
 	}
+}
+
+/**
+ * Where each note is said. When every hunk of a file has a note, the one most
+ * of them share (the first such, on a tie) is said once for the file, and a
+ * hunk carries its own note only where it differs. When a hunk has no note,
+ * a file note would seem to cover it, so each hunk keeps its own.
+ */
+export function placeCertificateNotes(notes: readonly (IOnyxCertificateNote | undefined)[]): { readonly file: IOnyxCertificateNote | undefined; readonly hunks: readonly (IOnyxCertificateNote | undefined)[] } {
+	const every = notes.filter((note): note is IOnyxCertificateNote => note !== undefined);
+	if (every.length === 0 || every.length < notes.length) {
+		return { file: undefined, hunks: notes };
+	}
+	const counts = new Map<string, number>();
+	for (const note of every) {
+		counts.set(note.text, (counts.get(note.text) ?? 0) + 1);
+	}
+	const file = every.reduce((best, note) => (counts.get(note.text) ?? 0) > (counts.get(best.text) ?? 0) ? note : best);
+	return { file, hunks: every.map(note => note.text === file.text ? undefined : note) };
 }
 
 /** The keyboard path through the Changes view: move between hunks, and accept or reject the one the keyboard is on. */

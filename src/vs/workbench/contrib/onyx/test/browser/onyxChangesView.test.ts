@@ -15,11 +15,12 @@ import { IViewDescriptorService } from '../../../../common/views.js';
 import { ViewDescriptorService } from '../../../../services/views/browser/viewDescriptorService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { IOnyxChangeSetService, IOnyxStagedFile, OnyxAcceptOutcome } from '../../browser/changes/onyxChangeSetService.js';
-import { OnyxChangesViewPane } from '../../browser/changes/onyxChangesView.js';
+import { OnyxChangesViewPane, placeCertificateNotes } from '../../browser/changes/onyxChangesView.js';
 import { ONYX_INK_CLOSE_MS, ONYX_INK_MS } from '../../browser/onyxInk.js';
 import { IOnyxVerificationService } from '../../browser/verification/onyxVerificationService.js';
 import { IOnyxTerminalService } from '../../browser/terminal/onyxTerminalTool.js';
 import { IOnyxReviewHunk } from '../../common/onyxChangeSet.js';
+import { IOnyxEditCertificate, OnyxGrounding } from '../../common/onyxEditCertificate.js';
 import { IOnyxVerificationResult } from '../../common/onyxVerification.js';
 
 /** The test accessibility service reports reduced motion; this one lets a test choose. */
@@ -54,8 +55,8 @@ suite('OnyxChangesView', () => {
 		edits: [],
 	});
 
-	function renderView(reducedMotion: boolean, disposables: DisposableStore) {
-		const files: ISettableObservable<readonly IOnyxStagedFile[]> = observableValue('files', [stagedFile([hunk('g1.h1', 0), hunk('g1.h2', 4)])]);
+	function renderView(reducedMotion: boolean, disposables: DisposableStore, hunks: readonly IOnyxReviewHunk[] = [hunk('g1.h1', 0), hunk('g1.h2', 4)], certificateFor: (path: string, hunkId: string) => IOnyxEditCertificate | undefined = () => undefined) {
+		const files: ISettableObservable<readonly IOnyxStagedFile[]> = observableValue('files', [stagedFile(hunks)]);
 		const accepted: string[] = [];
 		const rejected: string[] = [];
 		const opened: string[] = [];
@@ -64,7 +65,7 @@ suite('OnyxChangesView', () => {
 		instantiationService.stub(IOnyxChangeSetService, {
 			files,
 			decisions: observableValue('decisions', { accepted: 0, rejected: 0 }),
-			certificateFor: () => undefined,
+			certificateFor,
 			openDiff: async (path: string) => { opened.push(path); },
 			refresh: async () => { },
 			acceptHunk: async (path: string, hunkId: string): Promise<OnyxAcceptOutcome> => {
@@ -148,4 +149,42 @@ suite('OnyxChangesView', () => {
 			after: { hunks: ['+ new g1.h2 (focused)'], settling: false, accepted: [], rejected: ['g1.h1'] },
 		});
 	}));
+	test('a note every hunk shares is said once for the file in secondary text; a hunk carries its own only where it differs, and each hunk is described by the note that covers it', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
+		const disposables = store.add(new DisposableStore());
+		const certificate = (grounding: OnyxGrounding): IOnyxEditCertificate => ({
+			v: 1, path: PATH, protocol: 'search-replace', turn: 2, call: 'edit_1', block: 0,
+			base: { contentHash: 'h', versionId: 1 }, anchor: { digest: 'd', lines: 1, matchCount: 1 }, grounding, provenance: null,
+		});
+		const { view } = renderView(true, disposables, [hunk('g1.h1', 0), hunk('g1.h2', 4), hunk('g1.h3', 8), hunk('g1.h4', 12)], (path, hunkId) => certificate(hunkId === 'g1.h3' ? 'grounded' : 'ungrounded'));
+		const root = view.element;
+		const textOf = (id: string | null) => id ? root.querySelector(`#${id}`)?.textContent : undefined;
+		assert.deepStrictEqual({
+			file: [...root.querySelectorAll('.onyx-change-file-certificate')].map(element => `${element.textContent}${element.classList.contains('read-closely') ? ' (ember)' : ''}`),
+			hunks: [...root.querySelectorAll<HTMLElement>('.onyx-change-hunk')].map(element => ({
+				own: element.querySelector('.onyx-change-hunk-certificate')?.textContent,
+				describedBy: textOf(element.getAttribute('aria-describedby')),
+			})),
+		}, {
+			file: ['Placed by exact match. The model was not shown these lines this turn, so read them closely.'],
+			hunks: [
+				{ own: undefined, describedBy: 'Placed by exact match. The model was not shown these lines this turn, so read them closely.' },
+				{ own: undefined, describedBy: 'Placed by exact match. The model was not shown these lines this turn, so read them closely.' },
+				{ own: 'Placed by exact match. The model was shown these lines this turn.', describedBy: 'Placed by exact match. The model was shown these lines this turn.' },
+				{ own: undefined, describedBy: 'Placed by exact match. The model was not shown these lines this turn, so read them closely.' },
+			],
+		});
+	}));
+	test('a file note is said only when every hunk has a note, and on a tie it is the first', () => {
+		const seen = { text: 'seen', readClosely: false };
+		const notSeen = { text: 'not seen', readClosely: true };
+		assert.deepStrictEqual({
+			oneMissing: placeCertificateNotes([notSeen, undefined, notSeen]),
+			tie: placeCertificateNotes([seen, notSeen]),
+			none: placeCertificateNotes([]),
+		}, {
+			oneMissing: { file: undefined, hunks: [notSeen, undefined, notSeen] },
+			tie: { file: seen, hunks: [undefined, notSeen] },
+			none: { file: undefined, hunks: [] },
+		});
+	});
 });
