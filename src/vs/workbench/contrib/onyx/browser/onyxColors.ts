@@ -26,7 +26,7 @@ export const onyxAccentSoft = registerColor(
 
 export const onyxInk = registerColor(
 	'onyx.ink',
-	{ dark: '#F6F2EC', light: '#1E2427', hcDark: '#FFFFFF', hcLight: '#000000' },
+	{ dark: '#F6F2EA', light: '#1E2427', hcDark: '#FFFFFF', hcLight: '#000000' },
 	localize('onyxInk', "Strong neutral for what the user has accepted or allowed: the solid rule and the solid disc. Accepting is a decision, not a check, so it is never drawn in the success color."),
 );
 
@@ -44,7 +44,7 @@ export const onyxDecisionButtonHoverBackground = registerColor(
 
 export const onyxDecisionButtonForeground = registerColor(
 	'onyx.decisionButton.foreground',
-	{ dark: '#131A1D', light: '#1E2427', hcDark: '#000000', hcLight: '#FFFFFF' },
+	{ dark: '#161514', light: '#1E2427', hcDark: '#000000', hcLight: '#FFFFFF' },
 	localize('onyxDecisionButtonForeground', "Text of the buttons that settle a proposal."),
 );
 
