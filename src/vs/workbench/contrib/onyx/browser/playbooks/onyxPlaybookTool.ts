@@ -76,7 +76,7 @@ export class OnyxPlaybookToolContribution extends Disposable {
 						suggestions: [{
 							label: 'playbook',
 							kind: CompletionItemKind.Snippet,
-							detail: localize('onyx.playbook.scaffold', "Lodvane playbook scaffold"),
+							detail: localize('onyx.playbook.scaffold', "Rockling playbook scaffold"),
 							insertText: '---\nname: ${1:my-playbook}\ndescription: ${2:What this recipe achieves}\nwhen-to-use: ${3:When the agent should reach for it}\ntools: ${4:editFile, terminal}\n---\n\n${5:1. First step…}\n',
 							insertTextRules: CompletionItemInsertTextRule.InsertAsSnippet,
 							range: wordRange,
@@ -130,7 +130,7 @@ registerAction2(class RunOnyxPlaybookAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.runPlaybook',
-			title: localize2('onyx.runPlaybook', "Lodvane: Run a Playbook"),
+			title: localize2('onyx.runPlaybook', "Rockling: Run a Playbook"),
 			f1: true,
 		});
 	}

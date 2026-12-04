@@ -6,7 +6,7 @@
 /**
  * Packaged-app smoke harness (A8, R-31).
  *
- *   node test/onyx/run-packaged-smoke.mts --app <path/to/Lodvane.app> [--mode baseline|release] [--json-out <file>] [--keep]
+ *   node test/onyx/run-packaged-smoke.mts --app <path/to/Rockling.app> [--mode baseline|release] [--json-out <file>] [--keep]
  *
  * Launches the packaged app (not the dev workbench) with a throwaway profile
  * and workspace against the mock runtime, drives it through CDP with
@@ -46,7 +46,7 @@ const mode = (argValue('--mode') ?? 'release') as 'baseline' | 'release';
 const jsonOut = argValue('--json-out');
 const keep = process.argv.includes('--keep');
 if (!appPath || !['baseline', 'release'].includes(mode)) {
-	console.error('usage: node test/onyx/run-packaged-smoke.mts --app <path/to/Lodvane.app> [--mode baseline|release] [--json-out <file>] [--keep]');
+	console.error('usage: node test/onyx/run-packaged-smoke.mts --app <path/to/Rockling.app> [--mode baseline|release] [--json-out <file>] [--keep]');
 	process.exit(2);
 }
 const app = path.resolve(appPath);
@@ -361,10 +361,10 @@ async function main() {
 	// proposes an edit whose SEARCH text is the line it read back.
 	await send('READEDITTEST src/math.ts');
 	const stagedSummary = () => JSON.stringify(readRuns().flatMap(run => run.events).filter(event => event.kind === 'promptSnapshot').slice(-3));
-	await waitUntil(() => stagedSummary().includes('reviews them in Lodvane Changes') || stagedSummary().includes('no read tool'), 40_000);
+	await waitUntil(() => stagedSummary().includes('reviews them in Rockling Changes') || stagedSummary().includes('no read tool'), 40_000);
 	const toolCalls = readRuns().flatMap(run => run.events).filter(event => event.kind === 'toolCall').map(event => String(event.data?.label ?? ''));
 	check('contract', 'the model read the file through the read tool before editing', toolCalls.includes('readFile'), `tool calls: ${toolCalls.join(', ') || 'none'}`);
-	check('contract', 'the edit was staged, not written', fs.readFileSync(path.join(workspace, 'src', 'math.ts'), 'utf8') === MATH_TS && stagedSummary().includes('reviews them in Lodvane Changes'), 'file changed on disk, or nothing was staged');
+	check('contract', 'the edit was staged, not written', fs.readFileSync(path.join(workspace, 'src', 'math.ts'), 'utf8') === MATH_TS && stagedSummary().includes('reviews them in Rockling Changes'), 'file changed on disk, or nothing was staged');
 	// Whether the Changes view is on screen: a staged file's header exists and is laid out. The DOM keeps
 	// the view when the chat hides it, so reading its text says nothing about whether it can be clicked.
 	const changesOnScreen = () => pwValue(pw('run-code', 'async (page) => page.evaluate(() => { const header = document.querySelector(".onyx-change-file-header"); return String(!!header && header.getClientRects().length > 0); })')) === 'true';
@@ -375,7 +375,7 @@ async function main() {
 			pw('press', 'Escape');
 			pw('press', 'F1');
 			await sleep(800 + attempt * 800);
-			pw('run-code', 'async (page) => { await page.fill(".quick-input-box input", ">Open Lodvane Control Plane"); }');
+			pw('run-code', 'async (page) => { await page.fill(".quick-input-box input", ">Open Rockling Control Plane"); }');
 			await sleep(800 + attempt * 800);
 			pw('press', 'Enter');
 			await waitUntil(changesOnScreen, 8000);

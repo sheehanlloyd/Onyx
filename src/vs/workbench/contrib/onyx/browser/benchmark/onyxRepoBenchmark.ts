@@ -172,7 +172,7 @@ export class OnyxRepoBenchmark {
 		const taskIds = new Set(results.map(result => result.task.hash));
 		const scoredForFewest = Math.min(...[...new Set(results.map(result => result.modelKey))].map(model => results.filter(result => result.modelKey === model).length));
 		const lines: string[] = [
-			localize('onyx.bench.docTitle', "# Lodvane repo benchmark — this repository's own commits"),
+			localize('onyx.bench.docTitle', "# Rockling repo benchmark — this repository's own commits"),
 			'',
 			localize('onyx.bench.docIntro', "Each task is a real past commit: the model saw the file before the change and the commit message, and its attempt is scored against what the author actually wrote. The score is the F1 between the lines the model changed and the lines the author changed, added and removed together, and is capped at {0} when the model removed a line the author kept. It measures closeness to the author's change, not correctness. Scores feed the router's per-task-kind signal.", ONYX_BENCH_PRESERVATION_CAP),
 			'',

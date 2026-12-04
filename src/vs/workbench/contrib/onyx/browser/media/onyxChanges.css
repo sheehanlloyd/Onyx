@@ -270,7 +270,7 @@
 
 /* The command approval as a proposal (SURFACES.md item 6). Only the dialog that carries `onyx-approval-card`
    is styled; the workbench dialog is otherwise untouched. Run Once is the dialog's primary button, which the
-   Lodvane themes already draw in the accent through `button.background`. Inner tier, a dashed accent border, the command in a
+   Rockling themes already draw in the accent through `button.background`. Inner tier, a dashed accent border, the command in a
    code block, the facts in label2, the keys that answer it at the foot. */
 /* The dialog widget sets its border, background and icon colour inline, so these three need !important. */
 .monaco-dialog-box:has(.onyx-approval-card) {
@@ -312,7 +312,7 @@
 	color: var(--vscode-descriptionForeground);
 }
 
-/* The line a decided command leaves in the chat (SURFACES.md item 6): led by the disc Lodvane writes into it, drawn as ink,
+/* The line a decided command leaves in the chat (SURFACES.md item 6): led by the disc Rockling writes into it, drawn as ink,
    a solid rule beside it, in the ok colour for a command you allowed and the error colour for one you refused (its
    command is struck through). Only rows that carry that disc are touched. */
 .progress-step:has(.codicon-circle-large-filled) {
@@ -339,7 +339,7 @@
 }
 
 /* The empty chat's suggestions (SURFACES.md, "Empty chat"): quiet bordered rows on the control tier, no accent and no
-   link colour. Only the welcome Lodvane supplies has a non-large custom icon (the glyph); provider welcomes use large icons. */
+   link colour. Only the welcome Rockling supplies has a non-large custom icon (the glyph); provider welcomes use large icons. */
 .chat-welcome-view:has(> .chat-welcome-view-icon.custom-icon:not(.large-icon)) .chat-welcome-view-tips ul {
 	list-style: none;
 	padding: 0;

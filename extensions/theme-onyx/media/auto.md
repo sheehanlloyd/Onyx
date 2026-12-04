@@ -1,6 +1,6 @@
 ## A harness that adapts to the model
 
-Pick **Auto** in the model picker and Lodvane routes every request:
+Pick **Auto** in the model picker and Rockling routes every request:
 
 - quick edits go to fast, small models
 - implementation and debugging go to your strongest tool-callers

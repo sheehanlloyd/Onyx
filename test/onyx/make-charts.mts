@@ -241,7 +241,7 @@ write('chart-retrieval.svg', barChart({
 	suffix: '%',
 	max: 100,
 	bars: [
-		{ label: 'Lodvane BM25 index', value: find('BM25 hit@5').value, caption: `correct file in the top 5 · ${find('mean query latency').value} ms per query`, highlight: true },
+		{ label: 'Rockling BM25 index', value: find('BM25 hit@5').value, caption: `correct file in the top 5 · ${find('mean query latency').value} ms per query`, highlight: true },
 		{ label: 'Substring search', value: find('substring search hit@5').value, caption: 'what an agent without an index falls back to' },
 	],
 }));
@@ -283,14 +283,14 @@ write('chart-scale.svg', barChart({
 	bars: [
 		{ label: 'Files mapped', value: archFiles, caption: `whole workspace scanned in ${(archMs / 1000).toFixed(1)}s, ~${Math.round(archFiles / (archMs / 1000) / 1000)}k files/second`, highlight: true },
 		{ label: 'Files indexed for retrieval', value: find('files indexed').value, caption: 'incremental BM25, persisted per workspace' },
-		{ label: 'Lines of Lodvane source', value: find('Onyx source lines').value, caption: `${find('Onyx source files').value} files, all additive to upstream` },
+		{ label: 'Lines of Rockling source', value: find('Onyx source lines').value, caption: `${find('Onyx source files').value} files, all additive to upstream` },
 	],
 }));
 
 // 5. Verification surface.
 write('chart-tests.svg', barChart({
 	title: 'What is actually verified',
-	subtitle: 'Every Lodvane behavior claim is backed by a test that runs in CI',
+	subtitle: 'Every Rockling behavior claim is backed by a test that runs in CI',
 	suffix: '',
 	max: Math.max(find('Onyx unit tests').value, find('end-to-end checks').value) * 1.15,
 	bars: [
@@ -416,10 +416,10 @@ if (speedModels.length) {
 
 const toolModels = modelsOf('toolcalls').filter(model => maybe(`${model} — free-form valid`) && maybe(`${model} — constrained valid`));
 if (toolModels.length) {
-	const series = ['the model\u2019s own tool channel', '+ Lodvane\u2019s repair of prose calls', '+ grammar-constrained envelope'];
+	const series = ['the model\u2019s own tool channel', '+ Rockling\u2019s repair of prose calls', '+ grammar-constrained envelope'];
 	write('chart-toolcalls.svg', groupedBarChart({
 		title: 'Small models can be made to call tools reliably',
-		subtitle: 'Requests that need a tool: how often does one arrive that Lodvane can actually execute?',
+		subtitle: 'Requests that need a tool: how often does one arrive that Rockling can actually execute?',
 		series,
 		suffix: '%',
 		max: 100,

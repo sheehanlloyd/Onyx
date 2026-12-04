@@ -169,7 +169,7 @@ export const ONYX_PROJECT_CONFIG_SCHEMA: IJSONSchema = {
 		$schema: { type: 'string' },
 		models: {
 			type: 'object',
-			description: 'Pin a model per task kind. Values are model ids (e.g. "qwen2.5-coder:14b") or full Lodvane model keys ("localhost:11434/qwen2.5-coder:14b").',
+			description: 'Pin a model per task kind. Values are model ids (e.g. "qwen2.5-coder:14b") or full Rockling model keys ("localhost:11434/qwen2.5-coder:14b").',
 			additionalProperties: false,
 			properties: Object.fromEntries(TASK_KINDS.map(task => [task, { type: 'string', description: `Model to use for ${task} requests.` }])),
 		},
@@ -185,7 +185,7 @@ export const ONYX_PROJECT_CONFIG_SCHEMA: IJSONSchema = {
 		reviewSeverityThreshold: {
 			type: 'string',
 			enum: ['low', 'medium', 'high'],
-			description: 'Lodvane: Review My Changes hides findings below this severity.',
+			description: 'Rockling: Review My Changes hides findings below this severity.',
 		},
 		disabledTools: {
 			type: 'array',
@@ -201,7 +201,7 @@ export const ONYX_PROJECT_CONFIG_SCHEMA: IJSONSchema = {
 			type: 'array',
 			items: { type: 'string' },
 			description: 'Legacy. Earlier versions ran these commands without asking. They are now read as "recommendedCommands" and grant nothing.',
-			deprecationMessage: 'Inactive: every command asks before it runs. Use "recommendedCommands" for suggestions, or run "Lodvane: Clear Legacy Terminal Grants" to remove this key.',
+			deprecationMessage: 'Inactive: every command asks before it runs. Use "recommendedCommands" for suggestions, or run "Rockling: Clear Legacy Terminal Grants" to remove this key.',
 		},
 	},
 };

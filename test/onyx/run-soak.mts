@@ -6,7 +6,7 @@
 /**
  * Stability soak of the packaged application (D8).
  *
- *   node test/onyx/run-soak.mts --app <path/to/Lodvane.app> --json-out <file> [--minutes 60] [--run-timeout 20] [--skip-campaign]
+ *   node test/onyx/run-soak.mts --app <path/to/Rockling.app> --json-out <file> [--minutes 60] [--run-timeout 20] [--skip-campaign]
  *                               [--log-dir .build/soak-runs] [--suite test/onyx/run-e2e.mts]
  *
  * For the given time it runs the end-to-end suite against the mock runtime on
@@ -50,7 +50,7 @@ const runTimeoutMinutes = Number(argValue('--run-timeout') ?? 20);
 const suiteArg = argValue('--suite');
 const logDirArg = argValue('--log-dir');
 if (!appArg || !fs.existsSync(appArg) || !jsonOut) {
-	console.error('usage: node test/onyx/run-soak.mts --app <path/to/Lodvane.app> --json-out <file> [--minutes 60] [--run-timeout 20] [--skip-campaign] [--log-dir <dir>] [--suite <script>]');
+	console.error('usage: node test/onyx/run-soak.mts --app <path/to/Rockling.app> --json-out <file> [--minutes 60] [--run-timeout 20] [--skip-campaign] [--log-dir <dir>] [--suite <script>]');
 	process.exit(2);
 }
 

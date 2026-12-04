@@ -278,7 +278,7 @@ export class OnyxMeasureRepository {
 			// The estimate is shown before anything starts (L9), with what will be done.
 			const confirmation = await this._dialogService.confirm({
 				message: localize('onyx.measure.confirm', "Measure {0} model(s) on {1} task(s) of this repository?", models.length, tasks.length),
-				detail: localize('onyx.measure.confirmDetail', "{0}. One model is loaded at a time, and requests go only to each model's own runtime. You can stop it from the progress notification or with Stop in the Lodvane run list.", describeLabEstimate(estimate)),
+				detail: localize('onyx.measure.confirmDetail', "{0}. One model is loaded at a time, and requests go only to each model's own runtime. You can stop it from the progress notification or with Stop in the Rockling run list.", describeLabEstimate(estimate)),
 				primaryButton: localize('onyx.measure.start', "Measure"),
 			});
 			if (!confirmation.confirmed) {

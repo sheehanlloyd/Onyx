@@ -129,7 +129,7 @@ export class OnyxProposalDocuments extends Disposable implements IWorkbenchContr
 			lenses.push({ range: at, command: { id: REJECT_HUNK_COMMAND, title: localize('onyx.proposal.lens.reject', "Reject Hunk"), arguments: [path, range.id] } });
 		}
 		if (staged.conflicts.length > 0) {
-			lenses.unshift({ range: new Range(1, 1, 1, 1), command: { id: '', title: localize('onyx.proposal.lens.conflicts', "{0} conflict(s): not applied; see Lodvane Changes", staged.conflicts.length) } });
+			lenses.unshift({ range: new Range(1, 1, 1, 1), command: { id: '', title: localize('onyx.proposal.lens.conflicts', "{0} conflict(s): not applied; see Rockling Changes", staged.conflicts.length) } });
 		}
 		return { lenses };
 	}
@@ -153,7 +153,7 @@ async function actOnHunkAtCursor(accessor: ServicesAccessor, act: (changeSet: IO
 	const notificationService = accessor.get(INotificationService);
 	const active = activeProposal(accessor);
 	if (!active) {
-		notificationService.notify({ severity: Severity.Info, message: localize('onyx.proposal.notActive', "Open a proposal's diff from Lodvane Changes and put the caret on a changed line first.") });
+		notificationService.notify({ severity: Severity.Info, message: localize('onyx.proposal.notActive', "Open a proposal's diff from Rockling Changes and put the caret on a changed line first.") });
 		return;
 	}
 	const staged = changeSetService.files.get().find(file => file.proposal.path === active.path);
@@ -168,7 +168,7 @@ async function actOnHunkAtCursor(accessor: ServicesAccessor, act: (changeSet: IO
 
 registerAction2(class AcceptOnyxHunkAction extends Action2 {
 	constructor() {
-		super({ id: ACCEPT_HUNK_COMMAND, title: localize2('onyx.changes.acceptHunkCommand', "Lodvane: Accept Proposed Hunk"), f1: false });
+		super({ id: ACCEPT_HUNK_COMMAND, title: localize2('onyx.changes.acceptHunkCommand', "Rockling: Accept Proposed Hunk"), f1: false });
 	}
 	async run(accessor: ServicesAccessor, path: string, hunkId: string): Promise<void> {
 		await accessor.get(IOnyxChangeSetService).acceptHunk(path, hunkId);
@@ -177,7 +177,7 @@ registerAction2(class AcceptOnyxHunkAction extends Action2 {
 
 registerAction2(class RejectOnyxHunkAction extends Action2 {
 	constructor() {
-		super({ id: REJECT_HUNK_COMMAND, title: localize2('onyx.changes.rejectHunkCommand', "Lodvane: Reject Proposed Hunk"), f1: false });
+		super({ id: REJECT_HUNK_COMMAND, title: localize2('onyx.changes.rejectHunkCommand', "Rockling: Reject Proposed Hunk"), f1: false });
 	}
 	async run(accessor: ServicesAccessor, path: string, hunkId: string): Promise<void> {
 		accessor.get(IOnyxChangeSetService).rejectHunk(path, hunkId);
@@ -186,7 +186,7 @@ registerAction2(class RejectOnyxHunkAction extends Action2 {
 
 registerAction2(class AcceptOnyxHunkAtCursorAction extends Action2 {
 	constructor() {
-		super({ id: 'onyx.changes.acceptHunkAtCursor', title: localize2('onyx.changes.acceptHunkAtCursor', "Lodvane: Accept Hunk at Cursor"), f1: true });
+		super({ id: 'onyx.changes.acceptHunkAtCursor', title: localize2('onyx.changes.acceptHunkAtCursor', "Rockling: Accept Hunk at Cursor"), f1: true });
 	}
 	async run(accessor: ServicesAccessor): Promise<void> {
 		await actOnHunkAtCursor(accessor, async (changeSet, path, hunkId) => { await changeSet.acceptHunk(path, hunkId); });
@@ -195,7 +195,7 @@ registerAction2(class AcceptOnyxHunkAtCursorAction extends Action2 {
 
 registerAction2(class RejectOnyxHunkAtCursorAction extends Action2 {
 	constructor() {
-		super({ id: 'onyx.changes.rejectHunkAtCursor', title: localize2('onyx.changes.rejectHunkAtCursor', "Lodvane: Reject Hunk at Cursor"), f1: true });
+		super({ id: 'onyx.changes.rejectHunkAtCursor', title: localize2('onyx.changes.rejectHunkAtCursor', "Rockling: Reject Hunk at Cursor"), f1: true });
 	}
 	async run(accessor: ServicesAccessor): Promise<void> {
 		await actOnHunkAtCursor(accessor, async (changeSet, path, hunkId) => changeSet.rejectHunk(path, hunkId));

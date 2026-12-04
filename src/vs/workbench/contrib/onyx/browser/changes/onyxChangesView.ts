@@ -115,8 +115,8 @@ export class OnyxChangesViewPane extends ViewPane {
 		if (files.length !== this._lastAnnouncedCount) {
 			if (files.length > this._lastAnnouncedCount) {
 				aria.status(files.length === 1
-					? localize('onyx.changes.announce.one', "Lodvane staged edits to 1 file, pending your review.")
-					: localize('onyx.changes.announce', "Lodvane staged edits to {0} files, pending your review.", files.length));
+					? localize('onyx.changes.announce.one', "Rockling staged edits to 1 file, pending your review.")
+					: localize('onyx.changes.announce', "Rockling staged edits to {0} files, pending your review.", files.length));
 			}
 			this._lastAnnouncedCount = files.length;
 		}
@@ -316,7 +316,7 @@ registerAction2(class AcceptAllOnyxChangesAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.acceptAll',
-			title: localize2('onyx.changes.acceptAllAction', "Lodvane: Accept All Proposed Changes"),
+			title: localize2('onyx.changes.acceptAllAction', "Rockling: Accept All Proposed Changes"),
 			icon: Codicon.checkAll,
 			f1: true,
 			menu: { id: MenuId.ViewTitle, when: ContextKeyExpr.equals('view', OnyxChangesViewPane.ID), group: 'navigation', order: 1 },
@@ -331,7 +331,7 @@ registerAction2(class RejectAllOnyxChangesAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.rejectAll',
-			title: localize2('onyx.changes.rejectAllAction', "Lodvane: Reject All Proposed Changes"),
+			title: localize2('onyx.changes.rejectAllAction', "Rockling: Reject All Proposed Changes"),
 			icon: Codicon.clearAll,
 			f1: true,
 			menu: { id: MenuId.ViewTitle, when: ContextKeyExpr.equals('view', OnyxChangesViewPane.ID), group: 'navigation', order: 2 },

@@ -60,7 +60,7 @@ export class OnyxCodeActionsContribution extends Disposable implements IWorkbenc
 
 export class OnyxCodeActionProvider implements CodeActionProvider {
 
-	readonly displayName = 'Lodvane';
+	readonly displayName = 'Rockling';
 
 	constructor(
 		@IMarkerService private readonly _markerService: IMarkerService,
@@ -79,12 +79,12 @@ export class OnyxCodeActionProvider implements CodeActionProvider {
 		if (markers.length) {
 			const line = markers[0].startLineNumber;
 			actions.push({
-				title: localize('onyx.codeAction.fix', "Fix with Lodvane"),
+				title: localize('onyx.codeAction.fix', "Fix with Rockling"),
 				kind: 'quickfix',
 				diagnostics: [...markers],
 				command: {
 					id: ONYX_ASK_COMMAND_ID,
-					title: localize('onyx.codeAction.fix', "Fix with Lodvane"),
+					title: localize('onyx.codeAction.fix', "Fix with Rockling"),
 					arguments: [{
 						query: buildFixPrompt({
 							path,
@@ -101,11 +101,11 @@ export class OnyxCodeActionProvider implements CodeActionProvider {
 
 		if (!range.isEmpty()) {
 			actions.push({
-				title: localize('onyx.codeAction.explain', "Explain with Lodvane"),
+				title: localize('onyx.codeAction.explain', "Explain with Rockling"),
 				kind: 'refactor',
 				command: {
 					id: ONYX_ASK_COMMAND_ID,
-					title: localize('onyx.codeAction.explain', "Explain with Lodvane"),
+					title: localize('onyx.codeAction.explain', "Explain with Rockling"),
 					arguments: [{
 						query: buildExplainPrompt({
 							path,

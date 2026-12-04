@@ -125,7 +125,7 @@ export function describeTransport(transport: OnyxTransport): string {
 /** Where the model runs, in the runtime's own words. A report, not a finding. */
 export function describeExecution(location: IOnyxInferenceLocation, runtimeName: string): string {
 	switch (location.execution) {
-		case 'local': return localize('onyx.location.execution.local', "{0} reports that it runs this model itself. Lodvane cannot establish what a runtime does beyond what it reports.", runtimeName);
+		case 'local': return localize('onyx.location.execution.local', "{0} reports that it runs this model itself. Rockling cannot establish what a runtime does beyond what it reports.", runtimeName);
 		case 'cloud': return location.remoteHost
 			? localize('onyx.location.execution.cloudHost', "{0} reports that this model is served from {1}: prompts leave the machine the runtime is on.", runtimeName, location.remoteHost)
 			: localize('onyx.location.execution.cloud', "{0} reports that this model is served from elsewhere: prompts leave the machine the runtime is on.", runtimeName);
@@ -137,7 +137,7 @@ export function describeExecution(location: IOnyxInferenceLocation, runtimeName:
 export function describeRefusal(refusal: OnyxLocationRefusal): string {
 	switch (refusal) {
 		case 'lan-not-enabled': return localize('onyx.location.refusal.lan', "Not used: it is on your network, not on this machine, and using network endpoints is a choice of its own. Turn on the setting onyx.inference.allowLan to use it.");
-		case 'remote-transport': return localize('onyx.location.refusal.remote', "Not used: it is reached over the internet. Lodvane uses local inference only unless you turn off the setting onyx.inference.strictLocal.");
+		case 'remote-transport': return localize('onyx.location.refusal.remote', "Not used: it is reached over the internet. Rockling uses local inference only unless you turn off the setting onyx.inference.strictLocal.");
 		case 'cloud-execution': return localize('onyx.location.refusal.cloud', "Not used: the runtime reports this model as cloud-backed, so prompts would leave the machine even though the runtime is local. Turn off the setting onyx.inference.strictLocal to use it anyway.");
 		case 'unknown-execution': return localize('onyx.location.refusal.unknown', "Not used: this server does not say where the model runs. Turn off the setting onyx.inference.strictLocal to use it anyway.");
 	}

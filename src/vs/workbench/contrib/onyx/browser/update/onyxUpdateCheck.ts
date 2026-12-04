@@ -100,10 +100,10 @@ export class OnyxUpdateCheck {
 		if (result.releaseUrl) {
 			links.push({ label: localize('onyx.update.notes', "Open Release Notes"), url: result.releaseUrl });
 		}
-		const replace = localize('onyx.update.manual', "Lodvane does not update itself. Download the disk image, compare its SHA-256 with the published checksum, quit Lodvane and replace the application. Your settings and run journals are kept.");
+		const replace = localize('onyx.update.manual', "Rockling does not update itself. Download the disk image, compare its SHA-256 with the published checksum, quit Rockling and replace the application. Your settings and run journals are kept.");
 		return {
 			severity: Severity.Info,
-			message: localize('onyx.update.newer', "Lodvane {0} Is Available", result.latestVersion ?? ''),
+			message: localize('onyx.update.newer', "Rockling {0} Is Available", result.latestVersion ?? ''),
 			detail: !result.platformSupported
 				? localize('onyx.update.unsupportedPlatform', "This build is {0}. The release has no artifact for this platform ({1}); the alpha is built for Apple silicon Macs only.", result.currentVersion, this._platform)
 				: result.assetUrl
