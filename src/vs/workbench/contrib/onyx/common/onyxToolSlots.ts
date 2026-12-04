@@ -128,7 +128,7 @@ export function selectToolSlots<T extends IOnyxNamedTool>(request: IOnyxToolSlot
 		return {
 			kind: 'refused',
 			missing,
-			message: `This agent run needs ${missing.map(entry => `${entry.name} (${entry.reason})`).join(' and ')}. Rockling does not run an editing agent with part of its tool set: enable ${missing.length === 1 ? 'that tool' : 'those tools'} and try again.`,
+			message: `This agent run needs ${missing.map(entry => `${entry.name} (${entry.reason})`).join(' and ')}. Onyx does not run an editing agent with part of its tool set: enable ${missing.length === 1 ? 'that tool' : 'those tools'} and try again.`,
 		};
 	}
 

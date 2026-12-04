@@ -36,11 +36,11 @@ import { OnyxInspectorViewPane } from './onyxInspectorView.js';
 
 export const ONYX_CONTROL_PLANE_CONTAINER_ID = 'workbench.panel.onyxControlPlane';
 
-const onyxViewIcon = registerIcon('onyx-control-plane-icon', Codicon.pulse, localize('onyxViewIcon', "Icon of the Rockling control plane view."));
+const onyxViewIcon = registerIcon('onyx-control-plane-icon', Codicon.pulse, localize('onyxViewIcon', "Icon of the Onyx control plane view."));
 
 const container: ViewContainer = Registry.as<IViewContainersRegistry>(ViewExtensions.ViewContainersRegistry).registerViewContainer({
 	id: ONYX_CONTROL_PLANE_CONTAINER_ID,
-	title: localize2('onyx.controlPlane.title', "Rockling Control Plane"),
+	title: localize2('onyx.controlPlane.title', "Onyx Control Plane"),
 	icon: onyxViewIcon,
 	ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [ONYX_CONTROL_PLANE_CONTAINER_ID, { mergeViewWithContainerWhenSingleView: false }]),
 	storageId: ONYX_CONTROL_PLANE_CONTAINER_ID,
@@ -60,14 +60,14 @@ Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry).registerViews([
 		weight: 60,
 		openCommandActionDescriptor: {
 			id: 'onyx.openControlPlane',
-			title: localize2('onyx.openControlPlane', "Open Rockling Control Plane"),
+			title: localize2('onyx.openControlPlane', "Open Onyx Control Plane"),
 			keybindings: { primary: KeyMod.CtrlCmd | KeyMod.WinCtrl | KeyCode.KeyO },
 			order: 2,
 		},
 	},
 	{
 		id: OnyxChangesViewPane.ID,
-		name: localize2('onyx.changes.name', "Rockling Changes"),
+		name: localize2('onyx.changes.name', "Onyx Changes"),
 		containerIcon: onyxViewIcon,
 		ctorDescriptor: new SyncDescriptor(OnyxChangesViewPane),
 		canToggleVisibility: true,
@@ -132,13 +132,13 @@ registerWorkbenchContribution2(OnyxAcceptedProposalContribution.ID, OnyxAccepted
 
 /**
  * Takes the user to what is waiting for their decision (improvement c.2): an open approval is a dialog that already
- * has focus, so it is announced; otherwise the first staged hunk in Rockling Changes. When nothing waits, it says so.
+ * has focus, so it is announced; otherwise the first staged hunk in Onyx Changes. When nothing waits, it says so.
  */
 registerAction2(class FocusOnyxWaitingAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.focusWaiting',
-			title: localize2('onyx.focusWaiting', "Rockling: Go to What Is Waiting for You"),
+			title: localize2('onyx.focusWaiting', "Onyx: Go to What Is Waiting for You"),
 			f1: true,
 		});
 	}
@@ -203,7 +203,7 @@ function registerRunControl(control: OnyxRunControl, title: ReturnType<typeof lo
 	});
 }
 
-registerRunControl('pause', localize2('onyx.run.pause', "Rockling: Pause Agent Run"));
-registerRunControl('resume', localize2('onyx.run.resume', "Rockling: Resume Agent Run"));
-registerRunControl('stop', localize2('onyx.run.stop', "Rockling: Stop Agent Run"));
-registerRunControl('redirect', localize2('onyx.run.redirect', "Rockling: Redirect Agent Run"));
+registerRunControl('pause', localize2('onyx.run.pause', "Onyx: Pause Agent Run"));
+registerRunControl('resume', localize2('onyx.run.resume', "Onyx: Resume Agent Run"));
+registerRunControl('stop', localize2('onyx.run.stop', "Onyx: Stop Agent Run"));
+registerRunControl('redirect', localize2('onyx.run.redirect', "Onyx: Redirect Agent Run"));

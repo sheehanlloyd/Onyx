@@ -6,7 +6,7 @@
 import { $ } from '../../../../base/browser/dom.js';
 
 /**
- * The product mark, the Rockling glyph: a stone at rest with its lateral line cut
+ * The product mark, the Onyx glyph: a stone at rest with its lateral line cut
  * through it, one dash (a proposal) then the stroke (what a person accepted), a
  * row higher. One path with fill-rule evenodd on a 16-unit grid, no ids, in
  * `currentColor`, so it takes whatever colour the caller's container sets and can

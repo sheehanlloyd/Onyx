@@ -66,7 +66,7 @@ export function renderOnyxRuntimeOnboardingStep(
 			ordinal: '3',
 			title: localize('onyx.onboarding.pull', "Pull a coding model"),
 			command: 'ollama pull qwen2.5-coder:7b',
-			detail: localize('onyx.onboarding.pull.detail', "Rockling picks the right model per request and measures how each one performs on this Mac."),
+			detail: localize('onyx.onboarding.pull.detail', "Onyx picks the right model per request and measures how each one performs on this Mac."),
 		},
 	];
 
@@ -80,7 +80,7 @@ export function renderOnyxRuntimeOnboardingStep(
 	// The facts behind "on this Mac", one click away rather than in front of the two that matter.
 	const disclosure = renderDisclosure(wrapper, disposables);
 	const note = append(disclosure, $('p.onyx-onboarding-note'));
-	note.textContent = localize('onyx.onboarding.note', "By default, prompts go only to a runtime on this machine, and Rockling has no account. Rockling also contacts the endpoints you add, the extension gallery (open-vsx.org) when you open Extensions, and api.github.com when you check for updates; settings such as onyx.inference.allowLan send prompts further.");
+	note.textContent = localize('onyx.onboarding.note', "By default, prompts go only to a runtime on this machine, and Onyx has no account. Onyx also contacts the endpoints you add, the extension gallery (open-vsx.org) when you open Extensions, and api.github.com when you check for updates; settings such as onyx.inference.allowLan send prompts further.");
 	const contextHint = append(disclosure, $('p.onyx-onboarding-note.onyx-onboarding-context-hint'));
 	contextHint.textContent = runtimeContextHint();
 
@@ -134,7 +134,7 @@ export function runtimesFoundHeadline(runtimes: readonly IOnyxDetectedRuntime[])
 
 /** What a first-time user is told about context: the server's default is small, and how to ask for more. Pure, for tests. */
 export function runtimeContextHint(): string {
-	return localize('onyx.onboarding.contextHint', "A runtime gives each model a context of its own choosing, often far less than the model can use. Rockling budgets against what the runtime reports. To ask for more, run \"Rockling: Request a Larger Model Context\": it asks before it changes anything and checks the result.");
+	return localize('onyx.onboarding.contextHint', "A runtime gives each model a context of its own choosing, often far less than the model can use. Onyx budgets against what the runtime reports. To ask for more, run \"Onyx: Request a Larger Model Context\": it asks before it changes anything and checks the result.");
 }
 
 function renderStatus(status: HTMLElement, contextHint: HTMLElement, state: 'probing' | 'found' | 'none', runtimes: readonly IOnyxDetectedRuntime[]): void {
@@ -158,7 +158,7 @@ function renderStatus(status: HTMLElement, contextHint: HTMLElement, state: 'pro
 	switch (state) {
 		case 'probing':
 			text.textContent = localize('onyx.onboarding.probing', "Looking for a local runtime…");
-			detail.textContent = localize('onyx.onboarding.probing.detail', "Rockling checks the ports Ollama, LM Studio, llama.cpp and vLLM listen on.");
+			detail.textContent = localize('onyx.onboarding.probing.detail', "Onyx checks the ports Ollama, LM Studio, llama.cpp and vLLM listen on.");
 			break;
 		case 'found':
 			text.textContent = runtimesFoundHeadline(runtimes);
@@ -167,7 +167,7 @@ function renderStatus(status: HTMLElement, contextHint: HTMLElement, state: 'pro
 			break;
 		case 'none':
 			text.textContent = localize('onyx.onboarding.none.found', "No runtime found");
-			detail.textContent = localize('onyx.onboarding.none.detail.dot', "Run the three commands below, then reopen Rockling. Models appear on their own.");
+			detail.textContent = localize('onyx.onboarding.none.detail.dot', "Run the three commands below, then reopen Onyx. Models appear on their own.");
 			break;
 	}
 }

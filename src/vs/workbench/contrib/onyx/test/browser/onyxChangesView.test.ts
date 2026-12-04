@@ -33,7 +33,7 @@ class OnyxMotionAccessibilityService extends TestAccessibilityService {
 }
 
 /**
- * The acceptance moment in Rockling Changes (IDENTITY.md, Motion): the accept happens on the click, and the
+ * The acceptance moment in Onyx Changes (IDENTITY.md, Motion): the accept happens on the click, and the
  * accepted hunk's rule closes into ink, holds and fades before the view re-renders, unless motion is reduced.
  * And the keyboard path: move between hunks, accept or reject the one the keyboard is on.
  */
@@ -82,7 +82,7 @@ suite('OnyxChangesView', () => {
 		instantiationService.stub(IOnyxTerminalService, { approvalHistory: () => [] });
 		instantiationService.stub(IOnyxVerificationService, { results: observableValue<readonly IOnyxVerificationResult[]>('results', []) });
 		instantiationService.stub(IViewDescriptorService, disposables.add(instantiationService.createInstance(ViewDescriptorService)));
-		const view = disposables.add(instantiationService.createInstance(OnyxChangesViewPane, { id: OnyxChangesViewPane.ID, title: 'Rockling Changes', expanded: true }));
+		const view = disposables.add(instantiationService.createInstance(OnyxChangesViewPane, { id: OnyxChangesViewPane.ID, title: 'Onyx Changes', expanded: true }));
 		view.render();
 		const root = view.element;
 		root.querySelector<HTMLElement>('.onyx-change-file-header')!.click();

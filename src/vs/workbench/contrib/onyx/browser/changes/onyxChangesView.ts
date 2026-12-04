@@ -129,8 +129,8 @@ export class OnyxChangesViewPane extends ViewPane {
 		if (files.length !== this._lastAnnouncedCount) {
 			if (files.length > this._lastAnnouncedCount) {
 				aria.status(files.length === 1
-					? localize('onyx.changes.announce.one', "Rockling staged edits to 1 file, pending your review.")
-					: localize('onyx.changes.announce', "Rockling staged edits to {0} files, pending your review.", files.length));
+					? localize('onyx.changes.announce.one', "Onyx staged edits to 1 file, pending your review.")
+					: localize('onyx.changes.announce', "Onyx staged edits to {0} files, pending your review.", files.length));
 			}
 			this._lastAnnouncedCount = files.length;
 		}
@@ -414,7 +414,7 @@ registerAction2(class AcceptAllOnyxChangesAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.acceptAll',
-			title: localize2('onyx.changes.acceptAllAction', "Rockling: Accept All Proposed Changes"),
+			title: localize2('onyx.changes.acceptAllAction', "Onyx: Accept All Proposed Changes"),
 			icon: Codicon.checkAll,
 			f1: true,
 			menu: { id: MenuId.ViewTitle, when: ContextKeyExpr.equals('view', OnyxChangesViewPane.ID), group: 'navigation', order: 1 },
@@ -429,7 +429,7 @@ registerAction2(class RejectAllOnyxChangesAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.rejectAll',
-			title: localize2('onyx.changes.rejectAllAction', "Rockling: Reject All Proposed Changes"),
+			title: localize2('onyx.changes.rejectAllAction', "Onyx: Reject All Proposed Changes"),
 			icon: Codicon.clearAll,
 			f1: true,
 			menu: { id: MenuId.ViewTitle, when: ContextKeyExpr.equals('view', OnyxChangesViewPane.ID), group: 'navigation', order: 2 },
@@ -478,7 +478,7 @@ registerAction2(class NextOnyxHunkAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.nextHunk',
-			title: localize2('onyx.changes.nextHunkAction', "Rockling: Go to Next Proposed Change"),
+			title: localize2('onyx.changes.nextHunkAction', "Onyx: Go to Next Proposed Change"),
 			f1: false,
 			keybinding: { weight: KeybindingWeight.WorkbenchContrib, when: changesFocused, primary: KeyCode.DownArrow },
 		});
@@ -492,7 +492,7 @@ registerAction2(class PreviousOnyxHunkAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.previousHunk',
-			title: localize2('onyx.changes.previousHunkAction', "Rockling: Go to Previous Proposed Change"),
+			title: localize2('onyx.changes.previousHunkAction', "Onyx: Go to Previous Proposed Change"),
 			f1: false,
 			keybinding: { weight: KeybindingWeight.WorkbenchContrib, when: changesFocused, primary: KeyCode.UpArrow },
 		});
@@ -506,7 +506,7 @@ registerAction2(class AcceptFocusedOnyxHunkAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.acceptFocused',
-			title: localize2('onyx.changes.acceptFocusedAction', "Rockling: Accept the Focused Change"),
+			title: localize2('onyx.changes.acceptFocusedAction', "Onyx: Accept the Focused Change"),
 			f1: false,
 			keybinding: { weight: KeybindingWeight.WorkbenchContrib, when: changesFocused, primary: KeyMod.CtrlCmd | KeyCode.Enter },
 		});
@@ -520,7 +520,7 @@ registerAction2(class RejectFocusedOnyxHunkAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.rejectFocused',
-			title: localize2('onyx.changes.rejectFocusedAction', "Rockling: Reject the Focused Change"),
+			title: localize2('onyx.changes.rejectFocusedAction', "Onyx: Reject the Focused Change"),
 			f1: false,
 			keybinding: { weight: KeybindingWeight.WorkbenchContrib, when: changesFocused, primary: KeyMod.CtrlCmd | KeyCode.Backspace },
 		});
@@ -534,7 +534,7 @@ registerAction2(class OpenFocusedOnyxHunkAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.openFocused',
-			title: localize2('onyx.changes.openFocusedAction', "Rockling: Open the Focused Change"),
+			title: localize2('onyx.changes.openFocusedAction', "Onyx: Open the Focused Change"),
 			f1: false,
 		});
 	}

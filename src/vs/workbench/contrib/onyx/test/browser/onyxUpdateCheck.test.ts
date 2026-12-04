@@ -140,14 +140,14 @@ suite('OnyxUpdateCheck', () => {
 			notAList: await describe({ status: 200, body: '{"message":"Not Found"}' }),
 			otherPlatform: await describe({ status: 200, body: JSON.stringify([release('v9.0.0')]) }, 'darwin-x64'),
 		}, {
-			newer: { message: 'Rockling 9.0.0 Is Available', links: ['https://github.com/example/editor/releases/download/v9.0.0/Editor-v9.0.0-darwin-arm64.dmg', 'https://github.com/example/editor/releases/download/v9.0.0/Editor-v9.0.0-darwin-arm64.dmg.sha256', 'https://github.com/example/editor/releases/tag/v9.0.0'], mentionsFailure: false },
+			newer: { message: 'Onyx 9.0.0 Is Available', links: ['https://github.com/example/editor/releases/download/v9.0.0/Editor-v9.0.0-darwin-arm64.dmg', 'https://github.com/example/editor/releases/download/v9.0.0/Editor-v9.0.0-darwin-arm64.dmg.sha256', 'https://github.com/example/editor/releases/tag/v9.0.0'], mentionsFailure: false },
 			noNewer: { message: 'No Newer Release', links: [], mentionsFailure: false },
 			noReleases: { message: 'No Newer Release', links: [], mentionsFailure: false },
 			networkDown: { message: 'Could Not Check for Updates', links: [], mentionsFailure: true },
 			rateLimited: { message: 'Could Not Check for Updates', links: [], mentionsFailure: true },
 			notJson: { message: 'Could Not Check for Updates', links: [], mentionsFailure: true },
 			notAList: { message: 'Could Not Check for Updates', links: [], mentionsFailure: true },
-			otherPlatform: { message: 'Rockling 9.0.0 Is Available', links: ['https://github.com/example/editor/releases/tag/v9.0.0'], mentionsFailure: false },
+			otherPlatform: { message: 'Onyx 9.0.0 Is Available', links: ['https://github.com/example/editor/releases/tag/v9.0.0'], mentionsFailure: false },
 		});
 	});
 

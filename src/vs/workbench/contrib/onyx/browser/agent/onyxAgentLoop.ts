@@ -207,7 +207,7 @@ export class OnyxAgentLoop {
 			run.complete('failed');
 			return {
 				errorDetails: {
-					message: localize('onyx.agent.missingEssentialTools', "This agent run was not started because it needs {0}. Rockling does not run an editing agent with part of its tool set; enable what is missing and try again.",
+					message: localize('onyx.agent.missingEssentialTools', "This agent run was not started because it needs {0}. Onyx does not run an editing agent with part of its tool set; enable what is missing and try again.",
 						selection.missing.map(entry => localize('onyx.agent.missingEssentialTool', "{0} ({1})", entry.name, entry.reason)).join(', ')),
 				},
 			};
@@ -326,7 +326,7 @@ export class OnyxAgentLoop {
 				run.complete('failed');
 				return {
 					errorDetails: {
-						message: localize('onyx.agent.doesNotFit', "This request does not fit the model's context window: the instructions, the request and the tool schemas come to about {0} tokens, and {1} are available once room for the reply is set aside. Earlier tool results, history and workspace context were already dropped. The context is {2} tokens ({3}). Run \"Rockling: Request a Larger Model Context\" to ask the runtime for more, or shorten the request.", plan.messageTokens + plan.schemaTokens, plan.messageBudgetTokens + plan.schemaTokens, contextTokens, describeContextSource(profile.context?.source ?? 'default')),
+						message: localize('onyx.agent.doesNotFit', "This request does not fit the model's context window: the instructions, the request and the tool schemas come to about {0} tokens, and {1} are available once room for the reply is set aside. Earlier tool results, history and workspace context were already dropped. The context is {2} tokens ({3}). Run \"Onyx: Request a Larger Model Context\" to ask the runtime for more, or shorten the request.", plan.messageTokens + plan.schemaTokens, plan.messageBudgetTokens + plan.schemaTokens, contextTokens, describeContextSource(profile.context?.source ?? 'default')),
 						responseIsIncomplete: true,
 					},
 				};
@@ -527,8 +527,8 @@ export class OnyxAgentLoop {
 					messages.push({
 						role: ChatMessageRole.User, content: [{
 							type: 'text', value: editRefused
-								? `[Rockling] An answer is not available yet: the last edit was refused and nothing has been staged since. Nothing was shown to the user. Take the steps the refusal names, then stage the edit.${lastRefusal ? ` The refusal: ${lastRefusal}` : ''}`
-								: '[Rockling] An answer is not available yet: no edit has been staged in this run. Nothing was shown to the user. Stage the edit with a tool call first.',
+								? `[Onyx] An answer is not available yet: the last edit was refused and nothing has been staged since. Nothing was shown to the user. Take the steps the refusal names, then stage the edit.${lastRefusal ? ` The refusal: ${lastRefusal}` : ''}`
+								: '[Onyx] An answer is not available yet: no edit has been staged in this run. Nothing was shown to the user. Stage the edit with a tool call first.',
 						}],
 					});
 					if (!await this._passGate(run, messages)) {
@@ -580,7 +580,7 @@ export class OnyxAgentLoop {
 				const unexecuted = repairsText ? findUnexecutedToolCall(assistantText, tools.map(tool => tool.name)) : undefined;
 				if (unexecuted) {
 					run.activity({ kind: 'note', label: localize('onyx.agent.activity.textCall', "The reply holds a call to {0} written as text ({1}); it was shown, not run", unexecuted.name, unexecuted.shape) });
-					progress([{ kind: 'markdownContent', content: new MarkdownString(`\n\n${localize('onyx.agent.shownNotRun', "The reply above contains a call to `{0}` written as text. Rockling showed it and did not run it: in that position a call cannot be told apart from an example. If you meant it to run, ask for it directly.", unexecuted.name)}`) }]);
+					progress([{ kind: 'markdownContent', content: new MarkdownString(`\n\n${localize('onyx.agent.shownNotRun', "The reply above contains a call to `{0}` written as text. Onyx showed it and did not run it: in that position a call cannot be told apart from an example. If you meant it to run, ask for it directly.", unexecuted.name)}`) }]);
 				}
 				this._closingNote(run, progress);
 				run.complete('completed');
@@ -637,8 +637,8 @@ export class OnyxAgentLoop {
 		const message = !couldNotStage
 			? localize('onyx.agent.turnCap', "Stopped after the maximum of {0} agent turns.", maxTurns)
 			: editRefused
-				? localize('onyx.agent.turnCapEditRefused', "Rockling could not stage an edit in {0} turns: the last edit was refused ({1}). Nothing was staged and no file was changed.", maxTurns, lastRefusal ?? '')
-				: localize('onyx.agent.turnCapNoEdit', "Rockling could not stage an edit in {0} turns: no edit that changes the file was made, and this run's protocol does not let the model answer until one is staged. Nothing was staged and no file was changed.", maxTurns);
+				? localize('onyx.agent.turnCapEditRefused', "Onyx could not stage an edit in {0} turns: the last edit was refused ({1}). Nothing was staged and no file was changed.", maxTurns, lastRefusal ?? '')
+				: localize('onyx.agent.turnCapNoEdit', "Onyx could not stage an edit in {0} turns: no edit that changes the file was made, and this run's protocol does not let the model answer until one is staged. Nothing was staged and no file was changed.", maxTurns);
 		return { errorDetails: { message, responseIsIncomplete: true } };
 	}
 
@@ -684,8 +684,8 @@ export class OnyxAgentLoop {
 		}
 		const files = staged.map(path => `\`${path}\``).join(', ');
 		progress([{ kind: 'markdownContent', content: new MarkdownString(`\n\n${staged.length === 1
-			? localize('onyx.agent.stagedNotApplied.one', "Staged for review, not applied: {0}. The file does not change until you accept the change in Rockling Changes.", files)
-			: localize('onyx.agent.stagedNotApplied', "Staged for review, not applied: {0}. These files do not change until you accept the changes in Rockling Changes.", files)}`) }]);
+			? localize('onyx.agent.stagedNotApplied.one', "Staged for review, not applied: {0}. The file does not change until you accept the change in Onyx Changes.", files)
+			: localize('onyx.agent.stagedNotApplied', "Staged for review, not applied: {0}. These files do not change until you accept the changes in Onyx Changes.", files)}`) }]);
 	}
 
 	protected _reportVerification(run: IOnyxRunHandle, anyToolRan: boolean): void {

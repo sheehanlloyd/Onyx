@@ -36,16 +36,16 @@ export class OnyxChatAgentContribution extends Disposable {
 		const agentData: IChatAgentData = {
 			id: ONYX_AGENT_ID,
 			name: ONYX_AGENT_ID,
-			fullName: localize('onyx.agent.fullName', "Rockling"),
+			fullName: localize('onyx.agent.fullName', "Onyx"),
 			description: localize('onyx.agent.description', "Local AI agent — by default, inference runs on this machine"),
 			extensionId: new ExtensionIdentifier('vscode.onyx'),
 			extensionVersion: undefined,
 			extensionPublisherId: 'vscode',
-			extensionDisplayName: localize('onyx.agent.extensionDisplayName', "Rockling"),
+			extensionDisplayName: localize('onyx.agent.extensionDisplayName', "Onyx"),
 			isDefault: true,
 			isDynamic: true,
 			isCore: true,
-			// The Rockling glyph, in the text colour: `codicon-vscode` is drawn as the glyph (onyxControlPlane.css). Never a sparkle.
+			// The Onyx glyph, in the text colour: `codicon-vscode` is drawn as the glyph (onyxControlPlane.css). Never a sparkle.
 			metadata: { themeIcon: Codicon.vscode, welcome: onyxChatWelcome() },
 			slashCommands: [],
 			locations: [ChatAgentLocation.Chat],
@@ -107,7 +107,7 @@ export function onyxChatWelcome(context: IOnyxChatWelcomeContext = {}): NonNulla
 	return {
 		title: localize('onyx.chat.empty.title', "Ask the model on this machine"),
 		message: new MarkdownString(context.model ? `${escapeMarkdownSyntaxTokens(body)}\n\n$(server-environment) ${escapeMarkdownSyntaxTokens(context.model)}` : escapeMarkdownSyntaxTokens(body), { supportThemeIcons: true }),
-		icon: FileAccess.asBrowserUri('vs/workbench/contrib/onyx/browser/media/rockling-glyph.svg'),
+		icon: FileAccess.asBrowserUri('vs/workbench/contrib/onyx/browser/media/onyx-glyph.svg'),
 		tips: new MarkdownString(chatWelcomeSuggestions(context).map(suggestion).join('\n'), { isTrusted: { enabledCommands: [OPEN_CHAT_COMMAND] } }),
 	};
 }

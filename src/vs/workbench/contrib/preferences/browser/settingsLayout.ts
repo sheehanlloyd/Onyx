@@ -75,28 +75,28 @@ export const tocData: ITOCEntry<string> = {
 	label: 'root',
 	children: [
 		{
-			// Rockling's own settings, directly after Commonly Used: where data may go first, then what asks first.
-			id: 'rockling',
-			label: localize('rockling', "Rockling"),
+			// Onyx's own settings, directly after Commonly Used: where data may go first, then what asks first.
+			id: 'onyx',
+			label: localize('onyx', "Onyx"),
 			children: [
 				{
-					id: 'rockling/privacy',
-					label: localize('rocklingPrivacy', "Privacy and Network"),
+					id: 'onyx/privacy',
+					label: localize('onyxPrivacy', "Privacy and Network"),
 					settings: ['onyx.inference.*', 'onyx.agent.networkTools', 'onyx.discovery.*', 'onyx.endpoints']
 				},
 				{
-					id: 'rockling/approvals',
-					label: localize('rocklingApprovals', "Approvals"),
+					id: 'onyx/approvals',
+					label: localize('onyxApprovals', "Approvals"),
 					settings: ['onyx.terminal.*', 'onyx.verification.*']
 				},
 				{
-					id: 'rockling/models',
-					label: localize('rocklingModels', "Models and Routing"),
+					id: 'onyx/models',
+					label: localize('onyxModels', "Models and Routing"),
 					settings: ['onyx.routing.*', 'onyx.energy.*', 'onyx.autocomplete.*', 'onyx.speculative.*', 'onyx.context.*']
 				},
 				{
-					id: 'rockling/workspace',
-					label: localize('rocklingWorkspace', "Workspace and Lab"),
+					id: 'onyx/workspace',
+					label: localize('onyxWorkspace', "Workspace and Lab"),
 					settings: ['onyx.index.*', 'onyx.lab.*', 'onyx.review.*', 'onyx.controlPlane.*']
 				}
 			]

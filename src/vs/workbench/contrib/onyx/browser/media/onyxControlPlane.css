@@ -848,7 +848,7 @@
 }
 
 /* The VS Code logo is a codicon (`vscode`, `vscode-insiders`) that upstream uses for chat's "Working" row, tool sets,
-   release notes and the profile icon list. In this product it is the Rockling glyph, in whatever colour the icon is given:
+   release notes and the profile icon list. In this product it is the Onyx glyph, in whatever colour the icon is given:
    one rule here rather than an edit at each place that names the codicon. The glyph is inline: the bundled CSS
    finds only the media files the build copies next to it. */
 .codicon.codicon-vscode::before,

@@ -51,7 +51,7 @@ export class OnyxBenchmark {
 
 		const results: IBenchmarkResult[] = [];
 		await this._progressService.withProgress(
-			{ location: ProgressLocation.Notification, title: localize('onyx.benchmark.title', "Rockling: benchmarking local models"), cancellable: true },
+			{ location: ProgressLocation.Notification, title: localize('onyx.benchmark.title', "Onyx: benchmarking local models"), cancellable: true },
 			async progress => {
 				for (let i = 0; i < models.length; i++) {
 					const model = models[i];

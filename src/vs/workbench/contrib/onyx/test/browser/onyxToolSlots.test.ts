@@ -111,7 +111,7 @@ suite('OnyxToolSlots', () => {
 	test('R-36, through the real loop: what is advertised on the wire for the supported profile, lower caps and excluded essentials', async () => {
 		const run = async (extra: Partial<OnyxSimEpisode>) => {
 			const result = await runEpisode(episode(extra));
-			return { status: result.status, advertised: result.advertised[0] ?? 'no request sent', error: result.errorMessage?.replace(/\. Rockling does not.*$/, '.') };
+			return { status: result.status, advertised: result.advertised[0] ?? 'no request sent', error: result.errorMessage?.replace(/\. Onyx does not.*$/, '.') };
 		};
 		assert.deepStrictEqual({
 			supported: await run({}),

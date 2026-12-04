@@ -319,7 +319,7 @@
 }
 
 /* The line a decided command leaves in the chat (SURFACES.md item 6, improvement c.3). Markdown cannot carry a class,
-   so the marks Rockling writes into the line select it: a solid disc for a command you allowed (ink: allowing is a
+   so the marks Onyx writes into the line select it: a solid disc for a command you allowed (ink: allowing is a
    decision, not a check), a slashed circle for one you denied (error, the command struck through). After the line, a
    failed command ends with an error mark and a stopped one with an open muted ring; exit 0 ends with none. A solid
    rule beside the line follows the decision. Only chat progress rows that lead with one of these marks are touched. */
@@ -353,7 +353,7 @@
 }
 
 /* The empty chat's suggestions (SURFACES.md, "Empty chat"): quiet bordered rows on the control tier, no accent and no
-   link colour. Only the welcome Rockling supplies has a non-large custom icon (the glyph); provider welcomes use large icons. */
+   link colour. Only the welcome Onyx supplies has a non-large custom icon (the glyph); provider welcomes use large icons. */
 .chat-welcome-view:has(> .chat-welcome-view-icon.custom-icon:not(.large-icon)) .chat-welcome-view-tips ul {
 	list-style: none;
 	padding: 0;

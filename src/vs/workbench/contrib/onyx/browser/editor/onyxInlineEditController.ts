@@ -46,7 +46,7 @@ const enum SessionState { Idle, Prompting, Streaming, Review }
  * The inline edit surface — Onyx's "select code, say what to change, review
  * the result in place" moment. The model replies in the SEARCH/REPLACE format
  * (small models cannot be trusted with unified diffs). Its reply is never
- * written into the buffer: it is staged as a proposal in Rockling Changes (B9),
+ * written into the buffer: it is staged as a proposal in Onyx Changes (B9),
  * shown here as a read-only preview under the lines it would replace, and
  * reaches the file only when a hunk is kept: ⌘Enter keeps the current hunk
  * as one undoable edit, ⌘⌫ rejects it, F7 walks, Escape discards what is
@@ -131,7 +131,7 @@ export class OnyxInlineEditController implements IEditorContribution {
 		this._sessionListeners.add(model.onWillDispose(() => this._abandon()));
 	}
 
-	/** The editor no longer shows the file the request was made in. Whatever is already staged stays in Rockling Changes. */
+	/** The editor no longer shows the file the request was made in. Whatever is already staged stays in Onyx Changes. */
 	private _abandon(): void {
 		this._session?.cancel();
 		this._cancellation?.cancel();
@@ -437,7 +437,7 @@ class OnyxInlineEditWidget extends ZoneWidget {
 		gem.appendChild(renderOnyxGem(14));
 		this._input = DOM.append(inputRow, DOM.$('input.onyx-inline-edit-input')) as HTMLInputElement;
 		this._input.placeholder = localize('onyx.inlineEdit.placeholder', "Describe the change — ⏎ to edit locally, esc to close");
-		this._input.setAttribute('aria-label', localize('onyx.inlineEdit.ariaLabel', "Rockling inline edit instruction"));
+		this._input.setAttribute('aria-label', localize('onyx.inlineEdit.ariaLabel', "Onyx inline edit instruction"));
 		this._input.addEventListener('keydown', event => {
 			if (event.key === 'Enter') {
 				event.preventDefault();
@@ -473,7 +473,7 @@ registerAction2(class OnyxInlineEditAction extends EditorAction2 {
 	constructor() {
 		super({
 			id: 'onyx.inlineEdit',
-			title: localize2('onyx.inlineEdit', "Rockling: Edit Selection Inline"),
+			title: localize2('onyx.inlineEdit', "Onyx: Edit Selection Inline"),
 			f1: true,
 			precondition: ContextKeyExpr.and(EditorContextKeys.writable, EditorContextKeys.editorTextFocus),
 			keybinding: {
@@ -493,7 +493,7 @@ registerAction2(class OnyxInlineEditAcceptAction extends EditorAction2 {
 	constructor() {
 		super({
 			id: 'onyx.inlineEdit.acceptHunk',
-			title: localize2('onyx.inlineEdit.accept', "Rockling: Accept Current Inline Edit Hunk"),
+			title: localize2('onyx.inlineEdit.accept', "Onyx: Accept Current Inline Edit Hunk"),
 			precondition: CONTEXT_ONYX_INLINE_EDIT_REVIEW,
 			keybinding: { weight: KeybindingWeight.WorkbenchContrib + 10, primary: KeyMod.CtrlCmd | KeyCode.Enter, when: CONTEXT_ONYX_INLINE_EDIT_REVIEW },
 		});
@@ -507,7 +507,7 @@ registerAction2(class OnyxInlineEditOpenDiffAction extends EditorAction2 {
 	constructor() {
 		super({
 			id: 'onyx.inlineEdit.openDiff',
-			title: localize2('onyx.inlineEdit.openDiff', "Rockling: Open Inline Edit Proposal in Diff Editor"),
+			title: localize2('onyx.inlineEdit.openDiff', "Onyx: Open Inline Edit Proposal in Diff Editor"),
 			precondition: CONTEXT_ONYX_INLINE_EDIT_REVIEW,
 			keybinding: { weight: KeybindingWeight.WorkbenchContrib + 10, primary: KeyMod.Alt | KeyCode.KeyD, when: CONTEXT_ONYX_INLINE_EDIT_REVIEW },
 		});
@@ -521,7 +521,7 @@ registerAction2(class OnyxInlineEditRejectAction extends EditorAction2 {
 	constructor() {
 		super({
 			id: 'onyx.inlineEdit.rejectHunk',
-			title: localize2('onyx.inlineEdit.reject', "Rockling: Reject Current Inline Edit Hunk"),
+			title: localize2('onyx.inlineEdit.reject', "Onyx: Reject Current Inline Edit Hunk"),
 			precondition: CONTEXT_ONYX_INLINE_EDIT_REVIEW,
 			keybinding: { weight: KeybindingWeight.WorkbenchContrib + 10, primary: KeyMod.CtrlCmd | KeyCode.Backspace, when: CONTEXT_ONYX_INLINE_EDIT_REVIEW },
 		});
@@ -535,7 +535,7 @@ registerAction2(class OnyxInlineEditNextAction extends EditorAction2 {
 	constructor() {
 		super({
 			id: 'onyx.inlineEdit.nextHunk',
-			title: localize2('onyx.inlineEdit.next', "Rockling: Next Inline Edit Hunk"),
+			title: localize2('onyx.inlineEdit.next', "Onyx: Next Inline Edit Hunk"),
 			precondition: CONTEXT_ONYX_INLINE_EDIT_REVIEW,
 			keybinding: { weight: KeybindingWeight.WorkbenchContrib + 10, primary: KeyCode.F7, when: CONTEXT_ONYX_INLINE_EDIT_REVIEW },
 		});
@@ -549,7 +549,7 @@ registerAction2(class OnyxInlineEditPreviousAction extends EditorAction2 {
 	constructor() {
 		super({
 			id: 'onyx.inlineEdit.previousHunk',
-			title: localize2('onyx.inlineEdit.previous', "Rockling: Previous Inline Edit Hunk"),
+			title: localize2('onyx.inlineEdit.previous', "Onyx: Previous Inline Edit Hunk"),
 			precondition: CONTEXT_ONYX_INLINE_EDIT_REVIEW,
 			keybinding: { weight: KeybindingWeight.WorkbenchContrib + 10, primary: KeyMod.Shift | KeyCode.F7, when: CONTEXT_ONYX_INLINE_EDIT_REVIEW },
 		});
@@ -563,7 +563,7 @@ registerAction2(class OnyxInlineEditCancelAction extends EditorAction2 {
 	constructor() {
 		super({
 			id: 'onyx.inlineEdit.cancel',
-			title: localize2('onyx.inlineEdit.cancel', "Rockling: Close Inline Edit"),
+			title: localize2('onyx.inlineEdit.cancel', "Onyx: Close Inline Edit"),
 			precondition: CONTEXT_ONYX_INLINE_EDIT_ACTIVE,
 			keybinding: { weight: KeybindingWeight.WorkbenchContrib + 10, primary: KeyCode.Escape, when: ContextKeyExpr.and(CONTEXT_ONYX_INLINE_EDIT_ACTIVE, ContextKeyExpr.not('suggestWidgetVisible')) },
 		});
@@ -577,7 +577,7 @@ registerAction2(class OnyxInlineEditReadProposalAction extends EditorAction2 {
 	constructor() {
 		super({
 			id: 'onyx.inlineEdit.readProposal',
-			title: localize2('onyx.inlineEdit.readProposal', "Rockling: Read Current Inline Edit Proposal"),
+			title: localize2('onyx.inlineEdit.readProposal', "Onyx: Read Current Inline Edit Proposal"),
 			precondition: CONTEXT_ONYX_INLINE_EDIT_REVIEW,
 			keybinding: { weight: KeybindingWeight.WorkbenchContrib + 10, primary: KeyMod.Alt | KeyCode.F2, when: CONTEXT_ONYX_INLINE_EDIT_REVIEW },
 		});

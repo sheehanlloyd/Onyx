@@ -649,7 +649,7 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 			}
 			case 'acceptHunk': {
 				const staged = this.changeSet.files.get().find(file => file.proposal.path === action.path);
-				// The user presses the accept button of the hunk on show at that place in Rockling Changes: the product's
+				// The user presses the accept button of the hunk on show at that place in Onyx Changes: the product's
 				// view, rendered (L1). Which hunk that button accepts is the view's doing (Codex N2, B7).
 				const hunk = staged?.hunks[action.hunk];
 				if (hunk && (await this._pressInChangesView(action.path, action.hunk, 'accept'))?.applied) {
@@ -978,7 +978,7 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 		const descriptors = this._disposables.add(this._instantiationService.createInstance(ViewDescriptorService));
 		const scoped = this._instantiationService.createChild(new ServiceCollection([IOnyxChangeSetService, observed], [IViewDescriptorService, descriptors]));
 		this._disposables.add(scoped);
-		const view = this._disposables.add(scoped.createInstance(OnyxChangesViewPane, { id: OnyxChangesViewPane.ID, title: 'Rockling Changes', expanded: true }));
+		const view = this._disposables.add(scoped.createInstance(OnyxChangesViewPane, { id: OnyxChangesViewPane.ID, title: 'Onyx Changes', expanded: true }));
 		const root = document.createElement('div');
 		view.render();
 		root.appendChild(view.element);

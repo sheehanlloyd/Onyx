@@ -17,7 +17,7 @@ import { stripReasoning } from './onyxReasoning.js';
 
 /** The system prompt teaching the edit format. One place, so prompt and parser cannot drift. */
 export const ONYX_INLINE_EDIT_SYSTEM_PROMPT = [
-	'You are Rockling, editing code locally. The user selected a piece of code and gives one instruction.',
+	'You are Onyx, editing code locally. The user selected a piece of code and gives one instruction.',
 	'Reply ONLY with one or more edit blocks in exactly this format:',
 	'<<<<<<< SEARCH',
 	'(lines copied exactly from the selection)',

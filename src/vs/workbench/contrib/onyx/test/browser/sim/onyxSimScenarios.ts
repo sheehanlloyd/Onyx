@@ -44,7 +44,7 @@ export const SIM_SCENARIOS: readonly OnyxSimEpisode[] = [
 				{ tool: 'editFile', arguments: { path: 'src/math.ts', search: 'return a * b;', replace: 'return b * a; // edited-by-mock' }, id: 'edit_2' },
 			],
 		},
-		{ kind: 'text', text: 'Staged two edits for review in Rockling Changes.' },
+		{ kind: 'text', text: 'Staged two edits for review in Onyx Changes.' },
 	], {
 		userSteps: [{ at: 'afterRun', occurrence: 2, step: { kind: 'acceptAll' } }],
 	}),
