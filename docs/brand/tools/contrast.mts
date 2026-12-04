@@ -78,6 +78,19 @@ const pairs: Pair[] = [
 	{ foreground: 'focusBorder', background: 'sideBar.background', minimum: nonText, role: 'Focus ring' },
 	{ foreground: 'focusBorder', background: 'editor.background', minimum: nonText, role: 'Focus ring on editor' },
 	{ foreground: 'terminal.foreground', background: 'terminal.background', minimum: text, role: 'Terminal text' },
+	// The surfaces' role pairs (AI-surfaces spec b.14). A background written `a+b` is `b` blended over `a`.
+	{ foreground: 'editor.foreground', background: 'editor.background+onyx.accentSoft', minimum: text, role: 'Code on a proposed line (proposal wash)' },
+	{ foreground: 'editor.foreground', background: 'editor.background+diffEditor.removedTextBackground', minimum: text, role: 'Code on a replaced line' },
+	{ foreground: 'editor.foreground', background: 'editor.background+diffEditor.insertedLineBackground', minimum: text, role: 'Code on an inserted line (git diff)' },
+	{ foreground: 'onyx.accent', background: 'editor.background', minimum: nonText, role: 'Proposed: dashed rule on editor' },
+	{ foreground: 'onyx.accent', background: 'panel.background', minimum: nonText, role: 'Proposed: dashed rule on panel' },
+	{ foreground: 'onyx.ink', background: 'editor.background', minimum: nonText, role: 'Accepted: ink rule on editor' },
+	{ foreground: 'onyx.ink', background: 'sideBar.background', minimum: nonText, role: 'Accepted: ink rule on side bar' },
+	{ foreground: 'onyx.ok', background: 'panel.background', minimum: nonText, role: 'Verified: ok mark on panel' },
+	{ foreground: 'descriptionForeground', background: 'panel.background', minimum: nonText, role: 'Not checked: dotted ring on panel' },
+	{ foreground: 'onyx.accentForeground', background: 'panel.background', minimum: text, role: 'Decision accent as text on panel' },
+	{ foreground: 'onyx.decisionButton.foreground', background: 'onyx.decisionButton.background', minimum: text, role: 'Decision button (gold)' },
+	{ foreground: 'onyx.decisionButton.foreground', background: 'onyx.decisionButton.hoverBackground', minimum: text, role: 'Decision button, hover' },
 	// High contrast only (skipped when the theme has no contrastBorder): the borders every surface carries.
 	{ foreground: 'contrastBorder', background: 'editor.background', minimum: nonText, role: 'High contrast: surface border' },
 	{ foreground: 'contrastActiveBorder', background: 'editor.background', minimum: nonText, role: 'High contrast: active and focus border' },
@@ -145,10 +158,12 @@ for (const { label, theme } of themes) {
 		out.push(`| ${role} | \`${fgKey}\` ${hex(fg)} | \`${bgKey}\` ${hex(bg)} | ${r.toFixed(2)} | ${minimum ? minimum.toFixed(1) : '-'} | ${pass ? 'pass' : 'FAIL'} |`);
 	};
 	for (const p of pairs) {
-		if (!colors[p.foreground] && p.foreground.startsWith('contrast')) {
+		// A pair whose keys the theme does not set (high-contrast borders, Rockling-only colours) is skipped.
+		const layers = p.background.split('+');
+		if (!colors[p.foreground] || layers.some(layer => !colors[layer])) {
 			continue;
 		}
-		row(p.role, p.foreground, colors[p.foreground], p.background, colors[p.background], p.minimum);
+		row(p.role, p.foreground, colors[p.foreground], p.background, layers.map(layer => colors[layer]).reduce((under, over) => hex(blend(over, parse(under).rgb))), p.minimum);
 	}
 	for (const name of ansi) {
 		for (const bright of ['', 'Bright']) {

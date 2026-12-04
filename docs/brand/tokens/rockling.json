@@ -1,5 +1,5 @@
 {
-	"$comment": "Rockling: the single source of the identity. docs/brand/tools/themes.py writes the four themes from `themes`; the mark, icon, wordmark and sheet tools read `brand`; IDENTITY.md documents `type`, `space`, `radius` and `motion`. Change a colour here and regenerate; never edit a generated theme.",
+	"$comment": "Rockling: the single source of the identity. docs/brand/tools/themes.py writes the four themes from `themes`; the mark, icon, wordmark and sheet tools read `brand`; IDENTITY.md documents `type`, `space`, `radius` and `motion`. Change a colour here and regenerate; never edit a generated theme. Keys inkFill, inkFillHover, inkOnFill and ink mark the Rockling rules in themes.py: ink primary buttons, gold decision buttons (onyx.decisionButton.*), an onyx.ink colour for acceptance, and no onyx.glow.",
 	"name": "Rockling",
 	"themeFile": "rockling-{mode}-color-theme.json",
 	"labels": {
@@ -10,21 +10,18 @@
 	},
 	"brand": {
 		"ink": {
-			"top": "#22323A",
-			"bottom": "#0E171B",
-			"$comment": "tide-pool ink: the icon body and the dark ground"
+			"top": "#1D2B31",
+			"bottom": "#111A1E",
+			"$comment": "tide-pool ink: the icon body (a quiet vertical tone, no 3D shading on the stone)"
 		},
-		"stone": {
-			"top": "#EDE6DB",
-			"bottom": "#CFC5B6",
-			"$comment": "warm stone: the pebble and the light ground"
-		},
+		"stone": "#E4DCCE",
 		"gold": "#E3A93B",
 		"goldOnStone": "#B97C17",
 		"line": "#0E171B",
 		"paper": "#F3F0EB",
 		"paperText": "#1E2427",
-		"muted": "#968F85"
+		"muted": "#968F85",
+		"goldSmall": "#93600D"
 	},
 	"type": {
 		"ui": "the platform font (-apple-system, BlinkMacSystemFont, system-ui), on the workbench ramp; no bundled font",
@@ -68,9 +65,17 @@
 	"motion": {
 		"signature": {
 			"name": "ink closes",
-			"duration_ms": 160,
-			"easing": "cubic-bezier(0.2, 0, 0, 1)",
-			"what": "on acceptance the dashed gold rule closes its gaps into one solid line and turns the ok colour"
+			"what": "on acceptance the dashed gold rule closes into one solid ink line (the strong neutral), holds, then fades so the lines are ordinary code. Ink, not green: accepting checks nothing; green is kept for results that were verified.",
+			"close": {
+				"duration_ms": 160,
+				"easing": "cubic-bezier(0.2, 0, 0, 1)"
+			},
+			"hold_ms": 320,
+			"fade": {
+				"duration_ms": 240,
+				"easing": "cubic-bezier(0.4, 0, 1, 1)"
+			},
+			"reducedMotion": "no close, hold or fade: the rule is removed at once and the acceptance is announced"
 		},
 		"reveal": {
 			"duration_ms": [
@@ -161,15 +166,19 @@
 			"diffIns": "#5DC08E1F",
 			"diffInsLine": "#5DC08E12",
 			"diffDel": "#EF6F781F",
-			"diffDelLine": "#EF6F7812"
+			"diffDelLine": "#EF6F7812",
+			"inkFill": "#F6F2EC",
+			"inkFillHover": "#E6E0D7",
+			"inkOnFill": "#131A1D",
+			"ink": "#F6F2EC"
 		},
 		"light": {
 			"base": "#FBF9F6",
-			"recessed": "#F3F0EB",
+			"recessed": "#F0ECE6",
 			"raised": "#FFFFFF",
 			"overlay": "#FFFFFF",
-			"hover": "#EAE5DE",
-			"active": "#DFD8CE",
+			"hover": "#E7E1D8",
+			"active": "#DCD5CA",
 			"line": "#E0D9CF",
 			"lineStrong": "#C9C0B4",
 			"fgMuted": "#6A635A",
@@ -238,7 +247,11 @@
 			"diffIns": "#1A774C1F",
 			"diffInsLine": "#1A774C12",
 			"diffDel": "#C22F3F1F",
-			"diffDelLine": "#C22F3F12"
+			"diffDelLine": "#C22F3F12",
+			"inkFill": "#1E2427",
+			"inkFillHover": "#363F44",
+			"inkOnFill": "#FBF9F6",
+			"ink": "#1E2427"
 		},
 		"hcDark": {
 			"base": "#000000",
@@ -274,7 +287,7 @@
 				"string": "#BFE0B0",
 				"number": "#F0BFCA",
 				"func": "#9EDCDF",
-				"type": "#D6CDF5",
+				"type": "#DDE8F5",
 				"variable": "#FFFFFF",
 				"param": "#E8E2D9",
 				"punct": "#D2CBC0",
@@ -315,7 +328,11 @@
 			"diffIns": "#7FDCA81F",
 			"diffInsLine": "#7FDCA812",
 			"diffDel": "#FF8C941F",
-			"diffDelLine": "#FF8C9412"
+			"diffDelLine": "#FF8C9412",
+			"inkFill": "#FFFFFF",
+			"inkFillHover": "#E8E2D9",
+			"inkOnFill": "#000000",
+			"ink": "#FFFFFF"
 		},
 		"hcLight": {
 			"base": "#FFFFFF",
@@ -351,7 +368,7 @@
 				"string": "#245A30",
 				"number": "#842F4A",
 				"func": "#145559",
-				"type": "#523A8A",
+				"type": "#16365A",
 				"variable": "#0A0E10",
 				"param": "#26221D",
 				"punct": "#3A352F",
@@ -392,7 +409,13 @@
 			"diffIns": "#0E60401F",
 			"diffInsLine": "#0E604012",
 			"diffDel": "#A11F301F",
-			"diffDelLine": "#A11F3012"
+			"diffDelLine": "#A11F3012",
+			"inkFill": "#0A0E10",
+			"inkFillHover": "#26221D",
+			"inkOnFill": "#FFFFFF",
+			"ink": "#000000"
 		}
-	}
+	},
+	"descriptor": "A local-first AI code editor.",
+	"tagline": "Your machine. Your code. Your call."
 }

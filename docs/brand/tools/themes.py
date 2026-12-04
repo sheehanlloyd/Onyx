@@ -117,6 +117,16 @@ def colors(p,dark,hc=False):
   'onyx.ok':p['ok'],'onyx.warn':p['warn'],'onyx.error':p['err'],
  }.items():
   if v is not None: a(k,v)
+ if 'inkFill' in p:
+  # Rockling rules (the token file opts in with ink*): primary buttons are ink, gold fills only the buttons that settle a
+  # proposal (onyx.decisionButton.*), acceptance is drawn in onyx.ink, and onyx.glow is gone.
+  for k,v in {'button.background':p['inkFill'],'button.hoverBackground':p['inkFillHover'],'button.foreground':p['inkOnFill'],'button.separator':p['inkOnFill']+'40',
+   'onyx.decisionButton.background':p['gold'],'onyx.decisionButton.hoverBackground':p['goldHover'],'onyx.decisionButton.foreground':p['goldFg'],
+   'onyx.ink':p['ink']}.items(): a(k,v)
+  c.pop('onyx.glow',None)
+  if hc:
+   # High contrast: ghost text is the full decision text colour, with a border, so a proposal never relies on alpha.
+   a('editorGhostText.foreground',p['goldText']); a('editorGhostText.border',p['goldMark'])
  if hc:
   # High contrast: a border on every surface, and the active item and focus outlined.
   for k,v in {'contrastBorder':p['line'],'contrastActiveBorder':p['focusOutline']}.items(): a(k,v)
