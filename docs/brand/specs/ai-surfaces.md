@@ -1,6 +1,6 @@
 # AI surfaces: audit and target design
 
-Owner: the AI-surfaces session, branch `rockling-ai-surfaces`. Phase 1 of the Rockling rebrand: this document only; no product code changed.
+Owner: the AI-surfaces session, branch `rockling-ai-surfaces`. Phase 1 of the Rockling rebrand: this document only; no product code changed. Approved by the coordinator on 2026-12-04 with the decisions recorded at the end.
 
 Scope: every place the model's output, a proposal, or a person's decision appears. That covers the chat and empty chat, inline edit, ghost text, Changes view and staged hunks, background and explicit review, the command approval card and the line a decided command leaves behind, the agent timeline, run status and "waiting for you", verification marks, the model library and datasheet, the status bar items that report proposals, and the control plane.
 
@@ -17,7 +17,7 @@ Ranked by how much each one damages the product's core promise ("AI proposes, yo
 ### The three biggest
 
 1. **"Waiting for you" is invisible where you watch the run.** When a command waits for approval, the run in Agent Activity keeps pulsing steel as "running". `_waitForDecision` only raises a counter (`terminal/onyxTerminalTool.ts:453-460`) and never touches the run's state.
-   - A run that ends with staged, unreviewed edits gets the solid **ok** disc (`media/onyxControlPlane.css:159`), which is the mark for *accepted*.
+   - A run that ends with staged, unreviewed edits gets the solid **ok** disc (`media/onyxControlPlane.css:159`), which claims a verified result although nothing was decided or checked.
    - The status bar's "N commands waiting for you" has no command, so clicking it does nothing (`onyxStatusBar.ts:117-127`).
    - *Breaks:* Answerable, plus IDENTITY principles 1 (gold means you decide) and 2 (proposals never look finished). The product's defining state is missing from its own timeline.
 2. **Proposals and existing code share one look, and outcomes share the success mark.**
@@ -86,13 +86,22 @@ Every surface below uses only these pieces.
 | Decision mark | `--vscode-onyx-accent` | a proposal or a question waiting on the person | categories, charts, running, focus, links, buttons that do not settle a proposal |
 | Decision text | `--vscode-onyx-accentForeground` | text that names an open decision ("3 hunks to review") | anything else |
 | Proposal wash | `--vscode-onyx-accentSoft` | background behind **proposed** lines only | the lines a proposal would replace |
-| Ink, accepted | `--vscode-onyx-ok` | a decision the person made to accept or allow, or a check that found nothing new | a model's opinion, a tool call that merely returned |
+| Ink, accepted | `--vscode-onyx-ink` (new; the strong neutral) | a decision the person made: accepted, allowed | anything checked; ink claims nothing about correctness |
+| Verified ok | `--vscode-onyx-ok` | a result that was actually checked and found ok: a check with no new problems, a command that exited 0 | accepting, allowing, a model's opinion, a tool call that merely returned |
+| Decision button | `--vscode-onyx-decisionButton-background`, `-foreground`, `-hoverBackground` (new) | the fill of a button that settles a proposal | any other button |
 | Refused or failed | `--vscode-onyx-error` | rejected, denied, conflict, a command that exited non-zero, a failed run | categories |
 | Read closely | `--vscode-onyx-warn` | a fact that asks for a closer look | removal, proposals |
 | Information | `--vscode-focusBorder`, `--vscode-progressBar-background`, `--vscode-textLink-foreground` | running, selected, focus, links | decisions |
 | Neutral | `--vscode-descriptionForeground`, `--vscode-foreground` | finished with no claim, categories, metadata | — |
 
-`onyx.glow` is removed (its one theme key is removed with it). The descriptions of `onyx.accentSoft`, `onyx.ok`, `onyx.warn` and `onyx.error` are rewritten to name the role above.
+**Acceptance is ink, not green** (coordinator decision, 2026-12-04). Accepting checks nothing, so it never borrows the colour of a check. Green appears only on results that were verified.
+
+`onyxColors.ts` (owned by this session):
+- registers `onyx.ink` (default: the theme's strong text, `tab.activeForeground` role) and `onyx.decisionButton.background`, `.foreground`, `.hoverBackground` (defaults: `onyx.accent`, the identity's on-fill colour, the fill hover);
+- removes `onyx.glow` (its one theme key goes with it in the identity session's theme source);
+- rewrites the descriptions of `onyx.accentSoft`, `onyx.ok`, `onyx.warn` and `onyx.error` to name the roles above.
+
+The hex defaults come from the identity session's merged token source.
 
 In high contrast, the accent must stay in the gold family and warn must be ember, never the reverse. The dashed shape carries the meaning even if hue is lost. Values come from the identity session.
 
@@ -101,7 +110,8 @@ In high contrast, the accent must stay in the gold family and warn must be ember
 | State | Mark | Rule beside content | Text |
 | --- | --- | --- | --- |
 | Proposed / waiting for you | open **dashed** ring, accent | dashed, accent | normal; the label in `accentForeground` |
-| Accepted / allowed | solid disc, ok | solid, ok | normal |
+| Accepted / allowed | solid disc, ink | solid, ink (then fades, b.1) | normal |
+| Verified ok | solid disc, ok | none | ok, only for the result's words |
 | Rejected / denied | solid disc, error | none (the item leaves) or solid error on the record | muted, struck |
 | Failed / conflict | solid disc, error | solid, error | error |
 | Not checked / stopped / timed out / stale | dotted ring, muted | none | muted |
@@ -123,20 +133,33 @@ In high contrast, the accent must stay in the gold family and warn must be ember
 
 ### b.1 The acceptance moment: one reusable piece
 
-**What.** The dashed accent rule beside a proposal closes into a solid ok rule: a solid ok line draws down over the dashes from top to bottom. Then the item leaves.
+**What.** Three beats:
+1. **Close:** the dashed accent rule beside a proposal closes into a solid **ink** line (`--vscode-onyx-ink`), drawn down over the dashes from top to bottom.
+2. **Hold:** the ink line holds briefly.
+3. **Fade:** the line fades out, leaving the lines as ordinary code; then the item leaves its list.
+
+Never green: accepting checks nothing.
+
+**Timing.** Close 160 ms (`ease-out`), hold 240 ms, fade 160 ms (`ease-in`). Total `ONYX_INK_MS = 560`, replacing `ACCEPTANCE_MOMENT_MS` (160). The phase 3 PR states the longer wait. The view takes no clicks only during close and hold (400 ms); the fade does not block.
 
 **How.**
 - New `media/onyxInk.css` defines:
   - `.onyx-pencil`: a positioned element with `border-inline-start: var(--onyx-rule-width) dashed var(--vscode-onyx-accent)`.
-  - `.onyx-pencil::after`: the ink line, `--vscode-onyx-ok`, `transform: scaleY(0)`, `transform-origin: top`.
-  - `.onyx-pencil.inked::after { transform: scaleY(1) }`.
-- Under `.monaco-enable-motion .onyx-pencil::after` there is a `transform 160ms ease-out` transition. Under `.monaco-reduce-motion` the line is solid at once.
+  - `.onyx-pencil::after`: the ink line, `--vscode-onyx-ink`, `transform: scaleY(0)`, `transform-origin: top`, `opacity: 1`.
+  - `.onyx-pencil.inked::after { transform: scaleY(1) }`; `.onyx-pencil.inked` also drops the dashed border colour to transparent so only ink shows.
+  - `.onyx-pencil.inked.faded::after { opacity: 0 }`.
+- Motion gating:
+  - Under `.monaco-enable-motion` there is a `transform 160ms ease-out, opacity 160ms ease-in` transition.
+  - Under `.monaco-reduce-motion` the line is solid ink at once and the item leaves without hold or fade. The announcement is the confirmation.
 - A dashed border cannot interpolate to solid; an overlay line that grows can. That is why the piece is built this way.
 - New `onyxInk.ts` exports:
-  - `ONYX_INK_MS = 160` (replacing `ACCEPTANCE_MOMENT_MS`).
-  - `inkThen(elements: readonly HTMLElement[], container: HTMLElement, reducedMotion: boolean, then: () => void): IDisposable`. It adds `inked` and sets `container.classList.add('settling')` (no pointer events). It calls `then` after `ONYX_INK_MS`, or synchronously when `reducedMotion` is true or `elements` is empty. Disposing cancels the wait and runs nothing.
-  - The caller passes `IAccessibilityService.isMotionReduced()`, so the helper has no service dependency and is unit-testable.
+  - `ONYX_INK_CLOSE_MS`, `ONYX_INK_HOLD_MS`, `ONYX_INK_FADE_MS`, `ONYX_INK_MS`.
+  - `inkThen(elements: readonly HTMLElement[], container: HTMLElement, reducedMotion: boolean, then: () => void): IDisposable`. It adds `inked` and `container.classList.add('settling')` (no pointer events). After close plus hold it adds `faded` and removes `settling`. After the fade it calls `then`.
+  - When `reducedMotion` is true or `elements` is empty, it calls `then` synchronously.
+  - Disposing cancels every timer and runs nothing.
+  - The caller passes `IAccessibilityService.isMotionReduced()`, so the helper has no service dependency and is unit-testable with a fake clock.
 - The accept itself always happens on the click, before the moment. Only the re-render waits. This keeps today's behaviour (SURFACES item 5).
+- The first accepted hunk in a window also sets the context key `onyxHasAcceptedProposal` (requested by the shell session for onboarding). It is set by `IOnyxChangeSetService` on `onDidApply` and by inline edit's accept, not by the animation.
 
 **Where it is used.**
 - Accepting a hunk, a file, or Accept All in the Changes view, on the hunks on show.
@@ -189,7 +212,7 @@ Escape keeps its meaning but announces "Rejected {n} remaining hunks", and adds 
 
 **Motion:** only the ink moment.
 
-**Diff (⌥D):** the proposal diff editor (`ONYX_PROPOSAL_SCHEME`) gets an editor-scoped class `onyx-proposal-diff`. Under that class the inserted-line background becomes `onyx.accentSoft` with a dashed accent gutter rule, so a proposal never shows in ok green. Ordinary git diffs are untouched.
+**Diff (⌥D):** the proposal diff editor (`ONYX_PROPOSAL_SCHEME`) gets an editor-scoped class `onyx-proposal-diff`. Under that class the inserted-line background becomes `onyx.proposalInsertedBackground` with a dashed accent gutter rule, so a proposal never shows in ok green. Ordinary git diffs are untouched.
 
 ### b.3 Ghost text
 
@@ -221,8 +244,8 @@ When the energy policy turns completions off, the model status item says "sugges
 - A header with "Line {n}" and actions.
 - The certificate line, muted. Only `read-closely` adds a warn mark (a small `codicon-eye` in warn) and keeps its text muted. The fact stays; the volume drops.
 - Diff lines:
-  - Text is `--vscode-editor-foreground` on `--vscode-diffEditor-insertedLineBackground` / `removedLineBackground`, with `+`/`−` in `descriptionForeground`.
-  - This replaces the `gitDecoration.*` text colours. Whether the inserted background should be ok-green at all, given ok means accepted, is a question for the identity session (d).
+  - Text is `--vscode-editor-foreground` on `--vscode-onyx-proposalInsertedBackground` (added) / `--vscode-diffEditor-removedLineBackground` (removed), with `+`/`−` in `descriptionForeground`.
+  - This replaces the `gitDecoration.*` text colours. In this view every line is a proposal, so the inserted background is `onyx.proposalInsertedBackground`, distinct from ok green; git diffs keep theirs (coordinator decision 3).
 
 **States:**
 
@@ -274,11 +297,11 @@ All facts in `label2`. The keys line is built from the dialog's buttons ("Enter 
 **Decided line:**
 - Lodvane-owned classes replace the global `:has(.codicon-circle-large-filled)` selector. The line is emitted as `MarkdownString` with `supportHtml` restricted to a `<span class="onyx-decided allowed|denied">`. If the chat renderer strips classes, a dedicated chat content part is the fallback; restyling the core widget globally is not.
 - The decision and the result become two marks:
-  - "● Ran `cmd` · you allowed it · ● exit 0": first disc ok (decision), second disc ok (result).
+  - "● Ran `cmd` · you allowed it · ● exit 0": first disc ink (decision), second disc ok (a real result: the exit code was checked).
   - "● Ran `cmd` · you allowed it · ● exit 2": second disc error.
   - "● Ran `cmd` · you allowed it · ◌ stopped before it finished": second mark a dotted ring.
   - "● Denied ~~`cmd`~~ · you denied it": error disc, struck, no result.
-  - The rule beside the line follows the decision (ok or error), never the exit code.
+  - The rule beside the line follows the decision (ink for allowed, error for denied), never the exit code. Only the result mark may be green.
 
 **Keyboard:** Enter = Run Once, Escape = Deny (today's dialog defaults). The status item "N commands waiting for you" gets `command: 'onyx.focusWaiting'` (c.2).
 
@@ -299,7 +322,7 @@ All facts in `label2`. The keys line is built from the dialog's buttons ("Enter 
 | Waiting for you: a command or network question is open | open dashed accent ring | "Waiting for you: 1 command" in `accentForeground` |
 | Waiting for you: finished, proposals staged and open | open dashed accent ring | "Waiting for you: 3 hunks to review" |
 | Paused by you | open solid ring, muted | "Paused" |
-| Finished, all proposals decided, at least one accepted | solid ok disc | "Finished · 2 accepted, 1 rejected" |
+| Finished, all proposals decided, at least one accepted | solid ink disc | "Finished · 2 accepted, 1 rejected" |
 | Finished, nothing proposed or all rejected | solid muted disc | "Finished" |
 | Stopped by you | dotted ring | "Stopped" |
 | Turn or time limit | dotted ring, warn text | "Stopped at its turn limit" |
@@ -315,7 +338,8 @@ Paused moves from gold to muted. A person-initiated pause is not a proposal; gol
 | Tool call or result | small muted disc. Neutral: returning is not accepting |
 | Tool error | error disc and the word "failed" |
 | Proposal staged / command proposed | dashed accent ring |
-| Decision accepted / allowed | ok disc |
+| Decision accepted / allowed | ink disc |
+| Check that found nothing new | ok disc |
 | Decision rejected / denied | error disc, struck label |
 | Note | none |
 
@@ -369,11 +393,10 @@ The rail is `--vscode-strokeThickness` (not 1px literal).
 
 Gold fill belongs to buttons that settle a proposal: Accept All, the approval card's Run Once, and an inline Accept if one is added.
 
-**Recommendation to the identity session:** make the theme's `button.background` the neutral ink fill (strong text colour on dark, ink on light), so upstream primary buttons stop speaking gold. Then the decision buttons take `--vscode-onyx-accent` explicitly:
-- `.onyx-text-button.primary` uses `onyx.accent` / `onyx.accentForeground`-on-fill.
-- The approval card's default button is scoped with `.monaco-dialog-box:has(.onyx-approval-card) .monaco-button.default`.
-
-This spec implements the scoped rules either way, so the decision buttons stay gold whichever way the theme goes.
+**Decided (coordinator, 2026-12-04):** the theme's `button.background` becomes the neutral fill, so upstream primary buttons stop speaking gold. The decision buttons take the new decision tokens explicitly:
+- `.onyx-text-button.primary` (Accept All) uses `--vscode-onyx-decisionButton-background`, `-foreground` and `-hoverBackground`.
+- The approval card's default button (Run Once) uses the same tokens, scoped with `.monaco-dialog-box:has(.onyx-approval-card) .monaco-button.default`.
+- Nothing else in the product uses them.
 
 ### b.9 Verification marks
 
@@ -434,9 +457,12 @@ Pairs the identity's contrast tool must add, each in dark, light, HC dark and HC
 | --- | --- |
 | `editor.foreground` on `editor.background` + `onyx.accentSoft` (proposed lines) | 4.5 |
 | `editor.foreground` on `diffEditor.removedTextBackground` (replaced lines) | 4.5 |
-| `editor.foreground` on `diffEditor.insertedLineBackground` (Changes view) | 4.5 |
+| `editor.foreground` on `onyx.proposalInsertedBackground` (Changes view, proposal diff) | 4.5 |
 | `onyx.accent` dashed rule on `editor.background`, `sideBar.background`, `panel.background` | 3.0 |
-| `onyx.ok` rule on the same three | 3.0 |
+| `onyx.ink` rule on the same three | 3.0 |
+| `onyx.ok` disc on the same three | 3.0 |
+| `onyx.decisionButton.foreground` on `onyx.decisionButton.background` and its hover | 4.5 |
+| `button.foreground` on the new neutral `button.background` | 4.5 |
 | `descriptionForeground` dotted ring on the same three | 3.0 |
 | `onyx.accentForeground` on `statusBar.background` and `panel.background` | 4.5 |
 | Context Budget category fills against each other | 3.0, adjacent slices |
@@ -514,7 +540,7 @@ All three are presentation or record keeping. None changes who may do what: ever
 
 **Product code** (`src/vs/workbench/contrib/onyx/`):
 
-- `browser/onyxColors.ts`: descriptions, remove `onyx.glow`. HC defaults only if the identity session does not take them (see below).
+- `browser/onyxColors.ts` (sole editor): register `onyx.ink`, `onyx.decisionButton.*` and `onyx.proposalInsertedBackground`, remove `onyx.glow`, rewrite descriptions, and set every default (dark, light, HC) from the identity session's merged token source.
 - `browser/onyxInk.ts`: **new**, the acceptance moment helper.
 - `browser/media/onyxInk.css`: **new**.
 - `browser/media/onyxInlineEdit.css`
@@ -523,7 +549,7 @@ All three are presentation or record keeping. None changes who may do what: ever
 - `browser/editor/onyxInlineEditController.ts`
 - `browser/editor/onyxInlineEditSession.ts`: strings only.
 - `browser/changes/onyxChangesView.ts`
-- `browser/changes/onyxChangeSetService.ts`: `onDidReject` and the record; no change to accept or reject semantics.
+- `browser/changes/onyxChangeSetService.ts`: `onDidReject`, the record, and the `onyxHasAcceptedProposal` context key on the first accepted hunk (shell session's request; onboarding reads it). No change to accept or reject semantics.
 - `browser/changes/onyxProposalDiff.ts`: the `onyx-proposal-diff` editor class.
 - `browser/terminal/onyxTerminalTool.ts`: presentation, `decidedMarks`, the waiting runId. Approval logic unchanged.
 - `browser/controlPlane/onyxActivityView.ts`
@@ -534,19 +560,21 @@ All three are presentation or record keeping. None changes who may do what: ever
 - `browser/controlPlane/onyxControlPlane.contribution.ts`: container icon and run commands.
 - `browser/controlPlane/onyxControlPlaneService.ts`: `recordRejection`.
 - `browser/agent/onyxAgentLoop.ts`: localise activity strings only.
-- `browser/agent/onyxChatAgent.ts`: icon and description.
+- `browser/agent/onyxChatAgent.ts` (sole editor): glyph avatar instead of `Codicon.sparkle`, description.
+- `browser/onyxChatWelcome.ts` (sole editor): empty-chat copy (b.12).
+- `electron-browser/onyx.contribution.ts` (sole editor): chat defaults and the chat input strings the product sets. The core strings themselves ("Describe what to build" in `chat/common/chatModes.ts`) are upstream; phase 3 overrides them only where the product already configures chat, and lists any it cannot reach.
 - `browser/review/onyxIdleReview.ts`
 - `browser/review/onyxReviewChanges.ts`
 - `browser/verification/onyxVerificationService.ts`
 - `browser/verification/onyxTaskVerification.ts`
 - `browser/models/onyxModelLibrary.ts`
 - `browser/models/onyxMeasureModel.ts`
-- `browser/onyxStatusBar.ts`: the waiting and review entries' command, pulse icon, "tok/s".
+- `browser/onyxStatusBar.ts` (sole editor): accent text only while a decision is waiting; the waiting and review entries run `onyx.focusWaiting`; no idle pulse icon; "tok/s" localised.
 - `browser/onyxAccessibility.ts`
 - `common/onyxTrace.ts`: the additive `rejection` record.
 - `common/onyxDatasheet.ts`: marks.
 - `common/onyxVerification.ts`: "verified" wording when problems remain.
-- `common/onyxHub.ts`: the commit-message icon.
+- `common/onyxHub.ts`: Generate Commit Message uses `Codicon.gitCommit` instead of `Codicon.sparkle` (shell session's request).
 - `common/onyxDecisionRecord.ts`: **new**.
 - `common/onyxWaiting.ts`: **new**.
 
@@ -568,26 +596,39 @@ Any e2e assertion text that the copy changes touch (for example `test/onyx/` che
 
 **Docs:** `docs/brand/SURFACES.md`, where the status notes for items 5 to 8 change.
 
-### Files the shell, theme or identity sessions may also want (coordinate)
+### Ownership (settled by the coordinator, 2026-12-04)
 
-| File | Why it overlaps | Proposed owner |
+Not this session's; requests go through the coordinator:
+
+| File | What this spec needs from it | Owner |
 | --- | --- | --- |
-| `extensions/theme-touchstone/themes/*.json` (and the tools that generate them) | `button.background` neutral (b.8), `charts.yellow`, `diffEditor.inserted*` hue vs ok (b.4), removal of `onyx.glow`, `editorGhostText.*` | identity/theme; I need the keys in b.8 and b.14 |
-| `extensions/theme-onyx/themes/onyx-*-hc-color-theme.json` | HC accent gold family, HC warn ember, HC `editorGhostText.*` (b.3) | identity/theme |
-| `browser/onyxColors.ts` default hex values (dark, light, HC) | registered defaults should equal the new palette | identity sets values; I change descriptions and remove `glow`. One of us edits; I propose identity hands me the values and I edit |
-| `browser/onyxGem.ts` | the glyph drawing, used by inline edit, chat welcome and empty states | rename sweep (phase 2) or identity |
-| `browser/onyxChatWelcome.ts` | empty-chat copy and the `brew install ollama` line | shell (welcome) unless the coordinator gives it to me; I only need the copy in b.12 |
-| Core chat input strings ("Describe what to build", "Agent", "Auto", "Default permissions") | upstream chat widget, or chat defaults set by `onyxChatDefaults` | shell |
-| `browser/onyxStatusBar.ts` | shell may restyle window chrome and status bar | me for the review, waiting and model entries; shell for anything else in that file. One editor at a time |
-| `browser/media/onyxOnboarding.css` | its infinite "breathe" animation has no reduced-motion guard (`:65`) | shell (onboarding) |
-| `browser/media/onyxArchitecture.css` | a flash animation (`:120`), guard not checked | shell or whoever owns the architecture view |
-| `docs/brand/IDENTITY.md` | the paused-run row changes from gold to muted (b.6); the state table gains "Finished, no claim" and "Waiting for you" | identity |
-| `docs/brand/CONTRAST.md` and `docs/brand/tools/contrast.mts` | the new pairs in b.14 | identity |
+| `extensions/theme-touchstone/themes/*.json`, `docs/brand/tools/themes.py` | the theme keys below | identity |
+| `extensions/theme-onyx/themes/onyx-*-hc-color-theme.json` | the HC keys below | identity |
+| `browser/onyxGem.ts` | the glyph used by inline edit, chat welcome and empty states | identity |
+| `docs/brand/IDENTITY.md` | paused run muted; acceptance is ink; "Waiting for you" and "Finished, no claim" rows | identity |
+| `docs/brand/CONTRAST.md`, `docs/brand/tools/contrast.mts` | the pairs in b.14 | identity |
+| `browser/media/onyxOnboarding.css`, `browser/media/onyxArchitecture.css` | reduced-motion guards on "breathe" (`:65`) and the flash (`:120`) | shell |
+
+### Theme keys this spec needs (for the identity session)
+
+Dark, light, HC dark and HC light each:
+
+1. `button.background`, `button.hoverBackground`, `button.foreground`: the neutral fill (b.8).
+2. `onyx.ink`: the strong neutral for accepted (b.0, b.1).
+3. `onyx.decisionButton.background`, `.hoverBackground`, `.foreground`: the gold fill and its on-fill text (b.8).
+4. `onyx.accent`, `onyx.accentForeground`, `onyx.accentSoft`, `onyx.ok`, `onyx.warn`, `onyx.error`: HC accent in the gold family and HC warn ember, never the reverse (b.0).
+5. Remove `onyx.glow`.
+6. `editorGhostText.foreground` (and `editorGhostText.border` dashed) in both HC themes (b.3).
+7. `onyx.proposalInsertedBackground`: the proposal-diff added-line colour, distinct from `onyx.ok`. Registered in `onyxColors.ts` with a default of `onyx.accentSoft`; the theme may override it. `diffEditor.*` for git diffs stay as they are (b.2, b.4).
+8. `charts.yellow`: the Context Budget stops using it, so its value is the identity's call (b.7).
+9. Contrast pairs to add: b.14.
 
 ---
 
-## Open questions for the coordinator
+## Decisions (coordinator, 2026-12-04)
 
-1. **Paused runs:** this spec draws them muted, not gold (b.6), because the person paused them and nothing waits on a proposal. This deviates from IDENTITY. Accept or overrule.
-2. **Primary buttons:** `button.background` neutral with gold scoped to decision buttons (b.8). This needs the identity session's agreement, since it changes the theme.
-3. **Diff colours:** should the added-line background in proposal views be distinct from ok green (b.4, weakness 6)? This spec scopes the change to proposal diffs only and leaves git diffs alone.
+1. Paused runs are muted, not gold (b.6). The identity session updates IDENTITY.md.
+2. `button.background` is neutral; gold fill is scoped to decision buttons through `onyx.decisionButton.*`, registered here (b.8).
+3. Proposal diffs get an added-line background distinct from ok green; git diffs are unchanged (b.2, b.4).
+4. Acceptance is ink, not green: close, hold, fade (b.1). Green is only for verified results (b.0, b.5, b.9).
+5. All three improvements (c.1, c.2, c.3) are approved. `⌘⇧⏎` for `onyx.focusWaiting` only if it is free in upstream and product defaults.
