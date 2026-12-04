@@ -110,7 +110,9 @@ export class OnyxInspectorViewPane extends ViewPane {
 		title.textContent = run.title || localize('onyx.inspector.untitled', "Untitled run");
 		title.title = `${run.modelKey} · ${new Date(run.startedAt).toLocaleString()}`;
 		const meta = DOM.append(header, $('span.onyx-inspector-meta'));
-		meta.textContent = localize('onyx.inspector.meta', "{0} turns · {1} tools", run.turnCount, run.toolCallCount);
+		const turns = run.turnCount === 1 ? localize('onyx.inspector.turn', "1 turn") : localize('onyx.inspector.turns', "{0} turns", run.turnCount);
+		const toolCalls = run.toolCallCount === 1 ? localize('onyx.inspector.toolCall', "1 tool call") : localize('onyx.inspector.toolCalls', "{0} tool calls", run.toolCallCount);
+		meta.textContent = localize('onyx.inspector.meta', "{0} · {1}", turns, toolCalls);
 		const chip = DOM.append(header, $('.onyx-chip'));
 		chip.textContent = run.task;
 
