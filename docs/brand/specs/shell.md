@@ -1,6 +1,6 @@
 # Shell spec: the window around the code
 
-Phase 1 of the Rockling rebrand. Owner: the shell session (branch `rockling-shell`). Scope: everything that is not an AI interaction surface. That means the default themes and how they are chosen, the window chrome (title bar, activity bar, side bar, status bar, tabs, panels, Command Palette, notifications, menus), the product's own settings, first run and onboarding, empty states, the update dialog, and product icons. Chat, inline edit, the Changes view, the approval card, agent status and the model picker belong to the AI-surfaces session. The identity session owns palette and token **values**. This spec owns which **role** each chrome key takes and applies the values once they merge.
+Phase 1 of the Rockling rebrand. Owner: the shell session (branch `rockling-shell`). Scope: everything that is not an AI interaction surface. That means the default themes and how they are chosen, the window chrome (title bar, activity bar, side bar, status bar, tabs, panels, Command Palette, notifications, menus), the product's own settings, first run and onboarding, empty states, the update dialog, and product icons. Chat, inline edit, the Changes view, the approval card, agent status and the model picker belong to the AI-surfaces session. The identity session owns palette and token **values**, and is the only editor of the theme JSON and its generator. This spec says which **role** each chrome key takes (table b6), for identity to apply. The shell then applies the merged values where they are hard-coded outside the themes: first-paint colours and the native window background. Ownership follows the coordinator's decision of 2026-12-04 (section e).
 
 The audit used the code at `origin/main` 185ef76cfa0 and the packaged screenshots in `docs/images/` (see `MANIFEST.md`). Nothing was launched. Where a screenshot is cited, it is the 2026-12-03 capture of the Lodvane build.
 
@@ -138,11 +138,11 @@ Never gold:
 - any workbench primary button outside a decision surface (Commit, Install, OK, Continue, Get Started, Open Download);
 - focus, selection, badges, progress, links, the activity-bar active mark, `tab.activeBorderTop`, `charts.yellow` in product charts, syntax, the title-bar alpha label, the Streak in UI, onboarding progress.
 
-The move, which **restores B1**:
-1. `button.background` becomes the **ink** primary: Strong text fill on Base (dark: light ink on dark text; light: near-black fill, white text). `button.hoverBackground` is one Hover step, `button.foreground` is Base. That makes the default primary button quiet and solid ("ink"), not coloured.
-2. Register `onyx.decisionButton.background`, `.hoverBackground` and `.foreground` in `browser/onyxColors.ts`, defaulting to the gold fill / on-fill of IDENTITY. This is a registration only; the values are identity's.
-3. Decision surfaces apply them with a class (`.monaco-button.onyx-decision`). The workbench approval dialog already carries `onyx-approval-card`, so a single rule `.onyx-approval-card .monaco-button.default { background: var(--vscode-onyx-decisionButton-background) }` keeps Run Once gold. The AI-surfaces session owns where the class goes. This spec only provides the tokens and the theme change, and they must land in the same merge so Run Once never goes un-gold. See section e.
-4. Delete the `onyx.glow` key from all four themes and unregister it.
+The move, which **restores B1** (decided by the coordinator, 2026-12-04):
+1. In all four themes, `button.background` becomes the **ink** primary: an Ink fill with On-ink text (b6). `button.hoverBackground` is Ink hover, and `button.foreground` is On ink. The default primary button becomes quiet and solid, not coloured. **Identity applies this in `themes.py`.**
+2. Gold fill is reached only through the decision token `onyx.decisionButton.{background,hoverBackground,foreground}`. **The AI-surfaces session** registers it in `onyxColors.ts` and applies it to Accept, Accept All and Run Once in its own CSS (`onyxChanges.css`, `onyxInlineEdit.css`). Identity sets its values in the four themes. The shell session edits none of those files.
+3. Identity removes `onyx.glow` in the generator. The AI-surfaces session unregisters it if `onyxColors.ts` still lists it.
+4. Acceptance is ink, not green. A solid ok (green) disc or rule means a result that was actually checked, such as a runtime that answered or a verification that found nothing new. An accepted proposal becomes ordinary ink, so no shell surface draws "accepted" in `onyx.ok`.
 
 ### b3. First run: launch to a first accepted proposal
 
@@ -152,7 +152,7 @@ Goal: **five honest steps, one of them a decision.** An engineer with Ollama alr
 
 Page 1, "Your Machine". Title `heading1`: "Rockling runs on this Mac". One lede line in `body1` muted: "Models run on your own machine. Nothing leaves it unless you add somewhere for it to go."
 - Live status card (Inner tier, Raised, no wash):
-  - Found: a solid ok disc, then "Ollama · 4 models ready", then the host in `label2` monospace muted.
+  - Found: a solid ok disc (the runtime actually answered, so this is a checked result and green is earned), then "Ollama · 4 models ready", then the host in `label2` monospace muted.
   - Probing: a dotted ring (B3, B4), not a progress-blue pulse. Pulse only under `.monaco-enable-motion`.
   - None: a dotted ring and "No runtime found", then the three copyable commands (as today).
 - The context-size hint and the egress paragraph move behind one disclosure, "What leaves this Mac", collapsed by default. Its content is today's two strings, shortened and unchanged in claim. This is *Quiet at rest, present on intent*: the facts are one click away, not removed.
@@ -172,12 +172,15 @@ Fixes that ride along:
 
 1. **Learn the four marks** (kept; the legend, `media/marks.svg`).
 2. **Make your first proposal** (new). Media: a small markdown page with three lines and one button.
-   - Lines: "Open any file. Put the cursor on a function. Press ⌘I and say what to change." The model's answer appears dashed and gold: a proposal, nothing changed yet. Press **Accept** and the dash closes into ink.
-   - Button: "Open a Sample File" (`onyx.openSampleProposal`, a new command that opens a small untitled JavaScript buffer with one obvious bug, no workspace needed).
-   - Completion: `onContext:onyxHasAcceptedProposal`, a context key the change-set service sets the first time any hunk is accepted. The AI session owns the service; this spec asks for the key.
+   - Lines: "Open any file. Put the cursor on a function. Press ⌘I and say what to change." The model's answer appears dashed and gold: a proposal, nothing changed yet. Press **Accept** and the dash closes into ink: the lines become ordinary code.
+   - No green: accepting is a decision, not a check. The step's copy never says "verified" or "correct", and its completion uses the walkthrough's standard done tick, not a green ok mark.
+   - Button: "Open a Sample File" (`onyx.openSampleProposal`, a new command that opens a small untitled JavaScript buffer with one obvious bug, no workspace needed). It is registered in the shell's own module, `browser/onboarding/onyxFirstProposal.ts`, not in `onyx.contribution.ts`.
+   - Completion: `onContext:onyxHasAcceptedProposal`. The AI-surfaces session sets this context key on the first accepted hunk.
    - If no runtime is found, the step's description says so and links back to the runtime step instead. No fake success.
 3. **Connect a local runtime** (kept; completes on `onyxHasLocalRuntime`). It sits third because the overlay already handled it for most people.
 4. **Measure and tune** (merges measure, models, Auto routing and verification into one step with one primary link, "Measure This Model", and a muted line of the other three commands).
+
+The walkthrough's title is "Welcome to Rockling". Its description leads with the descriptor and tagline: "A local-first AI code editor. Your machine. Your code. Your call." It then gives today's one sentence on proposals.
 
 Control Plane and Review move out of the walkthrough. They are reachable from the Hub (`⌃⌘H`) and the Command Palette. The two product screenshots in the walkthrough go, so nothing in it goes stale at a restyle.
 
@@ -211,13 +214,153 @@ One delight (the dash closing into ink, owned by the AI session at 160 ms). Ever
 | Overlay out | 120 ms | `cubic-bezier(0.4, 0, 1, 1)` | `opacity` |
 | Onboarding page change | 120 ms | as small reveal | `opacity` on the content only; the card does not move |
 | Progress dot to active | 120 ms | linear | `width`, `background-color` |
-| Runtime probing | 1.6 s loop | ease-in-out | `opacity` of the dotted ring only |
+| Runtime probing (`onyxOnboarding.css`, today 1.8 s) | 1.6 s loop | ease-in-out | `opacity` of the dotted ring only |
+| Navigation highlight in the architecture map (`onyxArchitecture.css` `.onyx-arch-flash`, today 900 ms) | 600 ms | ease-out | `background-color` fading to transparent, once |
 
 Rules:
 - Only `opacity`, `transform` and colours animate. Never `width`/`height` of layout boxes. The one exception is the 24 px progress dot, which is inside a fixed-height row.
 - Never `all`.
 - Every transition and animation is wrapped in `.monaco-enable-motion`, or zeroed under `.monaco-reduce-motion`. Both follow `workbench.reduceMotion` (default `auto`, which follows macOS Reduce Motion). Under reduced motion states change instantly, and nothing loops.
 - No motion at startup. The first window paints the final state.
+
+### b6. Key-to-role table (for the identity session to apply in `themes.py`)
+
+Every chrome key the shell cares about, with the role it takes. Columns: the role in Rockling Dark and Rockling Light (IDENTITY ramps, re-valued in warm stone), and the role in Rockling HC Dark and HC Light. Identity supplies one value per role per theme. Keys not listed keep their current role.
+
+Roles not named in IDENTITY:
+- **Ink fill / Ink hover / On ink:** the neutral primary button.
+  - Dark: Ink fill = Primary text, Ink hover = Strong text, On ink = Base.
+  - Light: Ink fill = Primary text, Ink hover = Secondary text, On ink = Base.
+- **Steel wash:** steel at about 15%.
+- **Shadow:** today's `widget.shadow` value.
+- **HC roles:**
+  - HC ground: `#000000` / `#FFFFFF`; HC text: `#FFFFFF` / `#000000`; HC muted text: at least 7:1 on the ground.
+  - HC border (`contrastBorder`) and HC active border (`contrastActiveBorder`): neutral or steel, never gold or purple.
+  - HC hover: one step off the ground.
+  - HC steel and HC gold: at least 7:1 as text and 4.5:1 as marks.
+  - HC ink fill = HC text; HC ink hover = HC muted text.
+  - HC ok, warn and error: each at least 7:1.
+
+| Key | Dark, Light | HC Dark, HC Light |
+| --- | --- | --- |
+| **Ground and parts** |  |  |
+| `titleBar.activeBackground`, `titleBar.inactiveBackground` | Recessed | HC ground |
+| `titleBar.activeForeground` | Secondary text | HC text |
+| `titleBar.inactiveForeground` | Muted text | HC muted text |
+| `titleBar.border` | Hairline | HC border |
+| `commandCenter.background` | Recessed | HC ground |
+| `commandCenter.foreground` | Secondary text | HC text |
+| `commandCenter.activeBackground` | Hover | HC hover |
+| `commandCenter.border` | Hairline | HC border |
+| `commandCenter.inactiveBorder` | Transparent | HC border |
+| `activityBar.background` | Recessed | HC ground |
+| `activityBar.foreground`, `activityBarTop.foreground` | Primary text | HC text |
+| `activityBar.inactiveForeground`, `activityBarTop.inactiveForeground` | Muted text | HC muted text |
+| `activityBar.activeBorder`, `activityBarTop.activeBorder` | Primary text | HC active border |
+| `activityBar.activeBackground` | Transparent | Transparent |
+| `activityBar.border` | Hairline | HC border |
+| `activityBarBadge.background`, `badge.background` | Active | HC text |
+| `activityBarBadge.foreground`, `badge.foreground` | Strong text | HC ground |
+| `sideBar.background`, `sideBarSectionHeader.background` | Recessed | HC ground |
+| `sideBar.foreground`, `sideBarTitle.foreground`, `sideBarSectionHeader.foreground` | Secondary text | HC text |
+| `sideBar.border`, `sideBarSectionHeader.border` | Hairline (Transparent under Modern UI, see b1) | HC border |
+| `editorGroupHeader.tabsBackground` | Recessed | HC ground |
+| `editorGroupHeader.noTabsBackground` | Base | HC ground |
+| `editorGroupHeader.tabsBorder`, `editorGroup.border` | Hairline | HC border |
+| `tab.inactiveBackground` | Recessed | HC ground |
+| `tab.activeBackground`, `tab.activeBorder` | Base | HC ground |
+| `tab.activeForeground` | Strong text | HC text |
+| `tab.inactiveForeground`, `tab.unfocusedInactiveForeground` | Muted text | HC muted text |
+| `tab.unfocusedActiveForeground` | Secondary text | HC text |
+| `tab.activeBorderTop`, `tab.unfocusedActiveBorderTop` | Transparent | HC active border (activeBorderTop only) |
+| `tab.border` | Hairline | HC border |
+| `tab.lastPinnedBorder` | Strong line | HC border |
+| `tab.hoverBackground` | Hover | HC hover |
+| `tab.dragAndDropBorder` | Steel | HC steel |
+| `editor.background`, `editorGutter.background`, `breadcrumb.background` | Base | HC ground |
+| `breadcrumb.foreground` | Muted text | HC muted text |
+| `breadcrumb.focusForeground` | Primary text | HC text |
+| `breadcrumb.activeSelectionForeground` | Strong text | HC text |
+| `breadcrumbPicker.background` | Overlay | HC ground |
+| `panel.background`, `panelSectionHeader.background` | Recessed | HC ground |
+| `panel.border`, `panelInput.border` | Hairline (`panel.border` Transparent under Modern UI) | HC border |
+| `panelTitle.activeForeground` | Primary text | HC text |
+| `panelTitle.inactiveForeground` | Muted text | HC muted text |
+| `panelTitle.activeBorder` | Primary text | HC active border |
+| `statusBar.background`, `statusBar.noFolderBackground`, `statusBar.debuggingBackground` | Recessed | HC ground |
+| `statusBar.foreground`, `statusBar.noFolderForeground` | Muted text | HC text |
+| `statusBar.border` | Hairline | HC border |
+| `statusBar.debuggingForeground`, `statusBar.debuggingBorder` | Warn | HC warn |
+| `statusBarItem.hoverBackground`, `statusBarItem.prominentHoverBackground` | Hover | HC hover |
+| `statusBarItem.hoverForeground`, `statusBarItem.prominentForeground` | Primary text | HC text |
+| `statusBarItem.activeBackground`, `statusBarItem.prominentBackground` | Active | HC ground |
+| `statusBarItem.remoteBackground`, `statusBarItem.errorBackground`, `statusBarItem.warningBackground` | Recessed | HC ground |
+| `statusBarItem.remoteForeground` | Muted text | HC muted text |
+| `statusBarItem.errorForeground` | Error | HC error |
+| `statusBarItem.warningForeground` | Warn | HC warn |
+| **Overlays** |  |  |
+| `quickInput.background`, `menu.background`, `notifications.background` | Overlay | HC ground |
+| `quickInput.foreground`, `menu.foreground`, `notifications.foreground` | Primary text | HC text |
+| `quickInputTitle.background`, `notificationCenterHeader.background` | Raised | HC ground |
+| `notificationCenterHeader.foreground` | Secondary text | HC text |
+| `quickInputList.focusBackground`, `menu.selectionBackground` | Active | HC hover |
+| `quickInputList.focusForeground`, `quickInputList.focusIconForeground`, `menu.selectionForeground` | Strong text | HC text |
+| `menubar.selectionBackground` | Hover | HC hover |
+| `menubar.selectionForeground` | Primary text | HC text |
+| `menu.border`, `menu.separatorBackground`, `notifications.border`, `notificationToast.border`, `pickerGroup.border` | Hairline | HC border |
+| `pickerGroup.foreground` | Muted text | HC muted text |
+| `notificationLink.foreground` | Steel text | HC steel |
+| `notificationsInfoIcon.foreground` | Steel | HC steel |
+| `notificationsWarningIcon.foreground` | Warn | HC warn |
+| `notificationsErrorIcon.foreground` | Error | HC error |
+| `widget.shadow` | Shadow | Transparent |
+| **Controls and focus** |  |  |
+| `button.background` | Ink fill | HC ink fill |
+| `button.hoverBackground` | Ink hover | HC ink hover |
+| `button.foreground` | On ink | HC ground |
+| `button.border` | Transparent | HC border |
+| `button.separator` | On ink at 25% | HC ground at 25% |
+| `button.secondaryBackground` | Raised | HC ground |
+| `button.secondaryHoverBackground` | Active | HC hover |
+| `button.secondaryForeground` | Primary text | HC text |
+| `onyx.decisionButton.background` (registered by the AI-surfaces session) | Gold fill | HC gold |
+| `onyx.decisionButton.hoverBackground` | Gold fill hover | HC gold |
+| `onyx.decisionButton.foreground` | On gold | HC ground |
+| `checkbox.background` | Raised | HC ground |
+| `checkbox.border` | Strong line | HC border |
+| `checkbox.foreground` | Strong text | HC text |
+| `checkbox.selectBackground` | Overlay | HC ground |
+| `checkbox.selectBorder`, `inputOption.activeBorder` | Steel | HC steel |
+| `inputOption.activeBackground` | Steel wash | Transparent |
+| `inputOption.activeForeground` | Strong text | HC text |
+| `inputOption.hoverBackground` | Hover | HC hover |
+| `focusBorder`, `list.focusOutline`, `statusBar.focusBorder`, `statusBarItem.focusBorder`, `sash.hoverBorder` | Steel | HC steel |
+| `contrastBorder` | (unset) | HC border |
+| `contrastActiveBorder` | (unset) | HC active border |
+| `scrollbarSlider.background` / `hoverBackground` / `activeBackground` | Muted text at 20% / 33% / 47% | HC muted text at 40% / 60% / 80% |
+| `scrollbar.shadow` | Transparent | Transparent |
+| **Information and links in HC (today purple)** |  |  |
+| `textLink.foreground`, `editorLink.activeForeground`, `list.highlightForeground`, `progressBar.background` | (unchanged: steel per IDENTITY) | HC steel |
+| `textLink.activeForeground` | (unchanged) | HC text |
+| `editorCursor.foreground`, `editorLineNumber.activeForeground` | (unchanged) | HC text |
+| `gitDecoration.modifiedResourceForeground` | (unchanged: steel) | HC steel (today yellow, which reads as gold) |
+| `terminal.ansiMagenta`, `terminal.ansiBrightMagenta` | (unchanged) | a magenta that passes 4.5:1; not the accent |
+| **Decision and state tokens** |  |  |
+| `onyx.accent` | Gold mark | HC gold |
+| `onyx.accentForeground` | Gold text | HC gold |
+| `onyx.accentSoft` | Gold wash | Transparent |
+| `onyx.ok` | Ok | HC ok |
+| `onyx.warn` | Warn (ember) | HC warn (ember, hue at least 20° from HC gold) |
+| `onyx.error` | Error | HC error |
+| `onyx.glow` | **remove** | **remove** |
+
+Gold allow-list (the only keys whose value may be a gold role, checked by `onyxThemeRoles.test.ts`):
+- `onyx.accent`, `onyx.accentForeground`, `onyx.accentSoft`, `onyx.decisionButton.*`;
+- `editorGhostText.foreground`, `inlineEdit.modifiedBackground`, `inlineEdit.modifiedChangedTextBackground`, `inlineEdit.gutterIndicator.primaryBackground`, `inlineEdit.gutterIndicator.primaryBorder`;
+- `chat.editedFileForeground`;
+- `terminal.ansiYellow`, `terminal.ansiBrightYellow`, which keep their own yellow, compared by value rather than role.
+
+Identity removes `charts.yellow` from gold or drops it from product charts.
 
 ---
 
@@ -226,13 +369,17 @@ Rules:
 ### Contrast
 
 - Every chrome text pair in b1 meets WCAG AA (4.5:1) in Rockling Dark and Light. Every non-text mark (activity-bar active bar, focus ring, state marks, scrollbar thumb on hover) meets 3:1.
-- Extend `docs/brand/tools/contrast.mts` and `docs/brand/CONTRAST.md` to **all four** themes, so HC is checked too.
-- HC themes: Rockling HC Dark and HC Light take gold as the decision accent, at whatever tone meets 7:1 for text and 4.5:1 for marks on their backgrounds. Focus moves to steel, so focus and decision differ in hue. Warn moves to an ember tone that is not gold. `contrastBorder` and `contrastActiveBorder` stay, as HC requires. Values from identity; this spec requires `focusBorder ≠ onyx.accent` and `onyx.warn` hue ≥ 20° from `onyx.accent` in every theme.
-- A check, testable in phase 3: a unit test reads the four theme JSONs and asserts that
-  - gold (any key whose value equals that theme's `onyx.accent` or `onyx.decisionButton.background`) appears only on an allow-list of keys (b2);
-  - `focusBorder` differs from `onyx.accent`;
-  - `button.background` is not the accent.
+- **Identity** extends `docs/brand/tools/contrast.mts` and `docs/brand/CONTRAST.md` to all four themes, so HC is checked too.
+- HC themes take gold as the decision accent, at a tone that meets 7:1 for text and 4.5:1 for marks on their backgrounds. Focus moves to steel, so focus and decision differ in hue. Warn moves to an ember tone that is not gold. `contrastBorder` and `contrastActiveBorder` stay, as HC requires. No purple anywhere. The values are identity's (b6).
+- The shell's check for phase 3 is `onyxThemeRoles.test.ts`. It reads the four theme JSONs, written by identity, and asserts **relations between keys, not hex values**:
+  - only keys on the b6 gold allow-list share a value with that theme's `onyx.accent`, `onyx.accentForeground` or `onyx.decisionButton.background`;
+  - `focusBorder` ≠ `onyx.accent`;
+  - `button.background` ≠ `onyx.accent` and ≠ `onyx.decisionButton.background`;
+  - `onyx.warn` ≠ `onyx.accent`, and their hues are at least 20° apart;
+  - `onyx.glow` is absent;
+  - `tab.activeBorderTop` is transparent in Dark and Light.
 
+  It needs no update when identity changes a value.
   This keeps W1 from coming back.
 
 ### Focus and keyboard
@@ -295,9 +442,14 @@ Preserves: a user-set font wins; metrics are measured at runtime by the editor a
 
 Feeling: nothing in the chrome invites the user to something the product does not have.
 
-Move: hide the Accounts entry of the activity bar by default. In `browser/parts/globalCompositeBar.ts`, the read of `ACCOUNTS_VISIBILITY_PREFERENCE_KEY` (`workbench.activity.showAccounts`) defaults to `false` when `product.defaultChatAgent` names no provider the product uses. Simpler and enough for us: when a product flag `hideAccountsByDefault: true` is set in `product.json`. The user can still show it from the activity bar's context menu ("Accounts"), as today.
+Move: hide the Accounts entry of the activity bar by default through a product flag.
+- `src/vs/base/common/product.ts` gains an optional `hideAccountsByDefault?: boolean`.
+- `browser/parts/globalCompositeBar.ts` reads it as the default of the `workbench.activity.showAccounts` storage key (`ACCOUNTS_VISIBILITY_PREFERENCE_KEY`). Without the flag, upstream behaviour is unchanged.
+- `product.json` sets `"hideAccountsByDefault": true`.
+- The user can still show the entry from the activity bar's context menu ("Accounts"), as today.
+- `REBASE.md` gains one row in "Upstream files touched" covering the two upstream files and their one change each.
 
-Test: a unit test on the visibility helper with and without the flag. The e2e suite's activity-bar expectations, if any, are checked in phase 4 (no e2e in phase 1/3 without a slot).
+Test: a unit test on the visibility default with and without the flag. Any e2e expectation about the activity bar is checked in phase 4 (no e2e outside a slot).
 
 Preserves: extensions that register auth providers still work, and their sign-in prompts still appear where they are invoked.
 
@@ -305,48 +457,57 @@ Preserves: extensions that register auth providers still work, and their sign-in
 
 ## e. Files for phase 3
 
+Ownership as set by the coordinator on 2026-12-04. Phase 3 starts after the identity refinement and the rename have merged. The shell rebases onto them.
+
 ### Files this session will change
 
-Theme and defaults:
-- `extensions/theme-touchstone/themes/touchstone-dark-color-theme.json`, `touchstone-light-color-theme.json`: chrome keys per b1; `button.*` to ink; remove `onyx.glow`. **Generated by `docs/brand/tools/themes.py`**: see shared files.
-- `extensions/theme-onyx/themes/onyx-dark-hc-color-theme.json`, `onyx-light-hc-color-theme.json`: gold accent, steel focus, ember warn, ink buttons; remove purple.
-- `extensions/theme-onyx/package.json`, `package.nls.json`, `media/*.md`: walkthrough to four steps; localise the alt texts; drop `media/control-plane-*.png` and `media/models-*.png`.
-- `src/vs/workbench/services/themes/common/workbenchThemeService.ts`: `COLOR_THEME_*_INITIAL_COLORS` to the Rockling values for the keys listed there; the HC theme ids if the rename changes them.
-- `src/vs/platform/theme/electron-main/themeMainServiceImpl.ts`: `DEFAULT_BG_DARK` / `DEFAULT_BG_LIGHT` to Rockling Base.
+Walkthrough and theme extension metadata (not the theme JSON):
+- `extensions/theme-onyx/package.json`, `extensions/theme-onyx/package.nls.json`: walkthrough to four steps (b3); title and descriptor; localised alt texts.
+- `extensions/theme-onyx/media/*.md`, plus a new `media/first-proposal.md`; remove `media/control-plane-*.png` and `media/models-*.png`.
+- `extensions/theme-touchstone/package.json`, `package.nls.json`: labels only, if the rename leaves anything.
+
+First paint:
+- `src/vs/workbench/services/themes/common/workbenchThemeService.ts`: `COLOR_THEME_DARK_INITIAL_COLORS` / `..._LIGHT_...` take the merged Rockling Dark and Light values for the keys listed there. The HC ids follow the rename.
+- `src/vs/platform/theme/electron-main/themeMainServiceImpl.ts`: `DEFAULT_BG_DARK` / `DEFAULT_BG_LIGHT` become Rockling Base.
 
 Onboarding:
-- `src/vs/workbench/contrib/welcomeOnboarding/browser/onboardingVariationA.ts`: accessible name, theme tiles ("Match macOS"), disclosure host, motion classes.
+- `src/vs/workbench/contrib/welcomeOnboarding/browser/onboardingVariationA.ts`: accessible name, the "Match macOS" tile, disclosure host, motion classes.
 - `src/vs/workbench/contrib/welcomeOnboarding/common/onboardingTypes.ts`: step titles and subtitles.
-- `src/vs/workbench/contrib/welcomeOnboarding/browser/media/variationA.css`: no blur, tiers, tokens, motion.
+- `src/vs/workbench/contrib/welcomeOnboarding/browser/media/variationA.css`: no blur, tiers, tokens, no `#007acc`, `.monaco-reduce-motion`.
 - `src/vs/workbench/contrib/welcomeOnboarding/browser/media/theme-preview-*.svg`: Rockling tiles; drop the 2026 ones if unused.
-- `src/vs/workbench/contrib/onyx/browser/onboarding/onyxRuntimeStep.ts`, `src/vs/workbench/contrib/onyx/browser/media/onyxOnboarding.css`: status marks, disclosure, copy.
-- `product.json`: `onboardingThemes`, `onboardingKeymaps` label, `hideAccountsByDefault` (d3). Only after the rename sweep has landed its `product.json` edits.
+- `src/vs/workbench/contrib/onyx/browser/onboarding/onyxRuntimeStep.ts`: status marks, disclosure, copy.
+- New `src/vs/workbench/contrib/onyx/browser/onboarding/onyxFirstProposal.ts`: registers `onyx.openSampleProposal`. It is imported from `onyxRuntimeStep.ts`'s module, so no edit to `onyx.contribution.ts` is needed.
+- `src/vs/workbench/contrib/onyx/browser/media/onyxOnboarding.css`: tiers, marks, motion guards.
 
-Settings and chrome:
+Settings, chrome and motion:
 - `src/vs/workbench/contrib/onyx/common/onyxConfiguration.ts`: own node and sub-sections, `order`, copy, and the shell defaults block (d1, d2, `workbench.modernUIFrostedGlass: false`).
 - `src/vs/workbench/contrib/preferences/browser/settingsLayout.ts`: `rockling` TOC entry; Commonly Used additions.
 - `src/vs/workbench/browser/parts/editor/editorGroupWatermark.ts`: the chat entry's icon from `chatSparkle` to `Codicon.commentDiscussion`.
 - `src/vs/workbench/browser/parts/globalCompositeBar.ts`, `src/vs/base/common/product.ts`: d3.
-- `src/vs/workbench/contrib/onyx/browser/update/onyxUpdateCheck.ts`: copy only, if the rename leaves anything; the button colour follows from b2.
+- `src/vs/workbench/contrib/onyx/browser/media/onyxArchitecture.css`: the flash at 600 ms under `.monaco-enable-motion`, and any other transition guarded the same way.
+- `src/vs/workbench/contrib/onyx/browser/update/onyxUpdateCheck.ts`: copy only, if the rename leaves anything; the button colour follows from b2 with no code change.
+- `product.json`, after the rename, three keys only: `onboardingThemes`, the first `onboardingKeymaps` label, `hideAccountsByDefault`.
+- `REBASE.md`, rows for every upstream file touched:
+  - update the existing rows for `workbenchThemeService.ts`, `product.json`, `onboardingTypes.ts` and `onboardingVariationA.ts`;
+  - add rows for `themeMainServiceImpl.ts`, `variationA.css`, `settingsLayout.ts`, `editorGroupWatermark.ts`, and one row for `globalCompositeBar.ts` + `product.ts` (d3).
 
-Tooling, docs and tests:
-- `docs/brand/tools/contrast.mts`, `docs/brand/CONTRAST.md`: all four themes.
-- New `src/vs/workbench/contrib/onyx/test/browser/onyxShellDefaults.test.ts`: d1, d2 and the frosted-glass default.
-- New `src/vs/workbench/contrib/onyx/test/browser/onyxThemeRoles.test.ts`: the gold allow-list, focus ≠ accent, button ≠ accent, for all four themes.
-- `src/vs/workbench/contrib/onyx/test/browser/onyxOnboarding.test.ts`: headline separator, status marks.
+Tests:
+- New `src/vs/workbench/contrib/onyx/test/browser/onyxShellDefaults.test.ts`: d1, d2, the frosted-glass default, and the d3 visibility default with and without the flag.
+- New `src/vs/workbench/contrib/onyx/test/browser/onyxThemeRoles.test.ts`: role relations over the four themes (section c), no hex values.
+- `src/vs/workbench/contrib/onyx/test/browser/onyxOnboarding.test.ts`: headline separator, status marks, the sample-proposal command.
 
-### Shared or adjacent files: the coordinator should sequence these
+### Owned by other sessions (the shell does not edit these)
 
-| File | Other owner | What each side needs |
+| File | Owner | What the shell needs from it |
 | --- | --- | --- |
-| `docs/brand/tools/themes.py` (generates the Touchstone JSON) | identity (values) | Identity sets the stone/gold/steel values; shell edits only the key-to-role mapping for chrome keys and `button.*`. **Identity lands first**; shell rebases. |
-| `src/vs/workbench/contrib/onyx/browser/onyxColors.ts` | identity (defaults), AI surfaces | Shell registers `onyx.decisionButton.*` and removes `onyx.glow`. Identity may change the other defaults. |
-| `src/vs/workbench/contrib/onyx/browser/media/onyxChanges.css`: Accept All (`.onyx-changes .onyx-text-button.primary`, lines 47-55, filled with `--vscode-button-background`) and the approval-card rules (around line 272; Run Once is the dialog's default button, gold only because `button.background` is). Also the inline-edit accept in `onyxInlineEdit.css`. | AI surfaces | Must switch those fills to `--vscode-onyx-decisionButton-*` **in the same merge window** as the `button.background` change, or Run Once and Accept All lose their gold. Proposal: whichever PR lands second carries the swap. If the AI session has not done it, shell's PR adds exactly those two selectors and nothing else in that file. |
-| `src/vs/workbench/contrib/onyx/browser/onyxStatusBar.ts` | AI surfaces | Shell does not edit. Rule for it: accent text only while a decision waits (b2). |
-| `src/vs/workbench/contrib/onyx/browser/onyxChatWelcome.ts`, `browser/agent/onyxChatAgent.ts` (`Codicon.sparkle`), the chat input ("Describe what to build", "Agent", "Default permissions" pills) | AI surfaces | Not shell. Flagged: the sparkle `themeIcon` breaks the direction, and the upstream "Default permissions" label says nothing about what the default is. |
-| `src/vs/workbench/contrib/onyx/electron-browser/onyx.contribution.ts` | AI surfaces, rename | Shell touches only the "Generate Commit Message" icon (line 396, `Codicon.sparkle` → `Codicon.gitCommit`) and, if needed, the registration of `onyx.openSampleProposal`. Prefer putting that command in `onyxRuntimeStep.ts`'s module to avoid this file. |
-| Change-set service (context key `onyxHasAcceptedProposal`) | AI surfaces | Shell needs the key; AI session sets it on the first accepted hunk. |
-| `product.json` | rename | Rename first; shell edits three keys afterwards. |
+| `docs/brand/tools/themes.py`, `docs/brand/tools/contrast.mts`, `docs/brand/CONTRAST.md`, `extensions/theme-touchstone/themes/*.json`, `extensions/theme-onyx/themes/*.json` | identity | The b6 table applied as written: chrome roles, `button.*` to ink, `onyx.decisionButton.*` values, HC gold/steel/ember with no purple, `onyx.glow` removed, all four themes in CONTRAST.md. |
+| `src/vs/workbench/contrib/onyx/browser/onyxColors.ts` | AI surfaces | Registers `onyx.decisionButton.{background,hoverBackground,foreground}`; unregisters `onyx.glow`. |
+| `src/vs/workbench/contrib/onyx/browser/media/onyxChanges.css`, `onyxInlineEdit.css` | AI surfaces | Accept, Accept All (`.onyx-text-button.primary`, lines 47-55) and the approval card's Run Once (around line 272) take `--vscode-onyx-decisionButton-*`. This must land no later than the theme change that makes `button.background` ink. |
+| `src/vs/workbench/contrib/onyx/browser/onyxStatusBar.ts` | AI surfaces | Accent text only while a decision waits (b2). |
+| `src/vs/workbench/contrib/onyx/browser/onyxChatWelcome.ts`, `browser/agent/onyxChatAgent.ts`, chat input strings | AI surfaces | Sparkle icons replaced; flagged: "Default permissions" does not say what the default is. |
+| `src/vs/workbench/contrib/onyx/electron-browser/onyx.contribution.ts` | AI surfaces | "Generate Commit Message" icon to `Codicon.gitCommit`. Nothing else from the shell. |
+| Change-set service | AI surfaces | Sets the context key `onyxHasAcceptedProposal` on the first accepted hunk. |
+| `product.json` (everything else) | rename | Rename lands first; the shell edits three keys after. |
 
 ### Not changed, on purpose
 
