@@ -695,3 +695,22 @@ Built on the Rockling identity (`IDENTITY.md`, the generated themes). Each item 
 **Not done in this branch (follow-ups)**
 - Replacing the debug codicons on the run header: the e2e suite selects `.codicon-debug-stop`, so the icons change together with that suite in phase 4.
 - Per-run re-rendering in Agent Activity; raw enum values in the accessible view.
+
+## Design review of the packaged Onyx build: fixes
+
+From the review set in `docs/brand/review/` (dark 03, 07, 12, 14, 19, 22). One commit each.
+
+1. **Hunk notes in Changes.**
+   - A note every hunk shares is said once, under the file, in secondary text and plain words: "Placed by exact match. The model was not shown these lines this turn, so read them closely."
+   - A hunk carries its own note only where it differs from the file's. Only such a hunk, when it is the one to read closely, is drawn in ember.
+   - Each hunk is described (`aria-describedby`) by the note that covers it.
+   - The six wordings are in `docs/SUPPORT.md`.
+2. **Chips.** Agent Activity and the Inspector say "Chat" and "Quick edit", localised. No chip is uppercased any more, so the risk chip needs no override.
+3. **Run marks.** Each staged edit records the run that staged it, and a hunk waits on that run. Before, a file remembered only the last run, so an earlier run with an open hunk in the same file showed the "nothing accepted" disc.
+4. **Go to What Is Waiting for You.** Expands Changes and folds the other views of its container to their headers.
+5. **Model picker.**
+   - Onyx asks for its models as soon as its provider registers. Each model, Auto included, is drawn with the glyph.
+   - `product.json` `defaultChatModelVendor: "onyx"` stops the picker asking to sign in to Copilot. While it has no model, it shows Onyx Local, not Copilot.
+   - The upstream lines are in `REBASE.md`.
+6. **First frame of the chat pane.** The Onyx agent registers before the views restore, so the first frame is the Onyx empty state, not "Build with Agent".
+7. **Chat input.** The placeholder in Agent mode is "Ask, or describe a change to propose". The permissions chip says "Every command asks", and its entry in the list says "Every command asks; edits are proposals". Only the words change. This closes item 29 above and the shell spec's flag.
