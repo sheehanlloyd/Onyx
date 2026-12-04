@@ -299,6 +299,9 @@ export interface IProductConfiguration {
 	readonly onboardingKeymaps?: readonly IProductOnboardingKeymap[];
 	readonly onboardingThemes?: readonly IProductOnboardingTheme[];
 
+	/** Rockling: the activity bar's Accounts entry starts hidden (a product with no account); the user can still show it from the bar's context menu. */
+	readonly hideAccountsByDefault?: boolean;
+
 	/**
 	 * When running as an embedded app, the parent VS Code's policy
 	 * identity (win32RegValueName / darwinBundleIdentifier) so that

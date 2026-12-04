@@ -6,6 +6,9 @@
 import assert from 'assert';
 import { isMacintosh } from '../../../../../base/common/platform.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { isAccountsActionVisible } from '../../../../browser/parts/globalCompositeBar.js';
+import { StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { ITOCEntry, tocData } from '../../../preferences/browser/settingsLayout.js';
@@ -18,7 +21,7 @@ import { OnyxSettingId, ROCKLING_MAC_EDITOR_FONT_FAMILY } from '../../common/ony
  */
 suite('OnyxShellDefaults', () => {
 
-	ensureNoDisposablesAreLeakedInTestSuite();
+	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
 
@@ -67,6 +70,21 @@ suite('OnyxShellDefaults', () => {
 			ownNode: [...productSettings].sort(),
 			privacyFirst: [OnyxSettingId.InferenceStrictLocal, OnyxSettingId.InferenceAllowLan, OnyxSettingId.NetworkTools],
 			approvals: [OnyxSettingId.TerminalPassEnvironment, OnyxSettingId.VerificationTask],
+		});
+	});
+
+	test('the Accounts entry starts hidden in this product, upstream keeps it shown, and the user can still show it', () => {
+		const untouched = store.add(new TestStorageService());
+		const shownByUser = store.add(new TestStorageService());
+		shownByUser.store('workbench.activity.showAccounts', true, StorageScope.PROFILE, StorageTarget.USER);
+		assert.deepStrictEqual({
+			product: isAccountsActionVisible(untouched),
+			withoutTheFlag: isAccountsActionVisible(untouched, true),
+			shownByUser: isAccountsActionVisible(shownByUser),
+		}, {
+			product: false,
+			withoutTheFlag: true,
+			shownByUser: true,
 		});
 	});
 });
