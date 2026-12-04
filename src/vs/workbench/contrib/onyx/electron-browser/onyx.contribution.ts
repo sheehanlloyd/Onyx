@@ -224,7 +224,9 @@ class OnyxModelsContribution extends Disposable {
 }
 
 registerWorkbenchContribution2(OnyxModelsContribution.ID, OnyxModelsContribution, WorkbenchPhase.AfterRestored);
-registerWorkbenchContribution2(OnyxChatAgentContribution.ID, OnyxChatAgentContribution, WorkbenchPhase.AfterRestored);
+// Before the views restore: registering the agent is cheap (each request makes its own loop), and until it is
+// registered the chat pane's first frame was upstream's "Build with Agent" welcome with a sparkle.
+registerWorkbenchContribution2(OnyxChatAgentContribution.ID, OnyxChatAgentContribution, WorkbenchPhase.BlockRestore);
 registerWorkbenchContribution2(OnyxProposalDocuments.ID, OnyxProposalDocuments, WorkbenchPhase.AfterRestored);
 registerWorkbenchContribution2(OnyxStatusBarContribution.ID, OnyxStatusBarContribution, WorkbenchPhase.AfterRestored);
 registerWorkbenchContribution2(OnyxInlineCompletionsContribution.ID, OnyxInlineCompletionsContribution, WorkbenchPhase.Eventually);
