@@ -10,7 +10,7 @@ Fill the bracketed parts from the machine the video is recorded on.
 
 | Time (target) | Picture | Voice |
 |---|---|---|
-| 0:00 | The editor, title bar showing "Experimental Alpha". | "This is Rockling, a fork of Code - OSS, the open-source project behind VS Code. This is a [Mac model] with [memory], Ollama [version], and a seven-billion-parameter model, qwen2.5-coder." |
+| 0:00 | The editor, title bar showing "Experimental Alpha". | "This is Onyx, a fork of Code - OSS, the open-source project behind VS Code. This is a [Mac model] with [memory], Ollama [version], and a seven-billion-parameter model, qwen2.5-coder." |
 | 0:10 | A small repository open (pilot repository A). The agent chat. The prompt of pilot task A2 is typed in full. | "One real task: a bug fix in a small repository. The timer is real." |
 | 0:18 | The control plane: the tool calls the agent makes, as they happen. | "The control plane lists the tool calls as they happen." |
 | 0:30 | If a proposal appears: it opens in the diff editor. | "It proposes an edit. Nothing has been written to my file yet." |

@@ -28,7 +28,7 @@ If Python 3.11 is not on the machine, install it as a new user would (python.org
 ## 1. A fresh account
 
 1. System Settings, Users & Groups, Add User. A standard user named for the test. No Apple Account sign-in.
-2. Log in as that user. Confirm there is no `~/Library/Application Support/Rockling`, no `~/.onyx`, no `~/.ollama`, and no Xcode or Homebrew configured for this user.
+2. Log in as that user. Confirm there is no `~/Library/Application Support/Onyx`, no `~/.onyx`, no `~/.ollama`, and no Xcode or Homebrew configured for this user.
 3. Start the screen recording.
 
 ## 2. The runtime and the models (time this: **model download**)
@@ -40,10 +40,10 @@ If Python 3.11 is not on the machine, install it as a new user would (python.org
 ## 3. Install (time this: **app setup**, from here to the end of step 4)
 
 1. Start the stopwatch.
-2. In Terminal, in the download folder: `shasum -a 256 -c Rockling-<version>-darwin-arm64.dmg.sha256`. It must print `OK`.
+2. In Terminal, in the download folder: `shasum -a 256 -c Onyx-<version>-darwin-arm64.dmg.sha256`. It must print `OK`.
 3. **Turn Wi-Fi off.** The first launch must work offline: that is what stapling is for.
-4. Open the disk image. Drag Rockling to Applications. Eject the image.
-5. Open Rockling from Applications. **Record exactly what macOS shows.** Expected: one dialog saying the application was downloaded from the internet, with Open. Anything else (cannot be opened, damaged, unidentified developer, a trip to System Settings) is a failed run.
+4. Open the disk image. Drag Onyx to Applications. Eject the image.
+5. Open Onyx from Applications. **Record exactly what macOS shows.** Expected: one dialog saying the application was downloaded from the internet, with Open. Anything else (cannot be opened, damaged, unidentified developer, a trip to System Settings) is a failed run.
 6. Turn Wi-Fi back on.
 
 ## 4. First run
@@ -64,7 +64,7 @@ Use the first task of the pilot list (`docs/pilot/TASKS.md`, task A1) in its rep
 
 ## 6. Leaving
 
-1. `Rockling: Check for Updates`: record what it says.
+1. `Onyx: Check for Updates`: record what it says.
 2. Quit. Follow the uninstall section of `docs/UPDATING.md`. Confirm the data folders exist before the removal commands and are gone after.
 3. Stop the recording. Log out and delete the test user.
 

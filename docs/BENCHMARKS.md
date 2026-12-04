@@ -1,6 +1,6 @@
-# Rockling benchmarks
+# Onyx benchmarks
 
-Every number Rockling publishes comes from one script:
+Every number Onyx publishes comes from one script:
 
 ```bash
 export PATH="/opt/homebrew/opt/node@24/bin:$PATH"
@@ -77,7 +77,7 @@ model, and is deterministic. Anyone can reproduce it exactly.
 **The real-model half** talks to whatever is actually installed on the machine
 running it. Those numbers depend on your hardware, your models and your
 runtimes, so they are *not* reproducible across machines and are not meant to
-be. They exist because Rockling's whole argument is about local models, and
+be. They exist because Onyx's whole argument is about local models, and
 publishing only the deterministic half would be publishing the easy half.
 
 If no runtime is reachable, the second half is **skipped with a printed
@@ -203,7 +203,7 @@ never leaks a marker into output.
 ### Staged-hunk round trip
 
 2,000 randomly generated before/after file pairs (insertions, deletions,
-modifications, at random densities, seeded). For each, the hunks Rockling computes
+modifications, at random densities, seeded). For each, the hunks Onyx computes
 must satisfy: accept-all reproduces the proposal exactly, reject-all restores
 the original exactly, and a partial selection is deterministic. This is the
 algebra behind per-hunk accept/reject; if it were only *usually* right, review
@@ -249,11 +249,11 @@ simulation campaign's I-02), not asserted here.
 
 ### Generation speed (tok/s and TTFT)
 
-Rockling measures the same things about itself, continuously, and shows them in the
+Onyx measures the same things about itself, continuously, and shows them in the
 Compute view — the harness below just makes them reproducible outside the app:
 
 <p align="center">
-  <img src="images/onyx-compute.png" alt="The Rockling compute dashboard: per-model requests, tokens, average tok/s, time to first token and a B·s energy proxy" width="820" />
+  <img src="images/onyx-compute.png" alt="The Onyx compute dashboard: per-model requests, tokens, average tok/s, time to first token and a B·s energy proxy" width="820" />
 </p>
 
 
@@ -275,7 +275,7 @@ is the price of switching models, which a warm-only benchmark never shows.
 > reading the weights off disk, so it depends on the OS page cache: the same
 > 1.5B model measured 0.6 s on one run and 8.3 s on another with a large
 > download competing for I/O. Treat it as an order of magnitude, not a
-> constant. A runtime with no unload path Rockling can reach is skipped with a note
+> constant. A runtime with no unload path Onyx can reach is skipped with a note
 > rather than reported warm and labelled cold.
 
 ### Tool calling — three separate numbers
@@ -287,8 +287,8 @@ recorded, and conflating them would hide the most interesting result:
 1. **The model's own tool channel** — the request carries OpenAI `tools`, and
    the reply is counted only if a well-formed `tool_calls` entry arrives whose
    name is one of the offered tools and whose arguments parse as JSON.
-2. **Plus Rockling's repair of prose calls** — when the channel produces nothing
-   usable, Rockling's text-repair path (`parseTextToolCall`) tries to recover an
+2. **Plus Onyx's repair of prose calls** — when the channel produces nothing
+   usable, Onyx's text-repair path (`parseTextToolCall`) tries to recover an
    executable call from the prose the model wrote instead.
 3. **Grammar-constrained envelope** — the request instead carries
    `response_format: json_schema` constraining the turn to
@@ -319,7 +319,7 @@ model. (The cap was raised from 1,600 on the suspicion that it was doing exactly
 that. Re-measuring moved no score, so it was not — but the larger cap costs
 nothing and removes the doubt.)
 
-**This will not match `Rockling: Benchmark on This Repo` exactly**, and that is
+**This will not match `Onyx: Benchmark on This Repo` exactly**, and that is
 expected. On the same commit, the in-app command scored qwen2.5-coder:7b at 0.57
 where this harness scores 0. Three differences account for it: the in-app command
 samples the last 200 commits and takes six tasks, this harness scans 400, keeps
@@ -394,7 +394,7 @@ and a prose task, the median of 3 after a discarded warm-up round each. The
 runtime is left with the draft detached.
 
 The prompts, the median shape and the attachment check are the same as
-`Rockling: Measure Speculative Decoding` inside the app
+`Onyx: Measure Speculative Decoding` inside the app
 (`ONYX_SPECULATIVE_PROMPTS`), so the harness number and the app's number are
 the same measurement.
 
@@ -428,13 +428,13 @@ being rejected at load time. Re-measured with attachment read back from the
 runtime, the code result is the opposite. Which conditions produced the August
 numbers cannot be recovered.
 
-**A slowdown is still a real result.** Prose shows one. Rockling reports whichever
+**A slowdown is still a real result.** Prose shows one. Onyx reports whichever
 way it comes out, for each kind of prompt, and the readout tells you to drop
 the pairing when it loses on what you write.
 
-Note also that speculative decoding is **load-time only** on every runtime Rockling
+Note also that speculative decoding is **load-time only** on every runtime Onyx
 supports. A per-request `draft_model` field is rejected by LM Studio with an
-explicit *"must be configured at load time, not prediction time"* — Rockling sends
+explicit *"must be configured at load time, not prediction time"* — Onyx sends
 no such field, and says so in the UI rather than offering a control that cannot
 work.
 
@@ -445,7 +445,7 @@ work.
 - **Answer quality in chat.** There is no local judge worth trusting for it,
   and an LLM-graded score from a model in the same weight class would be
   theatre.
-- **Comparisons against other editors.** Rockling has measured no other product,
+- **Comparisons against other editors.** Onyx has measured no other product,
   so the README compares on structure — where inference runs, what is staged
   before it lands — and prints no performance number it did not produce.
 - **Anything about models not installed on the machine that ran the report.**

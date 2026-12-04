@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/onyx-icon.png" width="96" alt="Rockling" />
+  <img src="docs/images/onyx-icon.png" width="96" alt="Onyx" />
 </p>
 
-<h1 align="center">Rockling</h1>
+<h1 align="center">Onyx</h1>
 
 <p align="center">
   <b>Your machine. Your code. Your call.</b><br/>
@@ -12,14 +12,14 @@
 <p align="center"><b>The model proposes. You decide.</b></p>
 
 <p align="center">
-  <img src="docs/images/rockling-changes.png" alt="Rockling Changes: two proposed hunks with dashed gold rules beside the lines they would replace, and one accepted hunk drawn solid" width="900" />
+  <img src="docs/images/onyx-changes.png" alt="Onyx Changes: two proposed hunks with dashed gold rules beside the lines they would replace, and one accepted hunk drawn solid" width="900" />
 </p>
 
 <p align="center"><sub>Proposals in pencil. Accepted work in ink. The packaged build, driven by the end-to-end suite; the model in this picture is a scripted mock, not a real one (<code>docs/images/MANIFEST.md</code>).</sub></p>
 
 What a model writes is a proposal, drawn in pencil, and reaches your file only when you accept a hunk. What you accept is drawn in ink. Every shell command the agent proposes asks before it runs.
 
-> **Status: experimental alpha, not yet released.** There is [no download yet](#download); [build from source](#building-from-source) to try it. Rockling is a fork of [Code - OSS](https://github.com/microsoft/vscode). One reference machine, an Apple M4 Pro with 24 GB, with Ollama and two pinned models ([what is supported](./docs/SUPPORT.md)). Rockling was formerly Onyx; the repository and its links keep the old name for now.
+> **Status: experimental alpha, not yet released.** There is [no download yet](#download); [build from source](#building-from-source) to try it. Onyx is a fork of [Code - OSS](https://github.com/microsoft/vscode). One reference machine, an Apple M4 Pro with 24 GB, with Ollama and two pinned models ([what is supported](./docs/SUPPORT.md)). Onyx was formerly Onyx; the repository and its links keep the old name for now.
 
 <p align="center">
   <a href="#download"><b>Download</b></a> ·
@@ -40,11 +40,11 @@ What a model writes is a proposal, drawn in pencil, and reaches your file only w
 
 ## What it does
 
-**Proposals, not edits.** A model's edit is staged in Rockling Changes and is written to your file only when you accept a hunk. It is placed only where its quoted text matches your file exactly, once; otherwise it is refused and your file is untouched. Whether a staged edit is right is yours to judge.
+**Proposals, not edits.** A model's edit is staged in Onyx Changes and is written to your file only when you accept a hunk. It is placed only where its quoted text matches your file exactly, once; otherwise it is refused and your file is untouched. Whether a staged edit is right is yours to judge.
 
 **Commands that ask.** Every shell command the agent proposes asks before it runs, with Run Once or Deny. An approved command runs with your privileges. [SUPPORT.md](./docs/SUPPORT.md) names the checks.
 
-**Models on this Mac.** By default, models run on this Mac. Rockling measures the models you give it: a one-minute datasheet on your Mac, then scores on tasks from your own git history. The datasheet's choice has not been shown to be the best one. Under the product's constrained envelope the 7B staged an edit in 0 of 40 runs ([REPORT.md](./docs/research/REPORT.md), section 6.11).
+**Models on this Mac.** By default, models run on this Mac. Onyx measures the models you give it: a one-minute datasheet on your Mac, then scores on tasks from your own git history. The datasheet's choice has not been shown to be the best one. Under the product's constrained envelope the 7B staged an edit in 0 of 40 runs ([REPORT.md](./docs/research/REPORT.md), section 6.11).
 
 [All the features, grouped](#what-you-get).
 
@@ -57,7 +57,7 @@ What a model writes is a proposal, drawn in pencil, and reaches your file only w
   <img alt="Each registered hypothesis with its threshold, its measured value and interval, and its verdict; below, the share of runs with a staged edit and of runs that solved the task under each tool-call protocol, for two models scored by line overlap and three scored by tests (Amendment 6)" src="docs/images/research-glance-light.svg">
 </picture>
 
-Rockling treats the model as an untrusted component and measures it. Ten hypotheses were registered with their thresholds before their data existed ([PREREGISTRATION.md](./docs/research/PREREGISTRATION.md)). The figure and the numbers below come from committed data, and `node test/onyx/lab/make-report.mts --check` tests that each number appears among that data's values (it does not tell which value a number was drawn from). The full account, with every hypothesis, is [REPORT.md](./docs/research/REPORT.md).
+Onyx treats the model as an untrusted component and measures it. Ten hypotheses were registered with their thresholds before their data existed ([PREREGISTRATION.md](./docs/research/PREREGISTRATION.md)). The figure and the numbers below come from committed data, and `node test/onyx/lab/make-report.mts --check` tests that each number appears among that data's values (it does not tell which value a number was drawn from). The full account, with every hypothesis, is [REPORT.md](./docs/research/REPORT.md).
 
 <!-- generated:outcome-tally -->
 Two of the ten hypotheses are supported, one is refuted and seven are inconclusive. H-1 is counted as refuted under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 1); H-3 is counted as inconclusive under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 2); H-5 is counted as inconclusive under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 2).
@@ -126,7 +126,7 @@ edit just before it failed too; on 2026-12-02 and 2026-12-03 it proposed one (on
 capture runs: the first got no usable edit in 120 s). The screenshot is from the latest run
 ([MANIFEST.md](./docs/images/MANIFEST.md)).
 
-<img src="docs/images/onyx-agent-attempt.png" alt="The packaged build after an agent request to qwen2.5-coder:7b: the Rockling Changes view says No proposed changes" width="900" />
+<img src="docs/images/onyx-agent-attempt.png" alt="The packaged build after an agent request to qwen2.5-coder:7b: the Onyx Changes view says No proposed changes" width="900" />
 
 Staging, tool-call repair or constraint, command approval and the control plane
 are aimed at these failure modes. This section does not measure whether they
@@ -138,7 +138,7 @@ remove them.
 
 **There is no download yet.** The first release, `v0.1.0-alpha.1`, will be one signed, notarized disk image for Apple-silicon Macs, attached to the GitHub Release with its SHA-256, and an unsigned one will not be published:
 
-`https://github.com/sheehanlloyd/Onyx/releases/download/v0.1.0-alpha.1/Rockling-0.1.0-alpha.1-darwin-arm64.dmg`
+`https://github.com/sheehanlloyd/Onyx/releases/download/v0.1.0-alpha.1/Onyx-0.1.0-alpha.1-darwin-arm64.dmg`
 
 That address does not resolve today. The signing path has never been run, so no notarized build exists. If macOS refuses to open a download, do not bypass the check; report it. How a release is built, and what the owner still has to do: [docs/RELEASING.md](./docs/RELEASING.md). Until then, [build from source](#building-from-source). Updating, rolling back and uninstalling are manual: [docs/UPDATING.md](./docs/UPDATING.md).
 
@@ -158,9 +158,9 @@ pnpm run compile
 
 Install frozen. An unfrozen `pnpm install` can rewrite `pnpm-lock.yaml` in place.
 
-You also need a local model runtime. The supported one is Ollama with `qwen2.5-coder:7b` and `qwen2.5-coder:1.5b`, at the versions in [docs/SUPPORT.md](./docs/SUPPORT.md). On first run Rockling probes the default local addresses for a runtime.
+You also need a local model runtime. The supported one is Ollama with `qwen2.5-coder:7b` and `qwen2.5-coder:1.5b`, at the versions in [docs/SUPPORT.md](./docs/SUPPORT.md). On first run Onyx probes the default local addresses for a runtime.
 
-To build the application bundle yourself, `pnpm run gulp vscode-darwin-arm64-min` writes `../VSCode-darwin-arm64/Rockling.app`. It is not signed for distribution; do not hand it to someone else.
+To build the application bundle yourself, `pnpm run gulp vscode-darwin-arm64-min` writes `../VSCode-darwin-arm64/Onyx.app`. It is not signed for distribution; do not hand it to someone else.
 
 ---
 
@@ -168,15 +168,15 @@ To build the application bundle yourself, `pnpm run gulp vscode-darwin-arm64-min
 
 ### Local inference, by design
 
-<img src="docs/images/onyx-model-library.png" alt="The Rockling model library, sized against this Mac's unified memory" width="900" />
+<img src="docs/images/onyx-model-library.png" alt="The Onyx model library, sized against this Mac's unified memory" width="900" />
 
 - **One client for several runtimes.** A single OpenAI-compatible client is
   used for Ollama, LM Studio, llama.cpp and vLLM. Ollama is the supported
-  runtime; LM Studio appears in the benchmark and context measurements. Rockling
+  runtime; LM Studio appears in the benchmark and context measurements. Onyx
   probes the default local addresses and the endpoints in `onyx.endpoints` and
   lists the models they report. Requests go to the address of the runtime you
   select; where the model then runs is what the runtime reports, and
-  [Rockling says which is which](#where-inference-happens).
+  [Onyx says which is which](#where-inference-happens).
 - **The harness adapts to the model.** Prompt style, tool count, temperature and
   context budget come from a per-model capability profile, seeded from model
   metadata and adjusted by measurements on your hardware and by which answers
@@ -186,7 +186,7 @@ To build the application bundle yourself, `pnpm run gulp vscode-darwin-arm64-min
   the router picks well is not measured yet: the reference run has 0 of 0
   tournaments and 0 of 0 routed runs with a recorded outcome
   ([L11](./docs/progress/L11.md)).
-- **A model library with a memory estimate.** `Rockling: Manage Models` compares
+- **A model library with a memory estimate.** `Onyx: Manage Models` compares
   each listed model's estimated size with this Mac's unified memory and pulls
   models with live progress. The estimate has not been checked against a
   measured load for every listed model.
@@ -195,13 +195,13 @@ To build the application bundle yourself, `pnpm run gulp vscode-darwin-arm64-min
   view shows the malformed-call rate free-form versus constrained.
 - **Prompt layout for cache reuse.** The system prompt prefix is kept stable
   and workspace context goes last, inside the user message, labelled as data
-  gathered by Rockling; repository strings in it are reduced to one sanitised line
+  gathered by Onyx; repository strings in it are reduced to one sanitised line
   each. The Compute view shows the prompt tokens the runtime reports as reused,
   and shows nothing for a runtime that reports none.
 - **Battery and heat as inputs.** Power and thermal state are read as inputs to
   routing and autocomplete, and the energy figure is a proxy (`B·s`), not a
   power measurement ([L18](./docs/progress/L18.md)).
-- **Speculative decoding, measured.** `Rockling: Measure Speculative Decoding`
+- **Speculative decoding, measured.** `Onyx: Measure Speculative Decoding`
   measures your target as it stands, gives the command for your runtime, waits,
   asks the runtime whether the draft is attached (LM Studio reports it; a
   runtime that does not say is reported as unknown), then runs the same code and
@@ -210,7 +210,7 @@ To build the application bundle yourself, `pnpm run gulp vscode-darwin-arm64-min
 
 #### Where inference happens
 
-Rockling keeps two facts apart, because they are different facts.
+Onyx keeps two facts apart, because they are different facts.
 
 - **Where requests are sent** is read off the address: this machine
   (loopback), your network, or the internet.
@@ -218,40 +218,40 @@ Rockling keeps two facts apart, because they are different facts.
   on this machine can forward a model to a service somewhere else, and an
   address cannot show that.
 
-What the runtimes report, and what Rockling reads:
+What the runtimes report, and what Onyx reads:
 
-| Runtime | How Rockling knows it is that runtime | What it reports about a model |
+| Runtime | How Onyx knows it is that runtime | What it reports about a model |
 |---|---|---|
-| Ollama | it answers `/api/tags` | `remote_model` and `remote_host` on a model it forwards to an upstream host instead of running. Rockling treats such a model, and any whose name ends in `-cloud` or `:cloud`, as cloud-backed. A model without them is one Ollama says it serves itself |
+| Ollama | it answers `/api/tags` | `remote_model` and `remote_host` on a model it forwards to an upstream host instead of running. Onyx treats such a model, and any whose name ends in `-cloud` or `:cloud`, as cloud-backed. A model without them is one Ollama says it serves itself |
 | LM Studio | it answers `/api/v0/models` | its loaded and downloaded models; LM Studio runs what it lists |
 | llama.cpp, vLLM | `owned_by` in their model list | the model the server was started with |
 | anything else | it does not say | nothing. A well-known port is not an identification |
 
-By default (`onyx.inference.strictLocal`) Rockling uses a model only when the
+By default (`onyx.inference.strictLocal`) Onyx uses a model only when the
 runtime identified itself and reports that it runs the model itself, and the
 address is this machine. It does not use a cloud-backed model even through a
 runtime on this machine, a server that does not say what it is, or an endpoint
 on the internet. An endpoint on your network needs its own opt-in
 (`onyx.inference.allowLan`); adding its address to `onyx.endpoints` lists its
 models and sends them nothing. Models that were found and are not used stay
-in the model picker, labelled, with the reason, and `Rockling: Show Where Inference
+in the model picker, labelled, with the reason, and `Onyx: Show Where Inference
 Happens` lists every model with both facts.
 
 What cannot be established: whether a runtime, or anything standing between
-Rockling and it (a proxy on the same port, a tunnel), sends requests on somewhere
-without saying so. Rockling reports what it is told: its labels say what the
+Onyx and it (a proxy on the same port, a tunnel), sends requests on somewhere
+without saying so. Onyx reports what it is told: its labels say what the
 runtime reported, not that the location was verified.
 
 ### Edits and commands go through review
 
-<img src="docs/images/onyx-changes.png" alt="Rockling Changes: two staged hunks of one file, each with its dashed rule, what was checked for it, and accept and reject" width="900" />
+<img src="docs/images/onyx-changes.png" alt="Onyx Changes: two staged hunks of one file, each with its dashed rule, what was checked for it, and accept and reject" width="900" />
 
 <img src="docs/images/onyx-terminal-approval.png" alt="The approval for one command: Run this command?, the exact command, its folder and time limit, and Run Once or Deny" width="900" />
 
 <sub>The packaged build, 2026-12-03, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
 - **Agent edits stage before they land.** The agent's `editFile` tool stages its
-  edits in Rockling Changes: a diff per file, per-hunk accept and reject,
+  edits in Onyx Changes: a diff per file, per-hunk accept and reject,
   accept-all and reject-all, and a risk badge. Core's own `editFile` and
   `rename` write without staging and are excluded from the agent; the terminal
   tool can change files once you approve a command ([SUPPORT.md](./docs/SUPPORT.md#tool-capability-contract-b3-dec-03)).
@@ -286,9 +286,9 @@ runtime reported, not that the location was verified.
   `python3 script.py`). That is a warning to read, not a verdict: the
   classifier is a set of patterns, it has not been shown to cover all shell
   syntax, and silence is not a finding of safety. Output streams to the
-  timeline. A timeout (60 s by default) and `Rockling: Kill Running Terminal
+  timeline. A timeout (60 s by default) and `Onyx: Kill Running Terminal
   Command` end the command's process group; a process that left the group is
-  not reached. `Rockling: Show Terminal Approval History` lists past decisions,
+  not reached. `Onyx: Show Terminal Approval History` lists past decisions,
   which are a record and never a permission. Stop cancels a pending stage, and a
   dialog that Stop closed is not recorded as a denial.
   </details>
@@ -302,8 +302,8 @@ runtime reported, not that the location was verified.
   file. A file counts as staged only when the change set kept a proposal, and
   each file that was not staged is reported with its reason (`OnyxRefactor`
   tests). Whether a result is correct across files is up to the language
-  service and your review; Rockling does not check it beyond the verification below.
-- **Verification of what you accepted.** After you accept a hunk, Rockling waits up
+  service and your review; Onyx does not check it beyond the verification below.
+- **Verification of what you accepted.** After you accept a hunk, Onyx waits up
   to 15 seconds for diagnostics of that file, compares them with the problems
   it had just before, and posts one status to the timeline. The status is
   **verified** only when diagnostics for the file arrive after the acceptance
@@ -314,7 +314,7 @@ runtime reported, not that the location was verified.
   "not checked", because the marker service sends nothing when an empty set
   stays empty. The other statuses are *not applied* (staged and not accepted),
   *running*, *new problems*, *timed out* and *stale* (`OnyxVerification`, C2
-  tests). On the saved file Rockling can also run your project's check task,
+  tests). On the saved file Onyx can also run your project's check task,
   after asking.
 
   <details><summary>The two "not checked" lines and the "verified" line</summary>
@@ -326,13 +326,13 @@ runtime reported, not that the location was verified.
 
 ### It adapts to your repository
 
-<img src="docs/images/onyx-architecture.png" alt="The Rockling architecture map: a module with its files, lines, fan-in, commits and a model summary" width="900" />
+<img src="docs/images/onyx-architecture.png" alt="The Onyx architecture map: a module with its files, lines, fan-in, commits and a model summary" width="900" />
 
 <sub>The packaged build, 2026-12-03, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
 - **An architecture map of the workspace.** Modules with dependency edges, hot
   spots by churn and fan-in, and a one-line local-model summary for each. The map shows
-  inherited source as well as Rockling's own: in a map of this repository
+  inherited source as well as Onyx's own: in a map of this repository
   `extensions/copilot` is visible because the source is in the tree, although
   the packaged application does not include that extension.
 - **Semantic search without embeddings.** An incremental BM25 index over your
@@ -347,7 +347,7 @@ runtime reported, not that the location was verified.
   declarations, with a `docs` tool the agent can query and a control-plane note
   naming which documents an answer used. The mirror is built from files already
   on disk; the tool makes no network request.
-- **Benchmarks from your own git history.** `Rockling: Benchmark on This Repo` turns
+- **Benchmarks from your own git history.** `Onyx: Benchmark on This Repo` turns
   real past commits into tasks: the model sees the file as it was plus the commit
   message and must reproduce the change. Scores are F1 over the lines the author
   added and removed, capped at 0.5 when the model deletes a line the author
@@ -380,7 +380,7 @@ runtime reported, not that the location was verified.
 
   <details><summary>Why SEARCH/REPLACE instead of a diff</summary>
 
-  Rockling asks for SEARCH/REPLACE blocks rather than a unified diff, and
+  Onyx asks for SEARCH/REPLACE blocks rather than a unified diff, and
   repairs the markers of what comes back — echoed markers, missing dividers,
   truncated output. It does not repair the quoted text: a SEARCH block is placed
   only where it is in the file exactly, and exactly once, with no trimming or
@@ -390,26 +390,26 @@ runtime reported, not that the location was verified.
 
 - **Local autocomplete.** Ghost text from a small model via fill-in-the-middle.
   No committed measurement of its quality or latency is cited here.
-- **Two commands in the editor.** **Fix with Rockling** on a diagnostic and **Explain
-  with Rockling** on a selection, both routed through the normal chat surface with
+- **Two commands in the editor.** **Fix with Onyx** on a diagnostic and **Explain
+  with Onyx** on a selection, both routed through the normal chat surface with
   the right range attached.
 - **Local commit messages and local review.** Generate a commit message from the
-  staged diff without leaving the SCM input, and run `Rockling: Review My Changes` to
+  staged diff without leaving the SCM input, and run `Onyx: Review My Changes` to
   put your working tree past an adversarial reviewer whose findings land on the
   timeline as clickable `file:line` links.
 
   <img src="docs/images/onyx-commit-message.png" alt="A commit message written by qwen2.5-coder:7b from one staged change, in the SCM input" width="900" />
 
 <sub>The packaged build with qwen2.5-coder:7b, 2026-12-03. The first line matches the diff; two of the bullets describe changes the diff does not make (`docs/images/MANIFEST.md`).</sub>
-- **The debugger, in the conversation.** While a session is paused, **Rockling:
+- **The debugger, in the conversation.** While a session is paused, **Onyx:
   Explain This Failure** sends the stack, frames and variable values through
   normal chat as part of the request.
 
-<img src="docs/images/onyx-debug.png" alt="Rockling: Explain This Failure paused on a debugger statement, with the stack, the variables and qwen2.5-coder:7b's reply" width="900" />
+<img src="docs/images/onyx-debug.png" alt="Onyx: Explain This Failure paused on a debugger statement, with the stack, the variables and qwen2.5-coder:7b's reply" width="900" />
 
 <sub>The packaged build with qwen2.5-coder:7b, 2026-12-03. The stack and the variable values go into the request; this reply names the null in the array and proposes checking for it. Whether that fix is right is yours to judge (`docs/images/MANIFEST.md`).</sub>
 
-- **Tournament mode.** `Rockling: Run in Parallel` races one instruction across
+- **Tournament mode.** `Onyx: Run in Parallel` races one instruction across
   several local models, each in its own `git worktree`. You compare the diffs
   side by side and pick a winner, which is applied to your tree; the pick is
   recorded as a routing signal. The committed reference run has 0 of 0
@@ -418,11 +418,11 @@ runtime reported, not that the location was verified.
 
 ### Everything is observable
 
-<img src="docs/images/onyx-control-plane.png" alt="The Rockling control plane: a run's route and turns, what the model was sent by category, and the runs to inspect" width="900" />
+<img src="docs/images/onyx-control-plane.png" alt="The Onyx control plane: a run's route and turns, what the model was sent by category, and the runs to inspect" width="900" />
 
 <sub>The packaged build, 2026-12-03, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
-- **The Rockling Control Plane (`⌘⌃O`)** shows routing decisions, model turns and
+- **The Onyx Control Plane (`⌘⌃O`)** shows routing decisions, model turns and
   tool calls as they happen, with controls to pause and stop a run, plus an
   estimated context budget and an inspector that lists, for a past run, the
   messages and tool names each turn sent (schemas and options are not
@@ -432,14 +432,14 @@ runtime reported, not that the location was verified.
   time: requests, tokens, average tok/s and time-to-first-token, accept rate, and
   a `B·s` energy proxy — billions of parameters held for seconds of generation.
 - **Interrupted work you can pick back up.** If a run crashes or you stop it,
-  `Rockling: Resume an Interrupted Run` rebuilds it from the journal — the original
+  `Onyx: Resume an Interrupted Run` rebuilds it from the journal — the original
   request, what already happened, and an explicit list of what changed since: the
   model is gone, git HEAD moved, edits are still staged (`OnyxResume` tests).
-- **A hub view (`⌘⌃H`).** The Rockling Hub lists commands with live state: models
+- **A hub view (`⌘⌃H`).** The Onyx Hub lists commands with live state: models
   ready, runs today, which model is resident, playbooks checked in, files
   awaiting review.
 
-<img src="docs/images/onyx-compute.png" alt="The Rockling compute view: the model in use, throughput, first token, prompt-cache reuse and compute spent" width="900" />
+<img src="docs/images/onyx-compute.png" alt="The Onyx compute view: the model in use, throughput, first token, prompt-cache reuse and compute spent" width="900" />
 
 <sub>The packaged build, 2026-12-03, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
@@ -448,18 +448,18 @@ runtime reported, not that the location was verified.
 
 <br/>
 
-<img src="docs/images/onyx-onboarding.png" alt="Rockling first run: Connect a Local Runtime, with live runtime detection" width="720" />
+<img src="docs/images/onyx-onboarding.png" alt="Onyx first run: Connect a Local Runtime, with live runtime detection" width="720" />
 
 *First run on the packaged build: Connect a Local Runtime, with live runtime
 detection. This screen has no account step.*
 
-<img src="docs/images/onyx-workbench.png" alt="The packaged build in Rockling Dark after the first run: the editor and the empty chat" width="900" />
+<img src="docs/images/onyx-workbench.png" alt="The packaged build in Onyx Dark after the first run: the editor and the empty chat" width="900" />
 
-<img src="docs/images/onyx-light.png" alt="The same window in Rockling Light" width="900" />
+<img src="docs/images/onyx-light.png" alt="The same window in Onyx Light" width="900" />
 
 <sub>The packaged build, 2026-12-03 (`docs/images/MANIFEST.md`).</sub>
 
-*Rockling Dark and Rockling Light use graphite and one gold accent that marks what waits for your decision
+*Onyx Dark and Onyx Light use graphite and one gold accent that marks what waits for your decision
 ([docs/brand/IDENTITY.md](docs/brand/IDENTITY.md)). Both themes ship with high-contrast variants, pinned as the product defaults.*
 
 </details>
@@ -509,14 +509,14 @@ this hardware with these models and has not been repeated on another machine.
 
 ### Tool calling
 
-<img src="docs/images/chart-toolcalls.svg" alt="Tool-call validity: the model's own channel, plus Rockling's repair, plus a grammar-constrained envelope" width="820" />
+<img src="docs/images/chart-toolcalls.svg" alt="Tool-call validity: the model's own channel, plus Onyx's repair, plus a grammar-constrained envelope" width="820" />
 
 All five qwen2.5-coder variants, two on Ollama and three on LM Studio, used the
 native tool-call channel in 0 of 6 requests, even though both runtimes advertise
 tool support for them. They write the call as prose instead. `llama3.2:3b` used
 the channel as designed, 6 of 6.
 
-Rockling's repair path recovered an executable call from that prose in 6 of 6
+Onyx's repair path recovered an executable call from that prose in 6 of 6
 requests for both Ollama qwen models and the LM Studio 7B, 4 of 6 for the LM
 Studio 1.5B and 3 of 6 for the 0.5B. With `response_format: json_schema`
 constraining the turn, every model reached 6 of 6 except the Ollama 1.5B, 5 of 6.
@@ -537,7 +537,7 @@ five rounds a prompt gave the same split, 1.43x and 0.94x, and showed the 1.5B
 draft is worse on both, 1.23x and 0.80x
 ([results](./docs/research/results/2026-11-24-speculative/summary.json)).
 
-Rockling's measurement now runs both kinds of prompt, takes the median of three rounds, and
+Onyx's measurement now runs both kinds of prompt, takes the median of three rounds, and
 checks with the runtime that the draft really is attached; if it is not, it says
 so instead of reporting a speed.
 
@@ -549,7 +549,7 @@ reproduced and is withdrawn.
 
 <img src="docs/images/chart-speed.svg" alt="Generation speed per model" width="720" />
 
-Rockling can measure this per model, and the router can use it. Cold numbers are the
+Onyx can measure this per model, and the router can use it. Cold numbers are the
 first request after the model is evicted, which is the cost of switching models.
 On this machine the 7B's best of three warm rounds was about 49 tok/s on each
 runtime (49.29 on one, 49.13 on the other), one measurement each.
@@ -579,7 +579,7 @@ sample and the caveats are in
 with its commit, score and reason, is in the
 [raw report](./docs/benchmarks/2026-11-24/report.json).
 
-The same measurement is a command in the product, `Rockling: Measure Models for
+The same measurement is a command in the product, `Onyx: Measure Models for
 This Repository`. Run on this machine on 2026-11-22 over 18 held-out tasks a
 model, it gave mean scores of 0.08, 0.01 and 0.01, and no model reproduced a
 task exactly. Its
@@ -623,11 +623,11 @@ has the three misses and why.
 
 ---
 
-## How Rockling compares
+## How Onyx compares
 
 By what you are trying to do, from each project's own documentation, repository or release data, read on 2026-11-22. Where the documentation read was silent, the cell says so; that is not a "no". This table makes no claim that another tool cannot work offline, and no performance number for another product appears, because none was measured. The sources, with what could not be opened, are in [docs/COMPARISON.md](./docs/COMPARISON.md).
 
-| You want to | Rockling | Cline | Zed | VS Code with your own model | Void | Continue |
+| You want to | Onyx | Cline | Zed | VS Code with your own model | Void | Continue |
 |---|---|---|---|---|---|---|
 | Know it is alive | Experimental alpha, unreleased | Active | Active | Active | Archived by its owner in June 2026; its README says deprecated | Its site says it was acquired (no date given); its README says it is no longer maintained |
 | Use a local model | Ollama supported; other OpenAI-compatible servers best effort | Ollama, LM Studio and others documented | llama.cpp, Ollama, LM Studio, OpenAI-compatible | Custom endpoints and provider extensions; documented to work without an account or internet for local models | Ollama, vLLM, OpenAI-compatible shown | Ollama guide; a documented no-internet setup |
@@ -637,26 +637,26 @@ By what you are trying to do, from each project's own documentation, repository 
 | Know what is sent home | A recorded capture of what the application sent on the reference machine ([report](./docs/progress/production-readiness.md)); [SECURITY.md](./.github/SECURITY.md) lists the hosts it can contact | Telemetry on by default, with a setting to turn it off | Telemetry, with settings to turn it off | Telemetry levels, including off | Not stated in the docs read | Its README says the final release removed anonymous telemetry |
 | Run it on | macOS on Apple silicon is the target; no other platform is built here | VS Code, JetBrains, a CLI, a desktop app | macOS, Linux, Windows | Windows, macOS, Linux | macOS, Windows and Linux builds of its last release | VS Code, JetBrains, a CLI |
 
-What the table cannot tell you is which of these is better at writing code, how mature each is, or which models each works well with. [Research](#research) reports what Rockling's own measuring found.
+What the table cannot tell you is which of these is better at writing code, how mature each is, or which models each works well with. [Research](#research) reports what Onyx's own measuring found.
 
 ---
 
 ## Testing
 
 ```bash
-./scripts/test.sh --grep Onyx      # the Rockling unit tests, including parser fuzzing, the simulation smoke and the trace replay
+./scripts/test.sh --grep Onyx      # the Onyx unit tests, including parser fuzzing, the simulation smoke and the trace replay
 node test/onyx/mock-ollama.mts     # an OpenAI-compatible mock, no model needed
 node test/onyx/run-e2e.mts         # the end-to-end suite against a real workbench; it prints its own count
 node test/onyx/run-benchmarks.mts  # the benchmark charts' numbers, re-measured
-ONYX_PACKAGED_APP=../VSCode-darwin-arm64/Rockling.app node test/onyx/run-module-gate.mts --module 5   # everything, on a packaged build
+ONYX_PACKAGED_APP=../VSCode-darwin-arm64/Onyx.app node test/onyx/run-module-gate.mts --module 5   # everything, on a packaged build
 ```
 
 What runs where — [.github/workflows/onyx-ci.yml](./.github/workflows/onyx-ci.yml):
 
 - **On every push to `main` and every pull request into it:** a scoped hygiene
   job (NUL bytes, stale identity strings, URL allowlist, image manifest) and the
-  main job: typecheck, layer check, oxlint with the project's rules on the Rockling
-  paths, stylelint, compile, the Rockling unit tests, the end-to-end suite under
+  main job: typecheck, layer check, oxlint with the project's rules on the Onyx
+  paths, stylelint, compile, the Onyx unit tests, the end-to-end suite under
   Xvfb, the deterministic benchmarks (the marker-leak, fuzz-crash, hunk
   round-trip and labelled-command checks in them fail the job:
   `r23-benchmark-asserts.test.mts`), and the harness's own self-checks
@@ -698,18 +698,18 @@ What runs where — [.github/workflows/onyx-ci.yml](./.github/workflows/onyx-ci.
 | [docs/UPDATING.md](./docs/UPDATING.md) · [docs/RELEASING.md](./docs/RELEASING.md) | Manual update, rollback and uninstall; how a release is made |
 | [docs/BENCHMARKS.md](./docs/BENCHMARKS.md) | The benchmark charts: what each measures and how to reproduce it |
 | [SECURITY](./.github/SECURITY.md) · [CONTRIBUTING](./.github/CONTRIBUTING.md) · [CODE_OF_CONDUCT](./.github/CODE_OF_CONDUCT.md) | The threat model and how to report; how to contribute; conduct |
-| [ONYX.md](./ONYX.md) · [REBASE.md](./REBASE.md) | Architecture; the upstream files Rockling modifies and the merge record |
+| [ONYX.md](./ONYX.md) · [REBASE.md](./REBASE.md) | Architecture; the upstream files Onyx modifies and the merge record |
 | [NOTICE.md](./NOTICE.md) · [TRADEMARK.md](./TRADEMARK.md) · [CITATION.cff](./CITATION.cff) | Notices and attribution; the name; how to cite |
 
 ---
 
 ## Who built what
 
-Rockling is a fork of [Code - OSS](https://github.com/microsoft/vscode) with the upstream history preserved. The editor, the extension host, the language features and nearly all of the code in this repository are the work of Microsoft and the upstream contributors, under the MIT licence.
+Onyx is a fork of [Code - OSS](https://github.com/microsoft/vscode) with the upstream history preserved. The editor, the extension host, the language features and nearly all of the code in this repository are the work of Microsoft and the upstream contributors, under the MIT licence.
 
-The Rockling part is in [`src/vs/platform/onyxRuntime/`](./src/vs/platform/onyxRuntime), [`src/vs/workbench/contrib/onyx/`](./src/vs/workbench/contrib/onyx), [`extensions/theme-onyx/`](./extensions/theme-onyx), [`extensions/theme-touchstone/`](./extensions/theme-touchstone), [`docs/brand/`](./docs/brand) and [`test/onyx/`](./test/onyx), plus the documents listed above. It was written by Sheehan Lloyd with heavy use of AI coding assistants, and is contributed under the same MIT licence ([LICENSE.txt](./LICENSE.txt)). Which lines were written by a person and which by a tool is not recorded. [REBASE.md](./REBASE.md) lists the upstream files Rockling modifies. Rockling added no third-party dependency to the upstream set.
+The Onyx part is in [`src/vs/platform/onyxRuntime/`](./src/vs/platform/onyxRuntime), [`src/vs/workbench/contrib/onyx/`](./src/vs/workbench/contrib/onyx), [`extensions/theme-onyx/`](./extensions/theme-onyx), [`extensions/theme-touchstone/`](./extensions/theme-touchstone), [`docs/brand/`](./docs/brand) and [`test/onyx/`](./test/onyx), plus the documents listed above. It was written by Sheehan Lloyd with heavy use of AI coding assistants, and is contributed under the same MIT licence ([LICENSE.txt](./LICENSE.txt)). Which lines were written by a person and which by a tool is not recorded. [REBASE.md](./REBASE.md) lists the upstream files Onyx modifies. Onyx added no third-party dependency to the upstream set.
 
-- **Licence headers.** Rockling's own new files carry the upstream MIT header because the repository's inherited lint rule requires one. The header is a build requirement, not a statement of authorship; [NOTICE.md](./NOTICE.md) records ownership and attribution.
-- **The name and the mark.** "Rockling", the word mark, the logo and the application icon are not licensed with the code. Fork the code freely and ship it under your own name ([TRADEMARK.md](./TRADEMARK.md)). The product was renamed Lodvane on 2026-12-02 and Rockling on 2026-12-04; the repository, its URL and internal identifiers keep the first name, Onyx, for now ([ROADMAP.md](./ROADMAP.md)).
+- **Licence headers.** Onyx's own new files carry the upstream MIT header because the repository's inherited lint rule requires one. The header is a build requirement, not a statement of authorship; [NOTICE.md](./NOTICE.md) records ownership and attribution.
+- **The name and the mark.** "Onyx", the word mark, the logo and the application icon are not licensed with the code. Fork the code freely and ship it under your own name ([TRADEMARK.md](./TRADEMARK.md)). The product was renamed Lodvane on 2026-12-02 and Rockling on 2026-12-04, and returned to the name Onyx the same day; the repository, its URL and internal identifiers have kept the name Onyx throughout ([ROADMAP.md](./ROADMAP.md)).
 - **Community files** live in `.github/` because the repository root still carries upstream's `CONTRIBUTING.md` and `SECURITY.md`. GitHub looks in `.github/` before the repository root for these files.
 

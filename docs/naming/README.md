@@ -2,7 +2,9 @@
 
 Preliminary research, not legal clearance.
 
-**Final name (2026-12-04): Rockling.** The product was renamed from Lodvane to Rockling on the branch `rockling-rename`; the identity is in `docs/brand/IDENTITY.md`. The record below is kept as it was.
+**Name (2026-12-04): Onyx, again.** On 2026-12-04 the product was renamed from Lodvane to Rockling (branch `rockling-rename`) and returned to Onyx the same day, at the owner's decision (branch `onyx-integration`). The identity drawn for Rockling was kept: Onyx is a banded stone, and its band is drawn in pencil, then ink (`docs/brand/IDENTITY.md`).
+
+Other software already uses the name Onyx, among it an open-source AI platform and a macOS maintenance utility; the research in this folder looked at replacement names and does not document the name Onyx itself. No rights in the name are claimed, and no clearance search by a person has been done. The record below is kept as it was.
 
 **Decision (2026-12-02): Lodvane.** The owner delegated the choice; the editor was renamed from Onyx to Lodvane on the branch `rename-lodvane` ([RENAME-PROCEDURE.md](RENAME-PROCEDURE.md)). The GitHub repository keeps the name `Onyx` until the owner renames it. The rest of this folder is the research as it was.
 

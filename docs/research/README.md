@@ -1,4 +1,4 @@
-# Rockling research
+# Onyx research
 
 *The agenda in one page. L3, 2026-11-19. The rules are ActionPlan DEC-09; the guarantees are
 [HARNESS-CONTRACT.md](HARNESS-CONTRACT.md); the hypotheses and their thresholds are
@@ -10,7 +10,7 @@ Local inference changes what a coding harness can be. Trials cost time and nothi
 measured rather than trusted. Weights are pinned by digest, so a measurement names the exact model. The decoder
 can be constrained, so a protocol can be enforced rather than requested. By default the code under test stays on
 the machine (prompts go to a runtime on loopback; settings the user turns on can send them further), so the
-user's own repository can be the benchmark. Rockling uses those four properties to treat the model as an untrusted,
+user's own repository can be the benchmark. Onyx uses those four properties to treat the model as an untrusted,
 measurable component. The harness contract states guarantees meant to hold for any model output; they are checked
 in a seeded simulation, not proved, and H-1, the hypothesis that the simulation finds every resurrected defect, is
 refuted as registered (PREREGISTRATION.md, Erratum 1). The numbers in the report's generated prose are recomputed

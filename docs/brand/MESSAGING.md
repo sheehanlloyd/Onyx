@@ -1,15 +1,15 @@
-# Rockling messaging
+# Onyx messaging
 
 Status: approved by the coordinator on 2026-12-04 with the decisions in section 0, and applied to the README, ROADMAP and launch documents in phase 3. Nothing here is published.
 
-This file says what Rockling is, who it is for, and how it talks. It is the source for the README, the launch texts and the product's own strings. Where a sentence states a fact, the fact carries a record.
+This file says what Onyx is, who it is for, and how it talks. It is the source for the README, the launch texts and the product's own strings. Where a sentence states a fact, the fact carries a record.
 
 ## 0. Decisions that override the draft below
 
 1. The descriptor is **"A local-first AI code editor."** with the indefinite article everywhere. The definite article is dropped, so the "if the owner approves" branch in section 1 and the table in section 2 no longer apply.
 2. The tagline "Your machine. Your code. Your call." appears only where the "by default" line can sit directly beneath it (the README hero does). The social card and the repository description use the descriptor instead.
 3. README hero order: tagline, then "The model proposes. You decide." as the subline, then "Proposals in pencil. Accepted work in ink." as the figure caption.
-4. No rights claim for the name anywhere. ROADMAP.md keeps its clearance-search line, written for Rockling.
+4. No rights claim for the name anywhere. ROADMAP.md keeps its clearance-search line, written for Onyx, and says that other software already uses the name.
 5. Accepting a proposal is "in ink", never "verified" or "ok". Green and "verified" are for results that were checked (C-13).
 
 ## How to read the citations
@@ -18,21 +18,21 @@ This file says what Rockling is, who it is for, and how it talks. It is the sour
 - **New entry** means the sentence is supported by existing tests or data but has no ledger entry. Phase 3 adds one, with the support paths named here, before the sentence ships.
 - **REPORT** means the sentence restates the research report. The report's numbers are covered by `node test/onyx/lab/make-report.mts --check`, not by the ledger. Use the generated blocks as they are rather than retyping their numbers.
 - **needs a record: do not publish** means no record exists. The sentence stays out of every public text until one does.
-- The ledger's sentences still say "Lodvane". The rename sweep changes them in the same commit as the files they quote. This file writes "Rockling" throughout.
+- The ledger's sentences still say "Lodvane". The rename sweep changes them in the same commit as the files they quote. This file was written while the product was briefly named Rockling and now writes "Onyx" throughout (naming history: `docs/naming/README.md`).
 
 ## 1. Positioning
 
 ### Positioning statement
 
-> Rockling is a local-first code editor for macOS with an AI agent in it. By default the model runs on your Mac, what it writes is a proposal until you accept it, and every shell command it wants to run asks first. It is a fork of Code - OSS, so it is an editor you already know, with the authority kept where it belongs: with you.
+> Onyx is a local-first code editor for macOS with an AI agent in it. By default the model runs on your Mac, what it writes is a proposal until you accept it, and every shell command it wants to run asks first. It is a fork of Code - OSS, so it is an editor you already know, with the authority kept where it belongs: with you.
 
 Facts in it: runs on this machine by default (C-61, C-62); a proposal until accepted (C-03); every command asks (C-01); fork of Code - OSS (C-24). "An editor you already know" is a description of the fork and carries no performance claim.
 
-The statement makes no comparison. The only comparison on public record is [docs/COMPARISON.md](../COMPARISON.md), which is by task, dated, and says where a cell is silent. Messaging does not go beyond it. "Unlike cloud editors" and "more private than" are both **needs a record: do not publish**: the record covers Rockling's own egress, not anyone else's.
+The statement makes no comparison. The only comparison on public record is [docs/COMPARISON.md](../COMPARISON.md), which is by task, dated, and says where a cell is silent. Messaging does not go beyond it. "Unlike cloud editors" and "more private than" are both **needs a record: do not publish**: the record covers Onyx's own egress, not anyone else's.
 
 ### The name, lightly
 
-A rockling is a small fish of the shore that lives in a tide pool, under a rock of its own. It does not go out to open water. Use this once, in the About text or the launch post, as one sentence, and do not draw it as a mascot. It is a metaphor for staying local and standing on something solid. It is not a technical claim, and nothing in the product's behaviour should be argued from it.
+Onyx is a banded stone. Its band is drawn in pencil, then ink. Use this once, in the About text or the launch post, as one sentence, and do not draw the stone as a gem or make it shine. It is a metaphor for the product's one idea: what a model writes is a proposal until you accept it. It is not a technical claim, and nothing in the product's behaviour should be argued from it.
 
 ### Three audiences
 
@@ -42,7 +42,7 @@ A rockling is a small fish of the shore that lives in a tide pool, under a rock 
 | **ML researchers** | Ten hypotheses were registered with thresholds before their data existed. Two are supported, one refuted, seven inconclusive, and the report says which verdicts depend on a strict reading (REPORT; generated block). Models are pinned by digest (docs/SUPPORT.md). One command regenerates every number with no model (`node test/onyx/reproduce.mts`, REPRODUCE.md). Negative results are in the lead. | That the results generalise. One laptop, one runtime, four models from 1.5B to 14B, three repositories (C-49). That the mutation result is clean: H-1 is not supported as registered, and the same person wrote the mutants and the checkers (C-44, REPORT 6.1). |
 | **Privacy-conscious developers** | By default prompts go only to a runtime on this machine and there is no account (C-60). The hosts it can contact are listed (.github/SECURITY.md). An egress audit on the reference machine found no direct connection to a non-loopback address in any phase (C-47), and the SECURITY file says what the method could not see. Opt-ins that widen it are named (`allowLan`, `strictLocal`, `networkTools`). | "Nothing leaves your machine" (banned by `module5-docs.test.mts`, and false once an opt-in is set). "Private" or "secure" as a bare adjective. That the labels are verified: they say what the runtime reported (C-11, C-28). One machine's audit says nothing about yours. |
 
-### What Rockling is not
+### What Onyx is not
 
 Each line is a boundary the product's own records already draw. Say them plainly where they matter.
 
@@ -61,7 +61,7 @@ These are for the coordinator. Neither blocks phase 1.
 1. **"The local-first AI code editor."** The definite article reads as "the only" or "the best", both on the banned list. The comparison document lists tools that run local models. Recommendation: use **"A local-first AI code editor."** in running text, and keep "The" only if the owner approves it as a superlative (`publicClaimsApprovedOn` in `docs/progress/owner-decisions.json` is null, and DEC-09 is a CI check). "Local-first" itself is supported only in the by-default sense (C-61, C-62): the models run on this machine by default, and three settings change that. It must not be used as "your code never leaves".
 2. **"Your machine."** In the tagline, it is a slogan. Anywhere it appears as a statement, the next line has to carry the qualifier "by default" (C-61). On a surface with no room for the second line (a social card, a repository description), use the descriptor line with "by default" or leave the tagline off.
 
-A third, outside the words: **the name Rockling has had no clearance search.** ROADMAP.md records the same gap for Lodvane ("a clearance search by a person"). TRADEMARK.md says it is not legal advice and registers nothing. Do not state any rights claim for the name until someone has searched.
+A third, outside the words: **the name Onyx has had no clearance search, and other software already uses it** (among it an open-source AI platform and a macOS maintenance utility). ROADMAP.md records the same gap ("a clearance search by a person"). TRADEMARK.md says it is not legal advice and registers nothing. Do not state any rights claim for the name until someone has searched.
 
 ## 2. Tagline system
 
@@ -77,19 +77,19 @@ A third, outside the words: **the name Rockling has had no clearance search.** R
 
 **One line** (about 15 words):
 
-> Rockling is a local-first AI code editor for macOS. The model proposes; you decide.
+> Onyx is a local-first AI code editor for macOS. The model proposes; you decide.
 
 Records: C-61, C-03.
 
 **One paragraph** (about 55 words):
 
-> Rockling is an experimental code editor for macOS, a fork of Code - OSS. By default, models run on this machine through a local runtime such as Ollama. A model's edit is a proposal until you accept a hunk, and every shell command the agent proposes asks before it runs. It is an alpha. No download exists yet.
+> Onyx is an experimental code editor for macOS, a fork of Code - OSS. By default, models run on this machine through a local runtime such as Ollama. A model's edit is a proposal until you accept a hunk, and every shell command the agent proposes asks before it runs. It is an alpha. No download exists yet.
 
 Records: C-24, C-61, C-03, C-01. "Such as Ollama": docs/SUPPORT.md (Ollama 0.33.0 is the supported runtime; the others are best effort, which "such as" slightly overstates, so phase 3 should write "Ollama is the supported one"). "No download exists yet": ROADMAP.md, new entry.
 
 **Long** (about 120 words):
 
-> Rockling is an experimental code editor for macOS, built on Code - OSS, for people who want an AI agent that stays on their side of the table. By default the models run on your Mac, through a runtime such as Ollama, and there is no account to create. What a model writes is a proposal, drawn in pencil: dashed and gold, written to your file only when you accept a hunk. What you accept is drawn in ink. Every shell command the agent proposes asks before it runs, once, with no "always". Rockling also measures the models you give it, on tasks taken from your own git history. It is an alpha with no download yet, tested on one machine, and its research report keeps its negative results where you can read them.
+> Onyx is an experimental code editor for macOS, built on Code - OSS, for people who want an AI agent that stays on their side of the table. By default the models run on your Mac, through a runtime such as Ollama, and there is no account to create. What a model writes is a proposal, drawn in pencil: dashed and gold, written to your file only when you accept a hunk. What you accept is drawn in ink. Every shell command the agent proposes asks before it runs, once, with no "always". Onyx also measures the models you give it, on tasks taken from your own git history. It is an alpha with no download yet, tested on one machine, and its research report keeps its negative results where you can read them.
 
 Records, in order: C-24 (fork); C-61, C-62 (by default, no account); C-03 (hunk acceptance); C-48 and IDENTITY.md (pencil and ink, gold marks what waits for you); C-01 and C-04 (asks, no "always"); measures models on your git history: **new entry**, support `src/vs/workbench/contrib/onyx/browser/models/onyxMeasureModel.ts` and `docs/research/results/2026-11-22-reference-measure/scorecard.md`; alpha with no download, one machine: ROADMAP.md, docs/SUPPORT.md ("Every run recorded in this repository is on one machine"), **new entry**; negative results kept: REPORT section 7.
 
@@ -119,7 +119,7 @@ Plain, exact, a little dry. The sentence says what was measured and what was not
 1. **Say the measurement, then the limit, in the same sentence or the next.** "The 7B solved 13 of 33 original tasks under its best protocol, on one machine" is a finding. "Strong results" is not.
 2. **Numbers carry their denominator.** "0 of 3,739", never "none" or "0%". Use the report's form, and check any percentage against it before it is used.
 3. **Verbs for the product are literal.** It stages, asks, places, refuses, records. It does not "empower", "unlock", "supercharge" or "learn".
-4. **One metaphor at a time.** Pencil and ink. The tide pool, once. Do not stack them.
+4. **One metaphor at a time.** Pencil and ink. The banded stone, once. Do not stack them.
 5. **Negative results keep their weight.** They go in the lead or beside the positive result they qualify, never in a footnote.
 6. **Defaults are named as defaults.** "By default, models run on this machine."
 7. **Short sentences for claims, longer for caveats.** A claim that needs a long sentence is probably two claims.
@@ -212,10 +212,10 @@ Order: hero, evidence, limits, then reference. The present README spends its fir
 
 ```markdown
 <p align="center">
-  <img src="docs/images/rockling-icon.png" width="96" alt="Rockling" />
+  <img src="docs/images/onyx-icon.png" width="96" alt="Onyx" />
 </p>
 
-<h1 align="center">Rockling</h1>
+<h1 align="center">Onyx</h1>
 
 <p align="center">
   <b>Your machine. Your code. Your call.</b><br/>
@@ -223,8 +223,8 @@ Order: hero, evidence, limits, then reference. The present README spends its fir
 </p>
 
 <p align="center">
-  <img src="docs/images/rockling-changes.png" width="900"
-       alt="Rockling Changes: two proposed hunks drawn with dashed gold rules, and one accepted hunk drawn solid" />
+  <img src="docs/images/onyx-changes.png" width="900"
+       alt="Onyx Changes: two proposed hunks drawn with dashed gold rules, and one accepted hunk drawn solid" />
 </p>
 <p align="center"><sub>The packaged build, driven by the end-to-end suite. The model in this picture is a scripted mock, not a real one (docs/images/MANIFEST.md).</sub></p>
 
@@ -267,7 +267,7 @@ Record for each hero sentence:
 | `## Download` | There is none, and why. One short paragraph (rewrite 3). | "Download" |
 | `## Build from source` | The existing commands, unchanged. | "Building from source" |
 | `## Benchmarks` | Charts with scope table, as now, collapsed by default. | "Benchmark results" |
-| `## How Rockling compares` | The table, re-read before ship. | "How Lodvane compares" |
+| `## How Onyx compares` | The table, re-read before ship. | "How Lodvane compares" |
 | `## Documentation`, `## Testing`, `## Who built what` | As now. | same |
 
 The "Contents" table goes: a README this size needs it, but the shorter one proposed here does not.
@@ -277,7 +277,7 @@ The "Contents" table goes: a README this size needs it, but the shorter one prop
 ```markdown
 ## Evidence
 
-Rockling treats the model as an untrusted component and measures it. Ten
+Onyx treats the model as an untrusted component and measures it. Ten
 hypotheses were registered with their thresholds before their data existed
 ([PREREGISTRATION.md](./docs/research/PREREGISTRATION.md)).
 
@@ -300,7 +300,7 @@ All of these are proposals. Applying any of them to a repository setting, the Ab
 
 ### Social card (1280 x 640, text on the image)
 
-> **Rockling**
+> **Onyx**
 > Your machine. Your code. Your call.
 > A local-first AI code editor for macOS. Experimental alpha.
 
@@ -314,27 +314,27 @@ The card has no room for a separate "by default" line, so "local-first" is the o
 
 ### About text (the app's About dialog)
 
-> Rockling is an experimental code editor, a fork of Code - OSS. By default its models run on this Mac, through a runtime you choose. What they write is a proposal until you accept it.
+> Onyx is an experimental code editor, a fork of Code - OSS. By default its models run on this Mac, through a runtime you choose. What they write is a proposal until you accept it.
 >
-> A rockling is a small fish that lives under its own rock in a tide pool. It stays on its shore.
+> Onyx is a banded stone. Its band is drawn in pencil, then ink.
 
 Records: C-24, C-61, C-03. The second paragraph is the name story, once. Whether the dialog has room for it is the UI session's call; the first paragraph stands alone. The dialog also carries version and commit, which are the product's data, not copy.
 
 ### First-run welcome line
 
-> Rockling runs models on this Mac by default. What they propose waits in pencil until you decide.
+> Onyx runs models on this Mac by default. What they propose waits in pencil until you decide.
 
 Records: C-61, C-62 ("By default, models run on this machine — there is no account to create", which is in `onboardingTypes.ts` and is ledger-pinned in the source: the rename session changes it, and a welcome change that drops it also drops the "no account" fact, which the first-run screen has been shown to carry). If both lines fit, use both: the C-62 sentence first, then the idea line.
 
-### Launch post draft (becomes `docs/launch/ROCKLING-POST.md` in phase 3, beside the existing SHOW-HN draft)
+### Launch post draft (`docs/launch/ONYX-POST.md`, beside the existing SHOW-HN draft)
 
 Drafted under the launch README's rules: fork stated early, no novelty words, the unflattering result leads, every number points to a committed file, nothing is posted before a signed release exists and its links resolve.
 
-> **Rockling: a local-first AI code editor, and what I measured about it**
+> **Onyx: a local-first AI code editor, and what I measured about it**
 >
 > I built an AI code editor that runs its model on your own Mac, then measured it. The measurement is not flattering, so it goes first: on tasks taken from real commits, no model reproduced the author's change. 0 of 3,739 attempts. The agent's usefulness with models of 14B and under is not established, and the evidence so far leans the other way.
 >
-> Rockling is a fork of Code - OSS for Apple-silicon Macs. By default, models run through a local runtime on this machine (Ollama is the supported one), and there is no account. The idea I built around is that a small local model is an untrusted component. So the editor is the part you can check:
+> Onyx is a fork of Code - OSS for Apple-silicon Macs. By default, models run through a local runtime on this machine (Ollama is the supported one), and there is no account. The idea I built around is that a small local model is an untrusted component. So the editor is the part you can check:
 >
 > - What the model writes is a proposal. It reaches your file when you accept a hunk, and it is placed only where its quoted text matches your file exactly, once.
 > - Every shell command asks before it runs. There is no "always allow", and a file in your repository cannot grant one.
@@ -344,9 +344,9 @@ Drafted under the launch README's rules: fork stated early, no novelty words, th
 >
 > What this does not show: that anything holds on other hardware, on larger models, or on LM Studio. One laptop, one runtime, four models from 1.5B to 14B, three repositories, one person. Seven hypotheses are inconclusive, several at a floor of zero.
 >
-> A rockling is a small fish that lives under its own rock in a tide pool. I liked the idea of an editor that stays on its shore.
+> Onyx is a banded stone. Its band is drawn in pencil, then ink, which is the whole idea of the editor.
 >
-> Rockling is an experimental alpha. [Download link, once there is one.] Every number here comes from a committed file, and one command regenerates them with no model: `node test/onyx/reproduce.mts`. I would most like to hear from people who run local models daily about where the method is wrong.
+> Onyx is an experimental alpha. [Download link, once there is one.] Every number here comes from a committed file, and one command regenerates them with no model: `node test/onyx/reproduce.mts`. I would most like to hear from people who run local models daily about where the method is wrong.
 
 Records: each number appears in the current SHOW-HN.md, THREAD.md and README with the report as source; C-17, C-44, C-49 cover three of the sentences; the 0/10/13 of 33 and 0 of 40 / 15 of 40 are REPORT 6.11 and 6.13 and appear in the generated block. **Check each against `docs/research/data/numbers.json` before use**, as the launch README requires. The "[Placeholder: results of the Amendment 6 campaigns...]" in SHOW-HN.md is stale: the report has them in 6.13, and the post above uses them.
 
@@ -379,7 +379,7 @@ Records: each number appears in the current SHOW-HN.md, THREAD.md and README wit
 | Launch drafts carry a stale placeholder and unchecked numbers | docs/launch/SHOW-HN.md ("[Placeholder: results of the Amendment 6 campaigns...]"), docs/launch/THREAD.md post 8, docs/launch/README.md ("not checked beyond the entries") | Replace with the post above; check numbers against `numbers.json` |
 | Identity is split across three names | `Onyx` in the repository URL, workflow names, badge URLs; "formerly Onyx" in README line 34 and ROADMAP; Lodvane in product strings; CITATION.cff title | Phase 2 renames the product strings; the repository URL is the owner's. Decide on one "formerly" note and keep it in one place |
 | `docs/images/badges.svg` says "No telemetry" and "168 unit tests and 45 end-to-end checks", with no ledger record. DEC and D6 removed it from the README, but the file is still in the tree | docs/images/badges.svg | Delete, or give "no telemetry" a record (ROADMAP "Not planned" says no telemetry is planned, which is not a measurement; the egress audit, C-47, is the closest record) |
-| TRADEMARK.md says the name has no registration and was not reviewed by a lawyer; no clearance search for "Rockling" exists | TRADEMARK.md, ROADMAP.md "Rename and new logo" | Say so in the rename notes; do not add rights claims |
+| TRADEMARK.md says the name has no registration and was not reviewed by a lawyer; no clearance search for "Onyx" exists, and other software already uses the name | TRADEMARK.md, ROADMAP.md "Rename and new logo" | Say so in the rename notes; do not add rights claims |
 
 ## 7. Claims to keep out until a record exists
 
@@ -401,8 +401,8 @@ These are text only. They live in `src/` and `extensions/`, which phase 3 does n
 
 | Where | Today (after the rename) | Proposal | Note |
 |---|---|---|---|
-| About dialog | none | "Rockling is an experimental code editor, a fork of Code - OSS. By default its models run on this Mac, through a runtime you choose. What they write is a proposal until you accept it." (one more paragraph with the name story, if there is room) | Records: C-24, C-61, C-03 |
-| First-run welcome, lede | the walkthrough description in `extensions/theme-onyx/package.nls.json` (C-68 is a different string) | "Rockling runs models on this Mac by default. What they propose waits in pencil until you decide." | Keep the C-62 sentence ("By default, models run on this machine — there is no account to create") as the line after it, so the first-run screen still says there is no account |
+| About dialog | none | "Onyx is an experimental code editor, a fork of Code - OSS. By default its models run on this Mac, through a runtime you choose. What they write is a proposal until you accept it." (one more paragraph with the name story, if there is room) | Records: C-24, C-61, C-03 |
+| First-run welcome, lede | the walkthrough description in `extensions/theme-onyx/package.nls.json` (C-68 is a different string) | "Onyx runs models on this Mac by default. What they propose waits in pencil until you decide." | Keep the C-62 sentence ("By default, models run on this machine — there is no account to create") as the line after it, so the first-run screen still says there is no account |
 | Accepted state | wherever a string says an accepted hunk is "verified" or "ok" | "In ink" for acceptance; "verified" only for the verification status (C-13) | Design review rule (decision 5) |
 | `onyxEmptyState.ts` (C-61), `onboardingTypes.ts` (C-62), `gettingStarted.ts` (C-63), `onyxChatAgent.ts` (C-64), `onyxRuntimeStep.ts` (C-60) | already say "by default" | no change proposed | These already follow the voice rules |
 
@@ -410,6 +410,6 @@ These are text only. They live in `src/` and `extensions/`, which phase 3 does n
 
 | Path | What it shows | Mode |
 |---|---|---|
-| `docs/images/rockling-changes.png` | The hero. Rockling Changes with two proposed hunks of one file, each with its dashed gold rule and its accept and reject controls, and one hunk accepted and drawn solid, in the packaged build driven by the end-to-end suite (scripted mock model, said in the caption). Replaces `onyx-changes.png` as the hero image | Dark first; a light variant if the README adopts a `<picture>` element |
+| `docs/images/onyx-changes.png` | The hero. Onyx Changes with two proposed hunks of one file, each with its dashed gold rule and its accept and reject controls, and one hunk accepted and drawn solid, in the packaged build driven by the end-to-end suite (scripted mock model, said in the caption). Replaces `onyx-changes.png` as the hero image | Dark first; a light variant if the README adopts a `<picture>` element |
 
-Every other image keeps its `onyx-*` file name in this phase. Phase 4 retakes them under those names (the hygiene check requires each in `docs/images/MANIFEST.md`), and `docs/images/rockling-changes.png` needs its own MANIFEST row when it is added.
+Every other image keeps its `onyx-*` file name in this phase. Phase 4 retakes them under those names (the hygiene check requires each in `docs/images/MANIFEST.md`), and `docs/images/onyx-changes.png` needs its own MANIFEST row when it is added.

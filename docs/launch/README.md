@@ -6,7 +6,7 @@ Drafted on 2026-11-22 and revised on 2026-12-01 to match the corrected research 
 |---|---|
 | [VIDEO-SCRIPT.md](./VIDEO-SCRIPT.md) | A plan for a 60 to 90 second video. No recording exists |
 | [THREAD.md](./THREAD.md) | A short thread; numbers point to committed files, to be checked before posting |
-| [ROCKLING-POST.md](./ROCKLING-POST.md) | The long-form post: the unflattering result first, then the design, then the limits |
+| [ONYX-POST.md](./ONYX-POST.md) | The long-form post: the unflattering result first, then the design, then the limits |
 | [SHOW-HN.md](./SHOW-HN.md) | A Show HN post that leads with one measured result and the command that checks it |
 
 Rules these drafts follow, and that an edit must keep:
@@ -17,7 +17,7 @@ Rules these drafts follow, and that an edit must keep:
 - A quoted number should link to the committed file that holds it. If a number changes in `docs/research/data/numbers.json`, change it here. The drafts have not been checked against this rule beyond the entries in [docs/CLAIMS.md](../CLAIMS.md).
 - The unflattering result is the lead, not a footnote.
 - The campaigns before Amendment 6 predate the harness changes of 2026-11-26 and 2026-12-01; the six campaigns of Amendment 6 ran on 2026-12-02 on build `9e0be2bcb1f`, which contains those changes, and their results are in `docs/research/REPORT.md`, section 6.13. A draft that quotes an Amendment 6 figure points to the report instead of restating a number the report may revise.
-- The product was renamed Lodvane on 2026-12-02 and Rockling on 2026-12-04. Links assume the repository's current name, which keeps "Onyx"; redo them if the repository is renamed, and add "formerly Onyx" to a public text only then.
+- The product was renamed Lodvane on 2026-12-02 and Rockling on 2026-12-04, and returned to the name Onyx the same day. The repository has kept the name Onyx throughout, so the links are right as they are.
 - Nothing is posted before a signed release exists and its links resolve.
 
 ## Repository description and social card: proposal
@@ -27,8 +27,8 @@ These are proposed texts only. This pull request changes no repository setting; 
 | Where | Proposed text |
 |---|---|
 | GitHub repository description | Experimental local-first AI code editor for macOS, a fork of Code - OSS. Edits are proposals until you accept them; shell commands ask first. Alpha, not released. |
-| Social card (text on the image) | Rockling. A local-first AI code editor for macOS. Experimental alpha. |
+| Social card (text on the image) | Onyx. A local-first AI code editor for macOS. Experimental alpha. |
 
-The wider copy (About text, welcome line, launch post) is in [docs/brand/MESSAGING.md](../brand/MESSAGING.md) and [ROCKLING-POST.md](./ROCKLING-POST.md).
+The wider copy (About text, welcome line, launch post) is in [docs/brand/MESSAGING.md](../brand/MESSAGING.md) and [ONYX-POST.md](./ONYX-POST.md).
 
 The current description and card say that every model runs on your machine. That is not what the product does when an opt-in is set (`onyx.inference.allowLan`, `onyx.inference.strictLocal`, `onyx.agent.networkTools`), so the proposals say "by default".

@@ -52,8 +52,8 @@ The last clause of R-39, that a fresh user account launching offline sees only t
 ## Rehearsing without a certificate
 
 ```bash
-ditto ../VSCode-darwin-arm64/Rockling.app /tmp/rehearsal/Rockling.app
-node build/darwin/onyx-release.ts --app /tmp/rehearsal/Rockling.app --out /tmp/rehearsal/out --ad-hoc
+ditto ../VSCode-darwin-arm64/Onyx.app /tmp/rehearsal/Onyx.app
+node build/darwin/onyx-release.ts --app /tmp/rehearsal/Onyx.app --out /tmp/rehearsal/out --ad-hoc
 ```
 
 This signs with the ad-hoc identity, skips notarization, and names the file `…-NOT-NOTARIZED.dmg`. It proves that signing, verification, the disk image and the checksum work. Gatekeeper rejects the result, the evidence file records four of six requirements as not met, and the rehearsed application does not launch: the hardened runtime refuses to load a framework without a Team ID, and an ad-hoc signature has none. Nothing made this way is a release. Run on a copy: signing changes the bundle in place.
