@@ -252,12 +252,16 @@ export class OnyxChangesViewPane extends ViewPane {
 			this._renderedHunks.push({ element: hunkElement, path: file.proposal.path, id: hunk.id });
 			hunkElement.setAttribute('role', 'group');
 			hunkElement.addEventListener('keydown', event => {
-				if (event.key === 'Enter' && event.target === hunkElement) {
+				// Plain Enter only: ⌘⏎ and ⌘⌫ are the accept and reject keybindings, and opening the diff here as well
+				// moved the focus into the diff editor, so the next key never reached the list.
+				if (event.key === 'Enter' && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey && event.target === hunkElement) {
 					event.preventDefault();
 					this._changeSetService.openDiff(file.proposal.path);
 				}
 			});
-			hunkElement.setAttribute('aria-label', localize('onyx.changes.hunkLabel', "Proposed change at line {0} of {1}: {2} lines removed, {3} added. Waiting for your decision.", hunk.originalStart + 1, file.proposal.path, hunk.originalLines.length, hunk.newLines.length));
+			const removedLines = hunk.originalLines.length === 1 ? localize('onyx.changes.hunkRemovedOne', "1 line removed") : localize('onyx.changes.hunkRemoved', "{0} lines removed", hunk.originalLines.length);
+			const addedLines = hunk.newLines.length === 1 ? localize('onyx.changes.hunkAddedOne', "1 added") : localize('onyx.changes.hunkAdded', "{0} added", hunk.newLines.length);
+			hunkElement.setAttribute('aria-label', localize('onyx.changes.hunkLabel', "Proposed change at line {0} of {1}: {2}, {3}. Waiting for your decision.", hunk.originalStart + 1, file.proposal.path, removedLines, addedLines));
 			hunkElements.push(hunkElement);
 			const hunkHeader = DOM.append(hunkElement, $('.onyx-change-hunk-header'));
 			DOM.append(hunkHeader, $('span.onyx-change-hunk-line')).textContent = localize('onyx.changes.hunkAt', "Line {0}", hunk.originalStart + 1);
