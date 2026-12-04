@@ -236,12 +236,12 @@ export function describeDatasheet(datasheet: IOnyxDatasheet): string[] {
 }
 
 /**
- * The state marks of the identity, in text (SURFACES.md item 8): `●` measured and passed, `○` measured and
- * failed, `◌` not measured. A datasheet and a scorecard open as plain text, so the mark is a character.
+ * The state marks of the identity, in text (SURFACES.md item 8): `●` measured and passed, `✕` measured and
+ * failed, `◌` not measured. Failed is a cross, not an open ring: an open ring reads as "not yet", and failed is a result. A datasheet and a scorecard open as plain text, so the mark is a character.
  */
 export const OnyxMeasuredMark = {
 	Passed: '●',
-	Failed: '○',
+	Failed: '✕',
 	NotMeasured: '◌',
 } as const;
 type OnyxMeasuredMark = typeof OnyxMeasuredMark[keyof typeof OnyxMeasuredMark];
