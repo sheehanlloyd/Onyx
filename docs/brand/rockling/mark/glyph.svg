@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+	<!-- The Rockling glyph: the stone with its lateral line cut through it, one dash then the stroke. currentColor,
+	     one bit of alpha, for the title bar, menus, empty states and anywhere the mark is drawn in one colour. -->
+	<defs><mask id="rg-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="#fff"/><path d="M290 570 C420 524 590 500 752 506" fill="none" stroke="#000" stroke-width="82" stroke-linecap="round" stroke-dasharray="36 142 4000"/><path d="M290 570 C420 524 590 500 752 506" fill="none" stroke="#000" stroke-width="82" stroke-linecap="round" stroke-dasharray="4000 4000" stroke-dashoffset="-178"/></mask></defs>
+	<g transform="translate(-4.789 -4.879) scale(0.02477)"><path d="M214 590 C200 470 300 352 470 330 C640 308 800 370 818 500 C834 620 740 702 560 712 C380 722 228 700 214 590 Z" fill="currentColor" mask="url(#rg-cut)"/></g>
+</svg>

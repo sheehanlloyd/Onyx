@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+	<!-- Rockling, redrawn for 16 to 40 px: the stone fills more of the body, one dash instead of two (two do not
+	     survive at this size) and a heavier line. -->
+	<defs><linearGradient id="rs-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22323A"/><stop offset="1" stop-color="#0E171B"/></linearGradient><linearGradient id="rs-stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EDE6DB"/><stop offset="1" stop-color="#CFC5B6"/></linearGradient><clipPath id="rs-clip"><path d="M214 590 C200 470 300 352 470 330 C640 308 800 370 818 500 C834 620 740 702 560 712 C380 722 228 700 214 590 Z"/></clipPath><filter id="rs-shadow" x="-10%" y="-10%" width="120%" height="124%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="12"/><feComponentTransfer><feFuncA type="linear" slope="0.3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+	<rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="url(#rs-ink)"/>
+	<rect x="2" y="2" width="28" height="28" rx="6.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1"/>
+	<g transform="translate(-5.259 -4.807) scale(0.04118)"><path d="M214 590 C200 470 300 352 470 330 C640 308 800 370 818 500 C834 620 740 702 560 712 C380 722 228 700 214 590 Z" fill="url(#rs-stone)"/><g clip-path="url(#rs-clip)"><path d="M290 570 C420 524 590 500 752 506" fill="none" stroke="#B97C17" stroke-width="80" stroke-linecap="round" stroke-dasharray="40 138 4000"/><path d="M290 570 C420 524 590 500 752 506" fill="none" stroke="#0E171B" stroke-width="80" stroke-linecap="round" stroke-dasharray="4000 4000" stroke-dashoffset="-178"/></g></g>
+</svg>

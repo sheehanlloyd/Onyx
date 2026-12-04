@@ -59,6 +59,31 @@ for (const name of ['lodvane', 'lydstone']) {
 		jobs.push({ source: `wordmarks/${name}-monogram.svg`, out: `wordmarks/png/${name}-monogram-${size}.png`, width: size, height: size });
 	}
 }
+// Rockling: the same sizes as the Streak, from docs/brand/rockling. The 16 to 40 px icons come from the small drawing.
+for (const size of [48, 64, 128, 256, 512, 1024]) {
+	jobs.push({ source: 'rockling/mark/icon.svg', out: `rockling/mark/png/icon-${size}.png`, width: size, height: size });
+}
+for (const size of [16, 20, 24, 32, 40]) {
+	jobs.push({ source: 'rockling/mark/icon-small.svg', out: `rockling/mark/png/icon-${size}.png`, width: size, height: size });
+}
+for (const size of [70, 150, 192, 1024]) {
+	jobs.push({ source: 'rockling/mark/icon-full.svg', out: `rockling/mark/png/icon-full-${size}.png`, width: size, height: size });
+}
+for (const size of [16, 32, 64]) {
+	jobs.push({ source: 'rockling/mark/glyph.svg', out: `rockling/mark/png/glyph-${size}-light.png`, width: size, height: size, color: '#1E2427', background: '#F3F0EB' });
+	jobs.push({ source: 'rockling/mark/glyph.svg', out: `rockling/mark/png/glyph-${size}-dark.png`, width: size, height: size, color: '#F6F2EC', background: '#0F1518' });
+}
+for (const theme of [{ id: 'light', color: '#1E2427', background: '#FBF9F6' }, { id: 'dark', color: '#F6F2EC', background: '#131A1D' }]) {
+	jobs.push({ source: 'rockling/wordmarks/rockling-wordmark.svg', out: `rockling/wordmarks/png/rockling-wordmark-${theme.id}.png`, width: 968, height: 300, color: theme.color, background: theme.background });
+	jobs.push({ source: 'rockling/wordmarks/rockling-lockup.svg', out: `rockling/wordmarks/png/rockling-lockup-${theme.id}.png`, width: 1228, height: 300, color: theme.color, background: theme.background });
+}
+for (const size of [32, 128, 512]) {
+	jobs.push({ source: 'rockling/wordmarks/rockling-monogram.svg', out: `rockling/wordmarks/png/rockling-monogram-${size}.png`, width: size, height: size });
+}
+for (const name of ['1-lateral-line', '2-streak-on-stone', '3-tide-line']) {
+	jobs.push({ source: `rockling/explorations/${name}.svg`, out: `rockling/explorations/png/${name}-256.png`, width: 256, height: 256 });
+}
+jobs.push({ source: 'rockling/social-card.svg', out: 'rockling/social-card.png', width: 1280, height: 640 });
 for (const file of existsSync(join(brand, 'mockups')) ? readdirSync(join(brand, 'mockups')) : []) {
 	const match = /^(?<name>.+)\.html$/.exec(file);
 	if (match?.groups) {
