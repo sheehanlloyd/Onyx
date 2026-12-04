@@ -459,7 +459,7 @@ detection. This screen has no account step.*
 
 <sub>The packaged build, 2026-12-04 (`docs/images/MANIFEST.md`).</sub>
 
-*Onyx Dark and Onyx Light use graphite and one gold accent that marks what waits for your decision
+*Onyx Dark is a near-black and Onyx Light a warm stone, and both use one gold accent that marks what waits for your decision
 ([docs/brand/IDENTITY.md](docs/brand/IDENTITY.md)). Both themes ship with high-contrast variants, pinned as the product defaults.*
 
 </details>

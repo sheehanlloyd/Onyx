@@ -484,7 +484,7 @@ File: `README.md`
 Support: `docs/images/MANIFEST.md`, `docs/brand/IDENTITY.md`
 
 ```text
-Onyx Dark and Onyx Light use graphite and one gold accent that marks what waits for your decision
+Onyx Dark is a near-black and Onyx Light a warm stone, and both use one gold accent that marks what waits for your decision
 ```
 
 ## C-49
