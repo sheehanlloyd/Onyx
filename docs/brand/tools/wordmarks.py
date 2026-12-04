@@ -3,7 +3,7 @@
 """Draws wordmarks, lockups and monograms as strokes (no font file).
 
     python3 docs/brand/tools/wordmarks.py docs/brand/wordmarks                     # lodvane and lydstone
-    python3 docs/brand/tools/wordmarks.py docs/brand/rockling/wordmarks rockling   # Rockling, with its own glyph
+    python3 docs/brand/tools/wordmarks.py docs/brand/identity/wordmarks onyx       # Onyx, with the identity's glyph
 """
 import sys,math,pathlib,json
 out=pathlib.Path(sys.argv[1])
@@ -51,7 +51,7 @@ def word(text):
 		if i: x+=BEAR[ch]
 		adv,p=G[ch](x); parts.append(p) if p else None; x+=adv+BEAR[ch]+22
 	return x-22+SW/2, ' '.join(parts)
-for name in [n for n in (sys.argv[2:] or ['lodvane','lydstone']) if n!='rockling']:
+for name in [n for n in (sys.argv[2:] or ['lodvane','lydstone']) if n!='onyx']:
 	w,p=word(name)
 	pad=40
 	W=w+2*pad
@@ -97,7 +97,7 @@ for name in [n for n in (sys.argv[2:] or ['lodvane','lydstone']) if n!='rockling
 	(out/f'{name}-monogram.svg').write_text(mono)
 	print(name,pair,round(W),round(L))
 
-# Rockling's alphabet: the same skeleton, tightened. Weight 24 on the 100-unit x-height, bowls drawn as squarer curves
+# The identity's alphabet: the same skeleton, tightened. Weight 24 on the 100-unit x-height, bowls drawn as squarer curves
 # (control points at 0.68 of the radius, not the circle's 0.55), flat (butt) terminals, tighter tracking, and the dot of
 # the i drawn as a short pencil dash rising at the mark's 12 degrees.
 RSW=24
@@ -132,11 +132,14 @@ R={
 	'T':lambda x:(96,f'M{x} 46 H{x+96} M{x+48} 46 V200'),
 	'A':lambda x:(100,f'M{x} 200 L{x+50} 46 L{x+100} 200 M{x+20} 148 H{x+80}'),
 	'I':lambda x:(0,f'M{x} 46 V200'),
+	# Added for Onyx in the same skeleton: straight strokes with flat terminals; the y's tail ends at the g's depth.
+	'y':lambda x:(88,f'M{x} 100 L{x+44} 200 M{x+88} 100 L{x+18} 262'),
+	'x':lambda x:(84,f'M{x} 100 L{x+84} 200 M{x+84} 100 L{x} 200'),
 	'.':lambda x:(0,f'M{x} 178 V200'),
 	'-':lambda x:(40,f'M{x} 150 H{x+40}'),
 	' ':lambda x:(30,''),
 }
-RBEAR={'o':8,'d':8,'a':8,'g':8,'c':8,'e':8,'n':14,'m':14,'h':14,'u':14,'r':14,'k':12,'l':14,'i':18,'s':6,'t':2,'f':2,'Y':2,'T':2,'A':2,'I':16,'.':12,'-':8,' ':8}
+RBEAR={'o':8,'d':8,'a':8,'g':8,'c':8,'e':8,'n':14,'m':14,'h':14,'u':14,'r':14,'k':12,'l':14,'i':18,'s':6,'t':2,'f':2,'Y':2,'T':2,'A':2,'I':16,'y':4,'x':4,'.':12,'-':8,' ':8}
 def rword(text,track=RTRACK):
 	# Running text (the card's lines) is set with more air than the wordmark: track 24 instead of 12.
 	x=RSW/2; parts=[]
@@ -148,15 +151,15 @@ def rword(text,track=RTRACK):
 	return x-track+RSW/2, ' '.join(parts)
 RSTROKE=f'fill="none" stroke-linecap="butt" stroke-linejoin="round"'
 
-if 'rockling' in sys.argv[2:]:
-	# Rockling: the lockup carries the Rockling glyph (the stone with its line cut through), the monogram is the
-	# wordmark's own r in warm stone on the tide-pool ink body. (With the line drawn under it, it read as "r_".)
-	tok=json.loads((pathlib.Path(__file__).resolve().parents[1]/'tokens/rockling.json').read_text())['brand']
+if 'onyx' in sys.argv[2:]:
+	# Onyx: the lockup carries the identity's glyph (the stone with its band cut through it), the monogram is the
+	# wordmark's own o in warm stone on the ink body.
+	tok=json.loads((pathlib.Path(__file__).resolve().parents[1]/'tokens/identity.json').read_text())['brand']
 	import importlib.util
-	spec=importlib.util.spec_from_file_location('marks',pathlib.Path(__file__).parent/'rockling-marks.py')
-	name='rockling'; w,p=rword(name); pad=40
+	spec=importlib.util.spec_from_file_location('marks',pathlib.Path(__file__).parent/'identity-marks.py')
+	name='onyx'; w,p=rword(name); pad=40
 	(out/f'{name}-wordmark.svg').write_text(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w+2*pad:.0f} 300" width="{w+2*pad:.0f}" height="300">
-	<!-- rockling wordmark: drawn outlines (strokes, no font), weight {RSW} on a 100-unit x-height, flat terminals; the dot of the i is a pencil dash. One colour (currentColor). -->
+	<!-- onyx wordmark: drawn outlines (strokes, no font), weight {RSW} on a 100-unit x-height, flat terminals. One colour (currentColor). -->
 	<path transform="translate({pad} 0)" d="{p}" stroke="currentColor" stroke-width="{RSW}" {RSTROKE}/>
 </svg>
 ''')
@@ -168,15 +171,15 @@ if 'rockling' in sys.argv[2:]:
 	group=marks.glyph_group(G2,'currentColor')
 	L=pad+G2+gap+w+pad
 	(out/f'{name}-lockup.svg').write_text(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {L:.0f} 300" width="{L:.0f}" height="300">
-	<!-- rockling lockup: the glyph and the wordmark. Glyph box = 200 units (two x-heights) centred on the x-height; gap = 0.3 of the box. One colour. -->
+	<!-- onyx lockup: the glyph and the wordmark. Glyph box = 200 units (two x-heights) centred on the x-height; gap = 0.3 of the box. One colour. -->
 	<g transform="translate({pad} {150-G2/2:.0f})">{group}</g>
 	<path transform="translate({pad+G2+gap} 0)" d="{p}" stroke="currentColor" stroke-width="{RSW}" {RSTROKE}/>
 </svg>
 ''')
-	adv,rp=R['r'](0); sc=5.2; tx=512-adv*sc/2; ty=512-150*sc
+	adv,rp=R['o'](0); sc=5.2; tx=512-adv*sc/2; ty=512-150*sc
 	ink=tok['ink']
 	(out/f'{name}-monogram.svg').write_text(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-	<!-- rockling monogram: the wordmark's own r in warm stone on the tide-pool ink body. -->
+	<!-- onyx monogram: the wordmark's own o in warm stone on the ink body. -->
 	<defs><linearGradient id="mono-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{ink['top']}"/><stop offset="1" stop-color="{ink['bottom']}"/></linearGradient></defs>
 	<rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#mono-body)"/>
 	<rect x="1.5" y="1.5" width="1021" height="1021" rx="222.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="3"/>
@@ -186,15 +189,15 @@ if 'rockling' in sys.argv[2:]:
 	print(name,round(w))
 	# Social card (1280 x 640), a template: the app icon, the wordmark, the tagline and the descriptor, every letter
 	# drawn as strokes from the alphabet above, so the card needs no font. The two lines come from the token file.
-	tok_all=json.loads((pathlib.Path(__file__).resolve().parents[1]/'tokens/rockling.json').read_text())
+	tok_all=json.loads((pathlib.Path(__file__).resolve().parents[1]/'tokens/identity.json').read_text())
 	TAGLINE=tok_all['tagline']
 	DESCRIPTOR=tok_all['descriptor']
-	icon=(pathlib.Path(__file__).resolve().parents[1]/'rockling/mark/icon.svg').read_text()
+	icon=(pathlib.Path(__file__).resolve().parents[1]/'identity/mark/icon.svg').read_text()
 	icon=icon.split('>',1)[1].rsplit('</svg>',1)[0]
-	pal=json.loads((pathlib.Path(__file__).resolve().parents[1]/'tokens/rockling.json').read_text())['themes']['dark']
+	pal=json.loads((pathlib.Path(__file__).resolve().parents[1]/'tokens/identity.json').read_text())['themes']['dark']
 	ww,wp=rword(name); tw,tp=rword(TAGLINE,24); dw,dp=rword(DESCRIPTOR,24)
 	card=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
-	<!-- Rockling social card. Every letter is a stroke from docs/brand/tools/wordmarks.py; no font. -->
+	<!-- Onyx social card. Every letter is a stroke from docs/brand/tools/wordmarks.py; no font. -->
 	<rect width="1280" height="640" fill="{pal['recessed']}"/>
 	<g transform="translate(76 74) scale(0.24)">{icon}</g>
 	<path transform="translate(352 92) scale(0.8)" d="{wp}" stroke="{pal['fgStrong']}" stroke-width="{RSW}" {RSTROKE}/>

@@ -1,6 +1,6 @@
-# Rebrand checklist: Lodvane to Rockling, every asset and colour to swap
+# Rebrand checklist: Lodvane to the stone identity (Onyx), every asset and colour to swap
 
-**Applied on 2026-12-04 in the rename to Rockling** (branch `rockling-rename`): sections 1 to 6, with these choices. The theme ids changed (`Rockling Dark`, `Rockling Light`, `Rockling Dark High Contrast`, `Rockling Light High Contrast`); the theme folders kept their names. `onyxColors.ts` was not changed: its registered defaults, the registration of `onyx.ink`, `onyx.decisionButton.*` and `onyx.proposalInsertedBackground`, and the removal of `onyx.glow` are the AI-surfaces session's, in phase 3. The walkthrough's media (`marks.svg`, still in Touchstone colours) and copy are the shell session's, in phase 3. The screenshots, GIF, video and social preview are retaken in phase 4. The packaged smokes ran on the rename's own build; section 7's look at the packaged app by eye (Dock, Finder, picker, watermark, high contrast, the acceptance moment) was not done and is left for phase 4, with the screenshots. The text below is the checklist as it was written for that change.
+**Applied on 2026-12-04** (branch `rockling-rename`, under the interim name Rockling; the product returned to the name Onyx the same day on `onyx-integration`, [naming history](../naming/README.md)): sections 1 to 6, with these choices. The theme ids are `Onyx Dark`, `Onyx Light`, `Onyx Dark High Contrast` and `Onyx Light High Contrast`; the theme folders kept their names. `onyxColors.ts` was not changed: its registered defaults, the registration of `onyx.ink`, `onyx.decisionButton.*` and `onyx.proposalInsertedBackground`, and the removal of `onyx.glow` are the AI-surfaces session's, in phase 3. The walkthrough's media (`marks.svg`, still in Touchstone colours) and copy are the shell session's, in phase 3. The screenshots, GIF, video and social preview are retaken in phase 4. The packaged smokes ran on the rename's own build; section 7's look at the packaged app by eye (Dock, Finder, picker, watermark, high contrast, the acceptance moment) was not done and is left for phase 4, with the screenshots. The text below is the checklist as it was written for that change.
 
 This checklist was for the rename sweep (Phase 2), which follows `docs/naming/RENAME-PROCEDURE.md`. Paths are from the repository root. The design is in [IDENTITY.md](IDENTITY.md); the markup and CSS changes are in [SURFACES.md](SURFACES.md).
 
@@ -17,9 +17,9 @@ Nothing below has been tested in a packaged build.
 
 ## 1. Application icons
 
-`docs/brand/rockling/platform/` mirrors `resources/` and `build/darwin/`. Copy each file over the file of the same name; the file names stay, so the build scripts are untouched.
+`docs/brand/identity/platform/` mirrors `resources/` and `build/darwin/`. Copy each file over the file of the same name; the file names stay, so the build scripts are untouched.
 
-| Copy from `docs/brand/rockling/platform/` | Over | Used by |
+| Copy from `docs/brand/identity/platform/` | Over | Used by |
 | --- | --- | --- |
 | `darwin/code.icns` (16 to 1024, 1x and 2x; 16 and 32 px are the optical drawings) | `resources/darwin/code.icns` | `build/lib/electron.ts`, `build/darwin/create-dmg.ts` (disk icon) |
 | `darwin/dmg-background-{stable,insider,exploration}.tiff` | `build/darwin/` (same names) | `build/darwin/create-dmg.ts` |
@@ -30,31 +30,31 @@ Nothing below has been tested in a packaged build.
 | `win32/inno-big-{100..250}.bmp`, `inno-small-{100..250}.bmp` | `resources/win32/` | Windows installer |
 | `server/code-192.png`, `code-512.png`, `favicon.ico` | `resources/server/` | `resources/server/manifest.json`, the web and server builds |
 
-To regenerate these, see "Regenerating" in IDENTITY.md (`package-icons.py`, `dmg-background.py`, `inno-bitmaps.py` with the Rockling arguments).
+To regenerate these, see "Regenerating" in IDENTITY.md (`package-icons.py`, `dmg-background.py`, `inno-bitmaps.py` with the identity's arguments).
 
 ## 2. The mark inside the workbench
 
 | Current file | Replace with | Notes |
 | --- | --- | --- |
-| `src/vs/workbench/browser/media/code-icon.svg` | `docs/brand/rockling/mark/icon-full.svg` | Used by the title bar, banner, update tooltip, getting started and onboarding |
-| `src/vs/workbench/browser/parts/editor/media/letterpress-{dark,light,hcDark,hcLight}.svg` | `docs/brand/rockling/mark/letterpress-{dark,light,hcDark,hcLight}.svg` | |
-| `src/vs/workbench/contrib/onyx/browser/media/streak-glyph.svg` (chat agent icon, `onyxChatAgent.ts`) and `extensions/theme-onyx/media/streak-glyph.svg` (walkthrough icon) | `docs/brand/rockling/mark/glyph.svg`, renamed `rockling-glyph.svg` | Update the two references |
+| `src/vs/workbench/browser/media/code-icon.svg` | `docs/brand/identity/mark/icon-full.svg` | Used by the title bar, banner, update tooltip, getting started and onboarding |
+| `src/vs/workbench/browser/parts/editor/media/letterpress-{dark,light,hcDark,hcLight}.svg` | `docs/brand/identity/mark/letterpress-{dark,light,hcDark,hcLight}.svg` | |
+| `src/vs/workbench/contrib/onyx/browser/media/streak-glyph.svg` (chat agent icon, `onyxChatAgent.ts`) and `extensions/theme-onyx/media/streak-glyph.svg` (walkthrough icon) | `docs/brand/identity/mark/glyph.svg`, renamed `onyx-glyph.svg` | Update the two references |
 | `src/vs/workbench/contrib/onyx/browser/onyxGem.ts` (draws the Streak's two rectangles) | the glyph's single path (`d` and `transform` from `glyph.svg`, `fill-rule="evenodd"`) | One path, no ids, so it can be inlined any number of times |
 | `onyxControlPlane.css`: the `codicon-vscode*` rule's inline `mask` data URI | the URL-encoded `glyph.svg` | The same rule draws the glyph wherever upstream shows the VS Code logo |
-| `extensions/theme-onyx/media/marks.svg` (the four-marks legend) | Regenerate in the Rockling colours | Same shapes, Rockling values |
-| `src/vs/workbench/contrib/welcomeOnboarding/browser/media/theme-preview-touchstone-{dark,light}.svg`, `theme-preview-onyx-{dark,light}-hc.svg` | `docs/brand/rockling/mark/theme-preview-rockling-{dark,light,hcDark,hcLight}.svg` | |
+| `extensions/theme-onyx/media/marks.svg` (the four-marks legend) | Regenerate in the identity's colours | Same shapes, the identity's values |
+| `src/vs/workbench/contrib/welcomeOnboarding/browser/media/theme-preview-touchstone-{dark,light}.svg`, `theme-preview-onyx-{dark,light}-hc.svg` | `docs/brand/identity/mark/theme-preview-onyx-{dark,light,hcDark,hcLight}.svg` | |
 | `extensions/github-authentication/media/code-icon.svg`, `favicon.ico`; `extensions/microsoft-authentication/media/favicon.ico` | `icon-full.svg`, `platform/server/favicon.ico` | Look at them first; they were found by name only |
 
 ## 3. Themes
 
 | What | Where | Change |
 | --- | --- | --- |
-| The four themes | theme JSON under `extensions/theme-touchstone/themes/` and `extensions/theme-onyx/themes/` (identity session); the manifests, labels, walkthrough and media of those two extensions (shell session) | The identity session writes the four Rockling themes straight from the token file: `themes.py docs/brand/tokens/rockling.json <themes folder>`, and owns the key-to-role mapping in `themes.py`. The shell session contributes them as `Rockling Dark` (vs-dark), `Rockling Light` (vs), `Rockling Dark High Contrast` (hc-black) and `Rockling Light High Contrast` (hc-light), and decides whether the folders are renamed. |
-| Defaults | `workbenchThemeService.ts`: `COLOR_THEME_DARK`, `COLOR_THEME_LIGHT`, `COLOR_THEME_HC_DARK`, `COLOR_THEME_HC_LIGHT` | The four Rockling ids |
-| First-run theme picker | `product.json` `onboardingThemes`: the `touchstone-*` and `onyx-*-hc` entries | `rockling-dark`, `rockling-light`, `rockling-dark-hc`, `rockling-light-hc`, with the new tiles |
-| Old themes | `extensions/theme-touchstone/` (Touchstone, labelled Lodvane); the two high-contrast themes in `extensions/theme-onyx/themes/` | Remove them once Rockling is the default. The HC themes still use violet. Keep `extensions/theme-onyx` for the walkthrough, or move the walkthrough into `theme-rockling`. |
-| Registered colour defaults (AI-surfaces session owns this file) | `src/vs/workbench/contrib/onyx/browser/onyxColors.ts` | Register `onyx.ink` and `onyx.decisionButton.background`, `.hoverBackground`, `.foreground` (the themes already set them), unregister `onyx.glow`, and set `onyx.accent`, `onyx.accentForeground`, `onyx.ok`, `onyx.warn`, `onyx.error` and the new colours to the Rockling values for dark, light, hcDark and hcLight (all in `tokens/rockling.json`). The HC defaults are violet today (`#B79CFF`, `#4A2FBF`), so any third-party HC theme draws decisions in violet. Keep the `onyx.*` colour ids: renaming them would break user `workbench.colorCustomizations`. |
-| Mockup tokens | `docs/brand/tools/mockup-tokens.py` reads `extensions/theme-touchstone` | Point it at `theme-rockling`, rerun it, and re-render `docs/brand/mockups/png/` |
+| The four themes | theme JSON under `extensions/theme-touchstone/themes/` and `extensions/theme-onyx/themes/` (identity session); the manifests, labels, walkthrough and media of those two extensions (shell session) | The identity session writes the four themes straight from the token file: `themes.py docs/brand/tokens/identity.json <themes folder>`, and owns the key-to-role mapping in `themes.py`. The shell session contributes them as `Onyx Dark` (vs-dark), `Onyx Light` (vs), `Onyx Dark High Contrast` (hc-black) and `Onyx Light High Contrast` (hc-light), and decides whether the folders are renamed. |
+| Defaults | `workbenchThemeService.ts`: `COLOR_THEME_DARK`, `COLOR_THEME_LIGHT`, `COLOR_THEME_HC_DARK`, `COLOR_THEME_HC_LIGHT` | The four Onyx ids |
+| First-run theme picker | `product.json` `onboardingThemes`: the `touchstone-*` and `onyx-*-hc` entries | `onyx-dark`, `onyx-light`, `onyx-dark-hc`, `onyx-light-hc`, with the new tiles |
+| Old themes | `extensions/theme-touchstone/` (Touchstone, labelled Lodvane); the two high-contrast themes in `extensions/theme-onyx/themes/` | Remove them once the new themes are the default. The HC themes still use violet. Keep `extensions/theme-onyx` for the walkthrough, or move the walkthrough into a new theme folder. |
+| Registered colour defaults (AI-surfaces session owns this file) | `src/vs/workbench/contrib/onyx/browser/onyxColors.ts` | Register `onyx.ink` and `onyx.decisionButton.background`, `.hoverBackground`, `.foreground` (the themes already set them), unregister `onyx.glow`, and set `onyx.accent`, `onyx.accentForeground`, `onyx.ok`, `onyx.warn`, `onyx.error` and the new colours to the the identity's values for dark, light, hcDark and hcLight (all in `tokens/identity.json`). The HC defaults are violet today (`#B79CFF`, `#4A2FBF`), so any third-party HC theme draws decisions in violet. Keep the `onyx.*` colour ids: renaming them would break user `workbench.colorCustomizations`. |
+| Mockup tokens | `docs/brand/tools/mockup-tokens.py` reads `extensions/theme-touchstone` | Point it at a new theme folder, rerun it, and re-render `docs/brand/mockups/png/` |
 
 ## 4. Colours in the product's own surfaces
 
@@ -68,16 +68,16 @@ What does need changing is in SURFACES.md:
 
 | What | Where |
 | --- | --- |
-| Wordmark, lockup, monogram | `docs/brand/rockling/wordmarks/rockling-{wordmark,lockup,monogram}.svg` and `png/`. Anything that shows the Lodvane lockup takes the Rockling one. |
-| Social preview | `docs/brand/rockling/social-card.png`, made from `social-card.svg` (the template: edit `TAGLINE` and `DESCRIPTOR` in `wordmarks.py`). Copy it over `docs/images/onyx-social-preview.png`, or rename the file and update `docs/images/MANIFEST.md`. Setting it as the GitHub social preview is an owner repository setting. |
-| README icon | `docs/images/onyx-icon.png` → `docs/brand/rockling/mark/png/icon-512.png` |
+| Wordmark, lockup, monogram | `docs/brand/identity/wordmarks/onyx-{wordmark,lockup,monogram}.svg` and `png/`. Anything that shows the Lodvane lockup takes the Onyx one. |
+| Social preview | `docs/brand/identity/social-card.png`, made from `social-card.svg` (the template: edit `TAGLINE` and `DESCRIPTOR` in `wordmarks.py`). Copy it over `docs/images/onyx-social-preview.png`, or rename the file and update `docs/images/MANIFEST.md`. Setting it as the GitHub social preview is an owner repository setting. |
+| README icon | `docs/images/onyx-icon.png` → `docs/brand/identity/mark/png/icon-512.png` |
 | README screenshots, GIF, video | Retake every one after the swap (`test/onyx/run-captures.mts`) and update `docs/images/MANIFEST.md`. The hygiene check requires every image to be listed there. |
 | Walkthrough images | `extensions/theme-onyx/media/control-plane-{dark,light}.png`, `models-{dark,light}.png`: retake |
-| Repository URL in theme manifests | the new `extensions/theme-rockling/package.json` |
+| Repository URL in theme manifests | the new `extensions/theme-<new name>/package.json` |
 
 ## 6. Paths that list the brand folders
 
-When the theme extension changes, add `extensions/theme-rockling` wherever `extensions/theme-touchstone` is listed, and remove the old entry:
+When the theme extension changes, add `extensions/theme-<new name>` wherever `extensions/theme-touchstone` is listed, and remove the old entry:
 - `test/onyx/run-hygiene.mts` (scoped paths, `IDENTITY_FILES`, `SYNC_DUPLICATE_SCOPE`);
 - `test/onyx/release/rename-product.mts`;
 - `REBASE.md`, `NOTICE.md`, `README.md`;
@@ -86,12 +86,12 @@ When the theme extension changes, add `extensions/theme-rockling` wherever `exte
 ## 7. After the swap
 
 - `node test/onyx/run-hygiene.mts` (stale strings, image manifest) and `pnpm run stylelint`.
-- `node docs/brand/tools/contrast.mts extensions/theme-rockling/themes/*.json` if any theme colour changed. It exits non-zero on a failing pair.
+- `node docs/brand/tools/contrast.mts extensions/theme-<new name>/themes/*.json` if any theme colour changed. It exits non-zero on a failing pair.
 - Look at the packaged app:
   - the Dock and Finder at every size;
   - the app switcher;
   - a light and a dark wallpaper;
-  - the first-run theme picker with all four Rockling tiles;
+  - the first-run theme picker with all four Onyx tiles;
   - the empty-editor watermark in all four themes;
   - the high-contrast themes' borders;
   - the acceptance moment, with motion on and with reduced motion.

@@ -1,30 +1,30 @@
-# Identity: Rockling, pencil then ink
+# Identity: Onyx, pencil then ink
 
-**Rockling** · *Your machine. Your code. Your call.* · A local-first AI code editor.
+**Onyx** · *Your machine. Your code. Your call.* · A local-first AI code editor.
 
 The descriptor takes the indefinite article: "the" would read as a superlative that nothing on record supports.
 
-This is the product's identity since the rename from Lodvane to Rockling (designed on `rockling-identity`, wired in on `rockling-rename`, 2026-12-04). The four themes are installed in `extensions/theme-touchstone/themes/` and `extensions/theme-onyx/themes/`, the icons under `resources/` and `build/darwin/`, and the glyph in `onyxGem.ts` and the control-plane CSS. Supporting documents:
+This is the product's identity since 2026-12-04. It was designed under the name the product carried for part of that day; the owner then returned the product to the name Onyx and kept the identity ([naming history](../naming/README.md)). The four themes are installed in `extensions/theme-touchstone/themes/` and `extensions/theme-onyx/themes/`, the icons under `resources/` and `build/darwin/`, and the glyph in `onyxGem.ts` and the control-plane CSS. Supporting documents:
 - [REBRAND-CHECKLIST.md](REBRAND-CHECKLIST.md): what the rename swapped, and what is left.
 - [SURFACES.md](SURFACES.md): the markup and CSS changes the design needs.
 - [CONTRAST.md](CONTRAST.md): contrast for all four themes.
-- `sheet-rockling-dark.png` and `sheet-rockling-light.png`: the review sheets.
+- `sheet-identity-dark.png` and `sheet-identity-light.png`: the review sheets.
 
-**The token file is the single source.** Every colour, and the type, space, radius and motion values, live in [tokens/rockling.json](tokens/rockling.json). The tools in [tools/](tools/) generate everything else from it: the four themes, the mark, the wordmark, the platform icons, the disk image, the installer bitmaps, the social card and the review sheets. Never edit a generated file. Change the token and regenerate ([Regenerating](#regenerating)).
+**The token file is the single source.** Every colour, and the type, space, radius and motion values, live in [tokens/identity.json](tokens/identity.json). The tools in [tools/](tools/) generate everything else from it: the four themes, the mark, the wordmark, the platform icons, the disk image, the installer bitmaps, the social card and the review sheets. Never edit a generated file. Change the token and regenerate ([Regenerating](#regenerating)).
 
 Everything below follows the repository's design philosophy (`.github/skills/design-philosophy/SKILL.md`): a feeling, then the principle that protects it, then the move, in `--vscode-*` design tokens.
 
 ## The name
 
-A rockling is a small shore fish that lives under its own rock in a tide pool. It stays on its shore, which is what local-first means, and rock is solid and grounded.
+Onyx is a banded stone. Its band is drawn in pencil, then ink.
 
-The identity uses the story lightly: a stone and a line. There is no fish drawing, no mascot and no water effect in the product's chrome.
+The identity uses the story lightly: a stone and one band across it. There is no mascot and no gem effect, shine or facet in the product's chrome; the stone is one flat colour.
 
 ## The one idea that is ours: pencil, then ink
 
 **Model output is a proposal until a person accepts it. Proposals are drawn in pencil: dashed, open, provisional. What a person has accepted is drawn in ink: solid.**
 
-Map makers already use this convention (a planned road is dashed, a built road is solid), so it reads without a legend. Rockling keeps the idea from the Lodvane identity, with the same meaning. It gives it the name's own form: the rockling's lateral line, the row of marks along its side, drawn dash, dash, stroke.
+Map makers already use this convention (a planned road is dashed, a built road is solid), so it reads without a legend. The identity keeps the idea from the Lodvane identity, with the same meaning, and gives it the name's own form: the band across the stone, drawn dash, dash, stroke.
 
 | Where | Proposed (pencil) | Accepted (ink) |
 | --- | --- | --- |
@@ -37,14 +37,14 @@ Map makers already use this convention (a planned road is dashed, a built road i
 
 **Accepted is ink, not green.** Accepting a proposal is a decision, not a check: nothing has been verified yet. So the accepted state is drawn in **ink**, the strong neutral (`onyx.ink`, the theme's strongest text colour). **Green (`onyx.ok`) is reserved for results that were actually verified**: diagnostics that arrived after the accept and found nothing new, a test run that passed. Green on an accept would claim a check that never happened, and would collide with git's added-line gutter.
 
-**Assay gold** is the one accent, and it means exactly one thing: *you decide*. Information (running, selected, changed, links, focus) is drawn in **tide**, a quiet steel blue. The code itself is drawn in warm, quiet neutrals and never in gold.
+**Assay gold** is the one accent, and it means exactly one thing: *you decide*. Information (running, selected, changed, links, focus) is drawn in **steel**, a quiet blue. The code itself is drawn in warm, quiet neutrals and never in gold.
 
 ## Feeling
 
 **Calm. Grounded. Answerable.**
 
 - **Calm**: the editor is the quietest surface and the chrome recedes one step. Nothing glows. Nothing pulses unless something is actually running.
-- **Grounded**: warm stone neutrals instead of cold grey, and deep tide-pool ink for dark surfaces. Shapes are solid and native to macOS, with no decorative gradients. Numbers line up.
+- **Grounded**: warm stone neutrals instead of cold grey, and deep ink for dark surfaces. Shapes are solid and native to macOS, with no decorative gradients. Numbers line up.
 - **Answerable**: anything the model did can be traced to a decision the user made, and the screen shows which decisions are still open.
 
 These sit on top of the repository's four values. Calm and Consistent are unchanged. Focused gets a sharper rule: the accent leads only when a decision is open. Delightful is rationed to one moment, the ink closing.
@@ -69,11 +69,11 @@ Each is a question you can hold a screen up against.
 
 ## Colour
 
-- **Source**: `tokens/rockling.json` → `themes`.
-- **Generated**: `rockling/themes/rockling-{dark,light,hcDark,hcLight}-color-theme.json`.
+- **Source**: `tokens/identity.json` → `themes`.
+- **Generated**: `identity/themes/onyx-{dark,light,hcDark,hcLight}-color-theme.json`.
 - **Contrast**: all four themes meet WCAG AA on every text pair and 3:1 on every mark ([CONTRAST.md](CONTRAST.md)).
 
-**Stone and ink** (neutrals). Dark surfaces are tide-pool ink: a very dark blue-green, hue about 200, with warm stone text. Light surfaces are warm paper, hue about 35, with ink text.
+**Stone and ink** (neutrals). Dark surfaces are ink: a very dark blue-green, hue about 200, with warm stone text. Light surfaces are warm paper, hue about 35, with ink text.
 
 | Role | Dark | Light | Theme keys (examples) |
 | --- | --- | --- | --- |
@@ -104,9 +104,9 @@ Each is a question you can hold a screen up against.
 
 **Proposal diffs are not git diffs.** In a proposal (the Changes view, inline edit), the added lines sit on the gold proposal wash (`onyx.accentSoft`), never on ok green; the lines a proposal would replace keep the removed background. Git's own diffs (`diffEditor.*`, `editorGutter.addedBackground`) are left alone: there green means "added", which is git's convention, not a claim. `onyx.glow` is removed from every theme.
 
-**Tide** (information and focus) is used for `focusBorder`, `progressBar.background`, `textLink.foreground`, `list.highlightForeground`, `editorGutter.modifiedBackground` and `selection.background` (translucent).
+**Steel** (information and focus) is used for `focusBorder`, `progressBar.background`, `textLink.foreground`, `list.highlightForeground`, `editorGutter.modifiedBackground` and `selection.background` (translucent).
 
-| Tide | Dark | Light |
+| Steel | Dark | Light |
 | --- | --- | --- |
 | Mark | `#7EAFD8` | `#2C6396` |
 | Text | `#93BDE0` | `#285A88` |
@@ -122,7 +122,7 @@ Each is a question you can hold a screen up against.
 Light ok is a step deeper than Lodvane's: on the warm ground, the old value measured 4.39:1, below the 4.5 minimum. Warn is ember, not gold, so "read closely" never looks like "decide".
 
 **Syntax** is quiet:
-- keywords: tide;
+- keywords: steel;
 - strings: sea-grass;
 - numbers: anemone;
 - functions: sea-glass;
@@ -131,37 +131,37 @@ Light ok is a step deeper than Lodvane's: on the warm ground, the old value meas
 
 It never uses the gold hue, green-as-ok or red-as-error at full strength.
 
-**High contrast.** Both variants are generated from the same roles. Decisions use the gold family and focus uses tide (steel); there is no purple anywhere, syntax included (types are drawn in the tide family). Ghost text is the full decision text colour with a gold border, so a proposal never relies on transparency. They replace the Lodvane high-contrast themes, which still carry the old violet accent.
+**High contrast.** Both variants are generated from the same roles. Decisions use the gold family and focus uses steel; there is no purple anywhere, syntax included (types are drawn in the steel family). Ghost text is the full decision text colour with a gold border, so a proposal never relies on transparency. They replace the Lodvane high-contrast themes, which still carry the old violet accent.
 
-| | Rockling Dark High Contrast | Rockling Light High Contrast |
+| | Onyx Dark High Contrast | Onyx Light High Contrast |
 | --- | --- | --- |
 | Ground | pure black | white |
 | Text | white | ink |
 | Border on every surface (`contrastBorder`) | warm stone `#A89F92` | `#5C554C` |
-| Focus | tide `#9CCBF0` | `#1F4E7A` |
+| Focus | steel `#9CCBF0` | `#1F4E7A` |
 | Gold | `#F2BC52`, one meaning as always | mark `#8A5A06` |
 
-## The mark: a stone at rest carrying its lateral line
+## The mark: a banded stone at rest
 
-A warm stone lies at rest in tide-pool ink: flat underneath, its left shoulder a little higher and rounder than its right, one flat colour with no shading. One line rises across it at 12 degrees: two gold dashes (proposed), then one stroke cut into the stone (accepted). It is pencil-then-ink drawn as the name. The rise keeps the old streak's direction and stops "dot, dot, bar in a round shape" from reading as a face.
+A warm stone lies at rest on ink: flat underneath, its left shoulder a little higher and rounder than its right, one flat colour with no shading. One band rises across it at 12 degrees: two gold dashes (proposed), then one stroke cut into the stone (accepted). It is pencil-then-ink drawn as the name: onyx is a banded stone. The rise keeps the old streak's direction and stops "dot, dot, bar in a round shape" from reading as a face.
 
 | File | Use |
 | --- | --- |
-| `rockling/mark/icon.svg` | App icon master: 1024 canvas, macOS grid (824 body, radius 185, soft shadow) |
-| `rockling/mark/icon-{16,20,24,32}.svg` | Optical sizes, each drawn for its own pixel grid (below); 40 px uses the 32 drawing |
-| `rockling/mark/icon-full.svg` | Full-bleed body for Linux, Windows tiles and the web manifest |
-| `rockling/mark/glyph.svg` | One-colour glyph (`currentColor`) drawn on the 16 grid: the stone with the line cut through it in whole pixels, one dash then the stroke a row higher. One path, `fill-rule="evenodd"` |
-| `rockling/mark/letterpress-{dark,light,hcDark,hcLight}.svg` | Empty-editor watermark |
-| `rockling/mark/theme-preview-rockling-{dark,light}.svg` | First-run theme picker tiles |
-| `rockling/mark/png/` | Renders at 16 to 1024 and the platform sizes; the glyph at 16, 32 and 64 on light and dark |
-| `rockling/platform/` | `.icns`, `.ico`, `.xpm`, platform PNGs, disk image backgrounds and installer bitmaps, in the same tree as `resources/` |
+| `identity/mark/icon.svg` | App icon master: 1024 canvas, macOS grid (824 body, radius 185, soft shadow) |
+| `identity/mark/icon-{16,20,24,32}.svg` | Optical sizes, each drawn for its own pixel grid (below); 40 px uses the 32 drawing |
+| `identity/mark/icon-full.svg` | Full-bleed body for Linux, Windows tiles and the web manifest |
+| `identity/mark/glyph.svg` | One-colour glyph (`currentColor`) drawn on the 16 grid: the stone with the line cut through it in whole pixels, one dash then the stroke a row higher. One path, `fill-rule="evenodd"` |
+| `identity/mark/letterpress-{dark,light,hcDark,hcLight}.svg` | Empty-editor watermark |
+| `identity/mark/theme-preview-onyx-{dark,light}.svg` | First-run theme picker tiles |
+| `identity/mark/png/` | Renders at 16 to 1024 and the platform sizes; the glyph at 16, 32 and 64 on light and dark |
+| `identity/platform/` | `.icns`, `.ico`, `.xpm`, platform PNGs, disk image backgrounds and installer bitmaps, in the same tree as `resources/` |
 
 **Rules:**
 - Clear space around the icon is the body's corner radius.
 - The glyph is never drawn below 12 px.
 - The line never changes direction or order: dashes first, on the left.
 - In the icon, the dashes are gold on stone and the stroke is ink. In one colour, the whole line is cut out.
-- Do not put the glyph on gold, outline it, animate the dashes, or add a fish.
+- Do not put the glyph on gold, outline it, animate the dashes, or make it shine like a gem.
 
 **Optical sizes.** Below 48 px the master is not scaled down; each size is its own drawing on its own pixel grid. The body and the stone's flat base sit on pixel edges, the line is whole-pixel rectangles, and each piece steps up one row (a 12 degree line cannot be drawn crisply this small; the step carries the rise). The stroke is about three times a dash, so the pieces read as a line and not as eyes.
 
@@ -180,10 +180,10 @@ The three directions, and the comparison with other editors' and AI products' ma
 
 ## Wordmark, lockup, monogram
 
-- **Wordmark**: lowercase `rockling`, **drawn outlines, not a typeface**: every letter is a stroke path written in `tools/wordmarks.py`, so there is no font file and no licence to track. The skeleton is the Lodvane monoline, tightened: weight 24 on a 100-unit x-height (20 before), bowls drawn as squarer curves, flat (butt) terminals, and tracking of 12 (22 before). One detail carries the signature: the dot of the i is a short pencil dash, rising at the mark's 12 degrees. At 16 px it reads as a dot, which is fine; it is kept because it does not cost legibility.
+- **Wordmark**: lowercase `onyx`, **drawn outlines, not a typeface**: every letter is a stroke path written in `tools/wordmarks.py`, so there is no font file and no licence to track. The skeleton is the Lodvane monoline, tightened: weight 24 on a 100-unit x-height (20 before), bowls drawn as squarer curves, flat (butt) terminals, and tracking of 12 (22 before). The y and the x are drawn in the same skeleton: straight strokes with flat terminals, the y's tail ending at the depth of the g. The word has no i, so it carries no pencil-dash detail; none is forced in.
 - **Lockup**: the glyph, then the wordmark. The glyph box is two x-heights, centred on the x-height, with a gap of 0.3 of the box. One colour (`currentColor`).
-- **Monogram**: the wordmark's own `r` in warm stone on the ink body, for avatars and places too small for the lockup.
-- **Files**: `rockling/wordmarks/rockling-{wordmark,lockup,monogram}.svg`. PNGs on light and dark are in `rockling/wordmarks/png/`.
+- **Monogram**: the wordmark's own `o` in warm stone on the ink body, for avatars and places too small for the lockup.
+- **Files**: `identity/wordmarks/onyx-{wordmark,lockup,monogram}.svg`. PNGs on light and dark are in `identity/wordmarks/png/`.
 
 ## Type
 
@@ -230,28 +230,28 @@ The three directions, and the comparison with other editors' and AI products' ma
 **Everything else is short and quiet:**
 - **Reveal on intent** (hover actions, expanding a file, opening a card): 120 to 200 ms, same easing, opacity plus at most 4 px of travel.
 - **Running**: an opacity pulse (1.6 s) on the status dot only, and only under `.monaco-enable-motion`. A paused run does not pulse and is not gold: it is muted, because the person paused it and nothing waits on them.
-- **Nothing else**: no looping or decorative animation, no skeleton shimmer in Rockling's own views, no animated logo.
+- **Nothing else**: no looping or decorative animation, no skeleton shimmer in Onyx's own views, no animated logo.
 
-The values are in `tokens/rockling.json` → `motion`.
+The values are in `tokens/identity.json` → `motion`.
 
 ## Regenerating
 
 From the repository root, with Node 24 and Pillow:
 
 ```sh
-python3 docs/brand/tools/themes.py docs/brand/tokens/rockling.json --install      # the product's themes
-python3 docs/brand/tools/themes.py docs/brand/tokens/rockling.json docs/brand/rockling/themes
+python3 docs/brand/tools/themes.py docs/brand/tokens/identity.json --install      # the product's themes
+python3 docs/brand/tools/themes.py docs/brand/tokens/identity.json docs/brand/identity/themes
 node docs/brand/tools/contrast.mts > docs/brand/CONTRAST.md                     # the four installed themes
-python3 docs/brand/tools/rockling-marks.py
-python3 docs/brand/tools/wordmarks.py docs/brand/rockling/wordmarks rockling
-node docs/brand/tools/render-identity.mts rockling
-python3 docs/brand/tools/package-icons.py docs/brand/rockling/mark/png icon docs/brand/rockling/platform
-python3 docs/brand/tools/dmg-background.py docs/brand/tokens/rockling.json docs/brand/rockling/platform/darwin
-python3 docs/brand/tools/inno-bitmaps.py docs/brand/tokens/rockling.json docs/brand/rockling/mark/png/icon-1024.png docs/brand/rockling/platform/win32
-node docs/brand/tools/rockling-sheet.mts
+python3 docs/brand/tools/identity-marks.py
+python3 docs/brand/tools/wordmarks.py docs/brand/identity/wordmarks onyx
+node docs/brand/tools/render-identity.mts
+python3 docs/brand/tools/package-icons.py docs/brand/identity/mark/png icon docs/brand/identity/platform
+python3 docs/brand/tools/dmg-background.py docs/brand/tokens/identity.json docs/brand/identity/platform/darwin
+python3 docs/brand/tools/inno-bitmaps.py docs/brand/tokens/identity.json docs/brand/identity/mark/png/icon-1024.png docs/brand/identity/platform/win32
+node docs/brand/tools/identity-sheet.mts
 ```
 
-`package-icons.py` without arguments writes the Rockling platform files straight into `resources/`; `dmg-background.py` and `inno-bitmaps.py` take the token file and a folder (`build/darwin`, `resources/win32`) for the product's files, and draw the retired Touchstone versions only when run without arguments.
+`package-icons.py` without arguments writes the identity's platform files straight into `resources/`; `dmg-background.py` and `inno-bitmaps.py` take the token file and a folder (`build/darwin`, `resources/win32`) for the product's files, and draw the retired Touchstone versions only when run without arguments.
 
 ## What this replaces
 
@@ -259,8 +259,8 @@ The Lodvane identity (the Streak on graphite, with Touchstone Dark and Light) wa
 
 | Kept from Lodvane | Changed |
 | --- | --- |
-| The idea (pencil, then ink) | Neutrals: cold graphite → warm stone and tide-pool ink |
+| The idea (pencil, then ink) | Neutrals: cold graphite → warm stone and ink |
 | | Acceptance: ok green → ink; primary buttons: gold → ink (gold only on decision buttons) |
-| The gold and its one meaning | Information: steel → tide |
-| The state shapes and the tiers | The mark: a streak on a touchstone → a line rising along a stone at rest |
+| The gold and its one meaning | Information: steel, now a quieter blue |
+| The state shapes and the tiers | The mark: a streak on a touchstone → a band rising across a stone at rest |
 | The wordmark stroke system | High contrast: now follows the same roles |

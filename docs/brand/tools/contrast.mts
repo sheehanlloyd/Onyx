@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 // Prints the WCAG 2.2 contrast table for colour themes as Markdown. With no arguments it measures the product's four
-// Rockling themes; otherwise each argument is a theme file, and the table is headed by each theme's own name.
+// Onyx themes; otherwise each argument is a theme file, and the table is headed by each theme's own name.
 // Usage, from the repository root:
 //   node docs/brand/tools/contrast.mts > docs/brand/CONTRAST.md
 // Colours with alpha are blended over the background they sit on before measuring.
@@ -163,7 +163,7 @@ for (const { label, theme } of themes) {
 		out.push(`| ${role} | \`${fgKey}\` ${hex(fg)} | \`${bgKey}\` ${hex(bg)} | ${r.toFixed(2)} | ${minimum ? minimum.toFixed(1) : '-'} | ${pass ? 'pass' : 'FAIL'} |`);
 	};
 	for (const p of pairs) {
-		// A pair whose keys the theme does not set (high-contrast borders, Rockling-only colours) is skipped.
+		// A pair whose keys the theme does not set (high-contrast borders, identity-only colours) is skipped.
 		const layers = p.background.split('+');
 		if (!colors[p.foreground] || layers.some(layer => !colors[layer])) {
 			continue;

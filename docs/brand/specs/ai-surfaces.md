@@ -1,5 +1,7 @@
 # AI surfaces: audit and target design
 
+> **Written for the Rockling rebrand (2026-12-04).** The product was renamed Onyx again the same day and kept this identity ([naming history](../../naming/README.md)). This spec is kept as written: where it says Rockling, the product now says Onyx; theme ids are `Onyx Dark`, `Onyx Light` and the two high-contrast themes, and the settings node is `onyx`.
+
 Owner: the AI-surfaces session, branch `rockling-ai-surfaces`. Phase 1 of the Rockling rebrand: this document only; no product code changed. Approved by the coordinator on 2026-12-04 with the decisions recorded at the end.
 
 Scope: every place the model's output, a proposal, or a person's decision appears. That covers the chat and empty chat, inline edit, ghost text, Changes view and staged hunks, background and explicit review, the command approval card and the line a decided command leaves behind, the agent timeline, run status and "waiting for you", verification marks, the model library and datasheet, the status bar items that report proposals, and the control plane.

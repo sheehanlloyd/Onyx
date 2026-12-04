@@ -11,7 +11,7 @@ import { $ } from '../../../../base/browser/dom.js';
  * row higher. One path with fill-rule evenodd on a 16-unit grid, no ids, in
  * `currentColor`, so it takes whatever colour the caller's container sets and can
  * be drawn any number of times on a page. Used sparingly: the onboarding hero, the
- * chat welcome and the empty states. The path is docs/brand/rockling/mark/glyph.svg.
+ * chat welcome and the empty states. The path is docs/brand/identity/mark/glyph.svg.
  */
 export function renderOnyxGem(size: number): SVGElement {
 	const svg = $.SVG<SVGSVGElement>('svg', {

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 82" fill="none">
+	<!-- Onboarding tile for Onyx Dark: same layout as the other theme-preview tiles; the dashed line is a proposal. -->
+	<rect width="280" height="82" rx="4" fill="#131A1D"/>
+	<rect width="22" height="82" fill="#0F1518"/>
+	<line x1="22" y1="0" x2="22" y2="82" stroke="#243036"/>
+	<rect x="5" y="5" width="12" height="12" rx="2" fill="#E6E0D7" opacity="0.8"/>
+	<rect x="5" y="21" width="12" height="12" rx="2" fill="#968F85" opacity="0.5"/>
+	<rect x="5" y="37" width="12" height="12" rx="2" fill="#968F85" opacity="0.5"/>
+	<rect x="22.5" y="0" width="257.5" height="18" fill="#0F1518"/>
+	<rect x="22.5" y="0" width="44" height="18" fill="#131A1D"/>
+	<line x1="22" y1="18" x2="280" y2="18" stroke="#243036"/>
+	<text x="30" y="12" font-family="monospace" font-size="7" fill="#F6F2EC">index.ts</text>
+	<text x="74" y="12" font-family="monospace" font-size="7" fill="#968F85">app.ts</text>
+	<text x="28" y="32" font-family="monospace" font-size="9"><tspan fill="#9FBADA">function </tspan><tspan fill="#86C5C8">greet</tspan><tspan fill="#E6E0D7">() {</tspan></text>
+	<text x="39" y="45" font-family="monospace" font-size="9"><tspan fill="#8E887E">// hello</tspan></text>
+	<line x1="35" y1="50" x2="35" y2="61" stroke="#E3A93B" stroke-width="1.5" stroke-dasharray="2 1.5"/>
+	<text x="39" y="58" font-family="monospace" font-size="9"><tspan fill="#9FBADA">return </tspan><tspan fill="#A9C99B">"Hi"</tspan></text>
+	<text x="28" y="71" font-family="monospace" font-size="9" fill="#E6E0D7">}</text>
+	<rect x="226" y="62" width="44" height="13" rx="3" fill="#E3A93B"/>
+	<text x="248" y="71" font-family="sans-serif" font-size="7" fill="#131A1D" text-anchor="middle">Accept</text>
+</svg>

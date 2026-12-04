@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-	<!-- Rockling. A warm stone at rest in tide-pool ink, carrying its lateral line: two gold dashes (proposed), then
+	<!-- Onyx. A banded stone at rest on ink, carrying its band: two gold dashes (proposed), then
 	     one stroke cut into the stone (accepted). full bleed, for Linux, Windows tiles and the web manifest. -->
 	<defs><linearGradient id="r-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2B31"/><stop offset="1" stop-color="#111A1E"/></linearGradient><filter id="r-shadow" x="-10%" y="-10%" width="120%" height="124%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="12"/><feComponentTransfer><feFuncA type="linear" slope="0.3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 	<rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#r-ink)"/>

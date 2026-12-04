@@ -16,6 +16,6 @@
 	<line x1="35" y1="50" x2="35" y2="61" stroke="#8A5A06" stroke-width="1.5" stroke-dasharray="2 1.5"/>
 	<text x="39" y="58" font-family="monospace" font-size="9"><tspan fill="#1F4A78">return </tspan><tspan fill="#245A30">"Hi"</tspan></text>
 	<text x="28" y="71" font-family="monospace" font-size="9" fill="#0A0E10">}</text>
-	<rect x="226" y="62" width="44" height="13" rx="3" fill="#B87A10"/>
-	<text x="248" y="71" font-family="sans-serif" font-size="7" fill="#000000" text-anchor="middle">Accept</text>
+	<rect x="226" y="62" width="44" height="13" rx="3" fill="#8A5A06"/>
+	<text x="248" y="71" font-family="sans-serif" font-size="7" fill="#FFFFFF" text-anchor="middle">Accept</text>
 </svg>

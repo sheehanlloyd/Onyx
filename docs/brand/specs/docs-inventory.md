@@ -1,5 +1,7 @@
 # Docs inventory: where the product's name appears
 
+> **Written for the Rockling rebrand (2026-12-04).** The product was renamed Onyx again the same day and kept this identity ([naming history](../../naming/README.md)). This spec is kept as written: where it says Rockling, the product now says Onyx; theme ids are `Onyx Dark`, `Onyx Light` and the two high-contrast themes, and the settings node is `onyx`.
+
 Phase 1, 2026-12-04, from `origin/main` at 185ef76. Every user-facing document, template, workflow name, badge, image and asset that names the product as "Lodvane" or "Onyx". The counts are occurrences of each word in the file (L = Lodvane, O = Onyx, case-insensitive), so a high O count in a file is usually identifiers (`onyx.inference.*`, `test/onyx/`, `.onyx/`), which this inventory does not treat as names.
 
 ## How to read the table
