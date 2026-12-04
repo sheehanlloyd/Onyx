@@ -84,17 +84,17 @@ export function renderOnyxRuntimeOnboardingStep(
 	const contextHint = append(disclosure, $('p.onyx-onboarding-note.onyx-onboarding-context-hint'));
 	contextHint.textContent = runtimeContextHint();
 
-	renderStatus(status, 'probing', []);
+	renderStatus(status, contextHint, 'probing', []);
 
 	// Live confirmation: the step is only really done when a runtime answers.
 	if (CommandsRegistry.getCommand(ONYX_DETECT_RUNTIMES_COMMAND_ID)) {
-		detect(status, commandService, disposables);
+		detect(status, contextHint, commandService, disposables);
 	} else {
-		renderStatus(status, 'none', []);
+		renderStatus(status, contextHint, 'none', []);
 	}
 }
 
-function detect(status: HTMLElement, commandService: ICommandService, disposables: DisposableStore): void {
+function detect(status: HTMLElement, contextHint: HTMLElement, commandService: ICommandService, disposables: DisposableStore): void {
 	let disposed = false;
 	disposables.add({ dispose: () => { disposed = true; } });
 
@@ -108,7 +108,7 @@ function detect(status: HTMLElement, commandService: ICommandService, disposable
 		if (disposed) {
 			return;
 		}
-		renderStatus(status, runtimes.length ? 'found' : 'none', runtimes);
+		renderStatus(status, contextHint, runtimes.length ? 'found' : 'none', runtimes);
 	};
 	probe();
 }
@@ -137,17 +137,14 @@ export function runtimeContextHint(): string {
 	return localize('onyx.onboarding.contextHint', "A runtime gives each model a context of its own choosing, often far less than the model can use. Rockling budgets against what the runtime reports. To ask for more, run \"Rockling: Request a Larger Model Context\": it asks before it changes anything and checks the result.");
 }
 
-function renderStatus(status: HTMLElement, state: 'probing' | 'found' | 'none', runtimes: readonly IOnyxDetectedRuntime[]): void {
+function renderStatus(status: HTMLElement, contextHint: HTMLElement, state: 'probing' | 'found' | 'none', runtimes: readonly IOnyxDetectedRuntime[]): void {
 	clearNode(status);
 	status.classList.toggle('found', state === 'found');
 	// With a runtime found, the step leads with what is there, and the three commands give way to one line saying so.
 	status.closest('.onyx-onboarding')?.classList.toggle('runtime-found', state === 'found');
 
 	// The context hint only applies once there is a runtime to give a model its context.
-	const contextHint = status.closest('.onyx-onboarding')?.querySelector<HTMLElement>('.onyx-onboarding-context-hint');
-	if (contextHint) {
-		contextHint.hidden = state !== 'found';
-	}
+	contextHint.hidden = state !== 'found';
 
 	const headline = append(status, $('.onyx-onboarding-status-headline'));
 	// Shape first (B3): a solid disc only for a runtime that answered, a dotted ring while looking or when nothing did.

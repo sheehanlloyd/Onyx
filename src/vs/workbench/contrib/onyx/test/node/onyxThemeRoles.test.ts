@@ -5,9 +5,9 @@
 
 import assert from 'assert';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import { parse } from '../../../../../base/common/json.js';
 import { FileAccess } from '../../../../../base/common/network.js';
+import { join } from '../../../../../base/common/path.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { COLOR_THEME_DARK_INITIAL_COLORS, COLOR_THEME_LIGHT_INITIAL_COLORS } from '../../../../services/themes/common/workbenchThemeService.js';
 
@@ -72,13 +72,13 @@ suite('OnyxThemeRoles', () => {
 			const transparent = (key: string) => /^#[0-9a-f]{6}00$/i.test(c[key] ?? '');
 			result[name] = {
 				goldOutsideTheAllowList: Object.keys(c).filter(key => gold.has(rgb(c[key])) && !goldAllowList.has(key)),
-				focusIsNotTheAccent: rgb(c['focusBorder']) !== rgb(c['onyx.accent']),
+				focusIsNotTheAccent: rgb(c.focusBorder) !== rgb(c['onyx.accent']),
 				primaryButtonIsNotGold: !gold.has(rgb(c['button.background'])),
 				primaryButtonIsNotTheDecisionButton: rgb(c['button.background']) !== rgb(c['onyx.decisionButton.background']),
 				warnIsNotTheAccent: rgb(c['onyx.warn']) !== rgb(c['onyx.accent']),
 				// b6: in high contrast, where tone cannot carry the difference, warn is an ember at least 20° of hue from the gold.
 				warnHueIsAtLeast20DegreesFromTheAccent: name === 'hcDark' || name === 'hcLight' ? hueDistance(c['onyx.warn'], c['onyx.accent']) >= 20 : true,
-				noGlow: !('onyx.glow' in c),
+				noGlow: c['onyx.glow'] === undefined,
 				// Dark and Light mark the active tab by surface and text alone; high contrast keeps its outline.
 				noActiveTabTopBorder: name === 'dark' || name === 'light' ? transparent('tab.activeBorderTop') : true,
 			};
