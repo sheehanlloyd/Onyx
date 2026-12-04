@@ -91,20 +91,20 @@ export function closableBy(token: CancellationToken | undefined): { readonly tok
  * command in a code block, Run Once in the accent), with the keys that answer it. A command that looks
  * dangerous keeps the warning icon. Stop still closes it as a Deny (B10).
  */
-export function approvalCard(token: CancellationToken | undefined, dangerous: boolean, proposedBy?: string): { readonly token?: CancellationToken; readonly custom: ICustomDialogOptions } {
+export function approvalCard(token: CancellationToken | undefined, dangerous: boolean, proposedBy?: string, kind: 'command' | IOnyxExecutionRequest['kind'] = 'command'): { readonly token?: CancellationToken; readonly custom: ICustomDialogOptions } {
 	const lines = [
 		...(proposedBy ? [localize('onyx.terminal.approve.proposedBy', "Proposed by: {0}", proposedBy)] : []),
 		// Rockling does not limit a command's network: the fact says so, rather than "off", which would be untrue.
-		localize('onyx.terminal.approve.network', "Network: not restricted; the command runs with your access"),
+		...(kind === 'command' ? [localize('onyx.terminal.approve.network', "Network: not restricted; the command runs with your access")] : []),
 	];
 	const facts = new MarkdownString(lines.map(line => escapeMarkdownSyntaxTokens(line)).join('  \n'));
 	return {
 		...(token && token !== CancellationToken.None ? { token } : {}),
 		custom: {
 			classes: ['onyx-approval-card'],
-			icon: dangerous ? Codicon.warning : Codicon.terminal,
+			icon: dangerous ? Codicon.warning : kind === 'network' ? Codicon.globe : kind === 'task' ? Codicon.checklist : Codicon.terminal,
 			markdownDetails: [
-				{ markdown: facts, classes: ['onyx-approval-facts'] },
+				...(lines.length ? [{ markdown: facts, classes: ['onyx-approval-facts'] }] : []),
 				{ markdown: new MarkdownString(localize('onyx.terminal.approveKeys', "Enter runs it once · Escape denies")), classes: ['onyx-approval-keys'] },
 			],
 		},
@@ -121,21 +121,39 @@ export function describeProposer(modelKey: string | undefined, turn: number | un
 }
 
 /**
+ * The two marks of a decided approval (improvement c.3), so a line never claims more than happened. The
+ * decision is the user's: allowed (ink) or denied (error). The result is what the command did, and only
+ * when it ran: failed (a non-zero exit), stopped (no exit code: it timed out or was killed), or nothing for
+ * exit 0. Exit 0 is not a verification, so it earns no success mark.
+ */
+export function decidedMarks(exitCode: number | null | undefined): { readonly decision: 'allowed' | 'denied'; readonly result: 'failed' | 'stopped' | undefined } {
+	if (exitCode === undefined) {
+		return { decision: 'denied', result: undefined };
+	}
+	return { decision: 'allowed', result: exitCode === null ? 'stopped' : exitCode === 0 ? undefined : 'failed' };
+}
+
+/**
  * The one line a decided approval leaves in the chat (SURFACES.md item 6): "Ran `cmd` · you allowed it ·
- * exit N", or "Denied `cmd` · you refused it". `exitCode` is undefined for a denied command and null when the
+ * exit N", or "Denied `cmd` · you denied it". `exitCode` is undefined for a denied command and null when the
  * command ran but has no exit code to show (it timed out or was killed).
  */
 export function decidedLine(command: string, exitCode: number | null | undefined): MarkdownString {
 	const longestRun = Math.max(0, ...(command.match(/`+/g) ?? []).map(run => run.length));
 	const fence = '`'.repeat(longestRun + 1);
 	const code = `${fence}${command.startsWith('`') || command.endsWith('`') ? ` ${command} ` : command}${fence}`;
-	// The disc leads the line; a refused command is struck through. Rockling's CSS draws the row's rule and colours the
-	// disc from these two marks (`onyxChanges.css`), in the ok colour for a command you allowed, the error colour for one refused.
-	return new MarkdownString(`$(circle-large-filled) ${exitCode === undefined
-		? localize('onyx.terminal.decided.denied', "Denied {0} · you refused it", `~~${code}~~`)
-		: exitCode === null
-			? localize('onyx.terminal.decided.stopped', "Ran {0} · you allowed it · stopped before it finished", code)
-			: localize('onyx.terminal.decided.ran', "Ran {0} · you allowed it · exit {1}", code, exitCode)}`, { supportThemeIcons: true });
+	// Shape first, then colour (onyxChanges.css): the decision leads the line, a solid disc in ink for a command you
+	// allowed, a slashed circle in the error colour for one you denied (struck through). A failed result ends with an
+	// error mark, a stopped one with an open ring; exit 0 ends with no mark at all.
+	const marks = decidedMarks(exitCode);
+	if (marks.decision === 'denied') {
+		return new MarkdownString(`$(circle-slash) ${localize('onyx.terminal.decided.denied', "Denied {0} · you denied it", `~~${code}~~`)}`, { supportThemeIcons: true });
+	}
+	const line = marks.result === 'stopped'
+		? localize('onyx.terminal.decided.stopped', "Ran {0} · you allowed it · stopped before it finished", code)
+		: localize('onyx.terminal.decided.ran', "Ran {0} · you allowed it · exit {1}", code, exitCode);
+	const result = marks.result === 'failed' ? ' $(error)' : marks.result === 'stopped' ? ' $(circle-large)' : '';
+	return new MarkdownString(`$(circle-large-filled) ${line}${result}`, { supportThemeIcons: true });
 }
 
 /**
@@ -351,7 +369,8 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 			].join('\n'),
 			buttons: [{ label: localize('onyx.terminal.allowOnce', "Run Once"), run: () => 'allow-once' }],
 			cancelButton: { label: localize('onyx.terminal.deny', "Deny"), run: () => 'deny' },
-			...closableBy(request.token),
+			// The same card as a command: a proposal waiting for the user, drawn in pencil, that Stop closes as a Deny.
+			...approvalCard(request.token, false, undefined, request.kind),
 		});
 		if (request.token?.isCancellationRequested) {
 			// Stop closed the dialog (B10, I-05): nobody answered it, so no decision of the user's is recorded, as on the command path.
