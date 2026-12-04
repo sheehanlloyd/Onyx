@@ -155,7 +155,7 @@ function seed() {
 	git('commit', '-q', '-m', 'Add invoice totals');
 	const profile = path.join(runDir, 'user-data', 'User');
 	fs.mkdirSync(profile, { recursive: true });
-	fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ 'onyx.endpoints': [{ baseUrl: `${runtime}/v1` }], 'window.dialogStyle': 'custom', ...(light ? { 'workbench.colorTheme': 'Rockling Light' } : {}) }, undefined, '\t'));
+	fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ 'onyx.endpoints': [{ baseUrl: `${runtime}/v1` }], 'window.dialogStyle': 'custom', 'window.autoDetectColorScheme': false, 'workbench.colorTheme': light ? 'Rockling Light' : 'Rockling Dark' }, undefined, '\t'));
 }
 
 async function main(): Promise<number> {

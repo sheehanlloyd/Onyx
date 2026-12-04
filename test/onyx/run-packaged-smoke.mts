@@ -122,8 +122,8 @@ function onboardingShown(): boolean {
 }
 
 /**
- * Steps through the first-run dialog ("Connect a Local Runtime", then "Make It
- * Yours") if it is up, waiting up to `waitMs` for it to appear. It appears some
+ * Steps through the first-run dialog ("Rockling Runs on This Mac", then
+ * "Make It Yours") if it is up, waiting up to `waitMs` for it to appear. It appears some
  * time after the window does. On a slow machine that was later than the fixed
  * pause this runner used to allow, and the dialog then took every later click.
  */

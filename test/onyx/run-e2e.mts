@@ -671,8 +671,8 @@ function onboardingShown(): boolean {
 }
 
 /**
- * Steps through the first-run dialog ("Connect a Local Runtime", then "Make It
- * Yours") if it is up, waiting up to `waitMs` for it to appear. It appears some
+ * Steps through the first-run dialog ("Rockling Runs on This Mac", then
+ * "Make It Yours") if it is up, waiting up to `waitMs` for it to appear. It appears some
  * time after the window does. On a slow machine that was later than the fixed
  * pause this runner used to allow, and the dialog then took every later click.
  */
@@ -824,7 +824,7 @@ async function main() {
 	check('the window keeps its focus and keeps rendering when another application covers it (focus emulation and the background switches)', pageState === 'true/visible' && backgroundArgs.every(arg => workbenchCommand.includes(arg)), `${pageState}; ${backgroundArgs.filter(arg => !workbenchCommand.includes(arg)).join(' ') || 'switches present'}`);
 	installAccessibilityProbe();
 
-	// Onboarding: "Connect a Local Runtime" then "Make It Yours".
+	// Onboarding: "Rockling Runs on This Mac" then "Make It Yours".
 	await dismissOnboarding(30_000);
 	await sleep(2000);
 
