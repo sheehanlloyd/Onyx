@@ -23,6 +23,9 @@ import { Action2, registerAction2 } from '../../../../../platform/actions/common
 import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';
 import * as aria from '../../../../../base/browser/ui/aria/aria.js';
+import { IOnyxControlPlaneService } from './onyxControlPlaneService.js';
+import { OnyxRunControl, runToControl } from '../../common/onyxRunControl.js';
+import { IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
 import { Disposable } from '../../../../../base/common/lifecycle.js';
 import { IContextKeyService, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../common/contributions.js';
@@ -162,3 +165,45 @@ registerAction2(class FocusOnyxWaitingAction extends Action2 {
 		aria.status(localize('onyx.focusWaiting.nothing', "Nothing is waiting for you."));
 	}
 });
+
+/**
+ * Run control from the keyboard and the Command Palette, not only from the run header's buttons: each acts on
+ * the selected run when it can, otherwise on the most recent run that can, and says so when no run can.
+ */
+function registerRunControl(control: OnyxRunControl, title: ReturnType<typeof localize2>): void {
+	registerAction2(class extends Action2 {
+		constructor() {
+			super({ id: `onyx.run.${control}`, title, f1: true });
+		}
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const controlPlaneService = accessor.get(IOnyxControlPlaneService);
+			const quickInputService = accessor.get(IQuickInputService);
+			const runs = controlPlaneService.runs.get().map(run => ({ runId: run.runId, status: run.status.get() }));
+			const runId = runToControl(control, runs, controlPlaneService.selectedRun.get()?.runId);
+			if (!runId) {
+				aria.status(localize('onyx.run.control.none', "No agent run can take that now."));
+				return;
+			}
+			switch (control) {
+				case 'pause': controlPlaneService.pause(runId); break;
+				case 'resume': controlPlaneService.resume(runId); break;
+				case 'stop': controlPlaneService.stop(runId); break;
+				case 'redirect': {
+					const instruction = await quickInputService.input({
+						prompt: localize('onyx.activity.redirectPrompt', "Tell the agent what to do differently. It is applied before its next step."),
+						placeHolder: localize('onyx.activity.redirectPlaceholder', "e.g. Stop editing tests, focus on the parser first"),
+					});
+					if (instruction) {
+						controlPlaneService.redirect(runId, instruction);
+					}
+					break;
+				}
+			}
+		}
+	});
+}
+
+registerRunControl('pause', localize2('onyx.run.pause', "Rockling: Pause Agent Run"));
+registerRunControl('resume', localize2('onyx.run.resume', "Rockling: Resume Agent Run"));
+registerRunControl('stop', localize2('onyx.run.stop', "Rockling: Stop Agent Run"));
+registerRunControl('redirect', localize2('onyx.run.redirect', "Rockling: Redirect Agent Run"));
