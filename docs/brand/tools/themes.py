@@ -142,6 +142,9 @@ def colors(p,dark,hc=False):
    'onyx.proposalInsertedBackground':p['gold']+('26' if dark else '1F'),
    # Charts: the product's charts stop using yellow; its value is a yellow of its own, not the decision gold.
    'charts.yellow':p['ansi']['yellow'],
+   # The code-action lightbulb offers, it does not ask for a decision: secondary text, not upstream's yellow; the auto-fix
+   # bulb is information (steel), not upstream's blue.
+   'editorLightBulb.foreground':p['fgSecondary'],'editorLightBulbAutoFix.foreground':p['steel'],'editorLightBulbAi.foreground':p['fgSecondary'],
   }.items(): a(k,v)
   c.pop('onyx.glow',None)
   if hc:
