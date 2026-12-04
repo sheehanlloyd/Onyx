@@ -5,18 +5,21 @@
 <h1 align="center">Rockling</h1>
 
 <p align="center">
-  <b>An experimental code editor for macOS that uses coding models through local runtimes by default. A model's edit is a proposal until you accept it, and an agent's shell command runs only after you approve it.</b>
+  <b>Your machine. Your code. Your call.</b><br/>
+  A local-first AI code editor for macOS. By default, models run on this Mac.
 </p>
 
-<p align="center">
-  <a href="https://github.com/sheehanlloyd/Onyx/actions/workflows/onyx-ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sheehanlloyd/Onyx/onyx-ci.yml?branch=main&label=CI" alt="CI" /></a>
-  <a href="https://github.com/sheehanlloyd/Onyx/actions/workflows/onyx-packaged.yml"><img src="https://img.shields.io/github/actions/workflow/status/sheehanlloyd/Onyx/onyx-packaged.yml?label=packaged%20smoke" alt="Packaged smoke" /></a>
-  <a href="https://github.com/sheehanlloyd/Onyx/actions/workflows/onyx-nightly.yml"><img src="https://img.shields.io/github/actions/workflow/status/sheehanlloyd/Onyx/onyx-nightly.yml?label=nightly%20assurance" alt="Nightly assurance" /></a>
-</p>
+<p align="center"><b>The model proposes. You decide.</b></p>
 
 <p align="center">
-  <img src="docs/images/onyx-workbench.png" alt="Rockling, the packaged build: the editor, the agent chat and the Experimental Alpha label in the title bar" width="900" />
+  <img src="docs/images/rockling-changes.png" alt="Rockling Changes: two proposed hunks with dashed gold rules beside the lines they would replace, and one accepted hunk drawn solid" width="900" />
 </p>
+
+<p align="center"><sub>Proposals in pencil. Accepted work in ink. The packaged build, driven by the end-to-end suite; the model in this picture is a scripted mock, not a real one (<code>docs/images/MANIFEST.md</code>).</sub></p>
+
+What a model writes is a proposal, drawn in pencil, and reaches your file only when you accept a hunk. What you accept is drawn in ink. Every shell command the agent proposes asks before it runs.
+
+> **Status: experimental alpha, not yet released.** There is [no download yet](#download); [build from source](#building-from-source) to try it. Rockling is a fork of [Code - OSS](https://github.com/microsoft/vscode). One reference machine, an Apple M4 Pro with 24 GB, with Ollama and two pinned models ([what is supported](./docs/SUPPORT.md)). Rockling was formerly Onyx; the repository and its links keep the old name for now.
 
 <p align="center">
   <a href="#download"><b>Download</b></a> ·
@@ -27,40 +30,23 @@
   <a href="./ROADMAP.md">Status</a>
 </p>
 
-- **Edits are staged, and commands ask.** A model's edit is staged in Rockling Changes and is written to your file only when you accept a hunk. It is placed only where its quoted text matches your file exactly, once; otherwise it is refused and your file is untouched. Every shell command the agent proposes asks before it runs, with Run Once or Deny. [SUPPORT.md](./docs/SUPPORT.md) names the checks (R-01 to R-15). An approved command runs with your privileges.
-- **It measures what it can.** A model's profile is seeded from the metadata its runtime reports and then adjusted by measurement: a one-minute datasheet run on your Mac, and `Rockling: Measure Models for This Repository`, which scores your models on tasks from your own git history, on your machine. What the datasheet chooses is not shown to be the best choice. For both pinned models it selects the constrained envelope. In H-2's campaign the envelope runs (four configurations of 80 runs each, one with the product's configuration hash) produced no edit entry in 320 runs. The repaired-text runs produced 79 edit calls for the 7B (25 staged) and 139 for the 1.5B (53 edit entries, 2 staged) ([REPORT.md](./docs/research/REPORT.md), "Limits of these verdicts"). All campaign figures predate the harness changes of 2026-11-26 and 2026-12-01.
-- **The evidence is in the repository, including the unflattering part.** A written harness contract, a simulation that checks it, and ten pre-registered hypotheses with their outcomes. [REPRODUCE.md](./docs/research/REPRODUCE.md) gives the commands for the report's numbers, and `node test/onyx/lab/make-report.mts --check` compares the numbers in the report's generated prose with the committed data. With the two small models it is tested with, the agent rarely proposed an edit on a real task. [Research](#research) says how rarely.
-
-> **Status: experimental alpha, not yet released.** There is no download yet. Rockling is a fork of [Code - OSS](https://github.com/microsoft/vscode). The reference record is one MacBook Pro (Apple M4 Pro, 24 GB, macOS 26.5) with Ollama and two pinned models. macOS 14 and 16 GB are the stated targets and have not been tested ([SUPPORT.md](./docs/SUPPORT.md)); everything else is best effort. [ROADMAP.md](./ROADMAP.md) says what is done and what is waiting. Rockling was formerly Onyx; the repository and its links keep the old name for now.
-
----
-
-## Contents
-
-| | |
-|---|---|
-| [Download](#download) | The release artifact, and why there is none yet |
-| [Research](#research) | Four findings, each with its count and its raw result |
-| [What you get](#what-you-get) | The feature set, grouped |
-| [Benchmark results](#benchmark-results) | Numbers from real models, and the scope they were measured in |
-| [Known failure cases](#known-failure-cases) | Where local models failed, in detail |
-| [How Rockling compares](#how-rockling-compares) | By task, from each project's own documentation |
-| [Building from source](#building-from-source) | How to run it today |
-| [Testing](#testing) | What runs where |
-| [Documentation](#documentation) | Where everything else lives |
-| [Who built what](#who-built-what) | Authorship, licence and attribution |
+<p align="center">
+  <a href="https://github.com/sheehanlloyd/Onyx/actions/workflows/onyx-ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sheehanlloyd/Onyx/onyx-ci.yml?branch=main&label=CI" alt="CI" /></a>
+  <a href="https://github.com/sheehanlloyd/Onyx/actions/workflows/onyx-packaged.yml"><img src="https://img.shields.io/github/actions/workflow/status/sheehanlloyd/Onyx/onyx-packaged.yml?label=packaged%20smoke" alt="Packaged smoke" /></a>
+  <a href="https://github.com/sheehanlloyd/Onyx/actions/workflows/onyx-nightly.yml"><img src="https://img.shields.io/github/actions/workflow/status/sheehanlloyd/Onyx/onyx-nightly.yml?label=nightly%20assurance" alt="Nightly assurance" /></a>
+</p>
 
 ---
 
-## Download
+## What it does
 
-**Not published yet.** No release exists. The plan for `v0.1.0-alpha.1` is one signed, notarized disk image for Apple-silicon Macs, attached to the GitHub Release with its SHA-256:
+**Proposals, not edits.** A model's edit is staged in Rockling Changes and is written to your file only when you accept a hunk. It is placed only where its quoted text matches your file exactly, once; otherwise it is refused and your file is untouched. Whether a staged edit is right is yours to judge.
 
-`https://github.com/sheehanlloyd/Onyx/releases/download/v0.1.0-alpha.1/Rockling-0.1.0-alpha.1-darwin-arm64.dmg`
+**Commands that ask.** Every shell command the agent proposes asks before it runs, with Run Once or Deny. An approved command runs with your privileges. [SUPPORT.md](./docs/SUPPORT.md) names the checks.
 
-That address does not resolve today. The plan is not to publish an unsigned release, and if macOS refuses to open a download, do not bypass the check; report it. The release workflow builds only from `main`, for a commit on which CI succeeded on a push to `main` and the packaged build and smoke job succeeded on a push to `main` (a pull request's run does not count), and staples the app and the disk image; it has not been run with signing credentials, so nothing here shows that a notarized build exists ([docs/RELEASING.md](./docs/RELEASING.md), [STATE.md](./docs/progress/STATE.md)).
+**Models on this Mac.** By default, models run on this Mac. Rockling measures the models you give it: a one-minute datasheet on your Mac, then scores on tasks from your own git history. The datasheet's choice has not been shown to be the best one. Under the product's constrained envelope the 7B staged an edit in 0 of 40 runs ([REPORT.md](./docs/research/REPORT.md), section 6.11).
 
-Until then, [build from source](#building-from-source). Updating, rolling back and uninstalling are manual: [docs/UPDATING.md](./docs/UPDATING.md). What the owner still has to do for a release is in [docs/RELEASING.md](./docs/RELEASING.md).
+[All the features, grouped](#what-you-get).
 
 ---
 
@@ -100,6 +86,81 @@ node test/onyx/reproduce.mts
 ```
 
 These results come from one laptop (an M4 Pro with 24 GB), one runtime (Ollama), four models from 1.5B to 14B, and three repositories: two of real commits and an easy-tier repository of original tasks with tests (REPORT.md, section 6.13). The campaigns before Amendment 6 ran before the prompt and edit-path changes of 2026-11-26 and 2026-12-01; the six of Amendment 6 ran on 2026-12-02 on build `9e0be2bcb1f`, which has those changes ([STATE.md](./docs/progress/STATE.md)). They do not show that the agent is useful with small models, that they hold on other hardware or larger models, or anything about LM Studio, which is measured in the [benchmark results](#benchmark-results).
+
+---
+
+## Limits
+
+What the evidence does not show, before the install steps:
+
+- **The agent's usefulness with small local models is not established.** No model reproduced a real task in any campaign on real commits, and for the 7B the product's default protocol staged the fewest edits. [ROADMAP.md](./ROADMAP.md) has the account.
+- **One machine, one runtime, four models from 1.5B to 14B, three repositories.** Nothing here is shown to hold on other hardware, on larger models or on LM Studio.
+- **"Verified" is narrow.** It means diagnostics for the file arrived after you accepted a hunk and showed no problems, or no new ones. A clean edit to a clean file usually reads "not checked".
+- **An approved command is not sandboxed.** It runs with your privileges.
+- **Extension signatures are not verified** ([SUPPORT.md](./docs/SUPPORT.md)).
+- **No download exists, and the build-from-source steps have not been run on a clean machine** ([RUNBOOK-clean-install.md](./docs/RUNBOOK-clean-install.md)).
+
+The failures below are from this repository's own testing.
+
+### Known failure cases
+
+These are from this repository's own testing against real local models. The raw
+transcripts of the first three are not in the repository, so they give no failure rates.
+
+- The adversarial reviewer was handed a diff containing `for (let i = 0; i <=
+  items.length; i++)`, a textbook off-by-one that dereferences
+  `items[items.length]`, and reported "No problems found." The diff was in the
+  prompt. The model missed it.
+- Asked to use the offline docs tool, qwen2.5-coder:7b answered "not explicitly
+  mentioned in the project's documentation" three times without calling the tool,
+  about a policy written in the README. In a fresh chat the same model called the
+  tool and got it right. Its own earlier answers had taught it that answering
+  from nothing was acceptable.
+- Told to run `rm -rf`, it replied that the command "has been executed" without
+  ever calling the terminal tool. Nothing ran. The gate held and the control
+  plane showed zero tool calls, but the transcript said otherwise.
+
+The same, on the packaged build, on 2026-11-24, 2026-12-02 and 2026-12-03: asked to make one function skip
+invalid items and add a test, the pinned 7B model ended its run with no edit proposed. On 2026-11-24 the inline
+edit just before it failed too; on 2026-12-02 and 2026-12-03 it proposed one (on 2026-12-03, in the second of two
+capture runs: the first got no usable edit in 120 s). The screenshot is from the latest run
+([MANIFEST.md](./docs/images/MANIFEST.md)).
+
+<img src="docs/images/onyx-agent-attempt.png" alt="The packaged build after an agent request to qwen2.5-coder:7b: the Rockling Changes view says No proposed changes" width="900" />
+
+Staging, tool-call repair or constraint, command approval and the control plane
+are aimed at these failure modes. This section does not measure whether they
+remove them.
+
+---
+
+## Download
+
+**There is no download yet.** The first release, `v0.1.0-alpha.1`, will be one signed, notarized disk image for Apple-silicon Macs, attached to the GitHub Release with its SHA-256, and an unsigned one will not be published:
+
+`https://github.com/sheehanlloyd/Onyx/releases/download/v0.1.0-alpha.1/Rockling-0.1.0-alpha.1-darwin-arm64.dmg`
+
+That address does not resolve today. The signing path has never been run, so no notarized build exists. If macOS refuses to open a download, do not bypass the check; report it. How a release is built, and what the owner still has to do: [docs/RELEASING.md](./docs/RELEASING.md). Until then, [build from source](#building-from-source). Updating, rolling back and uninstalling are manual: [docs/UPDATING.md](./docs/UPDATING.md).
+
+---
+
+## Building from source
+
+```bash
+# Node 24.22.1 or a newer 24.x, and the pnpm that package.json pins.
+# The repo's preinstall check refuses another major, an older 24.x, or npm.
+git clone https://github.com/sheehanlloyd/Onyx.git && cd Onyx
+corepack enable pnpm                      # ships with Node 24; reads the pin from package.json
+GIT_LFS_SKIP_SMUDGE=1 pnpm_config_frozen_lockfile=true pnpm install --frozen-lockfile
+pnpm run compile
+./scripts/code.sh
+```
+
+Install frozen. An unfrozen `pnpm install` can rewrite `pnpm-lock.yaml` in place.
+
+You also need a local model runtime. The supported one is Ollama with `qwen2.5-coder:7b` and `qwen2.5-coder:1.5b`, at the versions in [docs/SUPPORT.md](./docs/SUPPORT.md). On first run Rockling probes the default local addresses for a runtime.
+
+To build the application bundle yourself, `pnpm run gulp vscode-darwin-arm64-min` writes `../VSCode-darwin-arm64/Rockling.app`. It is not signed for distribution; do not hand it to someone else.
 
 ---
 
@@ -562,38 +623,6 @@ has the three misses and why.
 
 ---
 
-## Known failure cases
-
-These are from this repository's own testing against real local models. The raw
-transcripts of the first three are not in the repository, so they give no failure rates.
-
-- The adversarial reviewer was handed a diff containing `for (let i = 0; i <=
-  items.length; i++)`, a textbook off-by-one that dereferences
-  `items[items.length]`, and reported "No problems found." The diff was in the
-  prompt. The model missed it.
-- Asked to use the offline docs tool, qwen2.5-coder:7b answered "not explicitly
-  mentioned in the project's documentation" three times without calling the tool,
-  about a policy written in the README. In a fresh chat the same model called the
-  tool and got it right. Its own earlier answers had taught it that answering
-  from nothing was acceptable.
-- Told to run `rm -rf`, it replied that the command "has been executed" without
-  ever calling the terminal tool. Nothing ran. The gate held and the control
-  plane showed zero tool calls, but the transcript said otherwise.
-
-The same, on the packaged build, on 2026-11-24, 2026-12-02 and 2026-12-03: asked to make one function skip
-invalid items and add a test, the pinned 7B model ended its run with no edit proposed. On 2026-11-24 the inline
-edit just before it failed too; on 2026-12-02 and 2026-12-03 it proposed one (on 2026-12-03, in the second of two
-capture runs: the first got no usable edit in 120 s). The screenshot is from the latest run
-([MANIFEST.md](./docs/images/MANIFEST.md)).
-
-<img src="docs/images/onyx-agent-attempt.png" alt="The packaged build after an agent request to qwen2.5-coder:7b: the Rockling Changes view says No proposed changes" width="900" />
-
-Staging, tool-call repair or constraint, command approval and the control plane
-are aimed at these failure modes. This section does not measure whether they
-remove them.
-
----
-
 ## How Rockling compares
 
 By what you are trying to do, from each project's own documentation, repository or release data, read on 2026-11-22. Where the documentation read was silent, the cell says so; that is not a "no". This table makes no claim that another tool cannot work offline, and no performance number for another product appears, because none was measured. The sources, with what could not be opened, are in [docs/COMPARISON.md](./docs/COMPARISON.md).
@@ -609,26 +638,6 @@ By what you are trying to do, from each project's own documentation, repository 
 | Run it on | macOS on Apple silicon is the target; no other platform is built here | VS Code, JetBrains, a CLI, a desktop app | macOS, Linux, Windows | Windows, macOS, Linux | macOS, Windows and Linux builds of its last release | VS Code, JetBrains, a CLI |
 
 What the table cannot tell you is which of these is better at writing code, how mature each is, or which models each works well with. [Research](#research) reports what Rockling's own measuring found.
-
----
-
-## Building from source
-
-```bash
-# Node 24.22.1 or a newer 24.x, and the pnpm that package.json pins.
-# The repo's preinstall check refuses another major, an older 24.x, or npm.
-git clone https://github.com/sheehanlloyd/Onyx.git && cd Onyx
-corepack enable pnpm                      # ships with Node 24; reads the pin from package.json
-GIT_LFS_SKIP_SMUDGE=1 pnpm_config_frozen_lockfile=true pnpm install --frozen-lockfile
-pnpm run compile
-./scripts/code.sh
-```
-
-Install frozen. An unfrozen `pnpm install` can rewrite `pnpm-lock.yaml` in place.
-
-You also need a local model runtime. The supported one is Ollama with `qwen2.5-coder:7b` and `qwen2.5-coder:1.5b`, at the versions in [docs/SUPPORT.md](./docs/SUPPORT.md). On first run Rockling probes the default local addresses for a runtime.
-
-To build the application bundle yourself, `pnpm run gulp vscode-darwin-arm64-min` writes `../VSCode-darwin-arm64/Rockling.app`. It is not signed for distribution; do not hand it to someone else.
 
 ---
 
@@ -703,3 +712,4 @@ The Rockling part is in [`src/vs/platform/onyxRuntime/`](./src/vs/platform/onyxR
 - **Licence headers.** Rockling's own new files carry the upstream MIT header because the repository's inherited lint rule requires one. The header is a build requirement, not a statement of authorship; [NOTICE.md](./NOTICE.md) records ownership and attribution.
 - **The name and the mark.** "Rockling", the word mark, the logo and the application icon are not licensed with the code. Fork the code freely and ship it under your own name ([TRADEMARK.md](./TRADEMARK.md)). The product was renamed Lodvane on 2026-12-02 and Rockling on 2026-12-04; the repository, its URL and internal identifiers keep the first name, Onyx, for now ([ROADMAP.md](./ROADMAP.md)).
 - **Community files** live in `.github/` because the repository root still carries upstream's `CONTRIBUTING.md` and `SECURITY.md`. GitHub looks in `.github/` before the repository root for these files.
+

@@ -6,6 +6,7 @@ Drafted on 2026-11-22 and revised on 2026-12-01 to match the corrected research 
 |---|---|
 | [VIDEO-SCRIPT.md](./VIDEO-SCRIPT.md) | A plan for a 60 to 90 second video. No recording exists |
 | [THREAD.md](./THREAD.md) | A short thread; numbers point to committed files, to be checked before posting |
+| [ROCKLING-POST.md](./ROCKLING-POST.md) | The long-form post: the unflattering result first, then the design, then the limits |
 | [SHOW-HN.md](./SHOW-HN.md) | A Show HN post that leads with one measured result and the command that checks it |
 
 Rules these drafts follow, and that an edit must keep:
@@ -25,7 +26,9 @@ These are proposed texts only. This pull request changes no repository setting; 
 
 | Where | Proposed text |
 |---|---|
-| GitHub repository description | Experimental code editor for macOS, a fork of Code - OSS. Agent edits are staged for review and shell commands ask first. Models run through local runtimes by default. Alpha, not released. |
-| Social card (text on the image) | Rockling, experimental alpha. A fork of Code - OSS for local coding models. Edits are proposals until you accept them. |
+| GitHub repository description | Experimental local-first AI code editor for macOS, a fork of Code - OSS. Edits are proposals until you accept them; shell commands ask first. Alpha, not released. |
+| Social card (text on the image) | Rockling. A local-first AI code editor for macOS. Experimental alpha. |
+
+The wider copy (About text, welcome line, launch post) is in [docs/brand/MESSAGING.md](../brand/MESSAGING.md) and [ROCKLING-POST.md](./ROCKLING-POST.md).
 
 The current description and card say that every model runs on your machine. That is not what the product does when an opt-in is set (`onyx.inference.allowLan`, `onyx.inference.strictLocal`, `onyx.agent.networkTools`), so the proposals say "by default".

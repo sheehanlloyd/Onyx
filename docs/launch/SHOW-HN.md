@@ -14,7 +14,7 @@ On tasks taken from real commits of two repositories, no attempt reproduced the 
 
     node test/onyx/lab/make-report.mts --check
 
-[Placeholder: results of the Amendment 6 campaigns. Nothing is written here until they are in docs/research/REPORT.md.]
+On the original easy tasks scored by running tests, the 7B solved 0, 10 and 13 of 33 under the product's protocol and two alternatives, and the 14B 14, 16 and 13 (docs/research/REPORT.md, section 6.13). A staged edit is not a solved task.
 
 What the editor does is narrower:
 

@@ -666,3 +666,123 @@ Support: `src/vs/workbench/contrib/onyx/common/onyxModelCatalog.ts`, `src/vs/wor
 ```text
 **Manage Models** compares each model's memory needs with this machine's memory.
 ```
+
+## C-69
+
+File: `README.md`
+
+Support: `docs/research/results/2026-12-02-test-protocol/manifest.json`, `src/vs/workbench/contrib/onyx/common/onyxConfiguration.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
+
+```text
+By default, models run on this Mac.
+```
+
+## C-70
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSet.test.ts`
+
+```text
+What a model writes is a proposal, drawn in pencil, and reaches your file only when you accept a hunk.
+```
+
+## C-71
+
+File: `README.md`
+
+Support: `ROADMAP.md`, `docs/RELEASING.md`
+
+```text
+There is no download yet.
+```
+
+## C-72
+
+File: `README.md`
+
+Support: `docs/SUPPORT.md`, `docs/research/results/2026-12-02-test-protocol/manifest.json`
+
+```text
+One reference machine, an Apple M4 Pro with 24 GB, with Ollama and two pinned models
+```
+
+## C-73
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/browser/models/onyxMeasureModel.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxDatasheet.test.ts`, `docs/research/results/2026-11-22-reference-measure/scorecard.md`
+
+```text
+Rockling measures the models you give it: a one-minute datasheet on your Mac, then scores on tasks from your own git history.
+```
+
+## C-74
+
+File: `README.md`
+
+Support: `docs/research/REPORT.md`, `docs/research/data/numbers.json`
+
+```text
+Under the product's constrained envelope the 7B staged an edit in 0 of 40 runs
+```
+
+## C-75
+
+File: `README.md`
+
+Support: `ROADMAP.md`, `docs/research/REPORT.md`
+
+```text
+The agent's usefulness with small local models is not established.
+```
+
+## C-76
+
+File: `README.md`
+
+Support: `src/vs/workbench/contrib/onyx/test/browser/onyxVerification.test.ts`
+
+```text
+It means diagnostics for the file arrived after you accepted a hunk and showed no problems, or no new ones.
+```
+
+## C-77
+
+File: `docs/launch/ROCKLING-POST.md`
+
+Support: `docs/research/data/numbers.json`, `docs/research/REPORT.md`
+
+```text
+0 of 3,739 attempts.
+```
+
+## C-78
+
+File: `docs/launch/ROCKLING-POST.md`
+
+Support: `docs/research/REPORT.md`, `docs/research/PREREGISTRATION.md`
+
+```text
+two supported, one refuted, seven inconclusive
+```
+
+## C-79
+
+File: `docs/launch/ROCKLING-POST.md`
+
+Support: `docs/research/REPORT.md`, `docs/research/data/numbers.json`
+
+```text
+it staged an edit in 0 of 40 runs, against 15 of 40
+```
+
+## C-80
+
+File: `docs/launch/ROCKLING-POST.md`
+
+Support: `docs/research/REPORT.md`
+
+```text
+the 7B solved 0, 10 and 13 of 33 under the three protocols
+```
