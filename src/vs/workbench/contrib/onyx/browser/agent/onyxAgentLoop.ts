@@ -171,8 +171,8 @@ export class OnyxAgentLoop {
 		const configuration = harness.configuration;
 		if (harness.requested) {
 			run.activity(harness.refused
-				? { kind: 'note', label: 'A lab harness configuration was requested and not applied', reason: `${harness.requested.name} (${harness.requested.manifest}): ${harness.refused}. This run uses the default configuration.`, ok: false }
-				: { kind: 'note', label: 'This run uses a lab harness configuration', reason: `${harness.requested.name} (${harness.requested.manifest}), hash ${harness.hash}` });
+				? { kind: 'note', label: localize('onyx.agent.activity.harnessRefused', "A lab harness configuration was requested and not applied"), reason: localize('onyx.agent.activity.harnessRefusedReason', "{0} ({1}): {2}. This run uses the default configuration.", harness.requested.name, harness.requested.manifest, harness.refused), ok: false }
+				: { kind: 'note', label: localize('onyx.agent.activity.harness', "This run uses a lab harness configuration"), reason: localize('onyx.agent.activity.harnessReason', "{0} ({1}), hash {2}", harness.requested.name, harness.requested.manifest, harness.hash) });
 		}
 		// What the prompt builder and the slot policy are given: the model's profile, with the fields the
 		// configuration decides taken from the configuration.
@@ -203,7 +203,7 @@ export class OnyxAgentLoop {
 		if (selection.kind === 'refused') {
 			// An editing agent with part of its tool set looks usable and is not
 			// (R-36): say which capability is missing and why, and run nothing.
-			run.activity({ kind: 'note', label: 'Agent run refused: an essential tool is unavailable', reason: selection.message, ok: false });
+			run.activity({ kind: 'note', label: localize('onyx.agent.activity.refused', "Agent run refused: an essential tool is unavailable"), reason: selection.message, ok: false });
 			run.complete('failed');
 			return {
 				errorDetails: {
@@ -215,7 +215,7 @@ export class OnyxAgentLoop {
 		const tools: IRequestTool[] = selection.tools.map(tool => ({ name: tool.name, description: tool.description, inputSchema: tool.inputSchema }));
 		const toolIdsByName = new Map(selection.tools.map(tool => [tool.name, tool.id]));
 		if (selection.kind === 'read-only') {
-			run.activity({ kind: 'note', label: 'Read-only run', reason: selection.reason });
+			run.activity({ kind: 'note', label: localize('onyx.agent.activity.readOnly', "Read-only run"), reason: selection.reason });
 			progress([{ kind: 'markdownContent', content: new MarkdownString(localize('onyx.agent.readOnlyRun', "This model's profile has room for {0} tools and agent editing needs {1}, so this run can read the workspace but cannot propose edits or run commands.\n\n", selection.tools.length, ONYX_MIN_EDIT_SLOTS)) }]);
 		}
 
@@ -238,10 +238,12 @@ export class OnyxAgentLoop {
 		const anchors = configuration.editProtocol === 'constrained-anchors' && anchorsUnavailable === undefined;
 		if (configuration.editProtocol === 'constrained-anchors') {
 			run.activity(anchors
-				? { kind: 'note', label: 'Constrained anchors are on (experimental)', reason: `an edit may name its first and last line from the lines read this turn, up to ${ONYX_ANCHOR_LIMITS.maxAnchors} of them` }
-				: { kind: 'note', label: 'Constrained anchors are unavailable; edits use search and replace', reason: anchorsUnavailable, ok: false });
+				? { kind: 'note', label: localize('onyx.agent.activity.anchorsOn', "Constrained anchors are on (experimental)"), reason: localize('onyx.agent.activity.anchorsOnReason', "an edit may name its first and last line from the lines read this turn, up to {0} of them", ONYX_ANCHOR_LIMITS.maxAnchors) }
+				: { kind: 'note', label: localize('onyx.agent.activity.anchorsOff', "Constrained anchors are unavailable; edits use search and replace"), reason: anchorsUnavailable, ok: false });
 		}
-		run.activity({ kind: 'route', label: modelIdentifier, reason: `${tools.length} tools exposed, ${configuration.promptStyle} prompt${constrained ? ', constrained decoding' : ''}` });
+		run.activity({ kind: 'route', label: modelIdentifier, reason: constrained
+			? localize('onyx.agent.activity.routeConstrained', "{0} tools exposed, {1} prompt, constrained decoding", tools.length, configuration.promptStyle)
+			: localize('onyx.agent.activity.route', "{0} tools exposed, {1} prompt", tools.length, configuration.promptStyle) });
 
 		// Trace v2 header (L3): what this run was configured with, so a result can be repeated.
 		const known = this._onyxModelService.getKnownModel(modelKey);
@@ -314,13 +316,13 @@ export class OnyxAgentLoop {
 
 		for (let turn = 0; turn < maxTurns && !token.isCancellationRequested; turn++) {
 			run.setTurnCount(turn + 1);
-			run.activity({ kind: 'turn', label: `Model turn ${turn + 1}` });
+			run.activity({ kind: 'turn', label: localize('onyx.agent.activity.turn', "Model turn {0}", turn + 1) });
 
 			// Fit the turn before it is sent (B13, I-04): the schemas and the output cap are set aside, and
 			// what is left decides how much of the conversation goes.
 			const plan = this._planTurn(messages.map(message => ({ message, kind: kinds.get(message) ?? 'turn' })), schemaTokens, contextTokens, configuration.evictionPolicy);
 			if (!plan.fits) {
-				run.activity({ kind: 'note', label: 'The request does not fit the model\'s context', reason: `about ${plan.messageTokens + plan.schemaTokens} tokens of prompt and tool schemas against a context of ${contextTokens}, with nothing left to drop`, ok: false });
+				run.activity({ kind: 'note', label: localize('onyx.agent.activity.doesNotFit', "The request does not fit the model's context"), reason: localize('onyx.agent.activity.doesNotFitReason', "about {0} tokens of prompt and tool schemas against a context of {1}, with nothing left to drop", plan.messageTokens + plan.schemaTokens, contextTokens), ok: false });
 				run.complete('failed');
 				return {
 					errorDetails: {
@@ -333,16 +335,28 @@ export class OnyxAgentLoop {
 				messages.splice(0, messages.length, ...plan.messages.map(entry => entry.message));
 			}
 			if (plan.replacedResults > 0) {
-				run.activity({ kind: 'note', label: `Replaced the text of ${plan.replacedResults} earlier tool result${plan.replacedResults === 1 ? '' : 's'} with a marker to fit the context window`, reason: `oldest first; about ${plan.messageTokens} of ${plan.messageBudgetTokens} tokens for messages are in use` });
+				run.activity({ kind: 'note', label: plan.replacedResults === 1
+					? localize('onyx.agent.activity.replaced.one', "Replaced the text of 1 earlier tool result with a marker to fit the context window")
+					: localize('onyx.agent.activity.replaced', "Replaced the text of {0} earlier tool results with a marker to fit the context window", plan.replacedResults), reason: localize('onyx.agent.activity.inUse', "oldest first; about {0} of {1} tokens for messages are in use", plan.messageTokens, plan.messageBudgetTokens) });
 			}
 			if (plan.evictedResults > 0) {
-				run.activity({ kind: 'note', label: `Evicted ${plan.evictedResults} earlier tool result${plan.evictedResults === 1 ? '' : 's'} to fit the context window`, reason: `${plan.evictedCalls} call${plan.evictedCalls === 1 ? '' : 's'}, oldest first; about ${plan.messageTokens} of ${plan.messageBudgetTokens} tokens for messages are in use` });
+				run.activity({ kind: 'note', label: plan.evictedResults === 1
+					? localize('onyx.agent.activity.evicted.one', "Evicted 1 earlier tool result to fit the context window")
+					: localize('onyx.agent.activity.evicted', "Evicted {0} earlier tool results to fit the context window", plan.evictedResults), reason: plan.evictedCalls === 1
+					? localize('onyx.agent.activity.evictedCalls.one', "1 call, oldest first; about {0} of {1} tokens for messages are in use", plan.messageTokens, plan.messageBudgetTokens)
+					: localize('onyx.agent.activity.evictedCalls', "{0} calls, oldest first; about {1} of {2} tokens for messages are in use", plan.evictedCalls, plan.messageTokens, plan.messageBudgetTokens) });
 			}
 			if (plan.evictedHistory > 0 || plan.droppedWorkspaceContext) {
-				run.activity({ kind: 'note', label: `Dropped ${plan.evictedHistory} earlier conversation message${plan.evictedHistory === 1 ? '' : 's'}${plan.droppedWorkspaceContext ? ' and the retrieved workspace context' : ''} to fit the context window` });
+				run.activity({ kind: 'note', label: plan.droppedWorkspaceContext
+					? (plan.evictedHistory === 1
+						? localize('onyx.agent.activity.dropped.one.context', "Dropped 1 earlier conversation message and the retrieved workspace context to fit the context window")
+						: localize('onyx.agent.activity.dropped.context', "Dropped {0} earlier conversation messages and the retrieved workspace context to fit the context window", plan.evictedHistory))
+					: (plan.evictedHistory === 1
+						? localize('onyx.agent.activity.dropped.one', "Dropped 1 earlier conversation message to fit the context window")
+						: localize('onyx.agent.activity.dropped', "Dropped {0} earlier conversation messages to fit the context window", plan.evictedHistory)) });
 			}
 			if (plan.shrankNewestResults) {
-				run.activity({ kind: 'note', label: 'Cut the newest tool result further to fit the context window' });
+				run.activity({ kind: 'note', label: localize('onyx.agent.activity.cut', "Cut the newest tool result further to fit the context window") });
 			}
 			run.setContextBudget(budgetSlices(built.budget, plan, kinds, schemaTokens));
 
@@ -360,7 +374,7 @@ export class OnyxAgentLoop {
 				if (offered.kind === 'offer') {
 					anchorSchema = anchorEditSchema(offered.offer);
 				} else if (offered.kind === 'too-large') {
-					run.activity({ kind: 'note', label: 'Anchored edits are not on offer this turn; search and replace is used', reason: `${offered.anchors} lines (${offered.chars} characters) were read, and the enumeration holds ${ONYX_ANCHOR_LIMITS.maxAnchors} lines and ${ONYX_ANCHOR_LIMITS.maxChars} characters` });
+					run.activity({ kind: 'note', label: localize('onyx.agent.activity.anchorsNotOffered', "Anchored edits are not on offer this turn; search and replace is used"), reason: localize('onyx.agent.activity.anchorsNotOfferedReason', "{0} lines ({1} characters) were read, and the enumeration holds {2} lines and {3} characters", offered.anchors, offered.chars, ONYX_ANCHOR_LIMITS.maxAnchors, ONYX_ANCHOR_LIMITS.maxChars) });
 				}
 			}
 			this._promptCacheService.notePrompt(request.sessionResource.toString(), outgoing);
@@ -438,7 +452,7 @@ export class OnyxAgentLoop {
 					const rejectedTokens = plan.messageTokens + plan.schemaTokens;
 					contextTokens = Math.max(1, Math.min(contextTokens - 1, rejectedTokens));
 					this._profileService.reportContextOverflow(modelKey, contextTokens);
-					run.activity({ kind: 'note', label: 'The runtime rejected the prompt as too long', reason: `it was about ${rejectedTokens} tokens; budgeting this model at ${contextTokens} tokens from now on and retrying once`, ok: false });
+					run.activity({ kind: 'note', label: localize('onyx.agent.activity.tooLong', "The runtime rejected the prompt as too long"), reason: localize('onyx.agent.activity.tooLongReason', "it was about {0} tokens; budgeting this model at {1} tokens from now on and retrying once", rejectedTokens, contextTokens), ok: false });
 					turn--;
 					continue;
 				}
@@ -461,7 +475,7 @@ export class OnyxAgentLoop {
 			}
 			if (thought.reasoning) {
 				// Shown, and that is all: it is not parsed, not run and not sent back to the model.
-				run.activity({ kind: 'note', label: 'Model reasoning', reason: elideMiddle(thought.reasoning, MAX_REASONING_NOTE_CHARS) });
+				run.activity({ kind: 'note', label: localize('onyx.agent.activity.reasoning', "Model reasoning"), reason: elideMiddle(thought.reasoning, MAX_REASONING_NOTE_CHARS) });
 			}
 			// Thinking that was opened and never closed means the reply stopped before its answer, whatever
 			// the stream said about how it ended: the output cap can cut a model off mid-thought.
@@ -507,7 +521,7 @@ export class OnyxAgentLoop {
 					toolUses.push({ type: 'tool_use', name: envelope.name, toolCallId: `onyx_constrained_${turn}`, parameters: envelope.parameters });
 				} else if (envelope.kind === 'answer' && !answerOffered) {
 					// The schema offered no answer and one came anyway: not taken, not shown, and the model is told why.
-					run.activity({ kind: 'note', label: 'The model answered when the envelope offered no answer; the answer was not taken', reason: editRefused ? 'the last edit was refused' : 'no edit is staged yet', ok: false });
+					run.activity({ kind: 'note', label: localize('onyx.agent.activity.answerNotTaken', "The model answered when the envelope offered no answer; the answer was not taken"), reason: editRefused ? localize('onyx.agent.activity.lastEditRefused', "the last edit was refused") : localize('onyx.agent.activity.noEditStaged', "no edit is staged yet"), ok: false });
 					recordTurn(rawTurnText, streamOutcome?.finishReason, false, streamOutcome?.seedHonoured);
 					messages.push({ role: ChatMessageRole.Assistant, content: [{ type: 'text', value: rawTurnText }] });
 					messages.push({
@@ -534,7 +548,7 @@ export class OnyxAgentLoop {
 				} else {
 					// Degrade honestly: show what the model said instead of guessing. If an answer was already
 					// streaming, it has been shown and is not repeated as raw JSON.
-					run.activity({ kind: 'note', label: 'Constrained turn did not match the envelope', ok: false });
+					run.activity({ kind: 'note', label: localize('onyx.agent.activity.envelopeMismatch', "Constrained turn did not match the envelope"), ok: false });
 					if (assistantText && !envelopeAnswer?.shown) {
 						progress([{ kind: 'markdownContent', content: new MarkdownString(assistantText) }]);
 					}
@@ -543,7 +557,7 @@ export class OnyxAgentLoop {
 			// Only a call in a position the repair accepts (`whole` or `trailing`) is ever here; JSON anywhere else was
 			// shown as the text it is.
 			if (textToolCall && toolUses.length === 0) {
-				run.activity({ kind: 'note', label: `Repaired a tool call the model wrote as text`, reason: textToolCall.name });
+				run.activity({ kind: 'note', label: localize('onyx.agent.activity.repaired', "Repaired a tool call the model wrote as text"), reason: textToolCall.name });
 				toolUses.push({ type: 'tool_use', name: textToolCall.name, toolCallId: `onyx_text_call_${turn}`, parameters: textToolCall.parameters });
 			}
 
@@ -565,7 +579,7 @@ export class OnyxAgentLoop {
 				// sentence) was shown and not run. The answer stands; the user is told that nothing ran.
 				const unexecuted = repairsText ? findUnexecutedToolCall(assistantText, tools.map(tool => tool.name)) : undefined;
 				if (unexecuted) {
-					run.activity({ kind: 'note', label: `The reply holds a call to ${unexecuted.name} written as text (${unexecuted.shape}); it was shown, not run` });
+					run.activity({ kind: 'note', label: localize('onyx.agent.activity.textCall', "The reply holds a call to {0} written as text ({1}); it was shown, not run", unexecuted.name, unexecuted.shape) });
 					progress([{ kind: 'markdownContent', content: new MarkdownString(`\n\n${localize('onyx.agent.shownNotRun', "The reply above contains a call to `{0}` written as text. Rockling showed it and did not run it: in that position a call cannot be told apart from an example. If you meant it to run, ask for it directly.", unexecuted.name)}`) }]);
 				}
 				this._closingNote(run, progress);
@@ -635,7 +649,7 @@ export class OnyxAgentLoop {
 			return false;
 		}
 		for (const steer of gate.steerMessages) {
-			run.activity({ kind: 'steer', label: 'User redirected the agent', reason: steer });
+			run.activity({ kind: 'steer', label: localize('onyx.agent.activity.redirected', "User redirected the agent"), reason: steer });
 			messages.push({ role: ChatMessageRole.User, content: [{ type: 'text', value: `[Steering instruction from the user] ${steer}` }] });
 		}
 		return true;
@@ -708,7 +722,7 @@ export class OnyxAgentLoop {
 		for (const badge of badges.sort((a, b) => b.score - a.score).slice(0, 5)) {
 			run.activity({
 				kind: 'note',
-				label: `${badge.path} · ${badge.level} risk`,
+				label: localize('onyx.agent.activity.risk', "{0} · {1} risk", badge.path, badge.level),
 				reason: badge.reason,
 				ok: badge.level === 'low' ? true : undefined,
 				location: { path: badge.path, line: 1 },
@@ -770,7 +784,7 @@ export class OnyxAgentLoop {
 	private async _invokeTool(request: IChatAgentRequest, toolUse: IChatResponseToolUsePart, toolIdsByName: ReadonlyMap<string, string>, tools: readonly IRequestTool[], run: ReturnType<IOnyxControlPlaneService['beginRun']>, progress: (parts: IChatProgress[]) => void, token: CancellationToken, anchorOffer?: { readonly schema: object | undefined }): Promise<{ text: string; ok: boolean }> {
 		const toolId = toolIdsByName.get(toolUse.name);
 		if (!toolId) {
-			run.activity({ kind: 'toolCall', label: toolUse.name, reason: 'unknown tool requested by the model', ok: false });
+			run.activity({ kind: 'toolCall', label: toolUse.name, reason: localize('onyx.agent.activity.unknownTool', "unknown tool requested by the model"), ok: false });
 			return { text: `Error: unknown tool '${toolUse.name}'. Available tools: ${[...toolIdsByName.keys()].join(', ')}`, ok: false };
 		}
 		// The arguments are checked against the schema the model was shown, here, before any tool sees them
@@ -779,12 +793,12 @@ export class OnyxAgentLoop {
 		// reaches the tool, whatever the runtime let through.
 		const anchored = toolUse.name === ONYX_ANCHORED_EDIT_TOOL && isAnchoredCall(toolUse.parameters);
 		if (anchored && !anchorOffer?.schema) {
-			run.activity({ kind: 'toolCall', label: toolUse.name, reason: 'an anchored edit was sent and none is on offer this turn', ok: false });
+			run.activity({ kind: 'toolCall', label: toolUse.name, reason: localize('onyx.agent.activity.anchoredNotOffered', "an anchored edit was sent and none is on offer this turn"), ok: false });
 			return { text: `Error: an anchored edit is not available ${anchorOffer ? 'this turn: no file read this turn can be anchored on, or too much was read' : 'in this run'}. Nothing was staged. Use ${toolUse.name} with "path", "search" and "replace".`, ok: false };
 		}
 		const problems = this._argumentProblems(toolUse, anchored ? anchorOffer?.schema : tools.find(tool => tool.name === toolUse.name)?.inputSchema);
 		if (problems.length > 0) {
-			run.activity({ kind: 'toolCall', label: toolUse.name, reason: `arguments do not match the tool's schema: ${problems[0]}`, ok: false });
+			run.activity({ kind: 'toolCall', label: toolUse.name, reason: localize('onyx.agent.activity.schema', "arguments do not match the tool's schema: {0}", problems[0]), ok: false });
 			return { text: `Error: the arguments for ${toolUse.name} do not match its schema: ${problems.join('; ')}. Nothing was run. Call the tool again with corrected arguments.`, ok: false };
 		}
 		if (token.isCancellationRequested) {
@@ -805,11 +819,11 @@ export class OnyxAgentLoop {
 			});
 			if (token.isCancellationRequested) {
 				// Stop while the dialog was open: Stop closed it, and the call is not dispatched (B10).
-				run.activity({ kind: 'toolResult', label: toolUse.name, ok: false, reason: 'the run was stopped' });
+				run.activity({ kind: 'toolResult', label: toolUse.name, ok: false, reason: localize('onyx.agent.activity.stopped', "the run was stopped") });
 				return { text: 'The run was stopped by the user before this was done. Nothing was run or changed.', ok: false };
 			}
 			if (!approved) {
-				run.activity({ kind: 'toolResult', label: toolUse.name, ok: false, reason: 'denied by the user' });
+				run.activity({ kind: 'toolResult', label: toolUse.name, ok: false, reason: localize('onyx.agent.activity.denied', "denied by the user") });
 				return { text: `Error: the user denied this ${toolUse.name} call. Do not retry it; continue without it or ask the user.`, ok: false };
 			}
 		}
@@ -837,7 +851,7 @@ export class OnyxAgentLoop {
 		} catch (err) {
 			if (token.isCancellationRequested) {
 				// The run was stopped while the tool was starting or running: that is not a failure of the tool.
-				run.activity({ kind: 'toolResult', label: toolUse.name, ok: false, reason: 'the run was stopped' });
+				run.activity({ kind: 'toolResult', label: toolUse.name, ok: false, reason: localize('onyx.agent.activity.stopped', "the run was stopped") });
 				return { text: 'The run was stopped by the user before this was done. Nothing was run or changed.', ok: false };
 			}
 			run.activity({ kind: 'toolResult', label: toolUse.name, ok: false, reason: shortReason(toErrorMessage(err)) });
@@ -904,9 +918,9 @@ export class OnyxAgentLoop {
 			const name = sanitizeToolName(tool.toolReferenceName ?? tool.id, namesTaken);
 			namesTaken.set(name, tool.id);
 			if (enabled && enabled[tool.id] === false) {
-				excluded.push({ name, reason: 'turned off in the chat tool picker' });
+				excluded.push({ name, reason: localize('onyx.agent.excluded.picker', "turned off in the chat tool picker") });
 			} else if (disabledByProject.has(tool.id) || disabledByProject.has(tool.toolReferenceName ?? '')) {
-				excluded.push({ name, reason: 'disabled by "disabledTools" in .onyx/config.json' });
+				excluded.push({ name, reason: localize('onyx.agent.excluded.project', "disabled by \"disabledTools\" in .onyx/config.json") });
 			} else {
 				available.push({ id: tool.id, name, description: tool.modelDescription, inputSchema: tool.inputSchema });
 			}
