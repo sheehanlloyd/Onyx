@@ -1,5 +1,28 @@
 # Similarity check
 
+## Round three: the onyx tile (2026-12-04)
+
+The same day, the mark was redrawn for the name Onyx: a black stone, hard and polished, where the round-two stone was pale and soft. This is again a designer's visual check, not a legal opinion, and no trademark register or app store was searched. Other software already uses the name Onyx; that is recorded in the naming history and is not assessed here.
+
+### The three directions
+
+Drawn on the macOS grid and rendered at 16, 32, 128 and 512 px on light and dark grounds (`identity/explorations/onyx-{a,b,c}*`; the review sheets show all three small and the chosen one large).
+
+| Direction | What it is | At 16 px | Verdict |
+| --- | --- | --- | --- |
+| **a, the tile is the stone** (chosen) | A squircle of polished black onyx; one band rises at 12° through it, two gold dashes then a solid ivory stroke that runs off the right edge. | Two gold dashes and an ivory bar on black: distinct. | The simplest and the hardest-looking. Continuous with the original streak icon (dash, dash, stroke on a dark body). |
+| b, black stone on ivory | The round-two stone, now black, with its band inside, on an ivory tile. | The stone and its band blur into one dark lump. | Reads soft; the pale tile joins the white-bodied crowd. |
+| c, black stone on charcoal | The black stone with a lighter edge on a charcoal tile. | The edge and the stone merge; the band is the only thing left. | Weakest at small sizes. |
+
+A long early draft of a read as a cigarette (a thick ivory bar with a gold tip, sitting low in the tile). The band was thinned, centred, and run through the tile's edge, so it reads as a band in the stone and not as an object lying on it.
+
+### The mark against its neighbours
+
+- **Body.** A near-black tile sits with the dark-bodied editor icons (Cursor, Zed, Terminal, Warp). That is the crowded position at Dock size, and it was chosen anyway because the name asks for a black stone. Recognition rests on the band: gold dashes, then an ivory stroke, rising at 12°. None of those icons uses a dashed-then-solid line or gold.
+- **Linear's glyph** is a disc cut by several parallel bands at about 45°. The Onyx glyph is a rounded square with one band at 12°, broken into two dashes and a stroke. I judge them distinct at 16 px and above.
+- **The Lodvane streak** (dash, dash, stroke on graphite) is the closest relative, and that is intended: the idea carried over.
+- **No sparkles, knots, starbursts, petals, gradients beyond a quiet vertical tone, or faces.** The monogram is a lowercase o in ivory on onyx: generic on its own, so it is used beside the mark or the name, never as the only identifier.
+
 ## Round two: the stone mark (2026-12-04)
 
 The mark was drawn while the product was briefly renamed; the same day the product returned to the name Onyx and kept the mark ([naming history](../naming/README.md)). This check is of the mark, not the name. Other software already uses the name Onyx; that is recorded in the naming history and is not assessed here.

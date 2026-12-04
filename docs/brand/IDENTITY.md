@@ -16,9 +16,9 @@ Everything below follows the repository's design philosophy (`.github/skills/des
 
 ## The name
 
-Onyx is a banded stone. Its band is drawn in pencil, then ink.
+Onyx is a black banded stone: hard, dark, polished, with bands running through it. The owner chose the name because it sounds tough. The identity takes both: the mark is a tile of polished black onyx with one band running through it, and the band is drawn in pencil, then ink.
 
-The identity uses the story lightly: a stone and one band across it. There is no mascot and no gem effect, shine or facet in the product's chrome; the stone is one flat colour.
+There is no mascot, no gem facet and no shine in the product's chrome. The stone is a quiet vertical tone, nothing more.
 
 ## The one idea that is ours: pencil, then ink
 
@@ -28,7 +28,7 @@ Map makers already use this convention (a planned road is dashed, a built road i
 
 | Where | Proposed (pencil) | Accepted (ink) |
 | --- | --- | --- |
-| The mark | two gold dashes of the line along the stone | the stroke cut into the stone |
+| The mark | two gold dashes of the band | the ivory stroke that runs on through the stone |
 | Changes view | dashed gold rule beside every staged hunk | the rule closes into a solid ink line, holds, fades; the hunk lands in the file |
 | Inline edit | dashed gold rule and the faintest gold wash under proposed lines | the lines become ordinary code |
 | Ghost text | gold-tinted, translucent | ordinary text once taken |
@@ -44,7 +44,7 @@ Map makers already use this convention (a planned road is dashed, a built road i
 **Calm. Grounded. Answerable.**
 
 - **Calm**: the editor is the quietest surface and the chrome recedes one step. Nothing glows. Nothing pulses unless something is actually running.
-- **Grounded**: warm stone neutrals instead of cold grey, and deep ink for dark surfaces. Shapes are solid and native to macOS, with no decorative gradients. Numbers line up.
+- **Grounded**: near-black onyx for dark surfaces and warm stone for light ones, never cold grey. Shapes are solid and native to macOS, with no decorative gradients. Numbers line up.
 - **Answerable**: anything the model did can be traced to a decision the user made, and the screen shows which decisions are still open.
 
 These sit on top of the repository's four values. Calm and Consistent are unchanged. Focused gets a sharper rule: the accent leads only when a decision is open. Delightful is rationed to one moment, the ink closing.
@@ -73,31 +73,31 @@ Each is a question you can hold a screen up against.
 - **Generated**: `identity/themes/onyx-{dark,light,hcDark,hcLight}-color-theme.json`.
 - **Contrast**: all four themes meet WCAG AA on every text pair and 3:1 on every mark ([CONTRAST.md](CONTRAST.md)).
 
-**Stone and ink** (neutrals). Dark surfaces are ink: a very dark blue-green, hue about 200, with warm stone text. Light surfaces are warm paper, hue about 35, with ink text.
+**Onyx and stone** (neutrals). Dark surfaces are onyx: a near-black, neutral to slightly warm (hue about 30, almost no chroma), with ivory text; the chrome is one step recessed, raised surfaces one step up. Light surfaces are warm stone and paper, hue about 35, with ink text.
 
 | Role | Dark | Light | Theme keys (examples) |
 | --- | --- | --- | --- |
-| Recessed (chrome) | `#0F1518` | `#F3F0EB` | `sideBar.background`, `activityBar.background`, `titleBar.activeBackground`, `statusBar.background`, `panel.background` |
-| Base (the code) | `#131A1D` | `#FBF9F6` | `editor.background`, `tab.activeBackground` |
-| Raised (controls, inputs) | `#182024` | `#FFFFFF` | `input.background` |
-| Overlay | `#1B2428` | `#FFFFFF` | `menu.background`, `quickInput.background`, `editorWidget.background` |
-| Hover / active | `#1F292E` / `#28343A` | `#EAE5DE` / `#DFD8CE` | `list.hoverBackground`, `list.activeSelectionBackground` |
-| Hairline / strong line | `#243036` / `#35434A` | `#E0D9CF` / `#C9C0B4` | `widget.border`, `editorGroup.border` |
-| Text muted / secondary / primary / strong | `#968F85` / `#BAB3A8` / `#E6E0D7` / `#F6F2EC` | `#6A635A` / `#4B4640` / `#1E2427` / `#101517` | `descriptionForeground`, `sideBar.foreground`, `foreground`, `tab.activeForeground` |
+| Recessed (chrome) | `#11100F` | `#F0ECE6` | `sideBar.background`, `activityBar.background`, `titleBar.activeBackground`, `statusBar.background`, `panel.background` |
+| Base (the code) | `#161514` | `#FBF9F6` | `editor.background`, `tab.activeBackground` |
+| Raised (controls, inputs) | `#1C1A18` | `#FFFFFF` | `input.background` |
+| Overlay | `#201E1C` | `#FFFFFF` | `menu.background`, `quickInput.background`, `editorWidget.background` |
+| Hover / active | `#262421` / `#302D2A` | `#E7E1D8` / `#DCD5CA` | `list.hoverBackground`, `list.activeSelectionBackground` |
+| Hairline / strong line | `#2C2926` / `#423E39` | `#E0D9CF` / `#C9C0B4` | `widget.border`, `editorGroup.border` |
+| Text muted / secondary / primary / strong (ivory in dark) | `#999287` / `#BDB6AB` / `#E8E2D8` / `#F6F2EA` | `#6A635A` / `#4B4640` / `#1E2427` / `#101517` | `descriptionForeground`, `sideBar.foreground`, `foreground`, `tab.activeForeground` |
 
-**Ink** (acceptance and the ordinary primary button):
+**Ink** (acceptance and the ordinary primary button): in dark it is the strongest ivory, in light the darkest ink.
 
 | Role | Dark | Light | Theme keys |
 | --- | --- | --- | --- |
-| Accepted rule and disc | `#F6F2EC` | `#1E2427` | `onyx.ink` |
-| Primary button fill, hover, label | `#F6F2EC`, `#E6E0D7`, `#131A1D` | `#1E2427`, `#363F44`, `#FBF9F6` | `button.background`, `button.hoverBackground`, `button.foreground` |
+| Accepted rule and disc | `#F6F2EA` | `#1E2427` | `onyx.ink` |
+| Primary button fill, hover, label | `#E8E2D8`, `#F6F2EA`, `#161514` | `#1E2427`, `#4B4640`, `#FBF9F6` | `button.background`, `button.hoverBackground`, `button.foreground` |
 
 **Assay gold** (the decision accent). The values are unchanged from Lodvane, so "decide" looks the same across the rename.
 
 | Role | Dark | Light | Theme keys |
 | --- | --- | --- | --- |
 | Decision button fill | `#E3A93B`, hover `#EDB958` | `#D9972A`, hover `#C98A1F` | `onyx.decisionButton.background`, `.hoverBackground`; `inlineEdit.gutterIndicator.primaryBackground` |
-| On fill | `#131A1D` | `#1E2427` | `onyx.decisionButton.foreground` |
+| On fill | `#161514` | `#1E2427` | `onyx.decisionButton.foreground` |
 | Mark (rules, rings, outlines) | `#E3A93B` | `#A86F0C` | `onyx.accent` |
 | Text | `#E8B455` | `#8A5A06` | `onyx.accentForeground`, `chat.editedFileForeground`, ghost text (translucent) |
 | Wash (proposed lines) | gold at 15% | gold at 12% | `onyx.accentSoft` |
@@ -123,9 +123,9 @@ Light ok is a step deeper than Lodvane's: on the warm ground, the old value meas
 
 **Syntax** is quiet:
 - keywords: steel;
-- strings: sea-grass;
-- numbers: anemone;
-- functions: sea-glass;
+- strings: sage;
+- numbers: rose;
+- functions: jade;
 - types: lilac;
 - comments: warm grey italic.
 
@@ -141,48 +141,53 @@ It never uses the gold hue, green-as-ok or red-as-error at full strength.
 | Focus | steel `#9CCBF0` | `#1F4E7A` |
 | Gold | `#F2BC52`, one meaning as always | mark `#8A5A06` |
 
-## The mark: a banded stone at rest
+## The mark: the tile is the stone
 
-A warm stone lies at rest on ink: flat underneath, its left shoulder a little higher and rounder than its right, one flat colour with no shading. One band rises across it at 12 degrees: two gold dashes (proposed), then one stroke cut into the stone (accepted). It is pencil-then-ink drawn as the name: onyx is a banded stone. The rise keeps the old streak's direction and stops "dot, dot, bar in a round shape" from reading as a face.
+A squircle of polished black onyx carries one band, rising at 12 degrees. The band runs through the stone: it starts inside the tile as two gold dashes (proposed) and continues as one solid ivory stroke (accepted) that runs off the tile's right edge. Hard, dark and simple: it reads as a black stone at Dock size and keeps the old streak's direction. The ends of every piece are cut square; nothing is rounded into a pill, so no two pieces read as eyes.
+
+Three directions were drawn and compared at 16, 32, 128 and 512 px (`identity/explorations/onyx-{a,b,c}*`, and the review sheets):
+- **a, the tile is the stone** (chosen): the clearest at 16 px, where the two gold dashes and the ivory stroke stay distinct, and the hardest-looking.
+- **b, a black stone on an ivory tile**: the stone and its band turn to mush at 16 px, and the pale tile reads soft.
+- **c, a black stone on a charcoal tile with a lighter edge**: the edge and the stone merge at 16 and 32 px.
+
+An early long draft of a read as a cigarette (a thick ivory bar with a gold end, sitting low); the band was made thinner and run through the edge so that it reads as a band in stone, not an object.
 
 | File | Use |
 | --- | --- |
 | `identity/mark/icon.svg` | App icon master: 1024 canvas, macOS grid (824 body, radius 185, soft shadow) |
 | `identity/mark/icon-{16,20,24,32}.svg` | Optical sizes, each drawn for its own pixel grid (below); 40 px uses the 32 drawing |
 | `identity/mark/icon-full.svg` | Full-bleed body for Linux, Windows tiles and the web manifest |
-| `identity/mark/glyph.svg` | One-colour glyph (`currentColor`) drawn on the 16 grid: the stone with the line cut through it in whole pixels, one dash then the stroke a row higher. One path, `fill-rule="evenodd"` |
+| `identity/mark/glyph.svg` | One-colour glyph (`currentColor`) drawn on the 16 grid: the tile with its band cut through it in whole pixels, two dashes then the stroke, each a row higher. One path, `fill-rule="evenodd"` |
 | `identity/mark/letterpress-{dark,light,hcDark,hcLight}.svg` | Empty-editor watermark |
-| `identity/mark/theme-preview-onyx-{dark,light}.svg` | First-run theme picker tiles |
+| `identity/mark/theme-preview-onyx-{dark,light,hcDark,hcLight}.svg` | First-run theme picker tiles |
 | `identity/mark/png/` | Renders at 16 to 1024 and the platform sizes; the glyph at 16, 32 and 64 on light and dark |
 | `identity/platform/` | `.icns`, `.ico`, `.xpm`, platform PNGs, disk image backgrounds and installer bitmaps, in the same tree as `resources/` |
 
 **Rules:**
 - Clear space around the icon is the body's corner radius.
 - The glyph is never drawn below 12 px.
-- The line never changes direction or order: dashes first, on the left.
-- In the icon, the dashes are gold on stone and the stroke is ink. In one colour, the whole line is cut out.
-- Do not put the glyph on gold, outline it, animate the dashes, or make it shine like a gem.
+- The band never changes direction or order: dashes first, on the left, then the solid stroke.
+- In the icon, the dashes are gold and the stroke is ivory on black. In one colour, the whole band is cut out.
+- Do not put the glyph on gold, outline it, animate the dashes, round the pieces into pills, or make the stone shine or sparkle like a gem.
 
-**Optical sizes.** Below 48 px the master is not scaled down; each size is its own drawing on its own pixel grid. The body and the stone's flat base sit on pixel edges, the line is whole-pixel rectangles, and each piece steps up one row (a 12 degree line cannot be drawn crisply this small; the step carries the rise). The stroke is about three times a dash, so the pieces read as a line and not as eyes.
+**Optical sizes.** Below 48 px the master is not scaled down; each size is its own drawing on its own pixel grid. The body sits on pixel edges, the band is whole-pixel rectangles, and each piece steps up one row (a 12 degree line cannot be drawn crisply this small; the step carries the rise). The stroke is about three times a dash and runs to the tile's edge. On black, the gold dashes hold at every size.
 
-| Size | Line | Dashes |
+| Size | Band | Dashes |
 | --- | --- | --- |
-| 16 | 1 px | one, cut in ink like the stroke (a gold pixel sinks into the stone at this size) |
-| 20 | 2 px | one, deeper gold `#93600D` |
-| 24 | 2 px | two, deeper gold |
-| 32 (and 40) | 2 px | two, deeper gold |
+| 16 | 2 px | two, 2 px each, gold |
+| 20 | 2 px | two, 3 px each, gold |
+| 24 | 2 px | two, 4 px each, gold |
+| 32 (and 40) | 2 px | two, 5 px each, gold |
 
-Each was checked enlarged 8 times and at 1x on light and dark: at 16 px it reads as a stone with a line.
+Each was checked enlarged and at 1x on light and dark grounds.
 
-Drafts rejected on the way: dashes that rounded into dots, so the stone read as a face; a line run out through the stone's edge, so the glyph read as a letter C; an egg- or bean-shaped stone with a soft gradient (it read as an egg, a bean or a pill); short, thick pieces at small sizes, which read as two eyes.
-
-The three directions, and the comparison with other editors' and AI products' marks, are in [similarity-check.md](similarity-check.md).
+The comparison with other editors' and AI products' marks is in [similarity-check.md](similarity-check.md).
 
 ## Wordmark, lockup, monogram
 
-- **Wordmark**: lowercase `onyx`, **drawn outlines, not a typeface**: every letter is a stroke path written in `tools/wordmarks.py`, so there is no font file and no licence to track. The skeleton is the Lodvane monoline, tightened: weight 24 on a 100-unit x-height (20 before), bowls drawn as squarer curves, flat (butt) terminals, and tracking of 12 (22 before). The y and the x are drawn in the same skeleton: straight strokes with flat terminals, the y's tail ending at the depth of the g. The word has no i, so it carries no pencil-dash detail; none is forced in.
+- **Wordmark**: lowercase `onyx`, **drawn outlines, not a typeface**: every letter is a stroke path written in `tools/wordmarks.py`, so there is no font file and no licence to track. The skeleton is the Lodvane monoline, tightened and set firmer for this word: weight 28 on a 100-unit x-height (the running text on the card keeps 24), bowls drawn as squarer curves, flat (butt) terminals, and tight tracking (4). The y and the x give the word its diagonals: straight, confident strokes cut flat at the x-height, the baseline and the descender, so they end as crisply as the stems. No ornament is forced in.
 - **Lockup**: the glyph, then the wordmark. The glyph box is two x-heights, centred on the x-height, with a gap of 0.3 of the box. One colour (`currentColor`).
-- **Monogram**: the wordmark's own `o` in warm stone on the ink body, for avatars and places too small for the lockup.
+- **Monogram**: the wordmark's own `o` in ivory on the onyx body, for avatars and places too small for the lockup.
 - **Files**: `identity/wordmarks/onyx-{wordmark,lockup,monogram}.svg`. PNGs on light and dark are in `identity/wordmarks/png/`.
 
 ## Type
@@ -259,8 +264,8 @@ The Lodvane identity (the Streak on graphite, with Touchstone Dark and Light) wa
 
 | Kept from Lodvane | Changed |
 | --- | --- |
-| The idea (pencil, then ink) | Neutrals: cold graphite → warm stone and ink |
+| The idea (pencil, then ink) | Neutrals: cold graphite → near-black onyx and warm stone |
 | | Acceptance: ok green → ink; primary buttons: gold → ink (gold only on decision buttons) |
 | The gold and its one meaning | Information: steel, now a quieter blue |
-| The state shapes and the tiers | The mark: a streak on a touchstone → a band rising across a stone at rest |
+| The state shapes and the tiers | The mark: a streak on a touchstone → a band running through a tile of black onyx |
 | The wordmark stroke system | High contrast: now follows the same roles |

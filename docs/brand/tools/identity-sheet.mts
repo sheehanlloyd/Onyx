@@ -124,6 +124,8 @@ function sheet(mode: 'dark' | 'light'): string {
 	const hc: Palette = tokens.themes[mode === 'dark' ? 'hcDark' : 'hcLight'];
 	const icons = [16, 20, 24, 32, 128, 512].map(size => `<figure><img src="${size <= 32 ? pngUri(`identity/mark/png/icon-${size}.png`) : svgUri('identity/mark/icon.svg')}" width="${size}" height="${size}"><figcaption>${size}</figcaption></figure>`).join('');
 	const zoom = [16, 32].map(size => `<figure><img class="px" src="${pngUri(`identity/mark/png/icon-${size}.png`)}" width="128" height="128"><figcaption>${size} px, ${128 / size}×</figcaption></figure>`).join('');
+	const names: Record<string, string> = { a: 'a, the tile is the stone (chosen)', b: 'b, black stone on ivory', c: 'c, black stone on charcoal' };
+	const directions = ['a', 'b', 'c'].map(d => `<figure class="direction${d === tokens.brand.direction ? ' chosen' : ''}"><div class="icons">${[16, 32].map(size => `<img src="${pngUri(`identity/explorations/png/onyx-${d}-${size}.png`)}" width="${size}" height="${size}">`).join('')}<img src="${pngUri(`identity/explorations/png/onyx-${d}-128.png`)}" width="96" height="96"></div><figcaption>${names[d]}</figcaption></figure>`).join('');
 	const glyphs = `<figure><div class="glyphs" style="color:${p.fgStrong}">${[16, 32, 64].map(size => inline('identity/mark/glyph.svg', size)).join('')}</div><figcaption>glyph, one colour, 16 · 32 · 64 (from the 16 grid)</figcaption></figure>`;
 	return `<!doctype html><html><head><meta charset="utf-8"><style>
 		body { margin: 0; padding: 40px 48px; width: 1344px; background: ${p.recessed}; color: ${p.fg}; font: 13px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
@@ -135,6 +137,7 @@ function sheet(mode: 'dark' | 'light'): string {
 		figure { margin: 0; text-align: center; }
 		figcaption { margin-top: 8px; font-size: 11px; color: ${p.fgMuted}; font-variant-numeric: tabular-nums; }
 		.px { image-rendering: pixelated; }
+		.directions { gap: 48px; } .direction .icons { gap: 14px; } .direction figcaption { margin-top: 8px; } .direction.chosen figcaption { color: ${p.fgStrong}; font-weight: 600; }
 		.glyphs { display: flex; align-items: flex-end; gap: 16px; height: 64px; }
 		.words { display: flex; align-items: center; gap: 64px; color: ${p.fgStrong}; }
 		.row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 10px; }
@@ -163,7 +166,8 @@ function sheet(mode: 'dark' | 'light'): string {
 		.frame { display: flex; flex-direction: column; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 	</style></head><body>
 		<header>${inline('identity/wordmarks/onyx-lockup.svg', 56).replace('<svg', `<svg style="color:${p.fgStrong}"`)}<div class="note">Onyx identity, review sheet · ${tokens.labels[mode]}<br>${tokens.tagline}<br>${tokens.descriptor}</div></header>
-		<h2>App icon</h2><div class="icons">${icons}${zoom}${glyphs}</div>
+		<h2>Three directions, at 16, 32 and 96 px</h2><div class="icons directions">${directions}</div>
+		<h2>App icon, the chosen direction</h2><div class="icons">${icons}${zoom}${glyphs}</div>
 		<h2>Wordmark and lockup</h2><div class="words">${inline('identity/wordmarks/onyx-wordmark.svg', 64)}${inline('identity/wordmarks/onyx-lockup.svg', 64)}<img src="${svgUri('identity/wordmarks/onyx-monogram.svg')}" width="64" height="64"></div>
 		<h2>Palette, with WCAG contrast</h2>${palette(p, tokens.labels[mode], false)}${palette(hc, tokens.labels[mode === 'dark' ? 'hcDark' : 'hcLight'], true)}
 		<h2>Pencil, then ink: a proposed hunk, and the same hunk accepted</h2>${hunks(p)}
