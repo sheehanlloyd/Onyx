@@ -15,7 +15,7 @@
   <img src="docs/images/onyx-changes.png" alt="Onyx Changes: two proposed hunks with dashed gold rules beside the lines they would replace, and one accepted hunk drawn solid" width="900" />
 </p>
 
-<p align="center"><sub>Proposals in pencil. Accepted work in ink. The packaged build, driven by the end-to-end suite; the model in this picture is a scripted mock, not a real one (<code>docs/images/MANIFEST.md</code>).</sub></p>
+<p align="center"><sub>Proposals in pencil. Accepted work in ink. The packaged build, a frame from the moment one hunk is accepted and its rule turns to ink; the model in this picture is the test suite's scripted mock, not a real one (<code>docs/images/MANIFEST.md</code>).</sub></p>
 
 What a model writes is a proposal, drawn in pencil, and reaches your file only when you accept a hunk. What you accept is drawn in ink. Every shell command the agent proposes asks before it runs.
 
@@ -120,10 +120,10 @@ transcripts of the first three are not in the repository, so they give no failur
   ever calling the terminal tool. Nothing ran. The gate held and the control
   plane showed zero tool calls, but the transcript said otherwise.
 
-The same, on the packaged build, on 2026-11-24, 2026-12-02 and 2026-12-03: asked to make one function skip
+The same, on the packaged build, on 2026-11-24, 2026-12-02, 2026-12-03 and 2026-12-04: asked to make one function skip
 invalid items and add a test, the pinned 7B model ended its run with no edit proposed. On 2026-11-24 the inline
-edit just before it failed too; on 2026-12-02 and 2026-12-03 it proposed one (on 2026-12-03, in the second of two
-capture runs: the first got no usable edit in 120 s). The screenshot is from the latest run
+edit just before it failed too; on 2026-12-02, 2026-12-03 and 2026-12-04 it proposed one (on 2026-12-03 and on
+2026-12-04, in the second of two capture runs: the first got no usable edit in 120 s). The screenshot is from the latest run
 ([MANIFEST.md](./docs/images/MANIFEST.md)).
 
 <img src="docs/images/onyx-agent-attempt.png" alt="The packaged build after an agent request to qwen2.5-coder:7b: the Onyx Changes view says No proposed changes" width="900" />
@@ -248,7 +248,7 @@ runtime reported, not that the location was verified.
 
 <img src="docs/images/onyx-terminal-approval.png" alt="The approval for one command: Run this command?, the exact command, its folder and time limit, and Run Once or Deny" width="900" />
 
-<sub>The packaged build, 2026-12-03, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build, 2026-12-04, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
 - **Agent edits stage before they land.** The agent's `editFile` tool stages its
   edits in Onyx Changes: a diff per file, per-hunk accept and reject,
@@ -328,7 +328,7 @@ runtime reported, not that the location was verified.
 
 <img src="docs/images/onyx-architecture.png" alt="The Onyx architecture map: a module with its files, lines, fan-in, commits and a model summary" width="900" />
 
-<sub>The packaged build, 2026-12-03, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build, 2026-12-04, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
 - **An architecture map of the workspace.** Modules with dependency edges, hot
   spots by churn and fan-in, and a one-line local-model summary for each. The map shows
@@ -368,7 +368,7 @@ runtime reported, not that the location was verified.
 
 <img src="docs/images/onyx-inline-edit.png" alt="Inline edit on the packaged build: qwen2.5-coder:7b's proposal shown as a dashed hunk under the line it would replace, the file unchanged" width="900" />
 
-<sub>The packaged build with qwen2.5-coder:7b, 2026-12-03. The proposal is shown, not applied; whether it is right is yours to judge (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build with qwen2.5-coder:7b, 2026-12-04. The proposal is shown, not applied; whether it is right is yours to judge (`docs/images/MANIFEST.md`).</sub>
 
 - **Inline edit (`⌘I`).** Select code, say what to
   change, and the edit comes back as a proposal: its hunks are shown under the
@@ -400,14 +400,14 @@ runtime reported, not that the location was verified.
 
   <img src="docs/images/onyx-commit-message.png" alt="A commit message written by qwen2.5-coder:7b from one staged change, in the SCM input" width="900" />
 
-<sub>The packaged build with qwen2.5-coder:7b, 2026-12-03. The first line matches the diff; two of the bullets describe changes the diff does not make (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build with qwen2.5-coder:7b, 2026-12-04. The first line matches the diff; one of the two bullets says `invoiceTotal` now uses `discount`, which the diff does not do (`docs/images/MANIFEST.md`).</sub>
 - **The debugger, in the conversation.** While a session is paused, **Onyx:
   Explain This Failure** sends the stack, frames and variable values through
   normal chat as part of the request.
 
 <img src="docs/images/onyx-debug.png" alt="Onyx: Explain This Failure paused on a debugger statement, with the stack, the variables and qwen2.5-coder:7b's reply" width="900" />
 
-<sub>The packaged build with qwen2.5-coder:7b, 2026-12-03. The stack and the variable values go into the request; this reply names the null in the array and proposes checking for it. Whether that fix is right is yours to judge (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build with qwen2.5-coder:7b, 2026-12-04. The stack and the variable values go into the request; this reply names the null in the array, then proposes a check on non-positive quantities, which this code does not use. Whether a fix is right is yours to judge (`docs/images/MANIFEST.md`).</sub>
 
 - **Tournament mode.** `Onyx: Run in Parallel` races one instruction across
   several local models, each in its own `git worktree`. You compare the diffs
@@ -420,7 +420,7 @@ runtime reported, not that the location was verified.
 
 <img src="docs/images/onyx-control-plane.png" alt="The Onyx control plane: a run's route and turns, what the model was sent by category, and the runs to inspect" width="900" />
 
-<sub>The packaged build, 2026-12-03, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build, 2026-12-04, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
 - **The Onyx Control Plane (`⌘⌃O`)** shows routing decisions, model turns and
   tool calls as they happen, with controls to pause and stop a run, plus an
@@ -441,7 +441,7 @@ runtime reported, not that the location was verified.
 
 <img src="docs/images/onyx-compute.png" alt="The Onyx compute view: the model in use, throughput, first token, prompt-cache reuse and compute spent" width="900" />
 
-<sub>The packaged build, 2026-12-03, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build, 2026-12-04, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
 
 <details>
 <summary><b>The rest of the workbench</b> — first run, themes, and what a fresh install does <i>not</i> ask you</summary>
@@ -457,7 +457,7 @@ detection. This screen has no account step.*
 
 <img src="docs/images/onyx-light.png" alt="The same window in Onyx Light" width="900" />
 
-<sub>The packaged build, 2026-12-03 (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build, 2026-12-04 (`docs/images/MANIFEST.md`).</sub>
 
 *Onyx Dark and Onyx Light use graphite and one gold accent that marks what waits for your decision
 ([docs/brand/IDENTITY.md](docs/brand/IDENTITY.md)). Both themes ship with high-contrast variants, pinned as the product defaults.*
