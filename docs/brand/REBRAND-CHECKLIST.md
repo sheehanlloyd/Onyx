@@ -19,7 +19,7 @@ Nothing below has been tested in a packaged build.
 
 | Copy from `docs/brand/rockling/platform/` | Over | Used by |
 | --- | --- | --- |
-| `darwin/code.icns` (16 to 1024, 1x and 2x; the 16 and 32 slots use the small drawing) | `resources/darwin/code.icns` | `build/lib/electron.ts`, `build/darwin/create-dmg.ts` (disk icon) |
+| `darwin/code.icns` (16 to 1024, 1x and 2x; 16 and 32 px are the optical drawings) | `resources/darwin/code.icns` | `build/lib/electron.ts`, `build/darwin/create-dmg.ts` (disk icon) |
 | `darwin/dmg-background-{stable,insider,exploration}.tiff` | `build/darwin/` (same names) | `build/darwin/create-dmg.ts` |
 | `linux/code.png` (1024, full bleed) | `resources/linux/code.png` | `build/gulpfile.vscode.linux.ts`, `build/gulpfile.vscode.ts` |
 | `linux/rpm/code.xpm` (48-colour palette) | `resources/linux/rpm/code.xpm` | RPM packaging |
@@ -47,11 +47,11 @@ To regenerate these, see "Regenerating" in IDENTITY.md (`package-icons.py`, `dmg
 
 | What | Where | Change |
 | --- | --- | --- |
-| The four themes | new `extensions/theme-rockling/` (`package.json`, `package.nls.json`, `themes/`) | Copy `docs/brand/rockling/themes/*.json`. Contribute: `Rockling Dark` (vs-dark), `Rockling Light` (vs), `Rockling Dark High Contrast` (hc-black), `Rockling Light High Contrast` (hc-light). From then on, regenerate straight into that folder with `themes.py docs/brand/tokens/rockling.json extensions/theme-rockling/themes`. |
+| The four themes | theme JSON under `extensions/theme-touchstone/themes/` and `extensions/theme-onyx/themes/` (identity session); the manifests, labels, walkthrough and media of those two extensions (shell session) | The identity session writes the four Rockling themes straight from the token file: `themes.py docs/brand/tokens/rockling.json <themes folder>`, and owns the key-to-role mapping in `themes.py`. The shell session contributes them as `Rockling Dark` (vs-dark), `Rockling Light` (vs), `Rockling Dark High Contrast` (hc-black) and `Rockling Light High Contrast` (hc-light), and decides whether the folders are renamed. |
 | Defaults | `workbenchThemeService.ts`: `COLOR_THEME_DARK`, `COLOR_THEME_LIGHT`, `COLOR_THEME_HC_DARK`, `COLOR_THEME_HC_LIGHT` | The four Rockling ids |
 | First-run theme picker | `product.json` `onboardingThemes`: the `touchstone-*` and `onyx-*-hc` entries | `rockling-dark`, `rockling-light`, `rockling-dark-hc`, `rockling-light-hc`, with the new tiles |
 | Old themes | `extensions/theme-touchstone/` (Touchstone, labelled Lodvane); the two high-contrast themes in `extensions/theme-onyx/themes/` | Remove them once Rockling is the default. The HC themes still use violet. Keep `extensions/theme-onyx` for the walkthrough, or move the walkthrough into `theme-rockling`. |
-| Registered colour defaults | `src/vs/workbench/contrib/onyx/browser/onyxColors.ts` | Set `onyx.accent`, `onyx.accentForeground`, `onyx.ok`, `onyx.warn` and `onyx.error` to the Rockling values for dark, light, hcDark and hcLight. The HC defaults are violet today (`#B79CFF`, `#4A2FBF`), so any third-party HC theme draws decisions in violet. Keep the `onyx.*` colour ids: renaming them would break user `workbench.colorCustomizations`. |
+| Registered colour defaults (AI-surfaces session owns this file) | `src/vs/workbench/contrib/onyx/browser/onyxColors.ts` | Register `onyx.ink` and `onyx.decisionButton.background`, `.hoverBackground`, `.foreground` (the themes already set them), unregister `onyx.glow`, and set `onyx.accent`, `onyx.accentForeground`, `onyx.ok`, `onyx.warn`, `onyx.error` and the new colours to the Rockling values for dark, light, hcDark and hcLight (all in `tokens/rockling.json`). The HC defaults are violet today (`#B79CFF`, `#4A2FBF`), so any third-party HC theme draws decisions in violet. Keep the `onyx.*` colour ids: renaming them would break user `workbench.colorCustomizations`. |
 | Mockup tokens | `docs/brand/tools/mockup-tokens.py` reads `extensions/theme-touchstone` | Point it at `theme-rockling`, rerun it, and re-render `docs/brand/mockups/png/` |
 
 ## 4. Colours in the product's own surfaces

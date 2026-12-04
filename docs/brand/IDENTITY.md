@@ -1,6 +1,8 @@
 # Identity: Rockling, pencil then ink
 
-**Rockling** · *Your machine. Your code. Your call.* · The local-first AI code editor.
+**Rockling** · *Your machine. Your code. Your call.* · A local-first AI code editor.
+
+The descriptor takes the indefinite article: "the" would read as a superlative that nothing on record supports.
 
 This is the identity for the rename from Lodvane to Rockling (branch `rockling-identity`, 2026-12-04). It is brand files only; nothing under `src/`, `extensions/`, `resources/` or `build/` changed. Supporting documents:
 - [REBRAND-CHECKLIST.md](REBRAND-CHECKLIST.md): how the rename sweep wires the identity in.
@@ -27,11 +29,13 @@ Map makers already use this convention (a planned road is dashed, a built road i
 | Where | Proposed (pencil) | Accepted (ink) |
 | --- | --- | --- |
 | The mark | two gold dashes of the line along the stone | the stroke cut into the stone |
-| Changes view | dashed gold rule beside every staged hunk | the rule closes into a solid line; the hunk lands in the file |
+| Changes view | dashed gold rule beside every staged hunk | the rule closes into a solid ink line, holds, fades; the hunk lands in the file |
 | Inline edit | dashed gold rule and the faintest gold wash under proposed lines | the lines become ordinary code |
 | Ghost text | gold-tinted, translucent | ordinary text once taken |
-| Approval prompt | a card with a dashed gold border | a one-line record with a solid ok rule |
-| State marks | an open dashed ring | a solid disc |
+| Approval prompt | a card with a dashed gold border | a one-line record with a solid ink rule |
+| State marks | an open dashed ring | a solid ink disc |
+
+**Accepted is ink, not green.** Accepting a proposal is a decision, not a check: nothing has been verified yet. So the accepted state is drawn in **ink**, the strong neutral (`onyx.ink`, the theme's strongest text colour). **Green (`onyx.ok`) is reserved for results that were actually verified**: diagnostics that arrived after the accept and found nothing new, a test run that passed. Green on an accept would claim a check that never happened, and would collide with git's added-line gutter.
 
 **Assay gold** is the one accent, and it means exactly one thing: *you decide*. Information (running, selected, changed, links, focus) is drawn in **tide**, a quiet steel blue. The code itself is drawn in warm, quiet neutrals and never in gold.
 
@@ -52,16 +56,15 @@ These sit on top of the repository's four values. Calm and Consistent are unchan
 Each is a question you can hold a screen up against.
 
 1. **Gold means "you decide."** *Is anything gold that is not waiting on the user?* Gold appears on:
-   - the primary buttons that settle a proposal;
+   - the decision buttons, the ones that settle a proposal (Accept, Accept All, Run Once, the inline accept), through `onyx.decisionButton.*`;
    - staged hunks;
-   - a paused run;
    - a command waiting for approval;
    - ghost text.
 
-   It never appears on badges, selection, focus, running indicators, links, syntax, headings, or the mark in the UI.
+   It never appears on ordinary primary buttons (Commit, Install, OK, Continue, Get Started), which are ink; on a **paused run**, which is muted, because the person paused it and no proposal is waiting; or on badges, selection, focus, running indicators, links, syntax, headings, or the mark in the UI.
 2. **Proposals never look finished.** *Could a proposal be mistaken for accepted code?* A proposal is always open or dashed. It never uses the solid fill reserved for acceptance.
 3. **Shape before colour.** *Does the state survive greyscale and colour blindness?* Every state has a shape (open ring, solid disc, dotted ring, strike-through) before it has a hue.
-4. **Only claim what was checked.** *Does this mark say more than the evidence?* "Not checked" is a real state with its own dotted mark, not the absence of green.
+4. **Only claim what was checked.** *Does this mark say more than the evidence?* "Not checked" is a real state with its own dotted mark, not the absence of green. Accepting is not checking: an accepted hunk is ink until a check says otherwise.
 5. **The code leads.** *Where does the eye land first?* The editor surface is the base. Chrome is recessed one step, widgets are raised one step, and overlays are raised two and carry the only shadow.
 
 ## Colour
@@ -82,15 +85,24 @@ Each is a question you can hold a screen up against.
 | Hairline / strong line | `#243036` / `#35434A` | `#E0D9CF` / `#C9C0B4` | `widget.border`, `editorGroup.border` |
 | Text muted / secondary / primary / strong | `#968F85` / `#BAB3A8` / `#E6E0D7` / `#F6F2EC` | `#6A635A` / `#4B4640` / `#1E2427` / `#101517` | `descriptionForeground`, `sideBar.foreground`, `foreground`, `tab.activeForeground` |
 
+**Ink** (acceptance and the ordinary primary button):
+
+| Role | Dark | Light | Theme keys |
+| --- | --- | --- | --- |
+| Accepted rule and disc | `#F6F2EC` | `#1E2427` | `onyx.ink` |
+| Primary button fill, hover, label | `#F6F2EC`, `#E6E0D7`, `#131A1D` | `#1E2427`, `#363F44`, `#FBF9F6` | `button.background`, `button.hoverBackground`, `button.foreground` |
+
 **Assay gold** (the decision accent). The values are unchanged from Lodvane, so "decide" looks the same across the rename.
 
 | Role | Dark | Light | Theme keys |
 | --- | --- | --- | --- |
-| Fill (buttons) | `#E3A93B`, hover `#EDB958` | `#D9972A`, hover `#C98A1F` | `button.background`, `inlineEdit.gutterIndicator.primaryBackground` |
-| On fill | `#131A1D` | `#1E2427` | `button.foreground` |
+| Decision button fill | `#E3A93B`, hover `#EDB958` | `#D9972A`, hover `#C98A1F` | `onyx.decisionButton.background`, `.hoverBackground`; `inlineEdit.gutterIndicator.primaryBackground` |
+| On fill | `#131A1D` | `#1E2427` | `onyx.decisionButton.foreground` |
 | Mark (rules, rings, outlines) | `#E3A93B` | `#A86F0C` | `onyx.accent` |
 | Text | `#E8B455` | `#8A5A06` | `onyx.accentForeground`, `chat.editedFileForeground`, ghost text (translucent) |
-| Wash | gold at 15% | gold at 12% | `onyx.accentSoft` |
+| Wash (proposed lines) | gold at 15% | gold at 12% | `onyx.accentSoft` |
+
+**Proposal diffs are not git diffs.** In a proposal (the Changes view, inline edit), the added lines sit on the gold proposal wash (`onyx.accentSoft`), never on ok green; the lines a proposal would replace keep the removed background. Git's own diffs (`diffEditor.*`, `editorGutter.addedBackground`) are left alone: there green means "added", which is git's convention, not a claim. `onyx.glow` is removed from every theme.
 
 **Tide** (information and focus) is used for `focusBorder`, `progressBar.background`, `textLink.foreground`, `list.highlightForeground`, `editorGutter.modifiedBackground` and `selection.background` (translucent).
 
@@ -103,7 +115,7 @@ Each is a question you can hold a screen up against.
 
 | State | Dark | Light |
 | --- | --- | --- |
-| ok (verdant) | `#5DC08E` | `#1A774C` |
+| ok (verdant), verified only | `#5DC08E` | `#1A774C` |
 | warn (ember) | `#EE8A4E` | `#A84F15` |
 | error (garnet) | `#EF6F78` | `#C22F3F` |
 
@@ -119,7 +131,7 @@ Light ok is a step deeper than Lodvane's: on the warm ground, the old value meas
 
 It never uses the gold hue, green-as-ok or red-as-error at full strength.
 
-**High contrast.** Both variants are generated from the same roles. They replace the Lodvane high-contrast themes, which still carry the old violet accent.
+**High contrast.** Both variants are generated from the same roles. Decisions use the gold family and focus uses tide (steel); there is no purple anywhere, syntax included (types are drawn in the tide family). Ghost text is the full decision text colour with a gold border, so a proposal never relies on transparency. They replace the Lodvane high-contrast themes, which still carry the old violet accent.
 
 | | Rockling Dark High Contrast | Rockling Light High Contrast |
 | --- | --- | --- |
@@ -129,16 +141,16 @@ It never uses the gold hue, green-as-ok or red-as-error at full strength.
 | Focus | tide `#9CCBF0` | `#1F4E7A` |
 | Gold | `#F2BC52`, one meaning as always | mark `#8A5A06` |
 
-## The mark: a stone carrying its lateral line
+## The mark: a stone at rest carrying its lateral line
 
-A warm stone lies in tide-pool ink. One line runs across it, along its long axis and rising slightly: two gold dashes (proposed), then one stroke cut into the stone (accepted). It is pencil-then-ink drawn as the name.
+A warm stone lies at rest in tide-pool ink: flat underneath, its left shoulder a little higher and rounder than its right, one flat colour with no shading. One line rises across it at 12 degrees: two gold dashes (proposed), then one stroke cut into the stone (accepted). It is pencil-then-ink drawn as the name. The rise keeps the old streak's direction and stops "dot, dot, bar in a round shape" from reading as a face.
 
 | File | Use |
 | --- | --- |
 | `rockling/mark/icon.svg` | App icon master: 1024 canvas, macOS grid (824 body, radius 185, soft shadow) |
-| `rockling/mark/icon-small.svg` | 16 to 40 px: the stone fills more of the body, one dash instead of two, a heavier line |
+| `rockling/mark/icon-{16,20,24,32}.svg` | Optical sizes, each drawn for its own pixel grid (below); 40 px uses the 32 drawing |
 | `rockling/mark/icon-full.svg` | Full-bleed body for Linux, Windows tiles and the web manifest |
-| `rockling/mark/glyph.svg` | One-colour glyph (`currentColor`) on a 16-unit grid: the stone with the line cut through it, one dash then the stroke |
+| `rockling/mark/glyph.svg` | One-colour glyph (`currentColor`) drawn on the 16 grid: the stone with the line cut through it in whole pixels, one dash then the stroke a row higher. One path, `fill-rule="evenodd"` |
 | `rockling/mark/letterpress-{dark,light,hcDark,hcLight}.svg` | Empty-editor watermark |
 | `rockling/mark/theme-preview-rockling-{dark,light}.svg` | First-run theme picker tiles |
 | `rockling/mark/png/` | Renders at 16 to 1024 and the platform sizes; the glyph at 16, 32 and 64 on light and dark |
@@ -151,20 +163,24 @@ A warm stone lies in tide-pool ink. One line runs across it, along its long axis
 - In the icon, the dashes are gold on stone and the stroke is ink. In one colour, the whole line is cut out.
 - Do not put the glyph on gold, outline it, animate the dashes, or add a fish.
 
-**Size tests.** Every size is rendered from the vector, and the 16 px renders were checked at 8 times enlargement:
-- At 16 px the small icon shows the stone, a gold dash about one pixel wide, and the dark line.
-- At 32 px and up, the dash and the stroke separate clearly.
-- The glyph keeps its cut at 16 px on both light and dark.
+**Optical sizes.** Below 48 px the master is not scaled down; each size is its own drawing on its own pixel grid. The body and the stone's flat base sit on pixel edges, the line is whole-pixel rectangles, and each piece steps up one row (a 12 degree line cannot be drawn crisply this small; the step carries the rise). The stroke is about three times a dash, so the pieces read as a line and not as eyes.
 
-Two drafts were rejected at small sizes:
-- dashes that rounded into dots, so the stone read as a face;
-- a line that ran out through the stone's edge, so the glyph read as a letter C.
+| Size | Line | Dashes |
+| --- | --- | --- |
+| 16 | 1 px | one, cut in ink like the stroke (a gold pixel sinks into the stone at this size) |
+| 20 | 2 px | one, deeper gold `#93600D` |
+| 24 | 2 px | two, deeper gold |
+| 32 (and 40) | 2 px | two, deeper gold |
+
+Each was checked enlarged 8 times and at 1x on light and dark: at 16 px it reads as a stone with a line.
+
+Drafts rejected on the way: dashes that rounded into dots, so the stone read as a face; a line run out through the stone's edge, so the glyph read as a letter C; an egg- or bean-shaped stone with a soft gradient (it read as an egg, a bean or a pill); short, thick pieces at small sizes, which read as two eyes.
 
 The three directions, and the comparison with other editors' and AI products' marks, are in [similarity-check.md](similarity-check.md).
 
 ## Wordmark, lockup, monogram
 
-- **Wordmark**: lowercase `rockling`, a monoline drawn as strokes, weight 20 on a 100-unit x-height, with round caps and joins. It uses the same stroke system as the Lodvane wordmark, with r, c, k, i and g added in `tools/wordmarks.py`. No font file is involved.
+- **Wordmark**: lowercase `rockling`, **drawn outlines, not a typeface**: every letter is a stroke path written in `tools/wordmarks.py`, so there is no font file and no licence to track. The skeleton is the Lodvane monoline, tightened: weight 24 on a 100-unit x-height (20 before), bowls drawn as squarer curves, flat (butt) terminals, and tracking of 12 (22 before). One detail carries the signature: the dot of the i is a short pencil dash, rising at the mark's 12 degrees. At 16 px it reads as a dot, which is fine; it is kept because it does not cost legibility.
 - **Lockup**: the glyph, then the wordmark. The glyph box is two x-heights, centred on the x-height, with a gap of 0.3 of the box. One colour (`currentColor`).
 - **Monogram**: the wordmark's own `r` in warm stone on the ink body, for avatars and places too small for the lockup.
 - **Files**: `rockling/wordmarks/rockling-{wordmark,lockup,monogram}.svg`. PNGs on light and dark are in `rockling/wordmarks/png/`.
@@ -178,7 +194,7 @@ The three directions, and the comparison with other editors' and AI products' ma
 - **Counts, timings, sizes**: `font-variant-numeric: tabular-nums`.
 - **Section labels**: `label2`, uppercase, 0.04 em tracking, muted.
 - **Empty states**: headlines in `heading3` semiBold; bodies in `body2` or `body1`, muted.
-- **Wordmark and social card**: drawn as strokes. The social card's tagline and descriptor use the same strokes, so the card contains no font.
+- **Wordmark and social card**: drawn outlines (strokes), no typeface. The social card's tagline and descriptor use the same alphabet with more open tracking (24), so the card contains no font.
 - **Docs and website**: the reader's system sans. If a typeface is ever bundled for docs, it must be openly licensed (SIL OFL), for example Inter or IBM Plex. No proprietary font is bundled anywhere.
 
 ## Space, radius, elevation
@@ -201,15 +217,19 @@ The three directions, and the comparison with other editors' and AI products' ma
 
 ## Motion
 
-**One signature moment: the ink closes.** When a hunk is accepted, its dashed gold rule closes its gaps into one solid line and turns the ok colour, and then the view moves on.
-- **Timing**: 160 ms, `cubic-bezier(0.2, 0, 0, 1)` (fast out, quiet landing).
-- **What moves**: only the rule. The dashes lengthen until the gaps are gone, and the colour cross-fades from gold to ok over the same 160 ms. No scale, no bounce, no glow, no particles.
-- **Reduced motion** (`.monaco-reduce-motion`, or the OS setting): the solid ok rule is drawn at once and nothing waits.
+**One signature moment: the ink closes.** When a hunk is accepted, its dashed gold rule closes into one solid **ink** line, holds, then fades, and the lines are ordinary code.
+- **Close**: 160 ms, `cubic-bezier(0.2, 0, 0, 1)`. The dashes lengthen until the gaps are gone, and the colour cross-fades from gold to ink.
+- **Hold**: 320 ms, solid ink. This is the moment that says "you accepted it".
+- **Fade**: 240 ms, `cubic-bezier(0.4, 0, 1, 1)`, the rule's opacity to 0.
+- **Ink, not green**: accepting checks nothing. If a check later finds nothing new, the verification mark (not the rule) turns green.
+- **Only the rule moves**: no scale, no bounce, no glow, no particles.
+- **Reduced motion** (`.monaco-reduce-motion`, or the OS setting): no close, hold or fade; the rule is removed at once and the acceptance is announced.
+- The view's own wait is unchanged (it re-renders after the close, 160 ms); the hold and fade play on the rule as it leaves.
 - **Implementation**: draw the rule as a repeating-gradient `background-image` on a 2 px pseudo-element, and transition the gradient's gap stop and its colour. SURFACES.md has the CSS.
 
 **Everything else is short and quiet:**
 - **Reveal on intent** (hover actions, expanding a file, opening a card): 120 to 200 ms, same easing, opacity plus at most 4 px of travel.
-- **Running**: an opacity pulse (1.6 s) on the status dot only, and only under `.monaco-enable-motion`.
+- **Running**: an opacity pulse (1.6 s) on the status dot only, and only under `.monaco-enable-motion`. A paused run does not pulse and is not gold: it is muted, because the person paused it and nothing waits on them.
 - **Nothing else**: no looping or decorative animation, no skeleton shimmer in Rockling's own views, no animated logo.
 
 The values are in `tokens/rockling.json` → `motion`.
@@ -239,6 +259,7 @@ Until the rename sweep, the product still ships the Lodvane identity: the Streak
 | Kept from Lodvane | Changed |
 | --- | --- |
 | The idea (pencil, then ink) | Neutrals: cold graphite → warm stone and tide-pool ink |
+| | Acceptance: ok green → ink; primary buttons: gold → ink (gold only on decision buttons) |
 | The gold and its one meaning | Information: steel → tide |
-| The state shapes and the tiers | The mark: a streak on a touchstone → a line along a stone |
+| The state shapes and the tiers | The mark: a streak on a touchstone → a line rising along a stone at rest |
 | The wordmark stroke system | High contrast: now follows the same roles |

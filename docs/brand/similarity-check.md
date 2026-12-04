@@ -22,6 +22,15 @@ Direction 1 had two problems that were fixed while drawing it:
 - **A face.** With short dashes, the round-capped dashes became dots, and the stone read as a face (an eye and a mouth). The dashes are now about three times the line weight in the icon, and one dash about a third the length of the stroke in the glyph.
 - **A letter C.** With the line run out through the stone's right edge, the one-colour glyph read as a letter C. The line now stops inside the stone, with its caps clear of the rim.
 
+### Refinement after review (2026-12-04)
+
+The coordinator's review found the first drawing read as an egg, a bean or a pill, and that "dot, dot, bar" inside a rounded shape could read as a face; at 16 and 32 px the gold dashes sank into the stone. The mark was redrawn:
+- **A stone at rest**: a flat base, unequal shoulders (the left higher and rounder), one flat colour with no gradient or shading.
+- **A rising line**: 12 degrees, which keeps the old streak's direction and breaks the face reading.
+- **Optical sizes** for 16, 20, 24 and 32 px on their own pixel grids, with the stroke about three times a dash; at 16 px the line is one pixel and the dash is cut in ink.
+
+The comparisons below were rechecked against the redrawn mark by eye; none changes. The silhouette is now closer to a half-dome, which is a generic shape (a bun, a mouse, a hill); the rising line is what makes it this mark.
+
 ### What the neighbours look like
 
 | Product | Source, date | Body | Glyph | Colours |
@@ -43,8 +52,8 @@ Direction 1 had two problems that were fixed while drawing it:
 
   | | Linear | Rockling glyph |
   | --- | --- | --- |
-  | Outline | a perfect disc | an asymmetric pebble, wider than tall and flatter underneath |
-  | Cuts | several parallel bands at about 45°, running off the edge | one near-horizontal line, broken into a dash and a stroke |
+  | Outline | a perfect disc | an asymmetric stone at rest, about twice as wide as tall, with a flat base |
+  | Cuts | several parallel bands at about 45°, running off the edge | one line rising at 12°, broken into a dash and a stroke |
   | Cut position | through the lower-left quadrant | stays inside the outline |
   | Colour | one colour | the full icon is two-colour (gold and ink on stone) |
 
