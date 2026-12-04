@@ -23,7 +23,7 @@ import { IOpenerService } from '../../../../../platform/opener/common/opener.js'
 import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
 import { ViewPane } from '../../../../browser/parts/views/viewPane.js';
 import { IViewletViewOptions } from '../../../../browser/parts/views/viewsViewlet.js';
-import { IViewDescriptorService } from '../../../../common/views.js';
+import { IView, IViewDescriptorService } from '../../../../common/views.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';
 import { IOnyxStagedFile, IOnyxChangeSetService } from './onyxChangeSetService.js';
 import { IOnyxVerificationService } from '../verification/onyxVerificationService.js';
@@ -507,6 +507,23 @@ export function placeCertificateNotes(notes: readonly (IOnyxCertificateNote | un
 	}
 	const file = every.reduce((best, note) => (counts.get(note.text) ?? 0) > (counts.get(best.text) ?? 0) ? note : best);
 	return { file, hunks: every.map(note => note.text === file.text ? undefined : note) };
+}
+
+/**
+ * Gives one view of a container the room (Go to What Is Waiting for You): it is expanded and every other
+ * view collapses to its header, so what waits in it is on show without scrolling. Returns the views that
+ * were collapsed.
+ */
+export function giveViewTheRoom(views: readonly Pick<IView, 'id' | 'setExpanded'>[], viewId: string): string[] {
+	const collapsed: string[] = [];
+	for (const view of views) {
+		if (view.id === viewId) {
+			view.setExpanded(true);
+		} else if (view.setExpanded(false)) {
+			collapsed.push(view.id);
+		}
+	}
+	return collapsed;
 }
 
 /** The keyboard path through the Changes view: move between hunks, and accept or reject the one the keyboard is on. */

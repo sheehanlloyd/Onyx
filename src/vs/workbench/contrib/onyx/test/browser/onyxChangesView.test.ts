@@ -15,7 +15,7 @@ import { IViewDescriptorService } from '../../../../common/views.js';
 import { ViewDescriptorService } from '../../../../services/views/browser/viewDescriptorService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { IOnyxChangeSetService, IOnyxStagedFile, OnyxAcceptOutcome } from '../../browser/changes/onyxChangeSetService.js';
-import { OnyxChangesViewPane, placeCertificateNotes } from '../../browser/changes/onyxChangesView.js';
+import { giveViewTheRoom, OnyxChangesViewPane, placeCertificateNotes } from '../../browser/changes/onyxChangesView.js';
 import { ONYX_INK_CLOSE_MS, ONYX_INK_MS } from '../../browser/onyxInk.js';
 import { IOnyxVerificationService } from '../../browser/verification/onyxVerificationService.js';
 import { IOnyxTerminalService } from '../../browser/terminal/onyxTerminalTool.js';
@@ -185,6 +185,22 @@ suite('OnyxChangesView', () => {
 			oneMissing: { file: undefined, hunks: [notSeen, undefined, notSeen] },
 			tie: { file: seen, hunks: [undefined, notSeen] },
 			none: { file: undefined, hunks: [] },
+		});
+	});
+	test('Go to What Is Waiting for You gives Changes the room: it is expanded and every other view folds to its header', () => {
+		const expanded = new Map([['activity', true], [OnyxChangesViewPane.ID, false], ['budget', true], ['compute', false], ['inspector', true]]);
+		const views = [...expanded.keys()].map(id => ({
+			id,
+			setExpanded: (value: boolean) => {
+				const changed = expanded.get(id) !== value;
+				expanded.set(id, value);
+				return changed;
+			},
+		}));
+		const collapsed = giveViewTheRoom(views, OnyxChangesViewPane.ID);
+		assert.deepStrictEqual({ collapsed, expanded: [...expanded].filter(([, value]) => value).map(([id]) => id) }, {
+			collapsed: ['activity', 'budget', 'inspector'],
+			expanded: [OnyxChangesViewPane.ID],
 		});
 	});
 });
