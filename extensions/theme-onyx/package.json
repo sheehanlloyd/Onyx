@@ -41,6 +41,15 @@
             }
           },
           {
+            "id": "onyx.firstProposal",
+            "title": "%walkthrough.firstProposal.title%",
+            "description": "%walkthrough.firstProposal.description%",
+            "media": {
+              "markdown": "media/first-proposal.md"
+            },
+            "completionEvents": ["onContext:onyxHasAcceptedProposal"]
+          },
+          {
             "id": "onyx.runtime",
             "title": "%walkthrough.runtime.title%",
             "description": "%walkthrough.runtime.description%",
@@ -56,58 +65,6 @@
             "completionEvents": ["onCommand:onyx.measureModel"],
             "media": {
               "markdown": "media/measure.md"
-            }
-          },
-          {
-            "id": "onyx.auto",
-            "title": "%walkthrough.auto.title%",
-            "description": "%walkthrough.auto.description%",
-            "media": {
-              "markdown": "media/auto.md"
-            }
-          },
-          {
-            "id": "onyx.controlPlane",
-            "title": "%walkthrough.controlPlane.title%",
-            "description": "%walkthrough.controlPlane.description%",
-            "media": {
-              "image": {
-                "dark": "media/control-plane-dark.png",
-                "light": "media/control-plane-light.png",
-                "hc": "media/control-plane-dark.png",
-                "hcLight": "media/control-plane-light.png"
-              },
-              "altText": "The Rockling control plane showing an agent run: routing, model turns, tool calls and the verification verdict"
-            }
-          },
-          {
-            "id": "onyx.models",
-            "title": "%walkthrough.models.title%",
-            "description": "%walkthrough.models.description%",
-            "media": {
-              "image": {
-                "dark": "media/models-dark.png",
-                "light": "media/models-light.png",
-                "hc": "media/models-dark.png",
-                "hcLight": "media/models-light.png"
-              },
-              "altText": "The Rockling model library listing installed and recommended models against this machine's unified memory"
-            }
-          },
-          {
-            "id": "onyx.review",
-            "title": "%walkthrough.review.title%",
-            "description": "%walkthrough.review.description%",
-            "media": {
-              "markdown": "media/review.md"
-            }
-          },
-          {
-            "id": "onyx.verification",
-            "title": "%walkthrough.verification.title%",
-            "description": "%walkthrough.verification.description%",
-            "media": {
-              "markdown": "media/verification.md"
             }
           }
         ],
