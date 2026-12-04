@@ -143,7 +143,7 @@ def theme_tile(mode):
 	"""First-run theme picker tile: the same layout as the other tiles; the dashed line is a proposal."""
 	p, y = themes[mode], themes[mode]['syn']
 	return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 82" fill="none">
-	<!-- Onboarding tile for Rockling {mode.title()}: same layout as the other theme-preview tiles; the dashed line is a proposal. -->
+	<!-- Onboarding tile for {tokens['labels'][mode]}: same layout as the other theme-preview tiles; the dashed line is a proposal. -->
 	<rect width="280" height="82" rx="4" fill="{p['base']}"/>
 	<rect width="22" height="82" fill="{p['recessed']}"/>
 	<line x1="22" y1="0" x2="22" y2="82" stroke="{p['line']}"/>
@@ -172,6 +172,6 @@ def theme_tile(mode):
 (out / 'glyph.svg').write_text(glyph())
 for mode in themes:
 	(out / f'letterpress-{mode}.svg').write_text(letterpress(mode))
-for mode in ('dark', 'light'):
+for mode in themes:
 	(out / f'theme-preview-rockling-{mode}.svg').write_text(theme_tile(mode))
 print('ok')

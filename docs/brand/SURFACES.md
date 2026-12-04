@@ -1,5 +1,49 @@
 # Surfaces: what changed in CSS, and the markup changes still wanted
 
+Part of the identity ([IDENTITY.md](IDENTITY.md)).
+
+## Rockling (2026-12-04): what the rename sweep changes in the surfaces
+
+The surfaces keep everything below: the gold-means-decide rule, the state marks, the approval card, the status items and the empty states. Rockling changes four things in them.
+
+1. **Colours: nothing to edit.** Every Onyx stylesheet uses `--vscode-*` theme variables, so the Rockling themes recolour the views with no CSS edits. The colour ids stay `onyx.*`. The registered defaults in `onyxColors.ts` move to the Rockling values (REBRAND-CHECKLIST.md, section 3).
+
+2. **The glyph.** Wherever the Streak glyph is drawn, the Rockling glyph is drawn instead (REBRAND-CHECKLIST.md, section 2). Those places are the onboarding hero, the chat welcome, the empty Changes view, the inline-edit row, the chat agent's icon and the `codicon-vscode` replacement. The glyph is one even-odd path, so it can be inlined any number of times and used as a CSS mask. Its shape is wider than tall (about 15 by 9.6 on the 16 grid). Where it sits beside text, centre it on the x-height, not the cap height. It is never drawn in gold.
+
+3. **The acceptance moment becomes the signature motion: the ink closes.** Today an accepted hunk shows a solid ok rule for 160 ms (`ACCEPTANCE_MOMENT_MS` in `onyxChangesView.ts`). Under Rockling, the dashed gold rule closes its gaps and turns ok over those same 160 ms. The view's timing does not change, only the drawing of the rule. The rule moves from `border-left` to a pseudo-element, so that its dash and gap can animate:
+
+   ```css
+   @property --onyx-rule-gap { syntax: '<length>'; inherits: false; initial-value: 3px; }
+   @property --onyx-rule-colour { syntax: '<color>'; inherits: false; initial-value: transparent; }
+
+   .onyx-change-hunk { position: relative; border-left: none; padding-left: calc(var(--vscode-spacing-size80) + 2px); }
+   .onyx-change-hunk::before {
+   	content: '';
+   	position: absolute;
+   	inset-block: 0;
+   	inset-inline-start: 0;
+   	width: 2px;
+   	--onyx-rule-colour: var(--vscode-onyx-accent);
+   	background-image: repeating-linear-gradient(to bottom,
+   		var(--onyx-rule-colour) 0 4px,
+   		transparent 4px calc(4px + var(--onyx-rule-gap)));
+   }
+   .onyx-change-hunk.accepted::before { --onyx-rule-gap: 0px; --onyx-rule-colour: var(--vscode-onyx-ok); }
+   .monaco-enable-motion .onyx-change-hunk::before {
+   	transition: --onyx-rule-gap 160ms cubic-bezier(0.2, 0, 0, 1), --onyx-rule-colour 160ms cubic-bezier(0.2, 0, 0, 1);
+   }
+   ```
+
+   With reduced motion, `.monaco-enable-motion` is absent, so the rule turns solid ok at once, and the view does not wait (as today). The conflict rule (solid error) and the inline-edit row's rule use the same pseudo-element with the gap at 0. The same closing applies to the approval card's border when a command is allowed, only if it can be done without restyling the core dialog. Otherwise the card keeps its current decided line.
+
+4. **High contrast.** The Rockling high-contrast themes give every surface a `contrastBorder` and outline focus with `contrastActiveBorder`. The dashed gold rule stays dashed in high contrast: shape carries the state before colour does. Nothing in the Onyx CSS sets its own border colour, so no stylesheet change is needed. Check the approval card, the Changes view and the empty states in both high-contrast themes on the packaged build.
+
+The mockups in `mockups/` still load the Touchstone colours. They are regenerated from the Rockling theme in the rename (REBRAND-CHECKLIST.md, section 3, "Mockup tokens"). Until then, the review sheets `sheet-rockling-dark.png` and `sheet-rockling-light.png` show a proposed and an accepted hunk in the Rockling colours.
+
+## Lodvane-era record
+
+The rest of this file is the surface spec as it stood after wave 3, under the Lodvane identity. It still describes what is implemented.
+
 Part of the signature identity ([IDENTITY.md](IDENTITY.md)). The design branch changed CSS only and wrote the markup changes below as a spec.
 
 **Status after wave 3 (2026-12-02, branch `wave3-integrate`).** Implemented: items 1 to 4 (at the rename), and now:
@@ -21,7 +65,7 @@ All pictures are **static mockups**: HTML pages in `mockups/` that load the prod
 | Empty chat | `mockups/png/empty-chat-dark.png` | `mockups/png/empty-chat-light.png` |
 | Empty Changes view | `mockups/png/empty-changes-dark.png` | `mockups/png/empty-changes-light.png` |
 
-## Done in CSS on this branch
+### Done in CSS on this branch
 
 Files: `src/vs/workbench/contrib/onyx/browser/media/*.css`.
 
@@ -32,7 +76,7 @@ Files: `src/vs/workbench/contrib/onyx/browser/media/*.css`.
 - **Tiers.** The onboarding hero moved from the Outer to the Inner radius tier (it is a container inside a view, not an overlay) and lost its accent wash.
 - `pnpm run stylelint` reports no design-token suggestions for these files. Every `--vscode-*` variable they use is in `build/lib/stylelint/vscode-known-variables.json`.
 
-## Markup changes wanted (spec)
+### Markup changes wanted (spec)
 
 Ordered by how much they matter. File paths are where the change goes.
 
@@ -52,9 +96,9 @@ Ordered by how much they matter. File paths are where the change goes.
 7. **Status bar items.** `browser/onyxStatusBar.ts`: when proposals are staged or a command waits, show "N proposals to review" / "1 command waiting for you" with `color: new ThemeColor('onyx.accentForeground')` and no background; otherwise no accent. The model item stays neutral and says whether the model has a datasheet ("measured" / "not measured").
 8. **Datasheet and scorecard.** These open as Markdown and plain-text untitled editors (`browser/models/onyxMeasureModel.ts`, `browser/lab/onyxMeasureRepository.ts`), so the theme's Markdown token colours style them (headings strong, tables in punctuation grey). To carry the state language in text, prefix each measured line with its mark: `●` measured and passed, `○` measured and failed, `◌` not measured. A rendered view is a larger change and is out of scope.
 
-## Welcome and empty states (spec)
+### Welcome and empty states (spec)
 
-### First-run welcome (`welcome-*.png`)
+#### First-run welcome (`welcome-*.png`)
 
 Replaces the content of the Onyx walkthrough page for a first launch (`extensions/theme-onyx` walkthrough, or the getting-started page if that is where it lands).
 
@@ -63,12 +107,12 @@ Replaces the content of the Onyx walkthrough page for a first launch (`extension
 - **Get ready:** one bordered list (Inner tier), one row per step, each with its state mark, a semiBold title, a muted detail line and one action. Exactly one action is primary (gold): the next undone step that needs a decision (here, Measure). Done steps show the ok disc; undone steps the dotted ring.
 - The status bar shows the model and "not measured" until a datasheet exists.
 
-### Empty chat (`empty-chat-*.png`)
+#### Empty chat (`empty-chat-*.png`)
 
 - Centred in the chat panel: glyph (40 px, muted), headline "Ask the model on this Mac" (`heading3` semiBold), one body sentence: answers, edits and commands come back as proposals, drawn dashed; nothing changes or runs until you accept it.
 - Three suggestions as quiet bordered rows (Control tier), built from the open file; no accent.
 - The input (Outer tier) shows the model as a neutral pill with "measured" when a datasheet exists.
 
-### Empty Changes view (`empty-changes-*.png`)
+#### Empty Changes view (`empty-changes-*.png`)
 
 - The existing `.onyx-empty` block (headline "No proposed changes" and its body text), plus the glyph as `.onyx-empty-mark` (spec item 4). No accent: there is nothing to decide.

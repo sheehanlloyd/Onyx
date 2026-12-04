@@ -1,15 +1,29 @@
 # Brand
 
-**Current direction: the Streak and the "pencil, then ink" identity, applied in the rename to Lodvane (2026-12-02).** Start with [IDENTITY.md](IDENTITY.md) (foundations, colour ramps, states, the mark), then [SURFACES.md](SURFACES.md) (what changed in the Onyx CSS, the markup still wanted, welcome and empty states, mockups) and [REBRAND-CHECKLIST.md](REBRAND-CHECKLIST.md) (every file the rename swapped, and what is still open). Contrast for both themes: [CONTRAST.md](CONTRAST.md).
+**Current direction: Rockling (2026-12-04), brand files only.** The product still ships the Lodvane identity until the rename sweep wires Rockling in. The design keeps "pencil, then ink" and gives it a new form: a stone carrying its lateral line, in warm stone and tide-pool ink.
+
+Read in this order:
+1. [IDENTITY.md](IDENTITY.md): the name, the idea, colour, the mark, type, space, motion, and how to regenerate.
+2. The review sheets: [sheet-rockling-dark.png](sheet-rockling-dark.png) and [sheet-rockling-light.png](sheet-rockling-light.png).
+3. [similarity-check.md](similarity-check.md): the three directions and the comparison with other marks.
+4. [SURFACES.md](SURFACES.md): what changes in the views.
+5. [REBRAND-CHECKLIST.md](REBRAND-CHECKLIST.md): every file the rename swaps.
+
+Contrast for all four themes: [CONTRAST.md](CONTRAST.md).
 
 | Path | What it is |
 | --- | --- |
-| `mark/` | The Streak: app icon, small-size drawing, full-bleed variant, one-colour glyph, watermarks, theme-picker tiles; `mark/png/` renders |
-| `wordmarks/` | Wordmark, lockup and monogram for the two leading names (lodvane, lydstone) |
-| `mockups/` | Static HTML mockups that load the real Onyx CSS and Touchstone colours; `mockups/png/` renders in both themes |
-| `tools/` | `render-identity.mts` (all PNGs), `package-icons.py` (.icns, .ico, .xpm, platform PNGs), `themes.py` (theme JSON), `contrast.mts` (contrast table), `mockup-tokens.py`, `wordmarks.py` |
-| `../../extensions/theme-touchstone/` | Touchstone Dark and Touchstone Light, the themes of this identity |
-| `../../resources/*/streak*` | Platform icon files under new names, not yet wired into the build |
+| `tokens/rockling.json` | **The single source**: the four themes' colours, the brand colours, type, space, radius, motion |
+| `tokens/touchstone.json` | The Lodvane (Touchstone) palette; `themes.py` regenerates the shipped themes from it byte for byte |
+| `rockling/themes/` | Rockling Dark, Light, Dark High Contrast and Light High Contrast, generated |
+| `rockling/mark/` | The mark: app icon, small drawing, full-bleed variant, one-colour glyph, watermarks, theme-picker tiles; `png/` renders |
+| `rockling/wordmarks/` | `rockling` wordmark, lockup and monogram, SVG and PNG on light and dark |
+| `rockling/platform/` | `.icns`, `.ico`, `.xpm`, platform PNGs, disk image backgrounds, installer bitmaps: the same tree as `resources/` |
+| `rockling/social-card.svg`, `.png` | Social card template and render, with the tagline |
+| `rockling/explorations/` | The three directions explored for the mark |
+| `tools/` | `themes.py`, `contrast.mts`, `rockling-marks.py`, `wordmarks.py`, `render-identity.mts`, `package-icons.py`, `dmg-background.py`, `inno-bitmaps.py`, `rockling-sheet.mts`, `mockup-tokens.py` |
+| `mark/`, `wordmarks/` (lodvane, lydstone), `mockups/` | The Lodvane identity (the Streak, Touchstone), as shipped today |
+| `../../extensions/theme-touchstone/` | Touchstone Dark and Light, labelled Lodvane, the shipped themes |
 
 The rest of this file is the earlier proposal: three icon directions, kept as a record. The Streak supersedes them (IDENTITY.md says what it kept from each).
 
