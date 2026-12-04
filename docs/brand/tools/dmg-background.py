@@ -3,8 +3,8 @@
 # (a proposal), then a solid stroke (what you accepted). No text, so nothing in it needs translating.
 # Light ground on purpose: Finder draws icon labels in black on a light window, white text would vanish.
 # Usage, from the repository root:
-#   python3 docs/brand/tools/dmg-background.py docs/brand/tokens/rockling.json build/darwin    # the product's files
-#   python3 docs/brand/tools/dmg-background.py docs/brand/tokens/rockling.json docs/brand/rockling/platform/darwin
+#   python3 docs/brand/tools/dmg-background.py docs/brand/tokens/identity.json build/darwin    # the product's files
+#   python3 docs/brand/tools/dmg-background.py docs/brand/tokens/identity.json docs/brand/identity/platform/darwin
 # With a token file, the ground, dashes and ink come from its light theme (recessed, fgMuted, fg).
 import json
 import pathlib

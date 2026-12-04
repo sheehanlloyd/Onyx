@@ -141,7 +141,7 @@ export class OnyxContextAllocationService extends Disposable implements IOnyxCon
 	async request(target: IOnyxAllocationTarget, token: CancellationToken): Promise<OnyxAllocationOutcome> {
 		const { discovered, modelKey } = target;
 		if (discovered.runtime !== 'ollama') {
-			return { kind: 'nothing-to-request', reason: localize('onyx.context.request.unsupported', "Rockling knows no way to ask this runtime for a context. Set the context length where the runtime loads the model (in LM Studio, the model's load settings); Rockling reads what the runtime reports and budgets against that.") };
+			return { kind: 'nothing-to-request', reason: localize('onyx.context.request.unsupported', "Onyx knows no way to ask this runtime for a context. Set the context length where the runtime loads the model (in LM Studio, the model's load settings); Onyx reads what the runtime reports and budgets against that.") };
 		}
 		if (discovered.contextAlias) {
 			return { kind: 'nothing-to-request', reason: localize('onyx.context.request.isAlias', "{0} is itself a context alias.", discovered.id) };
@@ -162,10 +162,10 @@ export class OnyxContextAllocationService extends Disposable implements IOnyxCon
 				previousTokens !== undefined
 					? localize('onyx.context.consent.now', "Ollama gives {0} a context of {1} tokens, and cuts a longer prompt without an error.", discovered.id, previousTokens)
 					: localize('onyx.context.consent.nowUnknown', "Ollama gives {0} its default context, and cuts a longer prompt without an error.", discovered.id),
-				localize('onyx.context.consent.what', "Rockling can ask Ollama to create a second model name, {0}, over the same weights, with a context of {1} tokens. It adds a few bytes of settings and no second copy of the weights, and it shows up in `ollama list`.", alias, wanted.tokens),
+				localize('onyx.context.consent.what', "Onyx can ask Ollama to create a second model name, {0}, over the same weights, with a context of {1} tokens. It adds a few bytes of settings and no second copy of the weights, and it shows up in `ollama list`.", alias, wanted.tokens),
 				localize('onyx.context.consent.memory', "A larger context uses more memory while the model is loaded. The number is the smallest of what the model was trained with ({0}), a ceiling from this machine's memory ({1}) and the setting onyx.context.requestTokens.", discovered.contextLength ?? 0, wanted.memoryCeilingTokens ?? 0),
-				localize('onyx.context.consent.verify', "Rockling then checks that the larger context really works before it uses it. If it does not, the alias is removed again and nothing else changes."),
-				localize('onyx.context.consent.undo', "Undo at any time with the command \"Rockling: Remove Model Context Alias\", or in a terminal: {0}", removeAliasCommand(alias)),
+				localize('onyx.context.consent.verify', "Onyx then checks that the larger context really works before it uses it. If it does not, the alias is removed again and nothing else changes."),
+				localize('onyx.context.consent.undo', "Undo at any time with the command \"Onyx: Remove Model Context Alias\", or in a terminal: {0}", removeAliasCommand(alias)),
 			].join('\n\n'),
 			primaryButton: localize('onyx.context.consent.create', "Create Alias"),
 			cancelButton: localize('onyx.context.consent.keep', "Keep the Server's Allocation"),
@@ -279,9 +279,9 @@ export class OnyxContextAllocationService extends Disposable implements IOnyxCon
 
 function describeNoTarget(target: IOnyxContextTarget, discovered: IOnyxDiscoveredModel): string {
 	switch (target.reason) {
-		case 'trained-unknown': return localize('onyx.context.noTarget.trained', "The runtime does not say what context {0} was trained with, and Rockling does not ask for more than that.", discovered.id);
+		case 'trained-unknown': return localize('onyx.context.noTarget.trained', "The runtime does not say what context {0} was trained with, and Onyx does not ask for more than that.", discovered.id);
 		case 'kept-by-setting': return localize('onyx.context.noTarget.setting', "onyx.context.requestTokens is 0: the server's allocation is kept.");
 		case 'no-room': return localize('onyx.context.noTarget.room', "This machine's memory leaves no room for a larger context for {0}.", discovered.id);
-		default: return localize('onyx.context.noTarget.gain', "The server already gives {0} as much context as Rockling would ask for.", discovered.id);
+		default: return localize('onyx.context.noTarget.gain', "The server already gives {0} as much context as Onyx would ask for.", discovered.id);
 	}
 }

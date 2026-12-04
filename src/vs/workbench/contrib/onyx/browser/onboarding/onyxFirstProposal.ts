@@ -43,7 +43,7 @@ registerAction2(class OpenSampleProposalAction extends Action2 {
 	constructor() {
 		super({
 			id: ONYX_OPEN_SAMPLE_PROPOSAL_COMMAND_ID,
-			title: localize2('onyx.openSampleProposal', "Rockling: Open a Sample File to Make a First Proposal"),
+			title: localize2('onyx.openSampleProposal', "Onyx: Open a Sample File to Make a First Proposal"),
 			f1: true,
 		});
 	}

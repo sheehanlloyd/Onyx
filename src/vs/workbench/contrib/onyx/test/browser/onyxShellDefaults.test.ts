@@ -12,7 +12,7 @@ import { TestStorageService } from '../../../../test/common/workbenchTestService
 import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { ITOCEntry, tocData } from '../../../preferences/browser/settingsLayout.js';
-import { OnyxSettingId, ROCKLING_MAC_EDITOR_FONT_FAMILY } from '../../common/onyxConfiguration.js';
+import { OnyxSettingId, ONYX_MAC_EDITOR_FONT_FAMILY } from '../../common/onyxConfiguration.js';
 
 /**
  * The shell's defaults (docs/brand/specs/shell.md, d1, d2 and b1) and where
@@ -38,18 +38,18 @@ suite('OnyxShellDefaults', () => {
 			autoDetectColorScheme: true,
 			frostedGlass: false,
 			// Only on macOS: elsewhere upstream's per-platform default stands.
-			editorFontFamily: isMacintosh ? ROCKLING_MAC_EDITOR_FONT_FAMILY : undefined,
+			editorFontFamily: isMacintosh ? ONYX_MAC_EDITOR_FONT_FAMILY : undefined,
 		});
-		assert.ok(ROCKLING_MAC_EDITOR_FONT_FAMILY.startsWith('ui-monospace, Menlo'));
+		assert.ok(ONYX_MAC_EDITOR_FONT_FAMILY.startsWith('ui-monospace, Menlo'));
 	});
 
-	test('every Rockling setting is in exactly one section of the Rockling settings page, safest first', () => {
-		const rockling = tocData.children!.find(entry => entry.id === 'rockling')!;
+	test('every Onyx setting is in exactly one section of the Onyx settings page, safest first', () => {
+		const onyx = tocData.children!.find(entry => entry.id === 'onyx')!;
 		const properties = registry.getConfigurationProperties();
 		const productSettings = Object.keys(properties).filter(key => key.startsWith('onyx.'));
 
 		const matches = (pattern: string, key: string) => pattern.endsWith('*') ? key.startsWith(pattern.slice(0, -1)) : key === pattern;
-		const sectionsOf = (key: string) => rockling.children!.filter((section: ITOCEntry<string>) => section.settings!.some(pattern => matches(pattern, key))).map(section => section.id);
+		const sectionsOf = (key: string) => onyx.children!.filter((section: ITOCEntry<string>) => section.settings!.some(pattern => matches(pattern, key))).map(section => section.id);
 		const bySection: Record<string, string[]> = {};
 		for (const key of productSettings) {
 			const sections = sectionsOf(key);
@@ -61,10 +61,10 @@ suite('OnyxShellDefaults', () => {
 		}
 
 		assert.deepStrictEqual({
-			position: tocData.children!.indexOf(rockling),
-			ownNode: Object.keys(registry.getConfigurations().find(node => node.id === 'rockling')?.properties ?? {}).sort(),
-			privacyFirst: bySection['rockling/privacy'].slice(0, 3),
-			approvals: bySection['rockling/approvals'],
+			position: tocData.children!.indexOf(onyx),
+			ownNode: Object.keys(registry.getConfigurations().find(node => node.id === 'onyx')?.properties ?? {}).sort(),
+			privacyFirst: bySection['onyx/privacy'].slice(0, 3),
+			approvals: bySection['onyx/approvals'],
 		}, {
 			position: 0,
 			ownNode: [...productSettings].sort(),

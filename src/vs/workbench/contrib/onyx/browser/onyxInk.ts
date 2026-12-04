@@ -6,7 +6,7 @@
 import { disposableTimeout } from '../../../../base/common/async.js';
 import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
 
-/** The ink closes: the dashed rule becomes one solid ink line (IDENTITY.md, Motion; tokens/rockling.json, motion.signature). */
+/** The ink closes: the dashed rule becomes one solid ink line (IDENTITY.md, Motion; tokens/identity.json, motion.signature). */
 export const ONYX_INK_CLOSE_MS = 160;
 /** The ink holds: solid, the moment that says "you accepted it". */
 export const ONYX_INK_HOLD_MS = 320;

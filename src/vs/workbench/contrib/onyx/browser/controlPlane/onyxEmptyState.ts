@@ -60,7 +60,7 @@ export function onyxNoRuntimeState(): IOnyxEmptyState {
 	return {
 		withMark: true,
 		headline: localize('onyx.empty.noRuntime', "No local model yet"),
-		body: localize('onyx.empty.noRuntime.body', "By default, Rockling runs models on this machine. Install a runtime and pull a coding model — it appears here on its own."),
+		body: localize('onyx.empty.noRuntime.body', "By default, Onyx runs models on this machine. Install a runtime and pull a coding model — it appears here on its own."),
 		commands: ['brew install ollama', 'ollama pull qwen2.5-coder:7b'],
 	};
 }

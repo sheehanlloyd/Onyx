@@ -19,7 +19,7 @@ import { IOnyxDatasheetService } from './models/onyxDatasheetService.js';
 
 /** The id of upstream's chat status item (`chatStatusEntry.ts`). */
 const UPSTREAM_CHAT_STATUS_ENTRY_ID = 'chat.statusBarEntry';
-/** Set once Rockling has hidden that item for this profile. */
+/** Set once Onyx has hidden that item for this profile. */
 const COPILOT_STATUS_HIDDEN_KEY = 'onyx.status.copilotEntryHidden';
 
 /**

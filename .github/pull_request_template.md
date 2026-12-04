@@ -6,7 +6,7 @@
 
 **How it was verified**
 
-<!-- Rockling's standard is that "it typechecks" is not evidence. Say what you ran
+<!-- Onyx's standard is that "it typechecks" is not evidence. Say what you ran
      and what it showed — a test name, a benchmark delta, a screenshot of the
      running app, a line from the run journal. -->
 

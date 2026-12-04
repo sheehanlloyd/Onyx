@@ -94,7 +94,7 @@ export function closableBy(token: CancellationToken | undefined): { readonly tok
 export function approvalCard(token: CancellationToken | undefined, dangerous: boolean, proposedBy?: string, kind: 'command' | IOnyxExecutionRequest['kind'] = 'command'): { readonly token?: CancellationToken; readonly custom: ICustomDialogOptions } {
 	const lines = [
 		...(proposedBy ? [localize('onyx.terminal.approve.proposedBy', "Proposed by: {0}", proposedBy)] : []),
-		// Rockling does not limit a command's network: the fact says so, rather than "off", which would be untrue.
+		// Onyx does not limit a command's network: the fact says so, rather than "off", which would be untrue.
 		...(kind === 'command' ? [localize('onyx.terminal.approve.network', "Network: not restricted; the command runs with your access")] : []),
 	];
 	const facts = new MarkdownString(lines.map(line => escapeMarkdownSyntaxTokens(line)).join('  \n'));
@@ -361,7 +361,7 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 			type: request.kind === 'network' ? Severity.Warning : Severity.Info,
 			message: request.kind === 'network'
 				? localize('onyx.terminal.approveNetwork', "The agent wants to use the network")
-				: localize('onyx.terminal.approveCheck', "Rockling wants to run a project check"),
+				: localize('onyx.terminal.approveCheck', "Onyx wants to run a project check"),
 			detail: [
 				request.subject,
 				'',
@@ -600,7 +600,7 @@ registerAction2(class KillOnyxTerminalCommandAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.terminal.killRunning',
-			title: localize2('onyx.terminal.killRunning', "Rockling: Kill Running Terminal Command"),
+			title: localize2('onyx.terminal.killRunning', "Onyx: Kill Running Terminal Command"),
 			f1: true,
 		});
 	}
@@ -613,7 +613,7 @@ registerAction2(class ShowOnyxApprovalHistoryAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.terminal.showApprovalHistory',
-			title: localize2('onyx.terminal.showApprovalHistory', "Rockling: Show Terminal Approval History"),
+			title: localize2('onyx.terminal.showApprovalHistory', "Onyx: Show Terminal Approval History"),
 			f1: true,
 		});
 	}
@@ -632,7 +632,7 @@ registerAction2(class ClearOnyxLegacyGrantsAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.terminal.clearLegacyGrants',
-			title: localize2('onyx.terminal.clearLegacyGrants', "Rockling: Clear Legacy Terminal Grants"),
+			title: localize2('onyx.terminal.clearLegacyGrants', "Onyx: Clear Legacy Terminal Grants"),
 			f1: true,
 		});
 	}

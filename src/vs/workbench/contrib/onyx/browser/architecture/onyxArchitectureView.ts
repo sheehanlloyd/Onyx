@@ -289,7 +289,7 @@ registerAction2(class RefreshArchitectureAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.architecture.refresh',
-			title: localize2('onyx.architecture.refresh', "Rockling: Rebuild Architecture Map"),
+			title: localize2('onyx.architecture.refresh', "Onyx: Rebuild Architecture Map"),
 			icon: Codicon.refresh,
 			f1: true,
 			menu: { id: MenuId.ViewTitle, when: ContextKeyExpr.equals('view', OnyxArchitectureViewPane.ID), group: 'navigation' },

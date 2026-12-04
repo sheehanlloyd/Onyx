@@ -299,7 +299,7 @@ export interface IProductConfiguration {
 	readonly onboardingKeymaps?: readonly IProductOnboardingKeymap[];
 	readonly onboardingThemes?: readonly IProductOnboardingTheme[];
 
-	/** Rockling: the activity bar's Accounts entry starts hidden (a product with no account); the user can still show it from the bar's context menu. */
+	/** Onyx: the activity bar's Accounts entry starts hidden (a product with no account); the user can still show it from the bar's context menu. */
 	readonly hideAccountsByDefault?: boolean;
 
 	/**

@@ -98,14 +98,15 @@ suite('OnyxChatDefaults', () => {
 		}, { schemaDownload: false, npmOnlinePackageInfo: false });
 	});
 
-	test('the chat chrome draws no VS Code logo and offers no Agents window or GitHub sign-in on the Welcome page', () => {
+	test('the chat chrome draws no VS Code logo and offers no Agents window, GitHub sign-in on the Welcome page or Copilot CLI in the terminal', () => {
 		const overrides = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationDefaultsOverrides();
 		const shipped = (key: string) => overrides.get(key)?.value;
 		assert.deepStrictEqual({
 			progress: shipped('chat.persistentProgress'),
 			agentsWindowBanner: shipped('chat.agentsWindowBanner.enabled'),
 			welcomeSignIn: shipped('chat.welcomePage.signIn.enabled'),
-		}, { progress: 'drawMonochromeNoIcon', agentsWindowBanner: false, welcomeSignIn: false });
+			terminalInitialHint: shipped('terminal.integrated.initialHint'),
+		}, { progress: 'drawMonochromeNoIcon', agentsWindowBanner: false, welcomeSignIn: false, terminalInitialHint: false });
 	});
 	test('the empty chat names the open file and what it declares in its suggestions, and falls back to the open file when nothing is open', () => {
 		assert.deepStrictEqual({

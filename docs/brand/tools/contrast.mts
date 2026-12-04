@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 // Prints the WCAG 2.2 contrast table for colour themes as Markdown. With no arguments it measures the product's four
-// Rockling themes; otherwise each argument is a theme file, and the table is headed by each theme's own name.
+// Onyx themes; otherwise each argument is a theme file, and the table is headed by each theme's own name.
 // Usage, from the repository root:
 //   node docs/brand/tools/contrast.mts > docs/brand/CONTRAST.md
 // Colours with alpha are blended over the background they sit on before measuring.
@@ -140,10 +140,10 @@ const themes = args.length
 		return { label: theme.name as string, theme };
 	})
 	: [
-		{ label: 'Rockling Dark', theme: load('../../../extensions/theme-touchstone/themes/rockling-dark-color-theme.json') },
-		{ label: 'Rockling Light', theme: load('../../../extensions/theme-touchstone/themes/rockling-light-color-theme.json') },
-		{ label: 'Rockling Dark High Contrast', theme: load('../../../extensions/theme-onyx/themes/rockling-hcDark-color-theme.json') },
-		{ label: 'Rockling Light High Contrast', theme: load('../../../extensions/theme-onyx/themes/rockling-hcLight-color-theme.json') },
+		{ label: 'Onyx Dark', theme: load('../../../extensions/theme-touchstone/themes/onyx-dark-color-theme.json') },
+		{ label: 'Onyx Light', theme: load('../../../extensions/theme-touchstone/themes/onyx-light-color-theme.json') },
+		{ label: 'Onyx Dark High Contrast', theme: load('../../../extensions/theme-onyx/themes/onyx-hcDark-color-theme.json') },
+		{ label: 'Onyx Light High Contrast', theme: load('../../../extensions/theme-onyx/themes/onyx-hcLight-color-theme.json') },
 	];
 
 const out: string[] = [];
@@ -163,7 +163,7 @@ for (const { label, theme } of themes) {
 		out.push(`| ${role} | \`${fgKey}\` ${hex(fg)} | \`${bgKey}\` ${hex(bg)} | ${r.toFixed(2)} | ${minimum ? minimum.toFixed(1) : '-'} | ${pass ? 'pass' : 'FAIL'} |`);
 	};
 	for (const p of pairs) {
-		// A pair whose keys the theme does not set (high-contrast borders, Rockling-only colours) is skipped.
+		// A pair whose keys the theme does not set (high-contrast borders, identity-only colours) is skipped.
 		const layers = p.background.split('+');
 		if (!colors[p.foreground] || layers.some(layer => !colors[layer])) {
 			continue;

@@ -1,12 +1,12 @@
 # Scorecards from other machines
 
-A scorecard is what `Rockling: Measure Models for This Repository` produces: local models measured on a repository's own tasks, on one machine, with everything needed to read the numbers. This folder collects scorecards people chose to share.
+A scorecard is what `Onyx: Measure Models for This Repository` produces: local models measured on a repository's own tasks, on one machine, with everything needed to read the numbers. This folder collects scorecards people chose to share.
 
-**Sharing one is opt-in and manual. Rockling never uploads anything.** The command writes three files into `.onyx/scorecards/<time>/` in your workspace only when you choose to save it, and they stay there until you move them.
+**Sharing one is opt-in and manual. Onyx never uploads anything.** The command writes three files into `.onyx/scorecards/<time>/` in your workspace only when you choose to save it, and they stay there until you move them.
 
 ## How to add yours
 
-1. Run `Rockling: Measure Models for This Repository` and save the scorecard when it asks.
+1. Run `Onyx: Measure Models for This Repository` and save the scorecard when it asks.
 2. Read `scorecard.md` before you share it. It names your repository's folder and its commit, your machine's processor and memory, and the models' digests. It holds no source code, no file contents and no request text: tasks are named by commit id. If your repository is private, the commit ids and the file paths in the attempts table are still yours to decide about.
 3. Copy the folder to `docs/scorecards/<date>-<machine>/` in a fork, keeping all three files (`scorecard.md`, `scorecard.svg`, `scorecard.json`), and open a pull request.
 

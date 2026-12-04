@@ -30,7 +30,7 @@ import product from '../../../../../platform/product/common/product.js';
 import { OnboardingStepId } from '../../common/onboardingTypes.js';
 
 /**
- * Rockling puts the local runtime first and has no sign-in step (onboardingTypes.ts, REBASE.md). The sign-in
+ * Onyx puts the local runtime first and has no sign-in step (onboardingTypes.ts, REBASE.md). The sign-in
  * tests below are upstream's and exercise upstream's flow, so they run it: the same class with upstream's steps.
  */
 class UpstreamStepsOnboarding extends OnboardingVariationA {
@@ -358,7 +358,7 @@ suite('OnboardingVariationA', () => {
 		assert.deepStrictEqual(update.firstCall.args, [gitHubEnterpriseUrisSetting, ['https://chosen.ghe.com'], ConfigurationTarget.USER]);
 	});
 
-	test('Rockling: the first step is the local runtime, named for the product, with no sign-in offered', () => {
+	test('Onyx: the first step is the local runtime, named for the product, with no sign-in offered', () => {
 		const { container } = createOnboarding(undefined, undefined, true, undefined, OnboardingVariationA);
 		assert.deepStrictEqual({
 			dialog: container.querySelector('.onboarding-a-overlay')?.getAttribute('aria-label'),
@@ -380,7 +380,7 @@ suite('OnboardingVariationA', () => {
 		});
 	});
 
-	test('Rockling: the theme page leads with Match macOS while the window follows the system, and picking one theme turns that off', async () => {
+	test('Onyx: the theme page leads with Match macOS while the window follows the system, and picking one theme turns that off', async () => {
 		const configuration = new TestConfigurationService({ 'window.autoDetectColorScheme': true });
 		const update = sinon.stub(configuration, 'updateValue').resolves();
 		const { container } = createOnboarding(configuration, undefined, true, undefined, OnboardingVariationA);

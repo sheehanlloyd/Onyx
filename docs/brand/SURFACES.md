@@ -2,20 +2,20 @@
 
 Part of the identity ([IDENTITY.md](IDENTITY.md)).
 
-## Rockling (2026-12-04): what the rename sweep changes in the surfaces
+## The stone identity (2026-12-04): what the rename sweep changes in the surfaces
 
-The surfaces keep everything below: the gold-means-decide rule, the state marks, the approval card, the status items and the empty states. Rockling changes four things in them.
+The surfaces keep everything below: the gold-means-decide rule, the state marks, the approval card, the status items and the empty states. The identity changes four things in them.
 
-1. **Colours.** Every Onyx stylesheet uses `--vscode-*` theme variables, so the Rockling themes recolour the views with no CSS edits. The colour ids stay `onyx.*`. What changes in meaning, and is now in the themes:
+1. **Colours.** Every Onyx stylesheet uses `--vscode-*` theme variables, so the Onyx themes recolour the views with no CSS edits. The colour ids stay `onyx.*`. What changes in meaning, and is now in the themes:
    - **Primary buttons are ink.** `button.background` is the ink fill, so upstream's primary buttons (Commit, Install, OK, Get Started) stop speaking gold. The buttons that settle a proposal (Accept, Accept All, Run Once, an inline accept) take `onyx.decisionButton.background`, `.hoverBackground` and `.foreground`, which the themes set to the gold fill. The AI-surfaces session registers those three colours in `onyxColors.ts` and applies them with a class (`.monaco-button.onyx-decision`, and the approval card's default button). The theme change and the registration land in the same merge, so Run Once never loses its gold.
    - **Accepted is ink.** The themes set `onyx.ink` (the strong neutral) for the accepted rule and disc; it also needs registering in `onyxColors.ts`. `onyx.ok` (green) is kept for verified results only: a verification line that found nothing new, a passing check. A decided command's line ("Ran `cmd` · you allowed it") takes the ink rule and disc, not green: allowing is a decision, and exit 0 is not a verification.
    - **A paused run is muted**, not gold: the person paused it and nothing is waiting on them. Gold returns only if the run stops to ask.
    - **Proposal diffs use the proposal wash.** In the Changes view and inline edit, added lines sit on `onyx.accentSoft`; replaced lines keep `diffEditor.removedTextBackground`. Git diffs keep `diffEditor.*` green. Code on each of these backgrounds is checked at 4.5:1 in all four themes (CONTRAST.md).
    - **`onyx.glow` is gone** from the themes; the AI-surfaces session unregisters it.
 
-2. **The glyph.** Wherever the Streak glyph is drawn, the Rockling glyph is drawn instead (REBRAND-CHECKLIST.md, section 2): the onboarding hero, the chat welcome, the empty Changes view, the inline-edit row, the chat agent's icon and the `codicon-vscode` replacement. `glyph.svg` is drawn on the 16 grid with the line in whole pixels and is one even-odd path, so it can be inlined any number of times and used as a CSS mask. It is wider than tall (15 by 8 on the 16 grid) and sits on a flat base: align that base with the text baseline, not the cap height. It is never drawn in gold.
+2. **The glyph.** Wherever the Streak glyph is drawn, the Onyx glyph is drawn instead (REBRAND-CHECKLIST.md, section 2): the onboarding hero, the chat welcome, the empty Changes view, the inline-edit row, the chat agent's icon and the `codicon-vscode` replacement. `glyph.svg` is drawn on the 16 grid with the line in whole pixels and is one even-odd path, so it can be inlined any number of times and used as a CSS mask. It is wider than tall (15 by 8 on the 16 grid) and sits on a flat base: align that base with the text baseline, not the cap height. It is never drawn in gold.
 
-3. **The acceptance moment becomes the signature motion: the ink closes.** Today an accepted hunk shows a solid ok rule for 160 ms (`ACCEPTANCE_MOMENT_MS` in `onyxChangesView.ts`). Under Rockling, the dashed gold rule closes into a solid **ink** line (160 ms), holds (320 ms), then fades (240 ms), and the lines are ordinary code. The view still re-renders after the close (160 ms), so its timing does not change; the hold and fade play on the rule as it leaves. The rule moves from `border-left` to a pseudo-element so its gap, colour and opacity can animate (values from `tokens/rockling.json` → `motion.signature`):
+3. **The acceptance moment becomes the signature motion: the ink closes.** Today an accepted hunk shows a solid ok rule for 160 ms (`ACCEPTANCE_MOMENT_MS` in `onyxChangesView.ts`). Under the identity, the dashed gold rule closes into a solid **ink** line (160 ms), holds (320 ms), then fades (240 ms), and the lines are ordinary code. The view still re-renders after the close (160 ms), so its timing does not change; the hold and fade play on the rule as it leaves. The rule moves from `border-left` to a pseudo-element so its gap, colour and opacity can animate (values from `tokens/identity.json` → `motion.signature`):
 
    ```css
    @property --onyx-rule-gap { syntax: '<length>'; inherits: false; initial-value: 3px; }
@@ -44,13 +44,13 @@ The surfaces keep everything below: the gold-means-decide rule, the state marks,
 
    With reduced motion there is no close, hold or fade: the rule is removed and the acceptance is announced, and the view does not wait (as today). The AI-surfaces spec's reusable piece (`onyxInk.css`, `.onyx-pencil` / `.inked`) should take this drawing: ink, not ok, for the line that grows over the dashes, followed by the hold and fade. The conflict rule (solid error) and the stale rule (dotted, muted) do not animate.
 
-4. **High contrast.** The Rockling high-contrast themes give every surface a `contrastBorder` and outline focus with `contrastActiveBorder` in tide (steel). Decisions stay in the gold family; there is no purple anywhere. Ghost text is the full decision text colour with a gold border. The dashed gold rule stays dashed in high contrast: shape carries the state before colour does. Check the approval card, the Changes view and the empty states in both high-contrast themes on the packaged build.
+4. **High contrast.** The Onyx high-contrast themes give every surface a `contrastBorder` and outline focus with `contrastActiveBorder` in steel. Decisions stay in the gold family; there is no purple anywhere. Ghost text is the full decision text colour with a gold border. The dashed gold rule stays dashed in high contrast: shape carries the state before colour does. Check the approval card, the Changes view and the empty states in both high-contrast themes on the packaged build.
 
-The mockups in `mockups/` still load the Touchstone colours. They are regenerated from the Rockling theme in the rename (REBRAND-CHECKLIST.md, section 3, "Mockup tokens"). Until then, the review sheets `sheet-rockling-dark.png` and `sheet-rockling-light.png` show a proposed and an accepted hunk in the Rockling colours, with the five frames of the motion.
+The mockups in `mockups/` still load the Touchstone colours. They are regenerated from the Onyx theme in the rename (REBRAND-CHECKLIST.md, section 3, "Mockup tokens"). Until then, the review sheets `sheet-identity-dark.png` and `sheet-identity-light.png` show a proposed and an accepted hunk in the Onyx colours, with the five frames of the motion.
 
 ## Lodvane-era record
 
-The rest of this file is the surface spec as it stood after wave 3, under the Lodvane identity. It still describes what is implemented. Where it says "ok" for an accepted or allowed item, Rockling draws ink (item 1 above).
+The rest of this file is the surface spec as it stood after wave 3, under the Lodvane identity. It still describes what is implemented. Where it says "ok" for an accepted or allowed item, Onyx draws ink (item 1 above).
 
 Part of the signature identity ([IDENTITY.md](IDENTITY.md)). The design branch changed CSS only and wrote the markup changes below as a spec.
 

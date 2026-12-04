@@ -129,8 +129,8 @@ export class OnyxChangesViewPane extends ViewPane {
 		if (files.length !== this._lastAnnouncedCount) {
 			if (files.length > this._lastAnnouncedCount) {
 				aria.status(files.length === 1
-					? localize('onyx.changes.announce.one', "Rockling staged edits to 1 file, pending your review.")
-					: localize('onyx.changes.announce', "Rockling staged edits to {0} files, pending your review.", files.length));
+					? localize('onyx.changes.announce.one', "Onyx staged edits to 1 file, pending your review.")
+					: localize('onyx.changes.announce', "Onyx staged edits to {0} files, pending your review.", files.length));
 			}
 			this._lastAnnouncedCount = files.length;
 		}
@@ -252,12 +252,16 @@ export class OnyxChangesViewPane extends ViewPane {
 			this._renderedHunks.push({ element: hunkElement, path: file.proposal.path, id: hunk.id });
 			hunkElement.setAttribute('role', 'group');
 			hunkElement.addEventListener('keydown', event => {
-				if (event.key === 'Enter' && event.target === hunkElement) {
+				// Plain Enter only: ⌘⏎ and ⌘⌫ are the accept and reject keybindings, and opening the diff here as well
+				// moved the focus into the diff editor, so the next key never reached the list.
+				if (event.key === 'Enter' && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey && event.target === hunkElement) {
 					event.preventDefault();
 					this._changeSetService.openDiff(file.proposal.path);
 				}
 			});
-			hunkElement.setAttribute('aria-label', localize('onyx.changes.hunkLabel', "Proposed change at line {0} of {1}: {2} lines removed, {3} added. Waiting for your decision.", hunk.originalStart + 1, file.proposal.path, hunk.originalLines.length, hunk.newLines.length));
+			const removedLines = hunk.originalLines.length === 1 ? localize('onyx.changes.hunkRemovedOne', "1 line removed") : localize('onyx.changes.hunkRemoved', "{0} lines removed", hunk.originalLines.length);
+			const addedLines = hunk.newLines.length === 1 ? localize('onyx.changes.hunkAddedOne', "1 added") : localize('onyx.changes.hunkAdded', "{0} added", hunk.newLines.length);
+			hunkElement.setAttribute('aria-label', localize('onyx.changes.hunkLabel', "Proposed change at line {0} of {1}: {2}, {3}. Waiting for your decision.", hunk.originalStart + 1, file.proposal.path, removedLines, addedLines));
 			hunkElements.push(hunkElement);
 			const hunkHeader = DOM.append(hunkElement, $('.onyx-change-hunk-header'));
 			DOM.append(hunkHeader, $('span.onyx-change-hunk-line')).textContent = localize('onyx.changes.hunkAt', "Line {0}", hunk.originalStart + 1);
@@ -410,7 +414,7 @@ registerAction2(class AcceptAllOnyxChangesAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.acceptAll',
-			title: localize2('onyx.changes.acceptAllAction', "Rockling: Accept All Proposed Changes"),
+			title: localize2('onyx.changes.acceptAllAction', "Onyx: Accept All Proposed Changes"),
 			icon: Codicon.checkAll,
 			f1: true,
 			menu: { id: MenuId.ViewTitle, when: ContextKeyExpr.equals('view', OnyxChangesViewPane.ID), group: 'navigation', order: 1 },
@@ -425,7 +429,7 @@ registerAction2(class RejectAllOnyxChangesAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.rejectAll',
-			title: localize2('onyx.changes.rejectAllAction', "Rockling: Reject All Proposed Changes"),
+			title: localize2('onyx.changes.rejectAllAction', "Onyx: Reject All Proposed Changes"),
 			icon: Codicon.clearAll,
 			f1: true,
 			menu: { id: MenuId.ViewTitle, when: ContextKeyExpr.equals('view', OnyxChangesViewPane.ID), group: 'navigation', order: 2 },
@@ -474,7 +478,7 @@ registerAction2(class NextOnyxHunkAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.nextHunk',
-			title: localize2('onyx.changes.nextHunkAction', "Rockling: Go to Next Proposed Change"),
+			title: localize2('onyx.changes.nextHunkAction', "Onyx: Go to Next Proposed Change"),
 			f1: false,
 			keybinding: { weight: KeybindingWeight.WorkbenchContrib, when: changesFocused, primary: KeyCode.DownArrow },
 		});
@@ -488,7 +492,7 @@ registerAction2(class PreviousOnyxHunkAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.previousHunk',
-			title: localize2('onyx.changes.previousHunkAction', "Rockling: Go to Previous Proposed Change"),
+			title: localize2('onyx.changes.previousHunkAction', "Onyx: Go to Previous Proposed Change"),
 			f1: false,
 			keybinding: { weight: KeybindingWeight.WorkbenchContrib, when: changesFocused, primary: KeyCode.UpArrow },
 		});
@@ -502,7 +506,7 @@ registerAction2(class AcceptFocusedOnyxHunkAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.acceptFocused',
-			title: localize2('onyx.changes.acceptFocusedAction', "Rockling: Accept the Focused Change"),
+			title: localize2('onyx.changes.acceptFocusedAction', "Onyx: Accept the Focused Change"),
 			f1: false,
 			keybinding: { weight: KeybindingWeight.WorkbenchContrib, when: changesFocused, primary: KeyMod.CtrlCmd | KeyCode.Enter },
 		});
@@ -516,7 +520,7 @@ registerAction2(class RejectFocusedOnyxHunkAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.rejectFocused',
-			title: localize2('onyx.changes.rejectFocusedAction', "Rockling: Reject the Focused Change"),
+			title: localize2('onyx.changes.rejectFocusedAction', "Onyx: Reject the Focused Change"),
 			f1: false,
 			keybinding: { weight: KeybindingWeight.WorkbenchContrib, when: changesFocused, primary: KeyMod.CtrlCmd | KeyCode.Backspace },
 		});
@@ -530,7 +534,7 @@ registerAction2(class OpenFocusedOnyxHunkAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.changes.openFocused',
-			title: localize2('onyx.changes.openFocusedAction', "Rockling: Open the Focused Change"),
+			title: localize2('onyx.changes.openFocusedAction', "Onyx: Open the Focused Change"),
 			f1: false,
 		});
 	}

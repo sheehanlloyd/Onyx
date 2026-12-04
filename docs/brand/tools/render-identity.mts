@@ -59,36 +59,45 @@ for (const name of ['lodvane', 'lydstone']) {
 		jobs.push({ source: `wordmarks/${name}-monogram.svg`, out: `wordmarks/png/${name}-monogram-${size}.png`, width: size, height: size });
 	}
 }
-// Rockling: the same sizes as the Streak, from docs/brand/rockling. 16, 20, 24 and 32 px are optical sizes, each drawn
+// The identity: the same sizes as the Streak, from docs/brand/identity. 16, 20, 24 and 32 px are optical sizes, each drawn
 // for its own pixel grid; 40 px is the 32 px drawing; 48 px and up are the master.
 for (const size of [48, 64, 128, 256, 512, 1024]) {
-	jobs.push({ source: 'rockling/mark/icon.svg', out: `rockling/mark/png/icon-${size}.png`, width: size, height: size });
+	jobs.push({ source: 'identity/mark/icon.svg', out: `identity/mark/png/icon-${size}.png`, width: size, height: size });
 }
 for (const size of [16, 20, 24, 32]) {
-	jobs.push({ source: `rockling/mark/icon-${size}.svg`, out: `rockling/mark/png/icon-${size}.png`, width: size, height: size });
+	jobs.push({ source: `identity/mark/icon-${size}.svg`, out: `identity/mark/png/icon-${size}.png`, width: size, height: size });
 }
-jobs.push({ source: 'rockling/mark/icon-32.svg', out: 'rockling/mark/png/icon-40.png', width: 40, height: 40 });
+jobs.push({ source: 'identity/mark/icon-32.svg', out: 'identity/mark/png/icon-40.png', width: 40, height: 40 });
 for (const size of [70, 150, 192, 1024]) {
-	jobs.push({ source: 'rockling/mark/icon-full.svg', out: `rockling/mark/png/icon-full-${size}.png`, width: size, height: size });
+	jobs.push({ source: 'identity/mark/icon-full.svg', out: `identity/mark/png/icon-full-${size}.png`, width: size, height: size });
 }
 for (const size of [16, 32, 64]) {
-	jobs.push({ source: 'rockling/mark/glyph.svg', out: `rockling/mark/png/glyph-${size}-light.png`, width: size, height: size, color: '#1E2427', background: '#F3F0EB' });
-	jobs.push({ source: 'rockling/mark/glyph.svg', out: `rockling/mark/png/glyph-${size}-dark.png`, width: size, height: size, color: '#F6F2EC', background: '#0F1518' });
+	jobs.push({ source: 'identity/mark/glyph.svg', out: `identity/mark/png/glyph-${size}-light.png`, width: size, height: size, color: '#1E2427', background: '#F3F0EB' });
+	jobs.push({ source: 'identity/mark/glyph.svg', out: `identity/mark/png/glyph-${size}-dark.png`, width: size, height: size, color: '#F6F2EC', background: '#0F1518' });
 }
 for (const theme of [{ id: 'light', color: '#1E2427', background: '#FBF9F6' }, { id: 'dark', color: '#F6F2EC', background: '#131A1D' }]) {
 	for (const kind of ['wordmark', 'lockup']) {
 		// The width is the SVG's own, so a change to the letters needs no edit here.
-		const width = Number(/viewBox="0 0 (?<width>\d+) 300"/.exec(readFileSync(join(brand, `rockling/wordmarks/rockling-${kind}.svg`), 'utf8'))?.groups?.width);
-		jobs.push({ source: `rockling/wordmarks/rockling-${kind}.svg`, out: `rockling/wordmarks/png/rockling-${kind}-${theme.id}.png`, width, height: 300, color: theme.color, background: theme.background });
+		const width = Number(/viewBox="0 0 (?<width>\d+) 300"/.exec(readFileSync(join(brand, `identity/wordmarks/onyx-${kind}.svg`), 'utf8'))?.groups?.width);
+		jobs.push({ source: `identity/wordmarks/onyx-${kind}.svg`, out: `identity/wordmarks/png/onyx-${kind}-${theme.id}.png`, width, height: 300, color: theme.color, background: theme.background });
 	}
 }
 for (const size of [32, 128, 512]) {
-	jobs.push({ source: 'rockling/wordmarks/rockling-monogram.svg', out: `rockling/wordmarks/png/rockling-monogram-${size}.png`, width: size, height: size });
+	jobs.push({ source: 'identity/wordmarks/onyx-monogram.svg', out: `identity/wordmarks/png/onyx-monogram-${size}.png`, width: size, height: size });
 }
-for (const name of ['1-lateral-line', '2-streak-on-stone', '3-tide-line']) {
-	jobs.push({ source: `rockling/explorations/${name}.svg`, out: `rockling/explorations/png/${name}-256.png`, width: 256, height: 256 });
+for (const name of ['1-banded-stone', '2-streak-on-stone', '3-horizon-line']) {
+	jobs.push({ source: `identity/explorations/${name}.svg`, out: `identity/explorations/png/${name}-256.png`, width: 256, height: 256 });
 }
-jobs.push({ source: 'rockling/social-card.svg', out: 'rockling/social-card.png', width: 1280, height: 640 });
+// The three directions explored for Onyx: 16 and 32 px from their pixel drawings, 128 and 512 px from the master.
+for (const direction of ['a', 'b', 'c']) {
+	for (const size of [16, 32]) {
+		jobs.push({ source: `identity/explorations/onyx-${direction}-${size}.svg`, out: `identity/explorations/png/onyx-${direction}-${size}.png`, width: size, height: size });
+	}
+	for (const size of [128, 512]) {
+		jobs.push({ source: `identity/explorations/onyx-${direction}.svg`, out: `identity/explorations/png/onyx-${direction}-${size}.png`, width: size, height: size });
+	}
+}
+jobs.push({ source: 'identity/social-card.svg', out: 'identity/social-card.png', width: 1280, height: 640 });
 for (const file of existsSync(join(brand, 'mockups')) ? readdirSync(join(brand, 'mockups')) : []) {
 	const match = /^(?<name>.+)\.html$/.exec(file);
 	if (match?.groups) {

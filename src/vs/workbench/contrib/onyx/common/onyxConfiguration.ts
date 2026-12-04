@@ -10,8 +10,8 @@ import { IConfigurationService } from '../../../../platform/configuration/common
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { ONYX_INDEX_MAX_FILES } from './onyxIndexOptions.js';
 
-/** The editor font Rockling ships on macOS: `ui-monospace` is the system's monospace (SF Mono), not a bundled font. */
-export const ROCKLING_MAC_EDITOR_FONT_FAMILY = 'ui-monospace, Menlo, Monaco, \'Courier New\', monospace';
+/** The editor font Onyx ships on macOS: `ui-monospace` is the system's monospace (SF Mono), not a bundled font. */
+export const ONYX_MAC_EDITOR_FONT_FAMILY = 'ui-monospace, Menlo, Monaco, \'Courier New\', monospace';
 
 export const enum OnyxSettingId {
 	Endpoints = 'onyx.endpoints',
@@ -90,6 +90,9 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		'chat.persistentProgress': 'drawMonochromeNoIcon',
 		// The welcome page's footer offers a GitHub sign-in when there is no account; there is none to have here.
 		'chat.welcomePage.signIn.enabled': false,
+		// The first terminal's hint offers "Type copilot to use Copilot CLI" whenever AI features are on, which in
+		// this product they always are; there is no Copilot CLI here, so the hint has nothing to offer.
+		'terminal.integrated.initialHint': false,
 		// The gallery is Open VSX (D1). It is asked when the user opens the
 		// Extensions view, searches or installs; it is not asked in the
 		// background. Upstream checks for and installs extension updates on a
@@ -119,22 +122,22 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
  */
 Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerDefaultConfigurations([{
 	overrides: {
-		// Follow the system's light or dark appearance, between Rockling Dark
-		// and Rockling Light (the preferred themes' own defaults). Picking a
+		// Follow the system's light or dark appearance, between Onyx Dark
+		// and Onyx Light (the preferred themes' own defaults). Picking a
 		// single theme in onboarding turns this off.
 		'window.autoDetectColorScheme': true,
 		// Menus and the Command Palette are a solid overlay with a shadow: no
 		// blur behind them, which also costs GPU on every open.
 		'workbench.modernUIFrostedGlass': false,
 		// The system monospace (SF Mono) on macOS, with upstream's list behind it.
-		...(isMacintosh ? { 'editor.fontFamily': ROCKLING_MAC_EDITOR_FONT_FAMILY } : {}),
+		...(isMacintosh ? { 'editor.fontFamily': ONYX_MAC_EDITOR_FONT_FAMILY } : {}),
 	},
 }]);
 
 Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration({
-	id: 'rockling',
+	id: 'onyx',
 	order: 1,
-	title: localize('rocklingConfigurationTitle', "Rockling"),
+	title: localize('onyxConfigurationTitle', "Onyx"),
 	type: 'object',
 	properties: {
 		[OnyxSettingId.Endpoints]: {
@@ -142,13 +145,13 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			order: 5,
 			scope: ConfigurationScope.MACHINE,
 			default: [],
-			markdownDescription: localize('onyx.endpoints', "Additional OpenAI-compatible inference endpoints to use besides the auto-discovered local runtimes. Each entry needs a `baseUrl` (for example `http://localhost:11434/v1`) and may set an explicit `models` list and a `contextWindow` override. An API key is not written here: run **Rockling: Set Endpoint API Key**, which keeps it in the system's secret storage."),
+			markdownDescription: localize('onyx.endpoints', "Additional OpenAI-compatible inference endpoints to use besides the auto-discovered local runtimes. Each entry needs a `baseUrl` (for example `http://localhost:11434/v1`) and may set an explicit `models` list and a `contextWindow` override. An API key is not written here: run **Onyx: Set Endpoint API Key**, which keeps it in the system's secret storage."),
 			items: {
 				type: 'object',
 				required: ['baseUrl'],
 				properties: {
 					baseUrl: { type: 'string', description: localize('onyx.endpoints.baseUrl', "Base URL of the endpoint, e.g. `http://localhost:11434/v1`.") },
-					apiKey: { type: 'string', description: localize('onyx.endpoints.apiKey', "Optional API key sent as a Bearer token."), deprecationMessage: localize('onyx.endpoints.apiKey.deprecated', "API keys are kept in the system's secret storage, not in settings. Run \"Rockling: Set Endpoint API Key\". A key written here is moved there the next time Rockling reads its endpoints, and removed from this file.") },
+					apiKey: { type: 'string', description: localize('onyx.endpoints.apiKey', "Optional API key sent as a Bearer token."), deprecationMessage: localize('onyx.endpoints.apiKey.deprecated', "API keys are kept in the system's secret storage, not in settings. Run \"Onyx: Set Endpoint API Key\". A key written here is moved there the next time Onyx reads its endpoints, and removed from this file.") },
 					models: { type: 'array', items: { type: 'string' }, description: localize('onyx.endpoints.models', "Model ids to expose. When omitted, the endpoint's model list is used.") },
 					contextWindow: { type: 'number', description: localize('onyx.endpoints.contextWindow', "Context window size in tokens for models of this endpoint.") },
 				},
@@ -167,32 +170,32 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			scope: ConfigurationScope.APPLICATION,
 			enum: ['auto', 'manual'],
 			enumDescriptions: [
-				localize('onyx.routing.mode.auto', "The Rockling router picks the best local model per request, using measured per-model performance on this machine."),
+				localize('onyx.routing.mode.auto', "The Onyx router picks the best local model per request, using measured per-model performance on this machine."),
 				localize('onyx.routing.mode.manual', "Always use the exact model selected in the model picker."),
 			],
 			default: 'auto',
-			description: localize('onyx.routing.mode', "How Rockling chooses which local model serves a request."),
+			description: localize('onyx.routing.mode', "How Onyx chooses which local model serves a request."),
 		},
 		[OnyxSettingId.ControlPlaneAnimations]: {
 			type: 'boolean',
 			order: 33,
 			scope: ConfigurationScope.APPLICATION,
 			default: true,
-			description: localize('onyx.controlPlane.animations', "Enable animations in the Rockling control plane views."),
+			description: localize('onyx.controlPlane.animations', "Enable animations in the Onyx control plane views."),
 		},
 		[OnyxSettingId.AutocompleteEnabled]: {
 			type: 'boolean',
 			order: 22,
 			scope: ConfigurationScope.APPLICATION,
 			default: true,
-			description: localize('onyx.autocomplete.enabled', "Enable Rockling inline autocomplete from a local fill-in-the-middle model."),
+			description: localize('onyx.autocomplete.enabled', "Enable Onyx inline autocomplete from a local fill-in-the-middle model."),
 		},
 		[OnyxSettingId.AutocompleteModel]: {
 			type: 'string',
 			order: 23,
 			scope: ConfigurationScope.MACHINE,
 			default: '',
-			markdownDescription: localize('onyx.autocomplete.model', "Model to use for inline autocomplete, as `host:port/modelId` (see *Rockling: Show Local Runtimes*). When empty, the smallest discovered model is used."),
+			markdownDescription: localize('onyx.autocomplete.model', "Model to use for inline autocomplete, as `host:port/modelId` (see *Onyx: Show Local Runtimes*). When empty, the smallest discovered model is used."),
 		},
 		[OnyxSettingId.AutocompleteContext]: {
 			type: 'boolean',
@@ -207,14 +210,14 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			scope: ConfigurationScope.APPLICATION,
 			default: {},
 			additionalProperties: { type: 'string' },
-			markdownDescription: localize('onyx.speculative.pairs', "The draft model you configured on your runtime at load time for each target model, as a map from a target model key (`host:port/modelId`) to the draft model id, recorded so that *Rockling: Measure Speculative Decoding* can label its measurement. Rockling never sends a draft model with a request: every runtime that supports speculative decoding configures the draft when the model loads."),
+			markdownDescription: localize('onyx.speculative.pairs', "The draft model you configured on your runtime at load time for each target model, as a map from a target model key (`host:port/modelId`) to the draft model id, recorded so that *Onyx: Measure Speculative Decoding* can label its measurement. Onyx never sends a draft model with a request: every runtime that supports speculative decoding configures the draft when the model loads."),
 		},
 		[OnyxSettingId.VerificationTask]: {
 			type: 'string',
 			order: 11,
 			scope: ConfigurationScope.RESOURCE,
 			default: '',
-			markdownDescription: localize('onyx.verification.task', "Project check to run after a Rockling agent run that used tools, with the pass/fail verdict posted to the run's timeline. Use `build` or `test` for the workspace's default build or test task, any other value for a task with that name, or leave empty to disable."),
+			markdownDescription: localize('onyx.verification.task', "Project check to run after an Onyx agent run that used tools, with the pass/fail verdict posted to the run's timeline. Use `build` or `test` for the workspace's default build or test task, any other value for a task with that name, or leave empty to disable."),
 		},
 		[OnyxSettingId.NetworkTools]: {
 			type: 'boolean',
@@ -222,7 +225,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			// Application scope: a repository's settings file cannot opt in on the user's behalf.
 			scope: ConfigurationScope.APPLICATION,
 			default: false,
-			markdownDescription: localize('onyx.agent.networkTools', "Let the Rockling agent use the reviewed network tools: opening a page in the integrated browser, reading a page it opened, and fetching a URL. Off by default, so the agent has no tool of its own for the web; a terminal command it proposes can still reach the network once you approve it. When on, every network call still asks first, showing the tool and its arguments, and the tools compete for the same tool slots as everything else. Run **Rockling: Show Agent Tools** to see what is exposed and why."),
+			markdownDescription: localize('onyx.agent.networkTools', "Let the Onyx agent use the reviewed network tools: opening a page in the integrated browser, reading a page it opened, and fetching a URL. Off by default, so the agent has no tool of its own for the web; a terminal command it proposes can still reach the network once you approve it. When on, every network call still asks first, showing the tool and its arguments, and the tools compete for the same tool slots as everything else. Run **Onyx: Show Agent Tools** to see what is exposed and why."),
 		},
 		[OnyxSettingId.InferenceStrictLocal]: {
 			type: 'boolean',
@@ -230,7 +233,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			// User settings: a workspace cannot loosen where prompts may go.
 			scope: ConfigurationScope.APPLICATION,
 			default: true,
-			markdownDescription: localize('onyx.inference.strictLocal', "Use a model only when its runtime identifies itself and reports that it runs the model itself, on this machine. With this on, Rockling does not use a model the runtime reports as cloud-backed (even through a runtime on this machine), a server that does not say what it is, or an endpoint on the internet. This rests on what the runtime reports: Rockling cannot establish what a runtime does beyond that. Run **Rockling: Show Where Inference Happens** to see each model and why it is or is not used."),
+			markdownDescription: localize('onyx.inference.strictLocal', "Use a model only when its runtime identifies itself and reports that it runs the model itself, on this machine. With this on, Onyx does not use a model the runtime reports as cloud-backed (even through a runtime on this machine), a server that does not say what it is, or an endpoint on the internet. This rests on what the runtime reports: Onyx cannot establish what a runtime does beyond that. Run **Onyx: Show Where Inference Happens** to see each model and why it is or is not used."),
 		},
 		[OnyxSettingId.InferenceAllowLan]: {
 			type: 'boolean',
@@ -247,7 +250,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			default: ONYX_INDEX_MAX_FILES.default,
 			minimum: ONYX_INDEX_MAX_FILES.minimum,
 			maximum: ONYX_INDEX_MAX_FILES.maximum,
-			markdownDescription: localize('onyx.index.maxFiles', "The most files of one workspace folder that Rockling's content index holds. Files that `files.exclude`, `search.exclude` or the folder's `.gitignore` leave out are not indexed. When a folder has more files than this, source folders are indexed first and tests, documentation and examples last, and search results from the index say how much of the folder it holds. The index keeps roughly one and a half times the size of the indexed text in memory, and stops at 256 MB of text whatever this number is."),
+			markdownDescription: localize('onyx.index.maxFiles', "The most files of one workspace folder that Onyx's content index holds. Files that `files.exclude`, `search.exclude` or the folder's `.gitignore` leave out are not indexed. When a folder has more files than this, source folders are indexed first and tests, documentation and examples last, and search results from the index say how much of the folder it holds. The index keeps roughly one and a half times the size of the indexed text in memory, and stops at 256 MB of text whatever this number is."),
 		},
 		[OnyxSettingId.LabRequestTasks]: {
 			type: 'boolean',
@@ -255,7 +258,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			// Decided for one workspace at a time: it is that workspace's journal the tasks are made from.
 			scope: ConfigurationScope.RESOURCE,
 			default: false,
-			markdownDescription: localize('onyx.lab.requestTasks', "Let Rockling make benchmark tasks for this workspace out of your own requests. A request becomes a task when you accepted its proposal and the lines you accepted were later committed: the instruction is what you asked for, and the reference is the file at that commit. Off by default. The tasks are read from this workspace's run journal when a measurement runs, are used on this machine only, and nothing is uploaded."),
+			markdownDescription: localize('onyx.lab.requestTasks', "Let Onyx make benchmark tasks for this workspace out of your own requests. A request becomes a task when you accepted its proposal and the lines you accepted were later committed: the instruction is what you asked for, and the reference is the file at that commit. Off by default. The tasks are read from this workspace's run journal when a measurement runs, are used on this machine only, and nothing is uploaded."),
 		},
 		[OnyxSettingId.ContextRequestTokens]: {
 			type: 'integer',
@@ -265,7 +268,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			default: 16384,
 			minimum: 0,
 			maximum: 1048576,
-			markdownDescription: localize('onyx.context.requestTokens', "The context, in tokens, that Rockling asks a runtime to give a model when you run **Rockling: Request a Larger Model Context**. Rockling asks for the smallest of this number, the context the model was trained with, and a ceiling from this machine's memory (half the memory, less the model's size, at 96 KiB a token). `0` keeps the server's own allocation and asks for nothing. Nothing is created or changed on the runtime until you agree in the dialog, and the larger context is used only after a check has seen it work."),
+			markdownDescription: localize('onyx.context.requestTokens', "The context, in tokens, that Onyx asks a runtime to give a model when you run **Onyx: Request a Larger Model Context**. Onyx asks for the smallest of this number, the context the model was trained with, and a ceiling from this machine's memory (half the memory, less the model's size, at 96 KiB a token). `0` keeps the server's own allocation and asks for nothing. Nothing is created or changed on the runtime until you agree in the dialog, and the larger context is used only after a check has seen it work."),
 		},
 		[OnyxSettingId.TerminalPassEnvironment]: {
 			type: 'boolean',
@@ -273,7 +276,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			// A user setting: a workspace cannot turn it on for itself.
 			scope: ConfigurationScope.APPLICATION,
 			default: false,
-			markdownDescription: localize('onyx.terminal.passEnvironment', "Pass every environment variable to commands the Rockling agent runs. Off by default: variables whose names contain `TOKEN`, `SECRET`, `KEY`, `PASSWORD` or `CREDENTIAL`, end in `_PAT`, `_AUTH` or `_DSN`, or are `DATABASE_URL` or `SSH_AUTH_SOCK` are withheld, so a command the agent proposed does not start with your credentials in its environment or reach your ssh-agent. This is defense in depth only. It does not touch a secret stored under another name, in a file or in a credential helper, and an approved command can still read anything your account can."),
+			markdownDescription: localize('onyx.terminal.passEnvironment', "Pass every environment variable to commands the Onyx agent runs. Off by default: variables whose names contain `TOKEN`, `SECRET`, `KEY`, `PASSWORD` or `CREDENTIAL`, end in `_PAT`, `_AUTH` or `_DSN`, or are `DATABASE_URL` or `SSH_AUTH_SOCK` are withheld, so a command the agent proposed does not start with your credentials in its environment or reach your ssh-agent. This is defense in depth only. It does not touch a secret stored under another name, in a file or in a credential helper, and an approved command can still read anything your account can."),
 		},
 		[OnyxSettingId.BackgroundReview]: {
 			type: 'boolean',
@@ -293,7 +296,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 				localize('onyx.energy.performance', "Always use the best model for the job, regardless of power source or temperature."),
 				localize('onyx.energy.efficiency', "Prefer the smallest capable models everywhere; on battery, inline autocomplete turns off."),
 			],
-			description: localize('onyx.energy.policy', "How Rockling trades model quality against battery and heat. The Compute view explains any downshift in plain language."),
+			description: localize('onyx.energy.policy', "How Onyx trades model quality against battery and heat. The Compute view explains any downshift in plain language."),
 		},
 	},
 });

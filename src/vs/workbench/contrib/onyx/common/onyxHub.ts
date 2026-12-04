@@ -60,7 +60,7 @@ export function buildHubEntries(state: IOnyxHubState): IOnyxHubEntry[] {
 		{
 			id: 'chat', group: localize('onyx.hub.group.do', "Do"),
 			commandId: 'workbench.action.chat.open',
-			label: `$(comment-discussion) ${localize('onyx.hub.chat', "Chat with the Rockling Agent")}`,
+			label: `$(comment-discussion) ${localize('onyx.hub.chat', "Chat with the Onyx Agent")}`,
 			description: modelSummary,
 		},
 		{

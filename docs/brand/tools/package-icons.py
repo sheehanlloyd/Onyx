@@ -3,8 +3,8 @@
 """Builds the platform icon files of the Streak mark from the PNG renders.
 
 Run after `node docs/brand/tools/render-identity.mts`, from the repository root:
-    python3 docs/brand/tools/package-icons.py                       # the Rockling mark, into resources/
-    python3 docs/brand/tools/package-icons.py docs/brand/rockling/mark/png icon docs/brand/rockling/platform
+    python3 docs/brand/tools/package-icons.py                       # the Onyx mark, into resources/
+    python3 docs/brand/tools/package-icons.py docs/brand/identity/mark/png icon docs/brand/identity/platform
     python3 docs/brand/tools/package-icons.py docs/brand/mark/png streak <folder>      # the retired Streak
 The second form reads <png dir>/<prefix>-<size>.png and <prefix>-full-<size>.png and writes the same tree as
 resources/ (darwin/code.icns, win32/code.ico, ...) under the given folder, so a rename can copy it over resources/.
@@ -21,7 +21,7 @@ import sys
 import tempfile
 
 root = pathlib.Path(__file__).resolve().parents[3]
-png = root / (sys.argv[1] if len(sys.argv) > 1 else 'docs/brand/rockling/mark/png')
+png = root / (sys.argv[1] if len(sys.argv) > 1 else 'docs/brand/identity/mark/png')
 PREFIX = sys.argv[2] if len(sys.argv) > 2 else 'icon'
 
 

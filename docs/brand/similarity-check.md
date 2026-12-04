@@ -1,22 +1,47 @@
 # Similarity check
 
-## Round two: Rockling (2026-12-04)
+## Round three: the onyx tile (2026-12-04)
+
+The same day, the mark was redrawn for the name Onyx: a black stone, hard and polished, where the round-two stone was pale and soft. This is again a designer's visual check, not a legal opinion, and no trademark register or app store was searched. Other software already uses the name Onyx; that is recorded in the naming history and is not assessed here.
+
+### The three directions
+
+Drawn on the macOS grid and rendered at 16, 32, 128 and 512 px on light and dark grounds (`identity/explorations/onyx-{a,b,c}*`; the review sheets show all three small and the chosen one large).
+
+| Direction | What it is | At 16 px | Verdict |
+| --- | --- | --- | --- |
+| **a, the tile is the stone** (chosen) | A squircle of polished black onyx; one band rises at 12° through it, two gold dashes then a solid ivory stroke that runs off the right edge. | Two gold dashes and an ivory bar on black: distinct. | The simplest and the hardest-looking. Continuous with the original streak icon (dash, dash, stroke on a dark body). |
+| b, black stone on ivory | The round-two stone, now black, with its band inside, on an ivory tile. | The stone and its band blur into one dark lump. | Reads soft; the pale tile joins the white-bodied crowd. |
+| c, black stone on charcoal | The black stone with a lighter edge on a charcoal tile. | The edge and the stone merge; the band is the only thing left. | Weakest at small sizes. |
+
+A long early draft of a read as a cigarette (a thick ivory bar with a gold tip, sitting low in the tile). The band was thinned, centred, and run through the tile's edge, so it reads as a band in the stone and not as an object lying on it.
+
+### The mark against its neighbours
+
+- **Body.** A near-black tile sits with the dark-bodied editor icons (Cursor, Zed, Terminal, Warp). That is the crowded position at Dock size, and it was chosen anyway because the name asks for a black stone. Recognition rests on the band: gold dashes, then an ivory stroke, rising at 12°. None of those icons uses a dashed-then-solid line or gold.
+- **Linear's glyph** is a disc cut by several parallel bands at about 45°. The Onyx glyph is a rounded square with one band at 12°, broken into two dashes and a stroke. I judge them distinct at 16 px and above.
+- **The Lodvane streak** (dash, dash, stroke on graphite) is the closest relative, and that is intended: the idea carried over.
+- **No sparkles, knots, starbursts, petals, gradients beyond a quiet vertical tone, or faces.** The monogram is a lowercase o in ivory on onyx: generic on its own, so it is used beside the mark or the name, never as the only identifier.
+
+## Round two: the stone mark (2026-12-04)
+
+The mark was drawn while the product was briefly renamed; the same day the product returned to the name Onyx and kept the mark ([naming history](../naming/README.md)). This check is of the mark, not the name. Other software already uses the name Onyx; that is recorded in the naming history and is not assessed here.
 
 This is a designer's visual check, not a legal opinion. It compares shape, glyph, colour scheme and layout by eye. It does not assess trademark registrations, classes of goods, or likelihood of confusion in the legal sense. I did not search trademark registers or app stores. Before launch, that search still needs doing for the mark and for the name, by someone qualified.
 
 No third-party icon, and no image containing one, is stored in this repository. The comparison images were made in a temporary directory outside the repository, looked at, and left there:
-- the installed icons at 96 px beside the Rockling icon;
+- the installed icons at 96 px beside the Onyx icon;
 - the brand marks viewed on the products' own sites.
 
 ### The three directions
 
-Each was drawn on the macOS grid in the new palette and rendered at 16, 32, 64, 128 and 256 px on light and dark grounds. The early drawings are kept in `rockling/explorations/` with 256 px renders.
+Each was drawn on the macOS grid in the new palette and rendered at 16, 32, 64, 128 and 256 px on light and dark grounds. The early drawings are kept in `identity/explorations/` with 256 px renders.
 
 | Direction | What it is | At 16 px | Verdict |
 | --- | --- | --- | --- |
-| **1, Lateral line** (chosen) | A warm stone in tide-pool ink. Across it, the rockling's lateral line: two gold dashes, then one stroke cut into the stone. | The stone and its line survive. One dash, a gap and the stroke are legible in the small drawing. | Carries both the name (a stone; a fish's lateral line) and the pencil-then-ink idea in one form, with no fish drawing. Distinct from every mark below. |
-| 2, Streak on stone | The Lodvane streak (diagonal dash, dash, stroke) on a light stone-coloured body. | Same as the Streak: reads well. | The most continuous with Lodvane, but it says nothing about a rockling or a shore. The light body joins the white-bodied crowd (Notion, ChatGPT, Copilot). |
-| 3, Tide line | A domed rock sitting on a horizontal waterline drawn dash, dash, stroke. | The dome survives; the line is one or two pixels and the dashes merge. | A rock above a horizon reads as the generic "sunrise" or "landscape" pictogram. Weakest at small sizes. |
+| **1, Banded stone** (chosen) | A warm stone on ink. Across it, one band: two gold dashes, then one stroke cut into the stone. | The stone and its line survive. One dash, a gap and the stroke are legible in the small drawing. | Carries both the name (onyx is a banded stone) and the pencil-then-ink idea in one form. Distinct from every mark below. |
+| 2, Streak on stone | The Lodvane streak (diagonal dash, dash, stroke) on a light stone-coloured body. | Same as the Streak: reads well. | The most continuous with Lodvane, but it says nothing about a stone. The light body joins the white-bodied crowd (Notion, ChatGPT, Copilot). |
+| 3, Horizon line | A domed rock sitting on a horizontal line drawn dash, dash, stroke. | The dome survives; the line is one or two pixels and the dashes merge. | A rock above a horizon reads as the generic "sunrise" or "landscape" pictogram. Weakest at small sizes. |
 
 Direction 1 had two problems that were fixed while drawing it:
 - **A face.** With short dashes, the round-capped dashes became dots, and the stone read as a face (an eye and a mouth). The dashes are now about three times the line weight in the icon, and one dash about a third the length of the stroke in the glyph.
@@ -45,12 +70,12 @@ The comparisons below were rechecked against the redrawn mark by eye; none chang
 | LM Studio | installed app's `.icns`, 2026-12-04 | rounded square, violet | staggered horizontal bars of different lengths | violet and white |
 | Common AI marks: ChatGPT, Claude, Copilot (installed `.icns`, 2026-12-04); Gemini (known from public use, not viewed today) | | white or coloured squares | an interlaced knot (ChatGPT), a radiating starburst (Claude), multicoloured petals (Copilot), a four-point sparkle (Gemini) | gradients or single bright hues |
 
-### Rockling against them
+### The mark against them
 
-- **Body.** Rockling's body is a deep blue-green ink, not neutral black. Even so, at Dock size it sits with the dark-bodied icons (Cursor, Zed), and that is the crowded position. Its recognition therefore rests on the warm stone shape inside, which none of the others has. If the owner wants more separation in the Dock, the next step is to lift the ink's chroma, not to change the stone.
+- **Body.** The mark's body is a deep blue-green ink, not neutral black. Even so, at Dock size it sits with the dark-bodied icons (Cursor, Zed), and that is the crowded position. Its recognition therefore rests on the warm stone shape inside, which none of the others has. If the owner wants more separation in the Dock, the next step is to lift the ink's chroma, not to change the stone.
 - **Linear is the closest single mark, and only in the one-colour glyph.** Both are a filled rounded form cut by lines. They differ in four ways:
 
-  | | Linear | Rockling glyph |
+  | | Linear | Onyx glyph |
   | --- | --- | --- |
   | Outline | a perfect disc | an asymmetric stone at rest, about twice as wide as tall, with a flat base |
   | Cuts | several parallel bands at about 45°, running off the edge | one line rising at 12°, broken into a dash and a stroke |
@@ -58,8 +83,8 @@ The comparisons below were rechecked against the redrawn mark by eye; none chang
   | Colour | one colour | the full icon is two-colour (gold and ink on stone) |
 
   I judge them distinct at 16 px and above. This is the comparison to recheck if the glyph is ever simplified further (for example, dropping the dash).
-- **LM Studio** also uses horizontal bars. Its bars are several free-floating, staggered lines on violet. Rockling has one line, inside a stone, on ink.
-- **No sparkles, knots, starbursts, petals, gradients or faces** of the kind the AI marks use. There is no cube, ribbon or letterform. The monogram is a lowercase r, unlike Zed's capital Z and Notion's serif N.
+- **LM Studio** also uses horizontal bars. Its bars are several free-floating, staggered lines on violet. Onyx has one band, inside a stone, on ink.
+- **No sparkles, knots, starbursts, petals, gradients or faces** of the kind the AI marks use. There is no cube, ribbon or letterform. The monogram is a lowercase o, a plain ring in warm stone on ink: generic on its own, so it is used beside the mark or the name, never as the only identifier.
 - **Colour.** Gold appears only as the two dashes. None of the neighbours uses warm stone with gold.
 
 ### Generic symbols it is close to
@@ -73,6 +98,8 @@ These are not conflicts with other products, but the owner should know them:
 ## Round one: the three Lodvane-era directions (2026-11-22)
 
 Date of the check: 2026-11-22.
+
+The mark was drawn while the product was briefly renamed; the same day the product returned to the name Onyx and kept the mark ([naming history](../naming/README.md)). This check is of the mark, not the name. Other software already uses the name Onyx; that is recorded in the naming history and is not assessed here.
 
 This is a designer's visual check, not a legal opinion. It compares shape, glyph, colour scheme and layout by eye. It does not assess trademark registrations, classes of goods, or likelihood of confusion in the legal sense. Anyone who needs that should ask a trademark lawyer before launch.
 

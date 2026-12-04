@@ -4,8 +4,8 @@
 except the per-key alpha suffixes that give washes and translucent marks.
 
 Usage, from the repository root:
-    python3 docs/brand/tools/themes.py docs/brand/tokens/rockling.json --install          # the product's four themes
-    python3 docs/brand/tools/themes.py docs/brand/tokens/rockling.json docs/brand/rockling/themes
+    python3 docs/brand/tools/themes.py docs/brand/tokens/identity.json --install          # the product's four themes
+    python3 docs/brand/tools/themes.py docs/brand/tokens/identity.json docs/brand/identity/themes
     python3 docs/brand/tools/themes.py docs/brand/tokens/touchstone.json <folder>        # the retired Touchstone themes
 
 With --install, each theme is written to the folder the token file's `install` names for it (the dark and light themes
@@ -123,14 +123,14 @@ def colors(p,dark,hc=False):
  }.items():
   if v is not None: a(k,v)
  if 'inkFill' in p:
-  # Rockling rules (the token file opts in with ink*). The chrome follows the shell spec's key-to-role table
+  # Identity rules (the token file opts in with ink*). The chrome follows the shell spec's key-to-role table
   # (docs/brand/specs/shell.md b6) and the AI-surfaces spec's theme keys (ai-surfaces.md, "Theme keys this spec needs"):
   # primary buttons are ink, gold fills only the buttons that settle a proposal (onyx.decisionButton.*), acceptance is
   # onyx.ink, proposal diffs have their own added-line colour, onyx.glow is gone, and gold appears only on the keys of
   # the gold allow-list.
   border=p['line']
   for k,v in {
-   'commandCenter.background':p['recessed'],'commandCenter.inactiveBorder':'#00000000',
+   'commandCenter.background':p['recessed'],'commandCenter.activeBackground':p['hover'],'commandCenter.inactiveBorder':'#00000000',
    'badge.foreground':p['fgStrong'],
    'tab.activeBorderTop':'#00000000','tab.unfocusedActiveBorderTop':'#00000000',
    'statusBarItem.remoteForeground':p['fgMuted'],
@@ -142,6 +142,12 @@ def colors(p,dark,hc=False):
    'onyx.proposalInsertedBackground':p['gold']+('26' if dark else '1F'),
    # Charts: the product's charts stop using yellow; its value is a yellow of its own, not the decision gold.
    'charts.yellow':p['ansi']['yellow'],
+   # The code-action lightbulb offers, it does not ask for a decision: secondary text, not upstream's yellow; the auto-fix
+   # bulb is information (steel), not upstream's blue.
+   # The floating cards of upstream's modern layout draw their edge in surface.border, which only that layout uses:
+   # Hairline, like every other part border (shell spec b1), instead of upstream's foreground-at-15% blend.
+   'surface.border':border,
+   'editorLightBulb.foreground':p['fgSecondary'],'editorLightBulbAutoFix.foreground':p['steel'],'editorLightBulbAi.foreground':p['fgSecondary'],
   }.items(): a(k,v)
   c.pop('onyx.glow',None)
   if hc:

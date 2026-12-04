@@ -199,7 +199,7 @@ suite('OnyxWorkflows', () => {
 				{ modelKey: 'b/3b', durationMs: 900, tokensPerSecond: undefined, diffText: '', changedFiles: [], failed: 'the reply was not a usable edit' },
 			]);
 			assert.deepStrictEqual({
-				title: document.startsWith('# Rockling tournament — "add null check"'),
+				title: document.startsWith('# Onyx tournament — "add null check"'),
 				stats: document.includes('2.1s · 42 tok/s · +2 −1 in src/x.ts'),
 				fenced: document.includes('```diff'),
 				failure: document.includes('_No usable edit: the reply was not a usable edit_'),

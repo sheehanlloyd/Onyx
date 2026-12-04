@@ -2,13 +2,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="820" height="578" viewBox="0 0 820 578" role="img" aria-label="Small models can be made to call tools reliably">
   <title>Small models can be made to call tools reliably</title>
   <text x="0" y="20" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#57606a">Small models can be made to call tools reliably</text>
-  <text x="0" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">Requests that need a tool: how often does one arrive that Rockling can actually execute?</text>
+  <text x="0" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">Requests that need a tool: how often does one arrive that Onyx can actually execute?</text>
   <rect x="0" y="52" width="10" height="10" rx="2" fill="#8b949e"/>
   <text x="16" y="61" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e">the model’s own tool channel</text>
   <rect x="200" y="52" width="10" height="10" rx="2" fill="#1f9e91"/>
-  <text x="216" y="61" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e">+ Rockling’s repair of prose calls</text>
-  <rect x="437" y="52" width="10" height="10" rx="2" fill="#4a7fc4"/>
-  <text x="453" y="61" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e">+ grammar-constrained envelope</text>
+  <text x="216" y="61" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e">+ Onyx’s repair of prose calls</text>
+  <rect x="412" y="52" width="10" height="10" rx="2" fill="#4a7fc4"/>
+  <text x="428" y="61" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e">+ grammar-constrained envelope</text>
   <g>
     <text x="0" y="96" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#8b949e">qwen2.5-coder:7b · Ollama</text>
     <text x="0" y="112" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" opacity="0.75">0/6 arrived as a well-formed tool_calls ent…</text>

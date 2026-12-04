@@ -8,7 +8,7 @@
  * `docs/progress/chat-trial-2026-11-26.md`: a fresh profile whose only endpoint is the runtime given, a workspace
  * with `src/math.ts` (two functions) open, and the messages sent through the chat input in order, as a person would.
  *
- *   node test/onyx/lab/chat-trial.mts --app <path/to/Rockling.app> --runtime http://127.0.0.1:11501 --out <dir> \
+ *   node test/onyx/lab/chat-trial.mts --app <path/to/Onyx.app> --runtime http://127.0.0.1:11501 --out <dir> \
  *        [--messages "hey|thank you"]
  *
  * For each message it records the reply the model gave, from the run's journal (`traceTurn` response text; the
@@ -34,7 +34,7 @@ const runtime = argValue('--runtime')?.replace(/\/$/, '');
 const outDir = argValue('--out');
 const messages = (argValue('--messages') ?? 'hey|thank you').split('|');
 if (!appArg || !fs.existsSync(appArg) || !runtime || !outDir || !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(runtime)) {
-	console.error('usage: node test/onyx/lab/chat-trial.mts --app <path/to/Rockling.app> --runtime http://127.0.0.1:<port> --out <dir> [--messages "hey|thank you"]');
+	console.error('usage: node test/onyx/lab/chat-trial.mts --app <path/to/Onyx.app> --runtime http://127.0.0.1:<port> --out <dir> [--messages "hey|thank you"]');
 	process.exit(2);
 }
 

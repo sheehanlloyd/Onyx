@@ -24,10 +24,10 @@ suite('OnyxThemeRoles', () => {
 	const read = (path: string) => readFileSync(join(repoRoot, path), 'utf8');
 
 	const themeFiles = {
-		dark: 'extensions/theme-touchstone/themes/rockling-dark-color-theme.json',
-		light: 'extensions/theme-touchstone/themes/rockling-light-color-theme.json',
-		hcDark: 'extensions/theme-onyx/themes/rockling-hcDark-color-theme.json',
-		hcLight: 'extensions/theme-onyx/themes/rockling-hcLight-color-theme.json',
+		dark: 'extensions/theme-touchstone/themes/onyx-dark-color-theme.json',
+		light: 'extensions/theme-touchstone/themes/onyx-light-color-theme.json',
+		hcDark: 'extensions/theme-onyx/themes/onyx-hcDark-color-theme.json',
+		hcLight: 'extensions/theme-onyx/themes/onyx-hcLight-color-theme.json',
 	};
 	type ThemeName = keyof typeof themeFiles;
 	const themeNames = Object.keys(themeFiles) as ThemeName[];
@@ -96,7 +96,7 @@ suite('OnyxThemeRoles', () => {
 		assert.deepStrictEqual(result, expected);
 	});
 
-	test('the first frame paints the Rockling Dark and Light values, not upstream\'s', () => {
+	test('the first frame paints the Onyx Dark and Light values, not upstream\'s', () => {
 		const drift = (initial: Record<string, string>, name: ThemeName) => {
 			const c = colors(name);
 			return Object.keys(initial).filter(key => initial[key].toUpperCase() !== c[key]?.toUpperCase());

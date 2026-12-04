@@ -68,7 +68,7 @@ export class OnyxTournament {
 
 		const models = this._modelService.getKnownModels();
 		if (models.length < 2) {
-			this._notificationService.notify({ severity: Severity.Info, message: localize('onyx.tournament.needTwo', "Tournaments need at least two local models. Pull another one with Rockling: Manage Models.") });
+			this._notificationService.notify({ severity: Severity.Info, message: localize('onyx.tournament.needTwo', "Tournaments need at least two local models. Pull another one with Onyx: Manage Models.") });
 			return;
 		}
 

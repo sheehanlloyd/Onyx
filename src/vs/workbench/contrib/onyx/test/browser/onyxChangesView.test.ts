@@ -33,7 +33,7 @@ class OnyxMotionAccessibilityService extends TestAccessibilityService {
 }
 
 /**
- * The acceptance moment in Rockling Changes (IDENTITY.md, Motion): the accept happens on the click, and the
+ * The acceptance moment in Onyx Changes (IDENTITY.md, Motion): the accept happens on the click, and the
  * accepted hunk's rule closes into ink, holds and fades before the view re-renders, unless motion is reduced.
  * And the keyboard path: move between hunks, accept or reject the one the keyboard is on.
  */
@@ -58,12 +58,14 @@ suite('OnyxChangesView', () => {
 		const files: ISettableObservable<readonly IOnyxStagedFile[]> = observableValue('files', [stagedFile([hunk('g1.h1', 0), hunk('g1.h2', 4)])]);
 		const accepted: string[] = [];
 		const rejected: string[] = [];
+		const opened: string[] = [];
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		instantiationService.stub(IAccessibilityService, new OnyxMotionAccessibilityService(reducedMotion));
 		instantiationService.stub(IOnyxChangeSetService, {
 			files,
 			decisions: observableValue('decisions', { accepted: 0, rejected: 0 }),
 			certificateFor: () => undefined,
+			openDiff: async (path: string) => { opened.push(path); },
 			refresh: async () => { },
 			acceptHunk: async (path: string, hunkId: string): Promise<OnyxAcceptOutcome> => {
 				accepted.push(hunkId);
@@ -80,7 +82,7 @@ suite('OnyxChangesView', () => {
 		instantiationService.stub(IOnyxTerminalService, { approvalHistory: () => [] });
 		instantiationService.stub(IOnyxVerificationService, { results: observableValue<readonly IOnyxVerificationResult[]>('results', []) });
 		instantiationService.stub(IViewDescriptorService, disposables.add(instantiationService.createInstance(ViewDescriptorService)));
-		const view = disposables.add(instantiationService.createInstance(OnyxChangesViewPane, { id: OnyxChangesViewPane.ID, title: 'Rockling Changes', expanded: true }));
+		const view = disposables.add(instantiationService.createInstance(OnyxChangesViewPane, { id: OnyxChangesViewPane.ID, title: 'Onyx Changes', expanded: true }));
 		view.render();
 		const root = view.element;
 		root.querySelector<HTMLElement>('.onyx-change-file-header')!.click();
@@ -91,7 +93,7 @@ suite('OnyxChangesView', () => {
 			rejected: [...rejected],
 		});
 		const acceptFirst = () => root.querySelector<HTMLButtonElement>('.onyx-change-hunk button.codicon-check')!.click();
-		return { view, shown, acceptFirst };
+		return { view, shown, acceptFirst, opened };
 	}
 
 	test('with motion allowed, an accepted hunk is accepted on the click, its rule closes into ink while the view takes no clicks, holds and fades, and the view re-renders after the moment', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
@@ -114,6 +116,21 @@ suite('OnyxChangesView', () => {
 		const { shown, acceptFirst } = renderView(true, disposables);
 		acceptFirst();
 		assert.deepStrictEqual(shown(), { hunks: ['+ new g1.h2'], settling: false, accepted: ['g1.h1'], rejected: [] });
+	}));
+
+	test('⏎ on a hunk opens its diff, ⌘⏎ does not (it is the accept key), and the hunk\'s name counts its lines', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
+		const disposables = store.add(new DisposableStore());
+		const { view, opened } = renderView(true, disposables);
+		const first = view.element.querySelector<HTMLElement>('.onyx-change-hunk')!;
+		first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', metaKey: true, bubbles: true }));
+		first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }));
+		const afterModified = [...opened];
+		first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		assert.deepStrictEqual({ afterModified, afterPlain: opened, label: first.getAttribute('aria-label') }, {
+			afterModified: [],
+			afterPlain: [PATH],
+			label: 'Proposed change at line 1 of src/math.ts: 1 line removed, 1 added. Waiting for your decision.',
+		});
 	}));
 
 	test('the keyboard moves between hunks and decides the one it is on, then moves to the next', () => runWithFakedTimers({ useFakeTimers: true }, async () => {

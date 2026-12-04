@@ -12,16 +12,16 @@
   "contributes": {
     "themes": [
       {
-        "id": "Rockling Dark",
+        "id": "Onyx Dark",
         "label": "%themeLabelDark%",
         "uiTheme": "vs-dark",
-        "path": "./themes/rockling-dark-color-theme.json"
+        "path": "./themes/onyx-dark-color-theme.json"
       },
       {
-        "id": "Rockling Light",
+        "id": "Onyx Light",
         "label": "%themeLabelLight%",
         "uiTheme": "vs",
-        "path": "./themes/rockling-light-color-theme.json"
+        "path": "./themes/onyx-light-color-theme.json"
       }
     ]
   },

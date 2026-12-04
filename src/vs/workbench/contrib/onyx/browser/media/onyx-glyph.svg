@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+	<!-- The Onyx glyph on the 16 grid: the tile with its band cut through it, two dashes then the stroke, each a row higher. currentColor, one path (fill-rule evenodd), for the title bar,
+	     menus, empty states and anywhere the mark is drawn in one colour. -->
+	<path fill-rule="evenodd" fill="currentColor" d="M4.5 1 H11.5 A3.5 3.5 0 0 1 15 4.5 V11.5 A3.5 3.5 0 0 1 11.5 15 H4.5 A3.5 3.5 0 0 1 1 11.5 V4.5 A3.5 3.5 0 0 1 4.5 1 Z M2 9 h2 v2 h-2 Z M5 8 h2 v2 h-2 Z M8 7 h7 v2 h-7 Z"/>
+</svg>

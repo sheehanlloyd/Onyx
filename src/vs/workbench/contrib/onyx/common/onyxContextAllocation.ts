@@ -277,11 +277,11 @@ export function describeAllocation(record: IOnyxAllocationRecord | undefined, in
 		case 'declined':
 			return localize('onyx.context.declined', "You declined a larger context; nothing was created or changed, and {0}.", server);
 		case 'ignored':
-			return localize('onyx.context.ignored', "Rockling requested {0} tokens and the runtime did not honour it (it reports {1}); {2}.", record.requestedTokens ?? 0, record.reportedTokens ?? 0, server);
+			return localize('onyx.context.ignored', "Onyx requested {0} tokens and the runtime did not honour it (it reports {1}); {2}.", record.requestedTokens ?? 0, record.reportedTokens ?? 0, server);
 		case 'over-reported':
-			return localize('onyx.context.overReported', "Rockling requested {0} tokens and the runtime reports {1}, but a prompt inside that lost its start; the report is not used, and {2}.", record.requestedTokens ?? 0, record.reportedTokens ?? 0, server);
+			return localize('onyx.context.overReported', "Onyx requested {0} tokens and the runtime reports {1}, but a prompt inside that lost its start; the report is not used, and {2}.", record.requestedTokens ?? 0, record.reportedTokens ?? 0, server);
 		case 'unverified':
-			return localize('onyx.context.unverified', "Rockling requested {0} tokens and could not verify the result; {1}.", record.requestedTokens ?? 0, server);
+			return localize('onyx.context.unverified', "Onyx requested {0} tokens and could not verify the result; {1}.", record.requestedTokens ?? 0, server);
 		case 'verified':
 			return inForce
 				? localize('onyx.context.verified', "{0} tokens, verified: requested {1}, the runtime reports {2}, and a prompt past the old allocation kept its start{3}. Applied as the model alias {4}; undo with `{5}`.",

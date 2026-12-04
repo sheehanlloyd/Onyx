@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20">
+	<!-- Onyx at 20 px (the tile is the stone), drawn for its pixel grid: the band in whole pixels stepping up
+	     one row per piece. -->
+	<defs><linearGradient id="o20-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22201E"/><stop offset="1" stop-color="#12100E"/></linearGradient></defs>
+	<rect x="1" y="1" width="18" height="18" rx="4.5" fill="url(#o20-tile)"/>
+	<g shape-rendering="crispEdges"><rect x="3" y="11" width="3" height="2" fill="#E3A93B"/><rect x="7" y="10" width="3" height="2" fill="#E3A93B"/><rect x="11" y="9" width="8" height="2" fill="#EEE8DC"/></g>
+</svg>

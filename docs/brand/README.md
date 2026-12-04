@@ -1,10 +1,10 @@
 # Brand
 
-**Current identity: Rockling (2026-12-04).** The product ships it since the rename on `rockling-rename`. The design keeps "pencil, then ink" and gives it a new form: a stone carrying its lateral line, in warm stone and tide-pool ink.
+**Current identity: the onyx tile (2026-12-04).** Onyx is a black banded stone. The mark is a tile of polished black onyx with one band running through it, drawn in pencil (gold dashes), then ink (a solid ivory stroke); the dark theme is onyx near-black with ivory text, the light theme warm stone. The design keeps "pencil, then ink" from the Lodvane identity. It was first drawn the day the product was briefly named Rockling and redrawn for the name Onyx ([naming history](../naming/README.md)).
 
 Read in this order:
 1. [IDENTITY.md](IDENTITY.md): the name, the idea, colour, the mark, type, space, motion, and how to regenerate.
-2. The review sheets: [sheet-rockling-dark.png](sheet-rockling-dark.png) and [sheet-rockling-light.png](sheet-rockling-light.png).
+2. The review sheets: [sheet-identity-dark.png](sheet-identity-dark.png) and [sheet-identity-light.png](sheet-identity-light.png).
 3. [similarity-check.md](similarity-check.md): the three directions and the comparison with other marks.
 4. [SURFACES.md](SURFACES.md): what changes in the views.
 5. [REBRAND-CHECKLIST.md](REBRAND-CHECKLIST.md): every file the rename swaps.
@@ -13,18 +13,18 @@ Contrast for all four themes: [CONTRAST.md](CONTRAST.md).
 
 | Path | What it is |
 | --- | --- |
-| `tokens/rockling.json` | **The single source**: the four themes' colours, the brand colours, type, space, radius, motion |
+| `tokens/identity.json` | **The single source**: the four themes' colours, the brand colours, type, space, radius, motion |
 | `tokens/touchstone.json` | The Lodvane (Touchstone) palette; `themes.py` regenerates the shipped themes from it byte for byte |
-| `rockling/themes/` | Rockling Dark, Light, Dark High Contrast and Light High Contrast, generated |
-| `rockling/mark/` | The mark: app icon, small drawing, full-bleed variant, one-colour glyph, watermarks, theme-picker tiles; `png/` renders |
-| `rockling/wordmarks/` | `rockling` wordmark, lockup and monogram, SVG and PNG on light and dark |
-| `rockling/platform/` | `.icns`, `.ico`, `.xpm`, platform PNGs, disk image backgrounds, installer bitmaps: the same tree as `resources/` |
-| `rockling/social-card.svg`, `.png` | Social card template and render, with the tagline |
-| `rockling/explorations/` | The three directions explored for the mark |
-| `tools/` | `themes.py`, `contrast.mts`, `rockling-marks.py`, `wordmarks.py`, `render-identity.mts`, `package-icons.py`, `dmg-background.py`, `inno-bitmaps.py`, `rockling-sheet.mts`, `mockup-tokens.py` |
+| `identity/themes/` | Onyx Dark, Light, Dark High Contrast and Light High Contrast, generated |
+| `identity/mark/` | The mark: app icon, small drawing, full-bleed variant, one-colour glyph, watermarks, theme-picker tiles; `png/` renders |
+| `identity/wordmarks/` | `onyx` wordmark, lockup and monogram, SVG and PNG on light and dark |
+| `identity/platform/` | `.icns`, `.ico`, `.xpm`, platform PNGs, disk image backgrounds, installer bitmaps: the same tree as `resources/` |
+| `identity/social-card.svg`, `.png` | Social card template and render, with the tagline |
+| `identity/explorations/` | The three directions explored for the mark |
+| `tools/` | `themes.py`, `contrast.mts`, `identity-marks.py`, `wordmarks.py`, `render-identity.mts`, `package-icons.py`, `dmg-background.py`, `inno-bitmaps.py`, `identity-sheet.mts`, `mockup-tokens.py` |
 | `mark/`, `wordmarks/` (lodvane, lydstone) | The retired Lodvane identity (the Streak, Touchstone), kept as a record |
-| `mockups/` | Static HTML mockups that load the real Onyx CSS and the Rockling colours; `mockups/png/` renders |
-| `../../extensions/theme-touchstone/themes/`, `../../extensions/theme-onyx/themes/` | The four shipped Rockling themes, written by `themes.py --install` |
+| `mockups/` | Static HTML mockups that load the real Onyx CSS and the Onyx colours; `mockups/png/` renders |
+| `../../extensions/theme-touchstone/themes/`, `../../extensions/theme-onyx/themes/` | The four shipped Onyx themes, written by `themes.py --install` |
 
 The rest of this file is the earlier proposal: three icon directions, kept as a record. The Streak supersedes them (IDENTITY.md says what it kept from each).
 

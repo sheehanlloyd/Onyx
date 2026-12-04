@@ -176,7 +176,7 @@ export class OnyxActivityViewPane extends ViewPane {
 					}
 					: {
 						headline: localize('onyx.activity.empty.headline', "Nothing has run yet"),
-						body: localize('onyx.activity.empty', "Ask the Rockling agent something in chat. Every step it takes shows up here — live, with the reason behind it."),
+						body: localize('onyx.activity.empty', "Ask the Onyx agent something in chat. Every step it takes shows up here — live, with the reason behind it."),
 					};
 			renderOnyxEmptyState(content, state, this._clipboardService, this._emptyStateDisposables);
 			return;

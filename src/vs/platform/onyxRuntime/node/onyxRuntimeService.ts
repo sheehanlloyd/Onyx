@@ -522,7 +522,7 @@ export class OnyxRuntimeService extends Disposable implements IOnyxRuntimeServic
 
 	async removeContextAlias(baseUrl: string, alias: string): Promise<OnyxContextAliasResult> {
 		if (!parseContextAlias(alias)) {
-			return { ok: false, error: `${alias} is not a context alias; Rockling removes only the aliases it names` };
+			return { ok: false, error: `${alias} is not a context alias; Onyx removes only the aliases it names` };
 		}
 		try {
 			const response = await fetch(`${ollamaRootUrl(normalizeBaseUrl(baseUrl))}/api/delete`, {

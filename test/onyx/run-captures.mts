@@ -6,20 +6,20 @@
 /**
  * Screenshots for the README from the packaged build, with a real runtime and the pinned models (D6).
  *
- *   node test/onyx/run-captures.mts --app <path/to/Rockling.app> --runtime http://127.0.0.1:11500 --out <dir> [--gif]
+ *   node test/onyx/run-captures.mts --app <path/to/Onyx.app> --runtime http://127.0.0.1:11500 --out <dir> [--gif]
  *
  * A small demo repository is created, the application is started on a fresh profile that names the
  * runtime, and these are captured, each only if what it shows actually happened:
  *   onyx-onboarding.png      the first-run dialog, with the runtime it found
  *   onyx-workbench.png       the window after the first run: editor, agent chat, the Experimental Alpha label
- *   onyx-model-library.png   Rockling: Manage Models
+ *   onyx-model-library.png   Onyx: Manage Models
  *   onyx-inline-edit.png     Cmd+I on a function with the 7B model: the proposal shown as hunks, the file untouched
- *   onyx-commit-message.png  Rockling: Generate Commit Message on a staged change
+ *   onyx-commit-message.png  Onyx: Generate Commit Message on a staged change
  *   onyx-agent-attempt.png   one agent request with the 7B model, whatever it did, with the control plane open
  *   onyx-demo.gif            (--gif) one frame a second through the inline edit, real time
  *   onyx-demo.mp4            (--gif) the same frames as a video
  *
- * With --light, the profile picks Rockling Light and only the window after the first run is taken, as
+ * With --light, the profile picks Onyx Light and only the window after the first run is taken, as
  * onyx-light.png, with its record in captures-light.json.
  *
  * It writes `captures.json` beside them: for each file, whether it was taken, the model, the runtime
@@ -45,7 +45,7 @@ const outDir = argValue('--out');
 const gif = process.argv.includes('--gif');
 const light = process.argv.includes('--light');
 if (!appArg || !fs.existsSync(appArg) || !runtime || !outDir) {
-	console.error('usage: node test/onyx/run-captures.mts --app <path/to/Rockling.app> --runtime http://127.0.0.1:11500 --out <dir> [--gif]');
+	console.error('usage: node test/onyx/run-captures.mts --app <path/to/Onyx.app> --runtime http://127.0.0.1:11500 --out <dir> [--gif]');
 	process.exit(2);
 }
 
@@ -155,7 +155,7 @@ function seed() {
 	git('commit', '-q', '-m', 'Add invoice totals');
 	const profile = path.join(runDir, 'user-data', 'User');
 	fs.mkdirSync(profile, { recursive: true });
-	fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ 'onyx.endpoints': [{ baseUrl: `${runtime}/v1` }], 'window.dialogStyle': 'custom', ...(light ? { 'workbench.colorTheme': 'Rockling Light' } : {}) }, undefined, '\t'));
+	fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ 'onyx.endpoints': [{ baseUrl: `${runtime}/v1` }], 'window.dialogStyle': 'custom', 'window.autoDetectColorScheme': false, 'workbench.colorTheme': light ? 'Onyx Light' : 'Onyx Dark' }, undefined, '\t'));
 }
 
 async function main(): Promise<number> {
@@ -197,13 +197,13 @@ async function main(): Promise<number> {
 		}
 		await sleep(3000);
 		if (light) {
-			shoot('onyx-light.png', 'the window after the first run in Rockling Light, with the demo repository open', MODEL);
+			shoot('onyx-light.png', 'the window after the first run in Onyx Light, with the demo repository open', MODEL);
 		} else {
 			shoot('onyx-workbench.png', 'the window after the first run, with the demo repository open', MODEL);
 
-			await command('Rockling: Manage Models');
+			await command('Onyx: Manage Models');
 			await sleep(4000);
-			shoot('onyx-model-library.png', 'Rockling: Manage Models on this Mac');
+			shoot('onyx-model-library.png', 'Onyx: Manage Models on this Mac');
 			pw('press', 'Escape');
 			await sleep(800);
 
@@ -266,7 +266,7 @@ async function main(): Promise<number> {
 			// Commit message from a staged change.
 			fs.appendFileSync(path.join(workspace, 'src', 'invoice.js'), '\n/** Applies a percentage discount to an amount in cents. */\nexport function discount(cents, percent) {\n\treturn Math.round(cents * (1 - percent / 100));\n}\n');
 			git('add', '-A');
-			await command('Rockling: Generate Commit Message');
+			await command('Onyx: Generate Commit Message');
 			await sleep(2000);
 			// The Source Control view, by its command: Cmd+Shift+G in an editor is Find Previous, which opened a Find widget
 			// in the editor instead and left the commit input off screen.
@@ -288,7 +288,7 @@ async function main(): Promise<number> {
 			execFileSync(path.join(repoRoot, '.agents', 'skills', 'launch', 'scripts', 'monaco-paste.sh'), ['--session', session, 'In src/invoice.js, make invoiceTotal ignore items whose quantity is not a positive number, and add a test for it.'], { cwd: repoRoot, encoding: 'utf8' });
 			pw('press', 'Enter');
 			await sleep(2000);
-			await command('Open Rockling Control Plane');
+			await command('Open Onyx Control Plane');
 			let staged = 0;
 			const agentBegan = Date.now();
 			while (Date.now() - agentBegan < 240_000) {
@@ -332,7 +332,7 @@ async function main(): Promise<number> {
 				}
 			}
 			if (pausedAt) {
-				await command('Rockling: Explain This Failure');
+				await command('Onyx: Explain This Failure');
 				const explainBegan = Date.now();
 				while (Date.now() - explainBegan < 180_000) {
 					await sleep(4000);
@@ -343,7 +343,7 @@ async function main(): Promise<number> {
 					}
 				}
 				await sleep(2000);
-				shoot('onyx-debug.png', `paused at the third line item (${pausedAt}) in src/report.js, then Rockling: Explain This Failure with ${MODEL}; the reply is what the model said (${Math.round((Date.now() - explainBegan) / 1000)} s)`, MODEL);
+				shoot('onyx-debug.png', `paused at the third line item (${pausedAt}) in src/report.js, then Onyx: Explain This Failure with ${MODEL}; the reply is what the model said (${Math.round((Date.now() - explainBegan) / 1000)} s)`, MODEL);
 			} else {
 				skip('onyx-debug.png', 'the debugger did not stop with the third item, null, in view within 60 s');
 			}

@@ -33,7 +33,7 @@ File: `README.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSet.test.ts`
 
 ```text
-A model's edit is staged in Rockling Changes and is written to your file only when you accept a hunk.
+A model's edit is staged in Onyx Changes and is written to your file only when you accept a hunk.
 ```
 
 ## C-04
@@ -53,7 +53,7 @@ File: `README.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts`
 
 ```text
-`Rockling: Show Terminal Approval History` lists past decisions, which are a record and never a permission.
+`Onyx: Show Terminal Approval History` lists past decisions, which are a record and never a permission.
 ```
 
 ## C-06
@@ -83,7 +83,7 @@ File: `README.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
 
 ```text
-By default (`onyx.inference.strictLocal`) Rockling uses a model only when the runtime identified itself and reports that it runs the model itself, and the address is this machine.
+By default (`onyx.inference.strictLocal`) Onyx uses a model only when the runtime identified itself and reports that it runs the model itself, and the address is this machine.
 ```
 
 ## C-09
@@ -113,7 +113,7 @@ File: `README.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
 
 ```text
-Rockling reports what it is told: its labels say what the runtime reported, not that the location was verified.
+Onyx reports what it is told: its labels say what the runtime reported, not that the location was verified.
 ```
 
 ## C-12
@@ -233,7 +233,7 @@ File: `README.md`
 Support: `NOTICE.md`, `REBASE.md`
 
 ```text
-Rockling added no third-party dependency to the upstream set.
+Onyx added no third-party dependency to the upstream set.
 ```
 
 ## C-24
@@ -243,7 +243,7 @@ File: `README.md`
 Support: `REBASE.md`
 
 ```text
-Rockling is a fork of [Code - OSS](https://github.com/microsoft/vscode) with the upstream history preserved.
+Onyx is a fork of [Code - OSS](https://github.com/microsoft/vscode) with the upstream history preserved.
 ```
 
 ## C-25
@@ -283,7 +283,7 @@ File: `docs/SUPPORT.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
 
 ```text
-Rockling reports what the runtime says about itself; it does not verify it.
+Onyx reports what the runtime says about itself; it does not verify it.
 ```
 
 ## C-29
@@ -373,7 +373,7 @@ File: `.github/SECURITY.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxDiagnosticsExport.test.ts`
 
 ```text
-`Rockling: Export Diagnostics` writes a file and uploads nothing.
+`Onyx: Export Diagnostics` writes a file and uploads nothing.
 ```
 
 ## C-38
@@ -383,7 +383,7 @@ File: `.github/SECURITY.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxChatDefaults.test.ts`
 
 ```text
-Both ship in upstream VS Code, and Rockling changes their defaults to off
+Both ship in upstream VS Code, and Onyx changes their defaults to off
 ```
 
 ## C-39
@@ -484,7 +484,7 @@ File: `README.md`
 Support: `docs/images/MANIFEST.md`, `docs/brand/IDENTITY.md`
 
 ```text
-Rockling Dark and Rockling Light use graphite and one gold accent that marks what waits for your decision
+Onyx Dark and Onyx Light use graphite and one gold accent that marks what waits for your decision
 ```
 
 ## C-49
@@ -514,7 +514,7 @@ File: `README.md`
 Support: `product.json`, `docs/progress/STATE.md`
 
 ```text
-The product was renamed Lodvane on 2026-12-02 and Rockling on 2026-12-04; the repository, its URL and internal identifiers keep the first name, Onyx, for now
+The product was renamed Lodvane on 2026-12-02 and Rockling on 2026-12-04, and returned to the name Onyx the same day; the repository, its URL and internal identifiers have kept the name Onyx throughout
 ```
 
 ## C-52
@@ -524,7 +524,7 @@ File: `ROADMAP.md`
 Support: `product.json`, `docs/progress/STATE.md`
 
 ```text
-**Done in the product on 2026-12-04** (the name is Rockling; it was Lodvane from 2026-12-02).
+**Done in the product on 2026-12-04** (the name is Onyx again; it was Lodvane from 2026-12-02 and, for part of 2026-12-04, Rockling).
 ```
 
 ## C-53
@@ -584,7 +584,7 @@ File: `src/vs/workbench/contrib/onyx/browser/onboarding/onyxRuntimeStep.ts`
 Support: `src/vs/workbench/contrib/onyx/common/onyxConfiguration.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`, `.github/SECURITY.md`
 
 ```text
-By default, prompts go only to a runtime on this machine, and Rockling has no account. Rockling also contacts the endpoints you add, the extension gallery (open-vsx.org) when you open Extensions, and api.github.com when you check for updates; settings such as onyx.inference.allowLan send prompts further.
+By default, prompts go only to a runtime on this machine, and Onyx has no account. Onyx also contacts the endpoints you add, the extension gallery (open-vsx.org) when you open Extensions, and api.github.com when you check for updates; settings such as onyx.inference.allowLan send prompts further.
 ```
 
 ## C-61
@@ -594,7 +594,7 @@ File: `src/vs/workbench/contrib/onyx/browser/controlPlane/onyxEmptyState.ts`
 Support: `src/vs/workbench/contrib/onyx/common/onyxConfiguration.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
 
 ```text
-By default, Rockling runs models on this machine.
+By default, Onyx runs models on this machine.
 ```
 
 ## C-62
@@ -644,7 +644,7 @@ File: `src/vs/workbench/contrib/onyx/browser/diagnostics/onyxDiagnosticsExport.t
 Support: `src/vs/workbench/contrib/onyx/common/onyxDiagnostics.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxDiagnosticsExport.test.ts`
 
 ```text
-Stored endpoint API keys, credentials in URLs and tokens in the shapes Rockling knows are removed; a credential in another shape is not recognised, so read the file before you share it.
+Stored endpoint API keys, credentials in URLs and tokens in the shapes Onyx knows are removed; a credential in another shape is not recognised, so read the file before you share it.
 ```
 
 ## C-67
@@ -714,7 +714,7 @@ File: `README.md`
 Support: `src/vs/workbench/contrib/onyx/browser/models/onyxMeasureModel.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxDatasheet.test.ts`, `docs/research/results/2026-11-22-reference-measure/scorecard.md`
 
 ```text
-Rockling measures the models you give it: a one-minute datasheet on your Mac, then scores on tasks from your own git history.
+Onyx measures the models you give it: a one-minute datasheet on your Mac, then scores on tasks from your own git history.
 ```
 
 ## C-74
@@ -749,7 +749,7 @@ It means diagnostics for the file arrived after you accepted a hunk and showed n
 
 ## C-77
 
-File: `docs/launch/ROCKLING-POST.md`
+File: `docs/launch/ONYX-POST.md`
 
 Support: `docs/research/data/numbers.json`, `docs/research/REPORT.md`
 
@@ -759,7 +759,7 @@ Support: `docs/research/data/numbers.json`, `docs/research/REPORT.md`
 
 ## C-78
 
-File: `docs/launch/ROCKLING-POST.md`
+File: `docs/launch/ONYX-POST.md`
 
 Support: `docs/research/REPORT.md`, `docs/research/PREREGISTRATION.md`
 
@@ -769,7 +769,7 @@ two supported, one refuted, seven inconclusive
 
 ## C-79
 
-File: `docs/launch/ROCKLING-POST.md`
+File: `docs/launch/ONYX-POST.md`
 
 Support: `docs/research/REPORT.md`, `docs/research/data/numbers.json`
 
@@ -779,7 +779,7 @@ it staged an edit in 0 of 40 runs, against 15 of 40
 
 ## C-80
 
-File: `docs/launch/ROCKLING-POST.md`
+File: `docs/launch/ONYX-POST.md`
 
 Support: `docs/research/REPORT.md`
 

@@ -99,13 +99,13 @@ suite('OnyxAgentLoop', () => {
 			snapshotTexts: journal(longRequest).filter(line => line.kind === 'promptSnapshot' && line.data.messages).map(line => line.data.messages!.map(message => message.content.map(part => part.value?.length ?? null))),
 		};
 		const actual = Object.fromEntries(Object.entries(runs).map(([name, result]) => [name, timeline(result)]));
-		assert.deepStrictEqual({ ...actual, sizes, constrainedPromptStartsWithTheSystemPrompt: runs.editFirstAnswer.requests[0]?.text.startsWith('You are Rockling') }, {
+		assert.deepStrictEqual({ ...actual, sizes, constrainedPromptStartsWithTheSystemPrompt: runs.editFirstAnswer.requests[0]?.text.startsWith('You are Onyx') }, {
 			overflowTwice: {
 				status: 'failed',
 				summaries: [
 					'[redacted 80 chars], 3 turns',
 				],
-				error: 'This request is longer than the context the runtime allocated for the model (sim-coder:7b). Rockling drops earlier tool results and history and retries once when that happens; if you are reading this, it still did not fit. Rockling budgeted 8192 tokens for it (a default; the runtime reported nothing). Run "Rockling: Request a Larger Model Context" to ask the runtime for more (it asks before it changes anything and checks the result), or shorten the request.',
+				error: 'This request is longer than the context the runtime allocated for the model (sim-coder:7b). Onyx drops earlier tool results and history and retries once when that happens; if you are reading this, it still did not fit. Onyx budgeted 8192 tokens for it (a default; the runtime reported nothing). Run "Onyx: Request a Larger Model Context" to ask the runtime for more (it asks before it changes anything and checks the result), or shorten the request.',
 				lines: [
 					'resumeMeta | {"head":"sim0000"}',
 					'trace | {"budgetedTokens":8192,"source":"default","requestedTokens":null,"reportedTokens":null,"verifiedTokens":null,"mechanism":null}',
@@ -115,7 +115,7 @@ suite('OnyxAgentLoop', () => {
 					'traceTurn | tool_calls | terminal:d5c586bb:true',
 					'turn | Model turn 2',
 					'traceTurn | error | ',
-					'note | The runtime rejected the prompt as too long | it was about 4565 tokens; budgeting this model at 4565 tokens from now on and retrying once | false',
+					'note | The runtime rejected the prompt as too long | it was about 4564 tokens; budgeting this model at 4564 tokens from now on and retrying once | false',
 					'turn | Model turn 2',
 					'note | Cut the newest tool result further to fit the context window',
 					'traceTurn | error | ',
@@ -268,7 +268,7 @@ suite('OnyxAgentLoop', () => {
 				summaries: [
 					'[redacted 11 chars], 4 turns',
 				],
-				error: 'Rockling could not stage an edit in 4 turns: the last edit was refused (Error: Edit refused for src/math.ts (staged content included). The "search" text is not in the file exactly as quoted. The first line that does not match is li…). Nothing was staged and no file was changed.',
+				error: 'Onyx could not stage an edit in 4 turns: the last edit was refused (Error: Edit refused for src/math.ts (staged content included). The "search" text is not in the file exactly as quoted. The first line that does not match is li…). Nothing was staged and no file was changed.',
 				lines: [
 					'resumeMeta | {"head":"sim0000"}',
 					'note | This run uses a lab harness configuration | arm (loop), hash 8572406c',
@@ -293,7 +293,7 @@ suite('OnyxAgentLoop', () => {
 				summaries: [
 					'[redacted 11 chars], 1 turns',
 				],
-				error: 'Rockling could not stage an edit in 1 turns: no edit that changes the file was made, and this run\'s protocol does not let the model answer until one is staged. Nothing was staged and no file was changed.',
+				error: 'Onyx could not stage an edit in 1 turns: no edit that changes the file was made, and this run\'s protocol does not let the model answer until one is staged. Nothing was staged and no file was changed.',
 				lines: [
 					'resumeMeta | {"head":"sim0000"}',
 					'note | This run uses a lab harness configuration | arm (loop), hash d44b4795',
@@ -304,7 +304,7 @@ suite('OnyxAgentLoop', () => {
 				],
 			},
 			// A note keeps 4,000 characters of the thinking and marks the cut; a snapshot keeps 64 KiB in all and then an empty text marked as cut.
-			sizes: { reasoningNote: [4029], snapshotTexts: [[[582], [64967]], [[582], [64967], [null], [13]]] },
+			sizes: { reasoningNote: [4029], snapshotTexts: [[[578], [64971]], [[578], [64971], [null], [13]]] },
 			constrainedPromptStartsWithTheSystemPrompt: true,
 		});
 	});
