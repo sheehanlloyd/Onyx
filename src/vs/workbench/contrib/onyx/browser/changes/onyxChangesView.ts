@@ -61,6 +61,8 @@ export class OnyxChangesViewPane extends ViewPane {
 	/** While set, accepted hunks are on show as the ink closes, holds and fades, and the re-render waits (IDENTITY.md, Motion). */
 	private readonly _settling = this._register(new MutableDisposable());
 	private _renderWaiting = false;
+	/** The staged hunks on show, in order, as rendered: the keyboard path and Accept All use these, never a query. */
+	private _renderedHunks: { readonly element: HTMLElement; readonly path: string; readonly id: string }[] = [];
 
 	constructor(
 		options: IViewletViewOptions,
@@ -116,9 +118,10 @@ export class OnyxChangesViewPane extends ViewPane {
 			return;
 		}
 		// The keyboard keeps its place: the hunk it was on is focused again after the re-render, if it is still there.
-		const focusedHunk = this._focusedHunk()?.dataset.hunk;
+		const focusedHunk = this._focusedHunk()?.id;
 		this._renderDisposables.clear();
 		DOM.clearNode(content);
+		this._renderedHunks = [];
 		this._firstHeader = undefined;
 
 		// A polite announcement when the staged set grows, so a screen-reader
@@ -166,7 +169,7 @@ export class OnyxChangesViewPane extends ViewPane {
 			: localize('onyx.changes.summary', "{0} files · +{1} −{2}", summary.fileCount, summary.addedLines, summary.removedLines);
 		const headerActions = DOM.append(header, $('.onyx-run-actions'));
 		this._textButton(headerActions, localize('onyx.changes.acceptAll', "Accept All"), localize('onyx.changes.acceptAllTitle', "Apply every staged edit"), true, async () => {
-			this._showAccepted(content.querySelectorAll<HTMLElement>('.onyx-change-hunk.onyx-pencil'));
+			this._showAccepted(this._renderedHunks.map(hunk => hunk.element));
 			const applied = await this._changeSetService.acceptAll();
 			aria.status(applied === 1
 				? localize('onyx.changes.acceptedAll.one', "Applied edits to 1 file.")
@@ -181,7 +184,7 @@ export class OnyxChangesViewPane extends ViewPane {
 			this._renderFile(content, file);
 		}
 		if (focusedHunk) {
-			this._hunkElements().find(hunk => hunk.dataset.hunk === focusedHunk)?.focus();
+			this._openHunks().find(hunk => hunk.id === focusedHunk)?.element.focus();
 		}
 	}
 
@@ -246,8 +249,7 @@ export class OnyxChangesViewPane extends ViewPane {
 		for (const hunk of file.hunks) {
 			const hunkElement = DOM.append(body, $('.onyx-change-hunk.onyx-pencil'));
 			hunkElement.tabIndex = -1;
-			hunkElement.dataset.path = file.proposal.path;
-			hunkElement.dataset.hunk = hunk.id;
+			this._renderedHunks.push({ element: hunkElement, path: file.proposal.path, id: hunk.id });
 			hunkElement.setAttribute('role', 'group');
 			hunkElement.addEventListener('keydown', event => {
 				if (event.key === 'Enter' && event.target === hunkElement) {
@@ -322,15 +324,15 @@ export class OnyxChangesViewPane extends ViewPane {
 		});
 	}
 
-	/** The hunks on show, in order, for the keyboard path through the view. */
-	private _hunkElements(): HTMLElement[] {
-		return this._content ? [...this._content.querySelectorAll<HTMLElement>('.onyx-change-hunk.onyx-pencil:not(.inked)')] : [];
+	/** The hunks on show and still undecided, in order, for the keyboard path through the view. */
+	private _openHunks(): { readonly element: HTMLElement; readonly path: string; readonly id: string }[] {
+		return this._renderedHunks.filter(hunk => !hunk.element.classList.contains('inked'));
 	}
 
 	/** The hunk the keyboard is on: the focused one, or the one holding focus. */
-	private _focusedHunk(): HTMLElement | undefined {
-		const active = this._content?.ownerDocument.activeElement;
-		return active instanceof HTMLElement ? active.closest<HTMLElement>('.onyx-change-hunk.onyx-pencil:not(.inked)') ?? undefined : undefined;
+	private _focusedHunk(): { readonly element: HTMLElement; readonly path: string; readonly id: string } | undefined {
+		const active = DOM.getActiveElement();
+		return active ? this._openHunks().find(hunk => hunk.element.contains(active)) : undefined;
 	}
 
 	/**
@@ -345,41 +347,38 @@ export class OnyxChangesViewPane extends ViewPane {
 			}
 			this._render(files);
 		}
-		const hunks = this._hunkElements();
+		const hunks = this._openHunks();
 		if (hunks.length === 0) {
 			return false;
 		}
 		const current = this._focusedHunk();
 		const index = current ? hunks.indexOf(current) : -1;
 		const next = hunks[index === -1 ? (direction === 1 ? 0 : hunks.length - 1) : (index + direction + hunks.length) % hunks.length];
-		next.focus();
+		next.element.focus();
 		return true;
 	}
 
 	/** Accepts or rejects the hunk the keyboard is on, then moves to the next one. */
 	async decideFocusedHunk(accept: boolean): Promise<void> {
 		const hunk = this._focusedHunk();
-		const path = hunk?.dataset.path;
-		const id = hunk?.dataset.hunk;
-		if (!hunk || !path || !id) {
+		if (!hunk) {
 			return;
 		}
-		const hunks = this._hunkElements();
-		const following = hunks[hunks.indexOf(hunk) + 1];
-		following?.focus();
+		const hunks = this._openHunks();
+		hunks[hunks.indexOf(hunk) + 1]?.element.focus();
 		if (accept) {
-			this._showAccepted([hunk]);
-			await this._changeSetService.acceptHunk(path, id);
-			aria.status(localize('onyx.changes.acceptedHunk', "Accepted the change at {0}.", path));
+			this._showAccepted([hunk.element]);
+			await this._changeSetService.acceptHunk(hunk.path, hunk.id);
+			aria.status(localize('onyx.changes.acceptedHunk', "Accepted the change at {0}.", hunk.path));
 		} else {
-			this._changeSetService.rejectHunk(path, id);
-			aria.status(localize('onyx.changes.rejectedHunk', "Rejected the change at {0}. The file was not changed.", path));
+			this._changeSetService.rejectHunk(hunk.path, hunk.id);
+			aria.status(localize('onyx.changes.rejectedHunk', "Rejected the change at {0}. The file was not changed.", hunk.path));
 		}
 	}
 
 	/** Opens the diff of the file the keyboard is on. */
 	openFocusedHunk(): void {
-		const path = this._focusedHunk()?.dataset.path;
+		const path = this._focusedHunk()?.path;
 		if (path) {
 			this._changeSetService.openDiff(path);
 		}
