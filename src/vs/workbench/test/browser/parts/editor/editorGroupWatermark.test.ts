@@ -161,7 +161,7 @@ suite('EditorGroupWatermark', () => {
 			settings: registry.getIcon('watermark-settings')?.defaults,
 			terminal: registry.getIcon('watermark-terminal')?.defaults,
 		}, {
-			chat: Codicon.chatSparkle,
+			chat: Codicon.commentDiscussion, // Rockling: no sparkles in the chrome (REBASE.md)
 			commands: Codicon.listSelection,
 			settings: Codicon.settings,
 			terminal: Codicon.terminal,

@@ -15,11 +15,10 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	background: rgba(0, 0, 0, 0.4);
-	backdrop-filter: blur(8px);
-	-webkit-backdrop-filter: blur(8px);
+	/* Rockling: a solid scrim in the shadow colour, no blur behind it (shell spec b3, c). */
+	background: var(--vscode-widget-shadow);
 	opacity: 0;
-	transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+	transition: opacity 160ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .onboarding-a-overlay.visible {
@@ -28,31 +27,28 @@
 
 .onboarding-a-overlay.exiting {
 	opacity: 0;
-	transition: opacity 0.2s ease-out;
+	transition: opacity 120ms cubic-bezier(0.4, 0, 1, 1);
 }
 
 .onboarding-a-card {
 	background: var(--vscode-editor-background);
 	color: var(--vscode-editor-foreground);
-	border: 1px solid var(--vscode-widget-border, rgba(255, 255, 255, 0.1));
-	border-radius: 12px;
-	box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+	border: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
+	border-radius: var(--vscode-cornerRadius-large);
+	box-shadow: 0 8px 24px var(--vscode-widget-shadow);
 	width: min(960px, 92vw);
 	height: min(570px, 85vh);
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
 	position: relative;
-	transform: scale(0.96) translateY(8px);
-	transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+	transform: translateY(8px);
+	transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.onboarding-a-overlay.visible .onboarding-a-card {
-	transform: scale(1) translateY(0);
-}
-
+.onboarding-a-overlay.visible .onboarding-a-card,
 .onboarding-a-overlay.exiting .onboarding-a-card {
-	transform: scale(0.96) translateY(8px);
+	transform: none;
 }
 
 .onboarding-a-header {
@@ -102,22 +98,23 @@
 	width: 8px;
 	height: 8px;
 	border-radius: 50%;
-	background: var(--vscode-focusBorder, #007acc);
-	opacity: 0.25;
+	/* Progress is not a decision and not focus: muted to come, secondary done, primary current. */
+	background: var(--vscode-descriptionForeground);
+	opacity: 0.4;
 	outline: 1px solid var(--vscode-contrastBorder, transparent);
-	transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+	transition: width 120ms linear, background-color 120ms linear, opacity 120ms linear;
 }
 
 .onboarding-a-progress-dot.active {
 	width: 24px;
 	border-radius: 4px;
-	background: var(--vscode-focusBorder, #007acc);
+	background: var(--vscode-foreground);
 	opacity: 1;
 }
 
 .onboarding-a-progress-dot.completed {
-	background: var(--vscode-focusBorder, #007acc);
-	opacity: 0.7;
+	background: var(--vscode-descriptionForeground);
+	opacity: 1;
 }
 
 .onboarding-a-step-label {
@@ -608,13 +605,12 @@
 	border: 2px solid var(--vscode-widget-border, rgba(255, 255, 255, 0.1));
 	cursor: pointer;
 	overflow: hidden;
-	transition: border-color 0.15s ease, transform 0.15s ease;
+	transition: border-color 80ms linear;
 	outline: none;
 }
 
 .onboarding-a-theme-card:hover {
-	border-color: var(--vscode-focusBorder, #007acc);
-	transform: translateY(-1px);
+	border-color: var(--vscode-focusBorder);
 }
 
 .onboarding-a-theme-card:focus-visible {
@@ -623,8 +619,8 @@
 }
 
 .onboarding-a-theme-card.selected {
-	border-color: var(--vscode-focusBorder, #007acc);
-	box-shadow: 0 0 0 1px var(--vscode-focusBorder, #007acc);
+	border-color: var(--vscode-focusBorder);
+	box-shadow: 0 0 0 1px var(--vscode-focusBorder);
 }
 
 .monaco-workbench.hc-black .onboarding-a-theme-card,
@@ -961,4 +957,18 @@
 	.onboarding-a-theme-card {
 		transition: none !important;
 	}
+}
+
+/* Rockling: also follow workbench.reduceMotion, which defaults to the system setting but can be set either way. */
+.monaco-reduce-motion .onboarding-a-overlay,
+.monaco-reduce-motion .onboarding-a-card,
+.monaco-reduce-motion .onboarding-a-progress-dot,
+.monaco-reduce-motion .onboarding-a-theme-card,
+.monaco-reduce-motion .onboarding-a-btn,
+.monaco-reduce-motion .onboarding-a-close-btn {
+	transition: none !important;
+}
+
+.monaco-reduce-motion .onboarding-a-card {
+	transform: none;
 }

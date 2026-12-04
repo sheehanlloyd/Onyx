@@ -45,7 +45,7 @@ const showChatContextKey = ContextKeyExpr.and(ContextKeyExpr.equals('chatSetupHi
 
 const openChat: WatermarkEntry = {
 	text: localize('watermark.openChat', "Open Chat"), id: 'workbench.action.chat.open',
-	icon: registerIcon('watermark-chat', Codicon.chatSparkle, localize('watermark.chatIcon', "Icon for opening chat in the editor watermark.")),
+	icon: registerIcon('watermark-chat', Codicon.commentDiscussion, localize('watermark.chatIcon', "Icon for opening chat in the editor watermark.")),
 	when: { native: showChatContextKey, web: showChatContextKey }
 };
 const showCommands: WatermarkEntry = {

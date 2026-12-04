@@ -25,18 +25,29 @@ import { OnboardingVariationA } from '../../browser/onboardingVariationA.js';
 import { IChatMicrosoftSignInProbeService } from '../../../chat/browser/chatSetup/chatSetupMicrosoftProbe.js';
 import { ChatSetupStrategy } from '../../../chat/browser/chatSetup/chatSetup.js';
 import { gitHubEnterpriseUrisSetting } from '../../../../services/accounts/common/githubEnterprise.js';
+import { isMacintosh } from '../../../../../base/common/platform.js';
+import product from '../../../../../platform/product/common/product.js';
+import { OnboardingStepId } from '../../common/onboardingTypes.js';
+
+/**
+ * Rockling puts the local runtime first and has no sign-in step (onboardingTypes.ts, REBASE.md). The sign-in
+ * tests below are upstream's and exercise upstream's flow, so they run it: the same class with upstream's steps.
+ */
+class UpstreamStepsOnboarding extends OnboardingVariationA {
+	protected override readonly steps: readonly OnboardingStepId[] = [OnboardingStepId.SignIn, OnboardingStepId.Personalize];
+}
 
 suite('OnboardingVariationA', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	teardown(() => sinon.restore());
 
-	function createOnboarding(configuration = new TestConfigurationService(), settingsUrl?: string, trusted = true, microsoftSignIn: IChatMicrosoftSignInProbeService = { _serviceBrand: undefined, offerMicrosoftSignIn: constObservable(false), notifySignInShown() { } }) {
+	function createOnboarding(configuration = new TestConfigurationService(), settingsUrl?: string, trusted = true, microsoftSignIn: IChatMicrosoftSignInProbeService = { _serviceBrand: undefined, offerMicrosoftSignIn: constObservable(false), notifySignInShown() { } }, onboardingClass: typeof OnboardingVariationA = UpstreamStepsOnboarding) {
 		const container = mainWindow.document.body.appendChild($('div'));
 		store.add(toDisposable(() => container.remove()));
 		store.add(configuration.onDidChangeConfigurationEmitter);
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(ILayoutService, { activeContainer: container });
-		instantiationService.stub(IWorkbenchThemeService, { getColorTheme: () => ColorThemeData.createLoadedEmptyTheme('test', '') });
+		instantiationService.stub(IWorkbenchThemeService, { getColorTheme: () => ColorThemeData.createLoadedEmptyTheme('test', ''), getColorThemes: async () => [] });
 		instantiationService.stub(IExtensionGalleryService, {});
 		instantiationService.stub(IExtensionManagementService, {});
 		instantiationService.stub(IDefaultAccountService, { resolveGitHubUrl: () => settingsUrl });
@@ -49,7 +60,7 @@ suite('OnboardingVariationA', () => {
 			return false;
 		});
 		instantiationService.stub(ICommandService, { executeCommand });
-		const onboarding = store.add(instantiationService.createInstance(OnboardingVariationA));
+		const onboarding = store.add(instantiationService.createInstance(onboardingClass));
 		onboarding.show();
 		return { container, executeCommand, commandInvoked: commandInvoked.p };
 	}
@@ -345,5 +356,52 @@ suite('OnboardingVariationA', () => {
 		await commandInvoked;
 		await executeCommand.firstCall.returnValue;
 		assert.deepStrictEqual(update.firstCall.args, [gitHubEnterpriseUrisSetting, ['https://chosen.ghe.com'], ConfigurationTarget.USER]);
+	});
+
+	test('Rockling: the first step is the local runtime, named for the product, with no sign-in offered', () => {
+		const { container } = createOnboarding(undefined, undefined, true, undefined, OnboardingVariationA);
+		assert.deepStrictEqual({
+			dialog: container.querySelector('.onboarding-a-overlay')?.getAttribute('aria-label'),
+			title: container.querySelector('.onboarding-a-step-title')?.textContent,
+			runtimeStep: !!container.querySelector('.onyx-onboarding'),
+			signIn: !!container.querySelector('.onboarding-a-signin-actions'),
+			stateMark: container.querySelector('.onyx-onboarding-dot')?.getAttribute('aria-label'),
+			disclosureCollapsed: container.querySelector('.onyx-onboarding-disclosure-toggle')?.getAttribute('aria-expanded'),
+			primary: container.querySelector('button.onboarding-a-btn-primary')?.textContent,
+		}, {
+			dialog: `Welcome to ${product.nameLong}`,
+			title: `${product.nameShort} Runs on This Mac`,
+			runtimeStep: true,
+			signIn: false,
+			// No runtime command is registered in this suite, so nothing answers.
+			stateMark: 'Not found',
+			disclosureCollapsed: 'false',
+			primary: 'Continue',
+		});
+	});
+
+	test('Rockling: the theme page leads with Match macOS while the window follows the system, and picking one theme turns that off', async () => {
+		const configuration = new TestConfigurationService({ 'window.autoDetectColorScheme': true });
+		const update = sinon.stub(configuration, 'updateValue').resolves();
+		const { container } = createOnboarding(configuration, undefined, true, undefined, OnboardingVariationA);
+		container.querySelector<HTMLButtonElement>('button.onboarding-a-btn-primary')!.click();
+		const cards = [...container.querySelectorAll<HTMLElement>('.onboarding-a-theme-card')];
+		const first = { label: cards[0]?.getAttribute('aria-label'), checked: cards[0]?.getAttribute('aria-checked') };
+		cards[1].click();
+		await timeout(0);
+		cards[0].click();
+		await timeout(0);
+		assert.deepStrictEqual({
+			first,
+			labels: cards.map(card => card.getAttribute('aria-label')).includes('Dark 2026'),
+			updates: update.getCalls().map(call => call.args),
+		}, {
+			first: { label: isMacintosh ? 'Match macOS' : 'Match System', checked: 'true' },
+			labels: false,
+			updates: [
+				['window.autoDetectColorScheme', false, ConfigurationTarget.USER],
+				['window.autoDetectColorScheme', undefined, ConfigurationTarget.USER],
+			],
+		});
 	});
 });

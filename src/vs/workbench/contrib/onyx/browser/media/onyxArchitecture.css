@@ -116,8 +116,13 @@
 	border-color: var(--vscode-focusBorder);
 }
 
+/* A jump lands with one short highlight that fades (shell spec b5); under reduced motion the row is simply scrolled to. */
 .monaco-enable-motion .onyx-arch-flash {
-	animation: onyx-arch-flash 900ms ease-out;
+	animation: onyx-arch-flash 600ms ease-out;
+}
+
+.monaco-reduce-motion .onyx-arch-flash {
+	animation: none;
 }
 
 @keyframes onyx-arch-flash {

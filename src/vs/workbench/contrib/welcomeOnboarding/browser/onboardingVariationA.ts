@@ -83,6 +83,19 @@ type EnterpriseSignInUiState = 'options' | 'instance' | 'progress';
 assertDefined(product.defaultChatAgent, 'Onboarding requires a default chat agent product configuration.');
 const defaultChat = product.defaultChatAgent;
 
+/** Rockling: the first theme tile follows the system's light or dark appearance (shell spec d1). */
+const MATCH_SYSTEM_THEME_ID = 'match-system';
+const DETECT_COLOR_SCHEME_SETTING = 'window.autoDetectColorScheme';
+
+function matchSystemThemeOption(): IOnboardingThemeOption {
+	return {
+		id: MATCH_SYSTEM_THEME_ID,
+		label: isMacintosh ? localize('onboarding.theme.matchMac', "Match macOS") : localize('onboarding.theme.matchSystem', "Match System"),
+		themeId: '',
+		type: 'dark',
+	};
+}
+
 /**
  * Variation A — Classic Wizard Modal
  *
@@ -119,7 +132,8 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 	private _footerSignInBtn: HTMLButtonElement | undefined;
 
 	private currentStepIndex = 0;
-	private readonly steps = ONBOARDING_STEPS;
+	/** Rockling: protected so a test can run upstream's sign-in-first flow (onboardingVariationA.test.ts). */
+	protected readonly steps: readonly OnboardingStepId[] = ONBOARDING_STEPS;
 	private readonly disposables = this._register(new DisposableStore());
 	private readonly stepDisposables = this._register(new DisposableStore());
 	private previouslyFocusedElement: HTMLElement | undefined;
@@ -127,7 +141,7 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 
 	private readonly footerFocusableElements: HTMLElement[] = [];
 	private readonly stepFocusableElements: HTMLElement[] = [];
-	private selectedThemeId = 'dark-2026';
+	private selectedThemeId = MATCH_SYSTEM_THEME_ID;
 	private selectedKeymapId = 'vscode';
 	private _detectedEditorIds: Set<string> | undefined;
 	private _userSignedIn = false;
@@ -155,11 +169,13 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 	) {
 		super();
 
-		// Detect currently active theme
+		// Detect currently active theme (Rockling: "Match macOS" while the window follows the system appearance)
 		const currentTheme = this.themeService.getColorTheme();
 		const allThemes = product.onboardingThemes ?? [];
 		const matchingTheme = allThemes.find(t => t.themeId === currentTheme.settingsId);
-		if (matchingTheme) {
+		if (this.configurationService.getValue<boolean>(DETECT_COLOR_SCHEME_SETTING)) {
+			this.selectedThemeId = MATCH_SYSTEM_THEME_ID;
+		} else if (matchingTheme) {
 			this.selectedThemeId = matchingTheme.id;
 		}
 
@@ -185,7 +201,7 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		this.overlay = append(container, $('.onboarding-a-overlay'));
 		this.overlay.setAttribute('role', 'dialog');
 		this.overlay.setAttribute('aria-modal', 'true');
-		this.overlay.setAttribute('aria-label', localize('onboarding.a.aria', "Welcome to Visual Studio Code"));
+		this.overlay.setAttribute('aria-label', localize('onboarding.a.aria.product', "Welcome to {0}", product.nameLong));
 
 		// Card
 		this.card = append(this.overlay, $('.onboarding-a-card'));
@@ -854,9 +870,9 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		const hasOtherEditors = this._hasOtherEditors();
 		const allThemes = product.onboardingThemes ?? [];
 		// When other editors are detected, show a compact set (exclude solarized variants).
-		const themes: readonly IOnboardingThemeOption[] = hasOtherEditors
+		const themes: readonly IOnboardingThemeOption[] = [matchSystemThemeOption(), ...(hasOtherEditors
 			? allThemes.filter(t => !t.id.startsWith('solarized'))
-			: allThemes;
+			: allThemes)];
 
 		if (!hasOtherEditors) {
 			themeGrid.classList.add('theme-grid-expanded');
@@ -983,6 +999,14 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 
 	private async _selectTheme(theme: IOnboardingThemeOption): Promise<void> {
 		this.selectedThemeId = theme.id;
+		// Rockling: "Match macOS" restores the default (follow the system appearance); any one theme turns that off, or the pick would not apply.
+		if (theme.id === MATCH_SYSTEM_THEME_ID) {
+			await this.configurationService.updateValue(DETECT_COLOR_SCHEME_SETTING, undefined, ConfigurationTarget.USER);
+			return;
+		}
+		if (this.configurationService.getValue<boolean>(DETECT_COLOR_SCHEME_SETTING)) {
+			await this.configurationService.updateValue(DETECT_COLOR_SCHEME_SETTING, false, ConfigurationTarget.USER);
+		}
 		const allThemes = await this.themeService.getColorThemes();
 		const match = allThemes.find(t => t.settingsId === theme.themeId);
 		if (match) {

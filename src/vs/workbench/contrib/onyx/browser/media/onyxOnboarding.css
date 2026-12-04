@@ -9,21 +9,29 @@
 	gap: var(--vscode-spacing-size200);
 }
 
-/* Hero: the mark leads, the live status supports it. */
+/* The status card: Inner tier, Raised, no wash. What is on this Mac leads; the mark is secondary. */
 
 .onyx-onboarding-hero {
+	container-type: inline-size;
 	display: flex;
 	align-items: center;
-	gap: var(--vscode-spacing-size200);
-	padding: var(--vscode-spacing-size200);
+	gap: var(--vscode-spacing-size160);
+	padding: var(--vscode-spacing-size160) var(--vscode-spacing-size200);
 	border: var(--vscode-strokeThickness) solid var(--vscode-widget-border, transparent);
 	border-radius: var(--vscode-cornerRadius-medium);
-	background: var(--vscode-welcomePage-tileBackground);
+	background: var(--vscode-editorWidget-background);
 }
 
 .onyx-onboarding-hero .onyx-gem {
 	flex-shrink: 0;
-	color: var(--vscode-foreground);
+	color: var(--vscode-descriptionForeground);
+}
+
+/* A narrow card gives the room to the text. */
+@container (max-width: 520px) {
+	.onyx-onboarding-hero .onyx-gem {
+		display: none;
+	}
 }
 
 .onyx-onboarding-status {
@@ -45,24 +53,35 @@
 	color: var(--vscode-descriptionForeground);
 }
 
+/* Shape before colour (B3): a solid disc is a runtime that answered, the one checked result here, so it earns ok.
+   Looking and nothing found are a dotted ring, never a filled or blue mark. */
 .onyx-onboarding-dot {
-	width: 8px;
-	height: 8px;
+	box-sizing: border-box;
+	width: 10px;
+	height: 10px;
 	flex-shrink: 0;
 	border-radius: var(--vscode-cornerRadius-circle);
-	background: var(--vscode-descriptionForeground);
+	border: 1.5px dotted var(--vscode-descriptionForeground);
+	background: transparent;
 }
 
 .onyx-onboarding-dot.found {
+	border: none;
 	background: var(--vscode-onyx-ok);
 }
 
-.onyx-onboarding-dot.probing {
-	background: var(--vscode-progressBar-background);
+.monaco-enable-motion .onyx-onboarding-dot.probing {
+	animation: onyx-onboarding-breathe 1.6s ease-in-out infinite;
 }
 
-.monaco-enable-motion .onyx-onboarding-dot.probing {
-	animation: onyx-onboarding-breathe 1.8s ease-in-out infinite;
+.monaco-reduce-motion .onyx-onboarding-dot.probing {
+	animation: none;
+}
+
+.onyx-onboarding-status-detail.onyx-onboarding-hosts {
+	font-family: var(--monaco-monospace-font);
+	font-size: var(--vscode-fontSize-label2);
+	overflow-wrap: anywhere;
 }
 
 /* Steps: a numbered ramp with one copyable command each. */
@@ -158,6 +177,10 @@
 	color: var(--vscode-foreground);
 }
 
+.monaco-enable-motion .onyx-onboarding-copy {
+	transition: background-color 80ms linear, color 80ms linear;
+}
+
 .onyx-onboarding-copy:focus-visible {
 	outline: var(--vscode-strokeThickness) solid var(--vscode-focusBorder);
 	outline-offset: -1px;
@@ -167,6 +190,64 @@
 	margin: 0;
 	font-size: var(--vscode-fontSize-body2);
 	color: var(--vscode-descriptionForeground);
+}
+
+/* "What leaves this Mac": quiet at rest, present on intent. */
+.onyx-onboarding-disclosure-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--vscode-spacing-size40);
+	padding: var(--vscode-spacing-size40) var(--vscode-spacing-size80) var(--vscode-spacing-size40) var(--vscode-spacing-size40);
+	border: none;
+	border-radius: var(--vscode-cornerRadius-small);
+	background: transparent;
+	color: var(--vscode-descriptionForeground);
+	font-size: var(--vscode-fontSize-label2);
+	cursor: pointer;
+}
+
+.onyx-onboarding-disclosure-toggle:hover {
+	background: var(--vscode-toolbar-hoverBackground);
+	color: var(--vscode-foreground);
+}
+
+.onyx-onboarding-disclosure-toggle:focus-visible {
+	outline: var(--vscode-strokeThickness) solid var(--vscode-focusBorder);
+	outline-offset: -1px;
+}
+
+.onyx-onboarding-disclosure-toggle .codicon.expanded {
+	transform: rotate(90deg);
+}
+
+.monaco-enable-motion .onyx-onboarding-disclosure-toggle {
+	transition: background-color 80ms linear, color 80ms linear;
+}
+
+.monaco-enable-motion .onyx-onboarding-disclosure-toggle .codicon {
+	transition: transform 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.onyx-onboarding-disclosure-panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--vscode-spacing-size80);
+	margin-top: var(--vscode-spacing-size80);
+	padding-left: var(--vscode-spacing-size200);
+}
+
+.onyx-onboarding-disclosure-panel[hidden],
+.onyx-onboarding-note[hidden] {
+	display: none;
+}
+
+.monaco-enable-motion .onyx-onboarding-disclosure-panel:not([hidden]) {
+	animation: onyx-onboarding-reveal 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes onyx-onboarding-reveal {
+	from { opacity: 0; transform: translateY(4px); }
+	to { opacity: 1; transform: none; }
 }
 
 @keyframes onyx-onboarding-breathe {
