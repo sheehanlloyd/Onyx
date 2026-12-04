@@ -30,7 +30,7 @@ import { IUnavailablePermissionLevel } from '../../../../browser/agentSessions/a
 suite('PermissionPickerActionItem', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function setup(enabled: boolean, supported: boolean | undefined, managed = false) {
+	function setup(enabled: boolean, supported: boolean | undefined, managed = false, defaultLevel?: { label: string; shortLabel: string; detail: string; description: string }) {
 		const sandboxEnabled = observableValue<boolean | undefined>('sandboxEnabled', enabled);
 		const sandboxDevContainerSupported = observableValue<boolean | undefined>('sandboxDevContainerSupported', supported);
 		const managedSandboxEnforced = observableValue('managedSandboxEnforced', managed);
@@ -62,6 +62,7 @@ suite('PermissionPickerActionItem', () => {
 			{
 				currentPermissionLevel: constObservable(ChatPermissionLevel.Default),
 				setPermissionLevel: () => { },
+				getDefaultLevelPresentation: defaultLevel ? () => defaultLevel : undefined,
 				isResolving,
 				isSandboxToggleApplicable: () => true,
 				getSandboxToggleSettingId: () => 'test.sandbox.enabled',
@@ -101,6 +102,7 @@ suite('PermissionPickerActionItem', () => {
 			toggle: () => visibleToggle,
 			hides: () => hides,
 			isOpen: () => trigger.ariaExpanded === 'true',
+			label: () => trigger.querySelector('.chat-input-picker-label')?.textContent,
 		};
 	}
 
@@ -287,5 +289,10 @@ suite('PermissionPickerActionItem', () => {
 		picker.show();
 		toggle()!.onChange(false);
 		assert.deepStrictEqual({ checked: toggle()?.checked, disabled: toggle()?.disabled, writes }, { checked: true, disabled: true, writes: [] });
+	});
+	test('Onyx: the Default level is named as the delegate says, and without one it is upstream\'s', () => {
+		const named = setup(false, true, false, { label: 'Every command asks; edits are proposals', shortLabel: 'Every command asks', detail: 'detail', description: 'description' });
+		const plain = setup(false, true);
+		assert.deepStrictEqual({ named: named.label(), plain: plain.label() }, { named: 'Every command asks', plain: 'Default permissions' });
 	});
 });

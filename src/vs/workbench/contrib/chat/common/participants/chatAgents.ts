@@ -138,6 +138,10 @@ export interface IChatAgentMetadata {
 	additionalWelcomeMessage?: string | IMarkdownString;
 	/** The empty chat's welcome, when the default agent supplies its own instead of the generic one. */
 	welcome?: { readonly title: string; readonly message: IMarkdownString; readonly icon?: ThemeIcon | URI; readonly tips?: IMarkdownString };
+	/** The empty input's placeholder in Agent mode, when the default agent supplies its own instead of the mode's description. */
+	inputPlaceholder?: string;
+	/** How the permission picker names the Default level, when the default agent says what that default is. Behaviour is unchanged. */
+	defaultPermissions?: { readonly label: string; readonly shortLabel: string; readonly detail: string; readonly description: string };
 }
 
 export type UserSelectedTools = Record<string, boolean>;

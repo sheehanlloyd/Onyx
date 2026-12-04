@@ -19,6 +19,7 @@ import { IContextKeyService } from '../../../../../../platform/contextkey/common
 import { IKeybindingService } from '../../../../../../platform/keybinding/common/keybinding.js';
 import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
 import { ChatConfiguration, ChatPermissionLevel } from '../../../common/constants.js';
+import { IChatAgentMetadata } from '../../../common/participants/chatAgents.js';
 import { getOrganizationDefaultApprovalLevel } from '../../../common/agentHostConfigPolicy.js';
 import { IChatSessionProviderOptionItem, SessionType } from '../../../common/chatSessionsService.js';
 import { MenuItemAction } from '../../../../../../platform/actions/common/actions.js';
@@ -55,6 +56,8 @@ export interface IPermissionPickerDelegate {
 	readonly availableLevels?: readonly ChatPermissionLevel[];
 	/** Supported levels the session does not currently allow. They are shown disabled and are never selectable. */
 	readonly unavailableLevels?: IObservable<readonly IUnavailablePermissionLevel[]>;
+	/** How to name the Default level when the default agent says what that default is (Onyx); its behaviour is the same. */
+	readonly getDefaultLevelPresentation?: () => IChatAgentMetadata['defaultPermissions'];
 	/**
 	 * The setting id the elevated-level warning dialog links to as "make this
 	 * the default". Defaults to `chat.permissions.default`; agent-host sessions
@@ -104,7 +107,8 @@ interface IPermissionLevelMeta {
 	readonly elevated: boolean;
 }
 
-function getPermissionLevelMeta(level: ChatPermissionLevel): IPermissionLevelMeta {
+/** `defaultLevel` is how the default agent names the Default level, when it does (Onyx); the level's behaviour is the same. */
+function getPermissionLevelMeta(level: ChatPermissionLevel, defaultLevel?: IChatAgentMetadata['defaultPermissions']): IPermissionLevelMeta {
 	switch (level) {
 		case ChatPermissionLevel.Assisted:
 			return {
@@ -138,6 +142,9 @@ function getPermissionLevelMeta(level: ChatPermissionLevel): IPermissionLevelMet
 			};
 		case ChatPermissionLevel.Default:
 		default:
+			if (defaultLevel) {
+				return { id: 'chat.permissions.default', ...defaultLevel, icon: ThemeIcon.fromId(Codicon.shield.id), elevated: false };
+			}
 			return {
 				id: 'chat.permissions.default',
 				label: localize('permissions.default', "Default permissions"),
@@ -241,8 +248,9 @@ export class PermissionPickerActionItem extends ChatInputPickerActionViewItem {
 				const levels = getOfferedPermissionLevels(delegate.availableLevels ?? DEFAULT_PERMISSION_LEVELS, delegate.unavailableLevels?.get());
 				// Only pickers seeded from `chat.defaultConfiguration` start from the organization's default.
 				const organizationDefault = delegate.defaultSettingKey === ChatConfiguration.DefaultConfiguration ? getOrganizationDefaultApprovalLevel(configurationService) : undefined;
+				const defaultLevel = delegate.getDefaultLevelPresentation?.();
 				const actions: IActionWidgetDropdownAction[] = levels.map(level => {
-					const meta = getPermissionLevelMeta(level);
+					const meta = getPermissionLevelMeta(level, defaultLevel);
 					const unavailable = getUnavailablePresentation(level);
 					const hover = unavailable
 						? unavailable.hover
@@ -434,7 +442,7 @@ export class PermissionPickerActionItem extends ChatInputPickerActionViewItem {
 			label = selected.name;
 			tooltip = selected.description ?? selected.name;
 		} else {
-			const meta = getPermissionLevelMeta(level);
+			const meta = getPermissionLevelMeta(level, this.delegate.getDefaultLevelPresentation?.());
 			icon = meta.icon;
 			label = meta.shortLabel;
 			tooltip = this.delegate.getPermissionLevelHover?.(level, meta) ?? meta.description;

@@ -4670,6 +4670,7 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 							},
 							isSandboxToggleApplicable: () => this.localSandboxToggleAvailable.get(),
 							sandboxEnabled: this.localSandboxToggleChecked,
+							getDefaultLevelPresentation: () => this.agentService.getDefaultAgent(this.location, ChatModeKind.Agent)?.metadata.defaultPermissions,
 						};
 						const createPicker = () => this.instantiationService.createInstance(PermissionPickerActionItem, action, delegate, getSecondaryPickerOptions(action.id));
 						secondaryOverflowPickerHandlers.set(action.id, anchor => showOverflowPicker(createPicker, anchor));
