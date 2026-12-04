@@ -90,6 +90,9 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		'chat.persistentProgress': 'drawMonochromeNoIcon',
 		// The welcome page's footer offers a GitHub sign-in when there is no account; there is none to have here.
 		'chat.welcomePage.signIn.enabled': false,
+		// The first terminal's hint offers "Type copilot to use Copilot CLI" whenever AI features are on, which in
+		// this product they always are; there is no Copilot CLI here, so the hint has nothing to offer.
+		'terminal.integrated.initialHint': false,
 		// The gallery is Open VSX (D1). It is asked when the user opens the
 		// Extensions view, searches or installs; it is not asked in the
 		// background. Upstream checks for and installs extension updates on a

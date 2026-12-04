@@ -147,6 +147,9 @@ one. `src/vs/workbench/contrib/onyx/common/onyxConfiguration.ts` calls
 
 - `chat.titleBar.openInAgentsWindow.enabled: false` and `chat.agentsWindowBanner.enabled: false`
   (B3): the chrome that invites the user into the Agents window, which this product does not open.
+- `terminal.integrated.initialHint: false`: with AI features on, which they always are here, the first
+  terminal's hint says "Type copilot to use Copilot CLI", and there is no Copilot CLI in this product.
+  `OnyxChatDefaults` reads it from the registry.
 
 - `extensions.autoCheckUpdates: false`, `extensions.autoUpdate: false`,
   `extensions.ignoreRecommendations: true` and `workbench.enableExperiments: false` (D1, D8):
