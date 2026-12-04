@@ -117,6 +117,31 @@ suite('OnyxChangeSetService', () => {
 		});
 	});
 
+	test('c.1: a rejection leaves a record as an acceptance does: the session counts both, and each rejection is announced with its hunk count', async () => {
+		const result = await withRig(async rig => {
+			const rejections: string[] = [];
+			const listener = rig.changeSet.onDidReject(event => rejections.push(`${event.path} ${event.hunks}`));
+			try {
+				await rig.changeSet.stage(PATH, [ADD, SUB]);
+				const [first] = staged(rig)!.hunks.map(hunk => hunk.id);
+				await rig.changeSet.acceptHunk(PATH, first);
+				const afterAccept = rig.changeSet.decisions.get();
+				rig.changeSet.rejectFile(PATH);
+				await rig.changeSet.stage(PATH, [SUB]);
+				rig.changeSet.rejectAll();
+				rig.changeSet.rejectAll();
+				return { afterAccept, decisions: rig.changeSet.decisions.get(), rejections };
+			} finally {
+				listener.dispose();
+			}
+		});
+		assert.deepStrictEqual(result, {
+			afterAccept: { accepted: 1, rejected: 0 },
+			decisions: { accepted: 1, rejected: 2 },
+			rejections: [`${PATH} 1`, `${PATH} 1`],
+		});
+	});
+
 	test('R-12: the user edits the lines of hunk 1, then accepts what was shown as hunk 1: it is refused with "look again", nothing of hunk 2 is applied, and hunk 1 is on show as a conflict with both texts', async () => {
 		const result = await withRig(async rig => {
 			await rig.changeSet.stage(PATH, [ADD, SUB]);

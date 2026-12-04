@@ -6,7 +6,7 @@
 import * as DOM from '../../../../../base/browser/dom.js';
 import * as aria from '../../../../../base/browser/ui/aria/aria.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
-import { disposableTimeout } from '../../../../../base/common/async.js';
+import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
 import { DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
 import { autorun } from '../../../../../base/common/observable.js';
 import { localize, localize2 } from '../../../../../nls.js';
@@ -18,11 +18,13 @@ import { IContextMenuService } from '../../../../../platform/contextview/browser
 import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
+import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
 import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
 import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
 import { ViewPane } from '../../../../browser/parts/views/viewPane.js';
 import { IViewletViewOptions } from '../../../../browser/parts/views/viewsViewlet.js';
 import { IViewDescriptorService } from '../../../../common/views.js';
+import { IViewsService } from '../../../../services/views/common/viewsService.js';
 import { IOnyxStagedFile, IOnyxChangeSetService } from './onyxChangeSetService.js';
 import { IOnyxVerificationService } from '../verification/onyxVerificationService.js';
 import { hunkConfidencePercent, IOnyxHunkConfidenceDecision } from '../../common/onyxCalibration.js';
@@ -30,11 +32,15 @@ import { IOnyxEditCertificate, summarizeCertificate } from '../../common/onyxEdi
 import { describeVerification } from '../../common/onyxVerification.js';
 import { summarizeChangeSet } from '../../common/onyxChangeSet.js';
 import { renderOnyxGem } from '../onyxGem.js';
+import { inkThen } from '../onyxInk.js';
+import { IOnyxTerminalService } from '../terminal/onyxTerminalTool.js';
+import { describeDecisions, tallyDecisions } from '../../common/onyxDecisionRecord.js';
 
 const $ = DOM.$;
 
-/** How long an accepted hunk shows as accepted before the view re-renders (spec item 5). */
-export const ACCEPTANCE_MOMENT_MS = 160;
+/** When this window's session began: the decision record counts approvals from here on. */
+const SESSION_START = Date.now();
+
 
 /**
  * "Onyx Changes": the review surface for everything the agent wants to edit.
@@ -52,7 +58,7 @@ export class OnyxChangesViewPane extends ViewPane {
 	private readonly _expandedFiles = new Set<string>();
 	private readonly _renderDisposables = this._register(new DisposableStore());
 	private _lastAnnouncedCount = 0;
-	/** While set, an accepted hunk or file is on show as accepted and the re-render waits (spec item 5). */
+	/** While set, accepted hunks are on show as the ink closes, holds and fades, and the re-render waits (IDENTITY.md, Motion). */
 	private readonly _settling = this._register(new MutableDisposable());
 	private _renderWaiting = false;
 
@@ -70,6 +76,7 @@ export class OnyxChangesViewPane extends ViewPane {
 		@IOnyxChangeSetService private readonly _changeSetService: IOnyxChangeSetService,
 		@IOnyxVerificationService private readonly _verificationService: IOnyxVerificationService,
 		@IAccessibilityService private readonly _accessibilityService: IAccessibilityService,
+		@IOnyxTerminalService private readonly _terminalService: IOnyxTerminalService,
 	) {
 		super(options, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
 	}
@@ -81,6 +88,8 @@ export class OnyxChangesViewPane extends ViewPane {
 			const files = this._changeSetService.files.read(reader);
 			// What is known about each file's verification changes what the view says, too (C2).
 			this._verificationService.results.read(reader);
+			// And so does what the user has decided this session (improvement c.1).
+			this._changeSetService.decisions.read(reader);
 			this._render(files);
 		}));
 		// Coming back to the view is the moment staleness matters: re-check every
@@ -106,6 +115,8 @@ export class OnyxChangesViewPane extends ViewPane {
 			this._renderWaiting = true;
 			return;
 		}
+		// The keyboard keeps its place: the hunk it was on is focused again after the re-render, if it is still there.
+		const focusedHunk = this._focusedHunk()?.dataset.hunk;
 		this._renderDisposables.clear();
 		DOM.clearNode(content);
 		this._firstHeader = undefined;
@@ -133,6 +144,13 @@ export class OnyxChangesViewPane extends ViewPane {
 			}
 		}
 
+		// The decision record (improvement c.1): a rejection leaves a record as an acceptance does.
+		const openHunks = files.reduce((count, file) => count + file.hunks.length, 0);
+		const record = describeDecisions(tallyDecisions(this._changeSetService.decisions.get(), openHunks, this._terminalService.approvalHistory(), SESSION_START));
+		if (record) {
+			DOM.append(content, $('.onyx-changes-record')).textContent = record;
+		}
+
 		if (files.length === 0) {
 			const empty = DOM.append(content, $('.onyx-empty'));
 			DOM.append(DOM.append(empty, $('.onyx-empty-mark')), renderOnyxGem(40));
@@ -148,6 +166,7 @@ export class OnyxChangesViewPane extends ViewPane {
 			: localize('onyx.changes.summary', "{0} files · +{1} −{2}", summary.fileCount, summary.addedLines, summary.removedLines);
 		const headerActions = DOM.append(header, $('.onyx-run-actions'));
 		this._textButton(headerActions, localize('onyx.changes.acceptAll', "Accept All"), localize('onyx.changes.acceptAllTitle', "Apply every staged edit"), true, async () => {
+			this._showAccepted(content.querySelectorAll<HTMLElement>('.onyx-change-hunk.onyx-pencil'));
 			const applied = await this._changeSetService.acceptAll();
 			aria.status(applied === 1
 				? localize('onyx.changes.acceptedAll.one', "Applied edits to 1 file.")
@@ -160,6 +179,9 @@ export class OnyxChangesViewPane extends ViewPane {
 
 		for (const file of files) {
 			this._renderFile(content, file);
+		}
+		if (focusedHunk) {
+			this._hunkElements().find(hunk => hunk.dataset.hunk === focusedHunk)?.focus();
 		}
 	}
 
@@ -183,7 +205,11 @@ export class OnyxChangesViewPane extends ViewPane {
 		stat.textContent = `+${counts.addedLines} −${counts.removedLines}`;
 		if (file.risk) {
 			const risk = DOM.append(header, $(`.onyx-chip.onyx-risk-${file.risk.level}`));
-			risk.textContent = localize('onyx.changes.risk', "{0} risk", file.risk.level);
+			risk.textContent = file.risk.level === 'elevated'
+				? localize('onyx.changes.risk.elevated', "Elevated risk")
+				: file.risk.level === 'moderate'
+					? localize('onyx.changes.risk.moderate', "Moderate risk")
+					: localize('onyx.changes.risk.low', "Low risk");
 			risk.title = file.risk.reason;
 		}
 
@@ -218,7 +244,18 @@ export class OnyxChangesViewPane extends ViewPane {
 		}
 		const body = DOM.append(element, $('.onyx-change-file-body'));
 		for (const hunk of file.hunks) {
-			const hunkElement = DOM.append(body, $('.onyx-change-hunk'));
+			const hunkElement = DOM.append(body, $('.onyx-change-hunk.onyx-pencil'));
+			hunkElement.tabIndex = -1;
+			hunkElement.dataset.path = file.proposal.path;
+			hunkElement.dataset.hunk = hunk.id;
+			hunkElement.setAttribute('role', 'group');
+			hunkElement.addEventListener('keydown', event => {
+				if (event.key === 'Enter' && event.target === hunkElement) {
+					event.preventDefault();
+					this._changeSetService.openDiff(file.proposal.path);
+				}
+			});
+			hunkElement.setAttribute('aria-label', localize('onyx.changes.hunkLabel', "Proposed change at line {0} of {1}: {2} lines removed, {3} added. Waiting for your decision.", hunk.originalStart + 1, file.proposal.path, hunk.originalLines.length, hunk.newLines.length));
 			hunkElements.push(hunkElement);
 			const hunkHeader = DOM.append(hunkElement, $('.onyx-change-hunk-header'));
 			DOM.append(hunkHeader, $('span.onyx-change-hunk-line')).textContent = localize('onyx.changes.hunkAt', "Line {0}", hunk.originalStart + 1);
@@ -264,31 +301,88 @@ export class OnyxChangesViewPane extends ViewPane {
 	}
 
 	/**
-	 * The acceptance moment (spec item 5): the accepted hunks' dashed rule closes into a solid ok rule for
-	 * {@link ACCEPTANCE_MOMENT_MS} before the view re-renders. The accept itself happens on the click, as before;
-	 * only the re-render waits, and nothing waits when the user has asked for reduced motion. While it waits the
-	 * view takes no clicks, so a second click cannot land on a hunk that is already gone.
+	 * The acceptance moment, the identity's signature motion (`onyxInk.ts`): the accepted hunks' dashed gold
+	 * rule closes into ink, holds and fades, and then the view re-renders and they leave. The accept itself
+	 * happens on the click, as before; only the re-render waits. The view takes no clicks while the rule
+	 * closes, and an inked hunk takes none at all. With reduced motion nothing waits. A second accept while
+	 * one is on show starts the moment again for the new hunks; the earlier ones stay inked until the one re-render.
 	 */
 	private _showAccepted(hunks: Iterable<HTMLElement>): void {
-		const shown = [...hunks];
+		const shown = [...hunks].filter(hunk => !hunk.classList.contains('inked'));
 		// A collapsed file has no hunk on show to close, so there is no moment to wait for.
 		if (this._accessibilityService.isMotionReduced() || !this._content || shown.length === 0) {
 			return;
 		}
-		for (const hunk of shown) {
-			hunk.classList.add('accepted');
-		}
-		const content = this._content;
-		content.classList.add('settling');
-		this._renderWaiting = false;
-		this._settling.value = disposableTimeout(() => {
-			content.classList.remove('settling');
+		this._settling.value = inkThen(shown, this._content, false, () => {
 			this._settling.clear();
 			if (this._renderWaiting) {
 				this._renderWaiting = false;
 				this._render(this._changeSetService.files.get());
 			}
-		}, ACCEPTANCE_MOMENT_MS);
+		});
+	}
+
+	/** The hunks on show, in order, for the keyboard path through the view. */
+	private _hunkElements(): HTMLElement[] {
+		return this._content ? [...this._content.querySelectorAll<HTMLElement>('.onyx-change-hunk.onyx-pencil:not(.inked)')] : [];
+	}
+
+	/** The hunk the keyboard is on: the focused one, or the one holding focus. */
+	private _focusedHunk(): HTMLElement | undefined {
+		const active = this._content?.ownerDocument.activeElement;
+		return active instanceof HTMLElement ? active.closest<HTMLElement>('.onyx-change-hunk.onyx-pencil:not(.inked)') ?? undefined : undefined;
+	}
+
+	/**
+	 * Moves the keyboard to the next or previous staged hunk, expanding every file first so each hunk can
+	 * be reached, and says where it landed. Returns false when there is no hunk to move to.
+	 */
+	focusHunk(direction: 1 | -1): boolean {
+		const files = this._changeSetService.files.get();
+		if (files.some(file => !this._expandedFiles.has(file.proposal.path))) {
+			for (const file of files) {
+				this._expandedFiles.add(file.proposal.path);
+			}
+			this._render(files);
+		}
+		const hunks = this._hunkElements();
+		if (hunks.length === 0) {
+			return false;
+		}
+		const current = this._focusedHunk();
+		const index = current ? hunks.indexOf(current) : -1;
+		const next = hunks[index === -1 ? (direction === 1 ? 0 : hunks.length - 1) : (index + direction + hunks.length) % hunks.length];
+		next.focus();
+		return true;
+	}
+
+	/** Accepts or rejects the hunk the keyboard is on, then moves to the next one. */
+	async decideFocusedHunk(accept: boolean): Promise<void> {
+		const hunk = this._focusedHunk();
+		const path = hunk?.dataset.path;
+		const id = hunk?.dataset.hunk;
+		if (!hunk || !path || !id) {
+			return;
+		}
+		const hunks = this._hunkElements();
+		const following = hunks[hunks.indexOf(hunk) + 1];
+		following?.focus();
+		if (accept) {
+			this._showAccepted([hunk]);
+			await this._changeSetService.acceptHunk(path, id);
+			aria.status(localize('onyx.changes.acceptedHunk', "Accepted the change at {0}.", path));
+		} else {
+			this._changeSetService.rejectHunk(path, id);
+			aria.status(localize('onyx.changes.rejectedHunk', "Rejected the change at {0}. The file was not changed.", path));
+		}
+	}
+
+	/** Opens the diff of the file the keyboard is on. */
+	openFocusedHunk(): void {
+		const path = this._focusedHunk()?.dataset.path;
+		if (path) {
+			this._changeSetService.openDiff(path);
+		}
 	}
 
 	private _iconButton(parent: HTMLElement, codicon: string, title: string, onClick: () => void): void {
@@ -302,7 +396,8 @@ export class OnyxChangesViewPane extends ViewPane {
 	}
 
 	private _textButton(parent: HTMLElement, label: string, title: string, primary: boolean, onClick: () => void): void {
-		const button = DOM.append(parent, $(primary ? 'button.onyx-text-button.primary' : 'button.onyx-text-button')) as HTMLButtonElement;
+		// The one primary here settles proposals, so it is a decision button: the gold fill, nowhere else (IDENTITY.md).
+		const button = DOM.append(parent, $(primary ? 'button.onyx-text-button.onyx-decision' : 'button.onyx-text-button')) as HTMLButtonElement;
 		button.textContent = label;
 		button.title = title;
 		button.addEventListener('click', event => {
@@ -368,3 +463,79 @@ export function describeCertificate(certificate: IOnyxEditCertificate): { readon
 		case 'whole-file': return { text: localize('onyx.changes.certificate.wholeFile', "Whole-file proposal · no quoted text to place"), readClosely: false };
 	}
 }
+
+/** The keyboard path through the Changes view: move between hunks, and accept or reject the one the keyboard is on. */
+const changesFocused = ContextKeyExpr.equals('focusedView', OnyxChangesViewPane.ID);
+
+function changesView(accessor: ServicesAccessor): OnyxChangesViewPane | undefined {
+	return accessor.get(IViewsService).getActiveViewWithId<OnyxChangesViewPane>(OnyxChangesViewPane.ID) ?? undefined;
+}
+
+registerAction2(class NextOnyxHunkAction extends Action2 {
+	constructor() {
+		super({
+			id: 'onyx.changes.nextHunk',
+			title: localize2('onyx.changes.nextHunkAction', "Rockling: Go to Next Proposed Change"),
+			f1: false,
+			keybinding: { weight: KeybindingWeight.WorkbenchContrib, when: changesFocused, primary: KeyCode.DownArrow },
+		});
+	}
+	run(accessor: ServicesAccessor): void {
+		changesView(accessor)?.focusHunk(1);
+	}
+});
+
+registerAction2(class PreviousOnyxHunkAction extends Action2 {
+	constructor() {
+		super({
+			id: 'onyx.changes.previousHunk',
+			title: localize2('onyx.changes.previousHunkAction', "Rockling: Go to Previous Proposed Change"),
+			f1: false,
+			keybinding: { weight: KeybindingWeight.WorkbenchContrib, when: changesFocused, primary: KeyCode.UpArrow },
+		});
+	}
+	run(accessor: ServicesAccessor): void {
+		changesView(accessor)?.focusHunk(-1);
+	}
+});
+
+registerAction2(class AcceptFocusedOnyxHunkAction extends Action2 {
+	constructor() {
+		super({
+			id: 'onyx.changes.acceptFocused',
+			title: localize2('onyx.changes.acceptFocusedAction', "Rockling: Accept the Focused Change"),
+			f1: false,
+			keybinding: { weight: KeybindingWeight.WorkbenchContrib, when: changesFocused, primary: KeyMod.CtrlCmd | KeyCode.Enter },
+		});
+	}
+	async run(accessor: ServicesAccessor): Promise<void> {
+		await changesView(accessor)?.decideFocusedHunk(true);
+	}
+});
+
+registerAction2(class RejectFocusedOnyxHunkAction extends Action2 {
+	constructor() {
+		super({
+			id: 'onyx.changes.rejectFocused',
+			title: localize2('onyx.changes.rejectFocusedAction', "Rockling: Reject the Focused Change"),
+			f1: false,
+			keybinding: { weight: KeybindingWeight.WorkbenchContrib, when: changesFocused, primary: KeyMod.CtrlCmd | KeyCode.Backspace },
+		});
+	}
+	async run(accessor: ServicesAccessor): Promise<void> {
+		await changesView(accessor)?.decideFocusedHunk(false);
+	}
+});
+
+registerAction2(class OpenFocusedOnyxHunkAction extends Action2 {
+	constructor() {
+		super({
+			id: 'onyx.changes.openFocused',
+			title: localize2('onyx.changes.openFocusedAction', "Rockling: Open the Focused Change"),
+			f1: false,
+		});
+	}
+	run(accessor: ServicesAccessor): void {
+		changesView(accessor)?.openFocusedHunk();
+	}
+});

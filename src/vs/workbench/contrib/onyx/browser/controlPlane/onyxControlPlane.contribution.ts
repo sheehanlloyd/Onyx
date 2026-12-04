@@ -16,6 +16,10 @@ import { SyncDescriptor } from '../../../../../platform/instantiation/common/des
 import { ViewPaneContainer } from '../../../../browser/parts/views/viewPaneContainer.js';
 import { Extensions as ViewExtensions, IViewContainersRegistry, IViewsRegistry, ViewContainer, ViewContainerLocation } from '../../../../common/views.js';
 import { OnyxChangesViewPane } from '../changes/onyxChangesView.js';
+import { IOnyxChangeSetService } from '../changes/onyxChangeSetService.js';
+import { Disposable } from '../../../../../base/common/lifecycle.js';
+import { IContextKeyService, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../common/contributions.js';
 import { OnyxActivityViewPane } from './onyxActivityView.js';
 import { OnyxComputeViewPane } from './onyxComputeView.js';
 import { OnyxContextBudgetViewPane } from './onyxContextBudgetView.js';
@@ -94,3 +98,25 @@ Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry).registerViews([
 		weight: 30,
 	},
 ], container);
+
+/** True once the user has accepted a proposed change in this window, from the Changes view or inline edit. */
+export const OnyxHasAcceptedProposalContext = new RawContextKey<boolean>('onyxHasAcceptedProposal', false, localize('onyxHasAcceptedProposal', "Whether the user has accepted a proposed change in this window."));
+
+/** Sets {@link OnyxHasAcceptedProposalContext} on the first accepted hunk; every accept goes through the change set service. */
+class OnyxAcceptedProposalContribution extends Disposable implements IWorkbenchContribution {
+	static readonly ID = 'workbench.contrib.onyxAcceptedProposal';
+
+	constructor(
+		@IOnyxChangeSetService changeSetService: IOnyxChangeSetService,
+		@IContextKeyService contextKeyService: IContextKeyService,
+	) {
+		super();
+		const hasAccepted = OnyxHasAcceptedProposalContext.bindTo(contextKeyService);
+		const listener = this._register(changeSetService.onDidApply(() => {
+			hasAccepted.set(true);
+			listener.dispose();
+		}));
+	}
+}
+
+registerWorkbenchContribution2(OnyxAcceptedProposalContribution.ID, OnyxAcceptedProposalContribution, WorkbenchPhase.AfterRestored);
