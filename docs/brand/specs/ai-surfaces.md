@@ -632,3 +632,61 @@ Dark, light, HC dark and HC light each:
 3. Proposal diffs get an added-line background distinct from ok green; git diffs are unchanged (b.2, b.4).
 4. Acceptance is ink, not green: close, hold, fade (b.1). Green is only for verified results (b.0, b.5, b.9).
 5. All three improvements (c.1, c.2, c.3) are approved. `⌘⇧⏎` for `onyx.focusWaiting` only if it is free in upstream and product defaults.
+
+## Phase 3: what was implemented, and where it differs
+
+Built on the Rockling identity (`IDENTITY.md`, the generated themes). Each item below is in this branch with unit tests unless it says otherwise.
+
+**Implemented**
+- Colours (`onyxColors.ts`): `onyx.ink`, `onyx.decisionButton.background`, `.hoverBackground` and `.foreground`, and `onyx.proposalInsertedBackground` are registered with defaults from the four Rockling themes. `onyx.glow` is removed. The high-contrast accent is gold and warn is ember.
+- The acceptance moment (`onyxInk.ts`, `media/onyxInk.css`): `inkThen` and the `.onyx-pencil` rule, drawn as in SURFACES.md item 3. It is used by the Changes view (hunk, file, Accept All) and by inline edit's accept.
+- Changes view:
+  - proposal diff colours: editor text on the proposal wash or the removed-line background
+  - risk in sentence case, in ember (warn), never in error
+  - Accept All as the decision button
+  - a keyboard path: `onyx.changes.nextHunk` and `previousHunk` (↓ ↑), `acceptFocused` (⌘⏎), `rejectFocused` (⌘⌫), `openFocused` (⏎ on a hunk); the hunk the keyboard is on keeps focus through a re-render
+  - an accessible name for each hunk
+- Inline edit:
+  - replaced lines are struck through on the removed-line background
+  - the proposal zone is in pencil at full strength, with an accessible name
+  - the current hunk is outlined and marked in the overview ruler
+  - key hints come from the keybinding service
+  - "Accept" instead of "Keep"
+  - Escape announces what it discarded and does not fire while the suggest widget is open
+  - `onyx.inlineEdit.readProposal` (⌥F2)
+  - the glyph instead of a sparkle
+- Approvals:
+  - one card (`approvalCard`) for commands, network calls and project checks
+  - Run Once as the decision button
+  - the decided line carries two marks (c.3, `decidedMarks`): an ink disc for allowed or a slashed circle for denied, then an error mark for a failed exit or an open ring for stopped. Exit 0 gets no mark.
+- Runs and the control plane:
+  - run marks by shape (c.2, `runMark`); paused is muted; finishing is never green
+  - step marks by shape
+  - transitions run only under `.monaco-enable-motion`
+  - Context Budget is drawn in information colours
+- Review: the model's findings are Info markers. Their source is the product name and each message begins "Model review:". "No problems found" is no longer a success mark.
+- Datasheet: ✕ for measured and failed.
+- c.1 decision record: the change set service counts accepted and rejected hunks and fires `onDidReject`. The Changes view shows "This session: … proposed · … accepted · … rejected · … open · … commands allowed, … denied".
+- c.2 waiting state:
+  - `whatIsWaiting` and `runMark`
+  - the terminal service's `waitingRuns`
+  - `onyx.focusWaiting`, "Go to What Is Waiting for You", run by both status bar decision items
+- Shell requests:
+  - no sparkles: the chat agent uses `codicon-vscode`, which the identity draws as the glyph; the commit action uses `$(git-commit)`
+  - `onyxHasAcceptedProposal` is set on the first accepted hunk from either surface
+  - the status bar uses the accent only while a decision waits, has no idle icon and no pulse, and localises "tok/s"
+
+**Different from the plan**
+- Timing follows `IDENTITY.md`: close 160 ms, hold 320 ms, fade 240 ms (720 ms in all).
+  - The view takes no clicks during the close (160 ms), as SURFACES.md asks.
+  - An inked hunk takes no clicks at all.
+  - The re-render waits for the fade, so the hold and fade are seen.
+  - With reduced motion nothing waits.
+- `onyx.focusWaiting` has no default key: ⌘⇧⏎ is upstream's Insert Line Above.
+- Rejections are counted for the session and fired as an event. They are not written to the run journal: a new trace record kind would change trace conformance, so that is left for a separate change.
+- The chat agent's avatar uses the glyph codicon, not an image URI, so it follows the text colour in every theme.
+
+**Not done in this branch (follow-ups)**
+- Localising the agent loop's activity strings (`onyxAgentLoop.ts`, about 30). The simulation baselines quote them, so they need their own change.
+- Run-control commands (`onyx.run.pause` and the others), and replacing the debug codicons on the run header. The e2e suite selects `.codicon-debug-stop`.
+- Per-run re-rendering in Agent Activity; raw enum values in the accessible view.
