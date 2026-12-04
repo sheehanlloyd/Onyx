@@ -203,7 +203,7 @@ export class OnyxChangesViewPane extends ViewPane {
 		name.textContent = file.proposal.path;
 		name.title = file.proposal.path;
 		if (file.proposal.kind === 'create') {
-			DOM.append(header, $('.onyx-chip')).textContent = localize('onyx.changes.new', "new file");
+			DOM.append(header, $('.onyx-chip')).textContent = localize('onyx.changes.new', "New file");
 		}
 		const counts = summarizeChangeSet([file.proposal]);
 		const stat = DOM.append(header, $('.onyx-change-file-stat'));

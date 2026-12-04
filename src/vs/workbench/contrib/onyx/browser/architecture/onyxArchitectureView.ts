@@ -153,7 +153,7 @@ export class OnyxArchitectureViewPane extends ViewPane {
 		const header = DOM.append(content, $('.onyx-arch-header'));
 		header.textContent = localize('onyx.arch.summary', "{0} modules · {1} files · analyzed in {2}", map.modules.length, map.totalFiles, map.analysisMs >= 1000 ? `${(map.analysisMs / 1000).toFixed(1)}s` : `${map.analysisMs}ms`);
 		if (map.truncated) {
-			DOM.append(header, $('span.onyx-chip')).textContent = localize('onyx.arch.truncated', "capped");
+			DOM.append(header, $('span.onyx-chip')).textContent = localize('onyx.arch.truncated', "Capped");
 		}
 
 		for (const module of map.modules) {

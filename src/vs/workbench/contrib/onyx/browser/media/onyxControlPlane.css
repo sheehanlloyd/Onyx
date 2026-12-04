@@ -195,13 +195,12 @@
 	font-weight: var(--vscode-fontWeight-semiBold);
 }
 
+/* A chip is a quiet fact in sentence case ("Chat", "Moderate risk"): capitals would outshout the line it sits on. */
 .onyx-chip {
 	flex-shrink: 0;
 	padding: var(--vscode-spacing-size20) var(--vscode-spacing-size80);
 	border-radius: var(--vscode-cornerRadius-circle);
 	font-size: var(--vscode-fontSize-label3);
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
 	color: var(--vscode-descriptionForeground);
 	background: var(--vscode-badge-background);
 }

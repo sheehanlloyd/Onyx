@@ -112,15 +112,7 @@
 }
 
 /* Risk asks for closer reading; it is not a failure, so it is ember (warn), never error. Moderate is text only;
-   elevated adds an outline, so the two differ by shape as well as by weight. In sentence case ("Moderate risk"),
-   not the chip's uppercase, so it does not outshout the code (ai-surfaces.md). */
-.onyx-chip.onyx-risk-low,
-.onyx-chip.onyx-risk-moderate,
-.onyx-chip.onyx-risk-elevated {
-	text-transform: none;
-	letter-spacing: normal;
-}
-
+   elevated adds an outline, so the two differ by shape as well as by weight. */
 .onyx-chip.onyx-risk-moderate,
 .onyx-chip.onyx-risk-elevated {
 	color: var(--vscode-onyx-warn);
