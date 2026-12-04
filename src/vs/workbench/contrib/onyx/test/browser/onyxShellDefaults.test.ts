@@ -12,6 +12,8 @@ import { TestStorageService } from '../../../../test/common/workbenchTestService
 import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { ITOCEntry, tocData } from '../../../preferences/browser/settingsLayout.js';
+import { settingKeyToDisplayFormat } from '../../../preferences/browser/settingsTreeModels.js';
+import product from '../../../../../platform/product/common/product.js';
 import { OnyxSettingId, ROCKLING_MAC_EDITOR_FONT_FAMILY } from '../../common/onyxConfiguration.js';
 
 /**
@@ -41,6 +43,16 @@ suite('OnyxShellDefaults', () => {
 			editorFontFamily: isMacintosh ? ROCKLING_MAC_EDITOR_FONT_FAMILY : undefined,
 		});
 		assert.ok(ROCKLING_MAC_EDITOR_FONT_FAMILY.startsWith('ui-monospace, Menlo'));
+	});
+
+	test('a Rockling setting is labelled with the product\'s name, not the id\'s first word', () => {
+		assert.deepStrictEqual({
+			strictLocal: settingKeyToDisplayFormat('onyx.inference.strictLocal'),
+			endpoints: settingKeyToDisplayFormat('onyx.endpoints'),
+		}, {
+			strictLocal: { category: `${product.nameShort} \u203A Inference`, label: 'Strict Local' },
+			endpoints: { category: product.nameShort, label: 'Endpoints' },
+		});
 	});
 
 	test('every Rockling setting is in exactly one section of the Rockling settings page, safest first', () => {
