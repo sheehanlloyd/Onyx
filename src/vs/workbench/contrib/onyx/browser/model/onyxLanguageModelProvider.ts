@@ -5,6 +5,7 @@
 
 import { AsyncIterableSource } from '../../../../../base/common/async.js';
 import { CancellationToken } from '../../../../../base/common/cancellation.js';
+import { Codicon } from '../../../../../base/common/codicons.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
 import { Disposable, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
@@ -29,6 +30,13 @@ import { IOnyxEndpointSecretService } from './onyxEndpointSecrets.js';
 import { estimateMessageTokens, estimateTokens, IRequestTool, ToolCallAccumulator, toWireMessages, toWireTools } from './onyxOpenAITranslator.js';
 
 export const IOnyxModelService = createDecorator<IOnyxModelService>('onyxModelService');
+
+/**
+ * Every Onyx model's icon in the model picker, Auto included: the Onyx glyph, drawn wherever upstream's VS Code
+ * logo codicon is used (onyxControlPlane.css). Without it the picker gave Auto the Copilot icon and each local
+ * model a generic sparkle.
+ */
+const ONYX_MODEL_ICON = Codicon.vscode;
 
 /** Residency hint sent to runtimes that honor `keep_alive` (Ollama). */
 const KEEP_ALIVE = '30m';
@@ -307,6 +315,7 @@ export class OnyxModelService extends Disposable implements IOnyxModelService {
 					maxOutputTokens: 4096,
 					isDefaultForLocation: {},
 					isUserSelectable: true,
+					statusIcon: ONYX_MODEL_ICON,
 					capabilities: {
 						toolCalling: model.profile.toolCallQuality > 0,
 						agentMode: model.profile.toolCallQuality > 0,
@@ -333,6 +342,7 @@ export class OnyxModelService extends Disposable implements IOnyxModelService {
 					maxOutputTokens: 4096,
 					isDefaultForLocation: {},
 					isUserSelectable: true,
+					statusIcon: ONYX_MODEL_ICON,
 					capabilities: {},
 				},
 			});
@@ -355,6 +365,7 @@ export class OnyxModelService extends Disposable implements IOnyxModelService {
 				maxOutputTokens: 4096,
 				isDefaultForLocation: {},
 				isUserSelectable: true,
+				statusIcon: ONYX_MODEL_ICON,
 				capabilities: { toolCalling: true, agentMode: true },
 			},
 		};

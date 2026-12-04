@@ -303,6 +303,12 @@ export interface IProductConfiguration {
 	readonly hideAccountsByDefault?: boolean;
 
 	/**
+	 * Onyx: the vendor this product's chat models come from, when it is not Copilot. The model picker then
+	 * never asks to sign in to Copilot, and while it has no model it stands for this vendor's models.
+	 */
+	readonly defaultChatModelVendor?: string;
+
+	/**
 	 * When running as an embedded app, the parent VS Code's policy
 	 * identity (win32RegValueName / darwinBundleIdentifier) so that
 	 * enterprise policies deployed to the parent also apply here.

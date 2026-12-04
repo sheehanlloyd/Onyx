@@ -242,5 +242,6 @@
 		}
 	],
 	"hideAccountsByDefault": true,
+	"defaultChatModelVendor": "onyx",
 	"sessionsWindowAllowedExtensions": []
 }

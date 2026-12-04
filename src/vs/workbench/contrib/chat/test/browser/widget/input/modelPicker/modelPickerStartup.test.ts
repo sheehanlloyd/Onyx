@@ -69,7 +69,7 @@ function autoModel(fusion = false): ILanguageModelChatMetadataAndIdentifier {
 suite('Model picker startup rendering', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function createPickers(initial?: ILanguageModelChatMetadataAndIdentifier, live = false) {
+	function createPickers(initial?: ILanguageModelChatMetadataAndIdentifier, live = false, product: Partial<IProductService> = {}, entitlement = ChatEntitlement.Pro) {
 		const instantiationService = disposables.add(new TestInstantiationService());
 		const changes = disposables.add(new Emitter<string>());
 		const registered = new Map<string, ILanguageModelChatMetadataAndIdentifier['metadata']>();
@@ -89,9 +89,9 @@ suite('Model picker startup rendering', () => {
 			getModelsControlManifest: () => ({ free: {}, paid: {} }),
 			getModelConfiguration: () => undefined,
 		});
-		instantiationService.stub(IProductService, { version: '1.147.0' });
+		instantiationService.stub(IProductService, { version: '1.147.0', ...product });
 		instantiationService.stub(IChatEntitlementService, {
-			entitlement: ChatEntitlement.Pro,
+			entitlement,
 			anonymous: false,
 			hasByokModels: false,
 			onDidChangeUsageBasedBilling: Event.None,
@@ -140,6 +140,7 @@ suite('Model picker startup rendering', () => {
 				selected.set(model, undefined);
 				changes.fire(model.metadata.vendor);
 			},
+			setupRequired: () => desktop.isSetupRequired(),
 			read() {
 				const configuration = desktop.domNode?.querySelector<HTMLElement>('.model-picker-config');
 				const phoneTrigger = phoneContainer.querySelector<HTMLElement>('.chat-phone-input-chip');
@@ -199,6 +200,17 @@ suite('Model picker startup rendering', () => {
 			configuration: 'Efficiency',
 			phone: 'My Auto',
 			phoneAria: 'Pick Mode and Model, Agent, My Auto',
+		});
+	});
+	test('Onyx: a product with its own model vendor never asks to sign in to Copilot, and names no Copilot model while it has none', () => {
+		// The desktop picker only: the phone chip belongs to the Agents window's phone layout, which Onyx does not open (B3).
+		const pickers = createPickers(undefined, false, { defaultChatModelVendor: 'onyx' }, ChatEntitlement.Unknown);
+		const { desktop, desktopAria, configuration } = pickers.read();
+		assert.deepStrictEqual({ setupRequired: pickers.setupRequired(), desktop, desktopAria, configuration }, {
+			setupRequired: false,
+			desktop: 'Models',
+			desktopAria: 'Models, none available yet',
+			configuration: undefined,
 		});
 	});
 });

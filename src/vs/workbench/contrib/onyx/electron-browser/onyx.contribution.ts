@@ -162,6 +162,9 @@ class OnyxModelsContribution extends Disposable {
 		languageModelsService.deltaLanguageModelChatProviderDescriptors([vendorDescriptor], []);
 		this._register({ dispose: () => languageModelsService.deltaLanguageModelChatProviderDescriptors([], [vendorDescriptor]) });
 		this._register(languageModelsService.registerLanguageModelProvider(ONYX_VENDOR, onyxModelService));
+		// The chat service lists a provider's models only once something asks for them, and the model picker
+		// does not ask: until the first request it had none of these models and offered a Copilot sign-in.
+		languageModelsService.selectLanguageModels({ vendor: ONYX_VENDOR }).catch(() => { /* listed when the provider next changes */ });
 
 		this._register(onyxModelService.onDidMeasureRequest(measurement => {
 			onyxProfileService.reportMeasurement(measurement);

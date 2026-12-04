@@ -110,6 +110,8 @@ interface IModelPickerAvailability {
 	readonly activating: boolean;
 	/** Trusted and set up, but the list is empty and there is no Auto fallback. */
 	readonly genericNoModels: boolean;
+	/** Onyx: the product names its own model vendor (`defaultChatModelVendor`), and none of its models is listed yet. */
+	readonly awaitingProductModels: boolean;
 	/** Any of the above: the picker has nothing to offer. */
 	readonly noModels: boolean;
 }
@@ -451,6 +453,10 @@ export class ModelPickerWidget extends Disposable {
 	}
 
 	private _requiresSetup(): boolean {
+		// Onyx: a product whose models are not Copilot's has nothing to sign in to.
+		if (this._productService.defaultChatModelVendor) {
+			return false;
+		}
 		return modelPickerRequiresSetup({
 			entitlement: this._entitlementService.entitlement,
 			anonymous: this._entitlementService.anonymous,
@@ -584,8 +590,9 @@ export class ModelPickerWidget extends Disposable {
 		const reason = this._unavailableReason(models);
 		const empty = models.length === 0;
 		const activating = reason === undefined && empty && this._activatingAfterTrust;
-		const genericNoModels = reason === undefined && !activating && empty && !this._delegate.getPresentationOptions().showAutoModel;
-		return { reason, activating, genericNoModels, noModels: reason !== undefined || activating || genericNoModels };
+		const awaitingProductModels = reason === undefined && !activating && empty && !!this._productService.defaultChatModelVendor;
+		const genericNoModels = reason === undefined && !activating && !awaitingProductModels && empty && !this._delegate.getPresentationOptions().showAutoModel;
+		return { reason, activating, genericNoModels, awaitingProductModels, noModels: reason !== undefined || activating || genericNoModels || awaitingProductModels };
 	}
 
 	/** Thin wrapper over {@link computeShouldShowCacheBreakHint} that supplies this picker's live state. */
@@ -606,8 +613,8 @@ export class ModelPickerWidget extends Disposable {
 	 * given a tab.
 	 */
 	private _providerPlaceholders(models: readonly ILanguageModelChatMetadataAndIdentifier[], { reason, activating }: IModelPickerAvailability, onLinkClick: (uri: URI) => void): IModelPickerProviderPlaceholder[] {
-		const vendor = COPILOT_VENDOR_ID;
-		const label = getLanguageModelProviderDisplayName(this._languageModelsService, COPILOT_VENDOR_ID);
+		const vendor = this._productService.defaultChatModelVendor ?? COPILOT_VENDOR_ID;
+		const label = getLanguageModelProviderDisplayName(this._languageModelsService, vendor);
 		if (reason === ModelPickerUnavailableReason.Restricted) {
 			return [{
 				vendor,
@@ -902,7 +909,8 @@ export class ModelPickerWidget extends Disposable {
 		const comparisonBusy = !!comparisonSummary && (this._delegate.comparisonBusy?.get() ?? false);
 		const routingTier = !comparisonSummary && this._selectedModel ? this._getRoutingTier(this._selectedModel, models) : undefined;
 		const shownModel = routingTier?.shownModel ?? this._selectedModel;
-		const pendingAutoModel = isPendingLegacyAutoModel(shownModel, this._languageModelsService);
+		// Onyx: the product's own Auto is not Copilot's legacy Auto, live or not.
+		const pendingAutoModel = isPendingLegacyAutoModel(shownModel, this._languageModelsService) && shownModel?.metadata.vendor !== this._productService.defaultChatModelVendor;
 		const displayName = shownModel && !pendingAutoModel ? getLanguageModelDisplayNameWithSubscriptionSource(shownModel) : undefined;
 		const configurationAccess = this._delegate.modelConfiguration ?? this._languageModelsService;
 		// A HydraFusion model shown as one of Fusion's tiers is named by that tier, even where the label shows only Fusion.
@@ -912,7 +920,7 @@ export class ModelPickerWidget extends Disposable {
 		// A directly selected on-device model reads "<model> · On-device", like the Copilot CLI and app.
 		const name = comparisonSummary ?? (shownModel && displayName !== undefined && isLocalModelDirectRow(shownModel) ? formatLocalModelOnDeviceName(displayName) : displayName);
 
-		const { reason, activating, genericNoModels, noModels: noModelsAvailable } = this._availability(models);
+		const { reason, activating, genericNoModels, awaitingProductModels, noModels: noModelsAvailable } = this._availability(models);
 		const restrictedMode = reason === ModelPickerUnavailableReason.Restricted;
 		const setupRequired = reason === ModelPickerUnavailableReason.SetupRequired;
 		const unavailable = reason !== undefined;
@@ -936,7 +944,7 @@ export class ModelPickerWidget extends Disposable {
 		// "Activating..." is transient while models load after a Trust grant; "No models available"
 		// is the genuinely empty state (e.g. an agent-host session with no Auto fallback).
 		// Before the catalog arrives, name the Copilot fallback without inventing an effort level.
-		const modelLabel = unavailable
+		const modelLabel = unavailable || awaitingProductModels
 			? localize('chat.modelPicker.modelsLabel', "Models")
 			: activating
 				? localize('chat.modelPicker.activating', "Activating...")
@@ -974,7 +982,9 @@ export class ModelPickerWidget extends Disposable {
 			? localize('chat.modelPicker.ariaLabelRestricted', "Models, unavailable while in Restricted mode")
 			: setupRequired
 				? localize('chat.modelPicker.ariaLabelSetupRequired', "Models, sign in to use Copilot")
-				: localize('chat.modelPicker.ariaLabel', "Models, {0}", modelLabel);
+				: awaitingProductModels
+					? localize('chat.modelPicker.ariaLabelAwaitingProductModels', "Models, none available yet")
+					: localize('chat.modelPicker.ariaLabel', "Models, {0}", modelLabel);
 		this._domNode.ariaLabel = ariaLabel;
 		this._nameButton.ariaLabel = ariaLabel;
 		this._nameButton.ariaDescription = this.organizationDefaultDescription ?? '';
