@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+	<!-- Rockling. A warm stone at rest in tide-pool ink, carrying its lateral line: two gold dashes (proposed), then
+	     one stroke cut into the stone (accepted). full bleed, for Linux, Windows tiles and the web manifest. -->
+	<defs><linearGradient id="r-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2B31"/><stop offset="1" stop-color="#111A1E"/></linearGradient><filter id="r-shadow" x="-10%" y="-10%" width="120%" height="124%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="12"/><feComponentTransfer><feFuncA type="linear" slope="0.3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+	<rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#r-ink)"/>
+	<g transform="translate(512 512) scale(1.2) translate(-512 -512)"><path d="M250 670 C214 666 200 636 206 594 C214 520 262 430 352 390 C430 356 520 350 600 366 C716 390 800 456 824 552 C838 616 816 662 772 670 C600 684 420 684 250 670 Z" fill="#E4DCCE"/><path d="M305.6 635.7 L350.6 626.2 A27 27 0 0 0 339.4 573.3 L294.4 582.9 A27 27 0 0 0 305.6 635.7 Z M442.6 606.6 L487.5 597.1 A27 27 0 0 0 476.3 544.2 L431.3 553.8 A27 27 0 0 0 442.6 606.6 Z" fill="#B97C17"/><path d="M579.5 577.5 L769.6 537.1 A27 27 0 0 0 758.4 484.3 L568.3 524.7 A27 27 0 0 0 579.5 577.5 Z" fill="#0E171B"/></g>
+</svg>

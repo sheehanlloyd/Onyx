@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+	<!-- rockling monogram: the wordmark's own r in warm stone on the tide-pool ink body. -->
+	<defs><linearGradient id="mono-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2B31"/><stop offset="1" stop-color="#111A1E"/></linearGradient></defs>
+	<rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#mono-body)"/>
+	<rect x="1.5" y="1.5" width="1021" height="1021" rx="222.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="3"/>
+	<path transform="translate(366.4 -268.0) scale(5.2)" d="M0 100 V200 M0 142 C0 114 18 100 44 100 H56" stroke="#E4DCCE" stroke-width="24" fill="none" stroke-linecap="butt" stroke-linejoin="round"/>
+</svg>

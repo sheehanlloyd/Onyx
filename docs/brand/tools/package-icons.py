@@ -3,7 +3,10 @@
 """Builds the platform icon files of the Streak mark from the PNG renders.
 
 Run after `node docs/brand/tools/render-identity.mts`, from the repository root:
-    python3 docs/brand/tools/package-icons.py
+    python3 docs/brand/tools/package-icons.py                       # the Streak, into resources/
+    python3 docs/brand/tools/package-icons.py docs/brand/rockling/mark/png icon docs/brand/rockling/platform
+The second form reads <png dir>/<prefix>-<size>.png and <prefix>-full-<size>.png and writes the same tree as
+resources/ (darwin/code.icns, win32/code.ico, ...) under the given folder, so a rename can copy it over resources/.
 Needs Pillow (for the XPM palette only) and macOS `iconutil`. Every size is a
 render of the vector; nothing here scales a bitmap except the 1024 XPM, which is
 the 1024 render quantised to a palette.
@@ -13,13 +16,16 @@ import pathlib
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 
 root = pathlib.Path(__file__).resolve().parents[3]
-png = root / 'docs/brand/mark/png'
+png = root / (sys.argv[1] if len(sys.argv) > 1 else 'docs/brand/mark/png')
+PREFIX = sys.argv[2] if len(sys.argv) > 2 else 'streak'
 
 
-def ico(out, sizes, prefix='streak'):
+def ico(out, sizes, prefix=None):
+	prefix = prefix or PREFIX
 	"""Writes a multi-size ICO whose frames are PNG renders (Windows Vista and later read PNG frames)."""
 	frames = [(s, (png / f'{prefix}-{s}.png').read_bytes()) for s in sizes]
 	header = struct.pack('<HHH', 0, 1, len(frames))
@@ -39,7 +45,7 @@ def icns(out):
 		iconset.mkdir()
 		for size, names in slots.items():
 			for name in names:
-				shutil.copy(png / f'streak-{size}.png', iconset / f'icon_{name}.png')
+				shutil.copy(png / f'{PREFIX}-{size}.png', iconset / f'icon_{name}.png')
 		subprocess.run(['iconutil', '-c', 'icns', str(iconset), '-o', str(out)], check=True)
 
 
@@ -70,15 +76,17 @@ def copy(name, target):
 	shutil.copy(png / name, target)
 
 
-res = root / 'resources'
+res = root / (sys.argv[3] if len(sys.argv) > 3 else 'resources')
+for folder in ('darwin', 'win32', 'server', 'linux/rpm'):
+	(res / folder).mkdir(parents=True, exist_ok=True)
 icns(res / 'darwin/code.icns')
 ico(res / 'win32/code.ico', [16, 20, 24, 32, 40, 48, 64, 256])
 ico(res / 'win32/sessions.ico', [16, 20, 24, 32, 40, 48, 64, 256])
 ico(res / 'server/favicon.ico', [16, 24, 32, 48, 64])
-copy('streak-full-1024.png', res / 'linux/code.png')
-copy('streak-full-70.png', res / 'win32/code_70x70.png')
-copy('streak-full-150.png', res / 'win32/code_150x150.png')
-copy('streak-full-192.png', res / 'server/code-192.png')
-copy('streak-512.png', res / 'server/code-512.png')
-xpm(res / 'linux/rpm/code.xpm', png / 'streak-full-1024.png')
+copy(f'{PREFIX}-full-1024.png', res / 'linux/code.png')
+copy(f'{PREFIX}-full-70.png', res / 'win32/code_70x70.png')
+copy(f'{PREFIX}-full-150.png', res / 'win32/code_150x150.png')
+copy(f'{PREFIX}-full-192.png', res / 'server/code-192.png')
+copy(f'{PREFIX}-512.png', res / 'server/code-512.png')
+xpm(res / 'linux/rpm/code.xpm', png / f'{PREFIX}-full-1024.png')
 print('ok')

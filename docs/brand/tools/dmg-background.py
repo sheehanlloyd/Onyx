@@ -2,14 +2,24 @@
 # application (x 120) and the Applications link (x 360), an arrow drawn in the identity's language: two dashes
 # (a proposal), then a solid stroke (what you accepted). No text, so nothing in it needs translating.
 # Light ground on purpose: Finder draws icon labels in black on a light window, white text would vanish.
-# Usage, from the repository root:  python3 docs/brand/tools/dmg-background.py
+# Usage, from the repository root:
+#   python3 docs/brand/tools/dmg-background.py                                    # Touchstone, into build/darwin
+#   python3 docs/brand/tools/dmg-background.py docs/brand/tokens/rockling.json docs/brand/rockling/platform/darwin
+# With a token file, the ground, dashes and ink come from its light theme (recessed, fgMuted, fg).
+import json
 import pathlib
+import sys
 from PIL import Image, ImageDraw
 
 W, H = 480, 320           # dmg-settings.py.template: window_rect 480 x 352, icons at y 160, size 80
 GROUND = (243, 244, 246)  # Touchstone Light recessed
 DASH = (140, 147, 159)    # graphite muted
 INK = (29, 32, 38)        # graphite primary
+
+if len(sys.argv) > 2:
+	light = json.loads(pathlib.Path(sys.argv[1]).read_text())['themes']['light']
+	rgb = lambda value: tuple(int(value[i:i + 2], 16) for i in (1, 3, 5))
+	GROUND, DASH, INK = rgb(light['recessed']), rgb(light['fgMuted']), rgb(light['fg'])
 
 def draw(scale):
 	ss = 4 * scale
@@ -32,8 +42,10 @@ def draw(scale):
 
 root = pathlib.Path(__file__).resolve().parents[3]
 one, two = draw(1), draw(2)
+target = root / sys.argv[2] if len(sys.argv) > 2 else root / 'build' / 'darwin'
+target.mkdir(parents=True, exist_ok=True)
 for quality in ('stable', 'insider', 'exploration'):
-	out = root / 'build' / 'darwin' / f'dmg-background-{quality}.tiff'
+	out = target / f'dmg-background-{quality}.tiff'
 	one.save(out, save_all=True, append_images=[two], dpi=(72, 72), compression='tiff_lzw')
-two.save(root / 'docs' / 'brand' / 'mark' / 'png' / 'dmg-background@2x.png')
+two.save(target / 'dmg-background@2x.png' if len(sys.argv) > 2 else root / 'docs' / 'brand' / 'mark' / 'png' / 'dmg-background@2x.png')
 print('ok')
