@@ -312,7 +312,7 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		// Onyx's own contributions. Every way of asking for it (the command, `--agents`, a
 		// protocol link) ends here: an ordinary window when there is none, nothing otherwise.
 		if (ONYX_EXCLUDES_AGENTS_WINDOW) {
-			this.logService.info('windowsManager#openAgentsWindow: the Agents window is not part of Lodvane');
+			this.logService.info('windowsManager#openAgentsWindow: the Agents window is not part of Rockling');
 			return this.getWindows().length > 0 ? [] : this.openEmptyWindow({ context: openConfig.context, contextWindowId: openConfig.contextWindowId });
 		}
 

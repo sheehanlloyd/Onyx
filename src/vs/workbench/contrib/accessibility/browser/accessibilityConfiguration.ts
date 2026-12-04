@@ -247,11 +247,11 @@ const configuration: IConfigurationNode = {
 			default: true
 		},
 		[AccessibilityVerbositySettingId.OnyxControlPlane]: {
-			description: localize('verbosity.onyxControlPlane', 'Provide information about how to access the Lodvane control plane accessibility help menu when a control plane view is focused.'),
+			description: localize('verbosity.onyxControlPlane', 'Provide information about how to access the Rockling control plane accessibility help menu when a control plane view is focused.'),
 			...baseVerbosityProperty
 		},
 		[AccessibilityVerbositySettingId.OnyxInlineEdit]: {
-			description: localize('verbosity.onyxInlineEdit', 'Provide information about how to access the Lodvane inline edit accessibility help menu when the inline edit input is focused.'),
+			description: localize('verbosity.onyxInlineEdit', 'Provide information about how to access the Rockling inline edit accessibility help menu when the inline edit input is focused.'),
 			...baseVerbosityProperty
 		},
 		[AccessibilityVerbositySettingId.SourceControl]: {
