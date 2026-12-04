@@ -258,6 +258,7 @@
 /* A runtime with models already answers: the three set-up steps are done, so they give way to one line. */
 .onyx-onboarding .onyx-onboarding-done {
 	display: none;
+	margin: 0;
 	color: var(--vscode-descriptionForeground);
 	font-size: var(--vscode-fontSize-body2);
 }

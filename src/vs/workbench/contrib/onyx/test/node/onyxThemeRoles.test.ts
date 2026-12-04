@@ -107,7 +107,7 @@ suite('OnyxThemeRoles', () => {
 		}, { dark: [], light: [] });
 	});
 
-	test('shell motion runs only under .monaco-enable-motion, and the onboarding overlay has no blur and no upstream blue', () => {
+	test('shell motion runs only under .monaco-enable-motion, and the onboarding overlay has no blur, no upstream blue and no fixed height', () => {
 		const unguarded = (path: string) => {
 			const css = read(path).replace(/\/\*[\s\S]*?\*\//g, '');
 			const offenders: string[] = [];
@@ -121,18 +121,22 @@ suite('OnyxThemeRoles', () => {
 			return offenders;
 		};
 		const variationA = read('src/vs/workbench/contrib/welcomeOnboarding/browser/media/variationA.css');
+		const card = /(?:^|\n)\.onboarding-a-card \{(?<body>[^}]*)\}/.exec(variationA)?.groups?.body ?? '';
 		assert.deepStrictEqual({
 			onboarding: unguarded('src/vs/workbench/contrib/onyx/browser/media/onyxOnboarding.css'),
 			architecture: unguarded('src/vs/workbench/contrib/onyx/browser/media/onyxArchitecture.css'),
 			overlayBlur: /backdrop-filter/.test(variationA),
 			overlayUpstreamBlue: /#007acc/i.test(variationA),
 			overlayFollowsReduceMotion: variationA.includes('.monaco-reduce-motion .onboarding-a-overlay'),
+			// The first-run card is as tall as its step, so a short step leaves no void above the footer.
+			cardSizesToContent: !/(^|[\s;])height\s*:/.test(card) && /max-height\s*:/.test(card),
 		}, {
 			onboarding: [],
 			architecture: [],
 			overlayBlur: false,
 			overlayUpstreamBlue: false,
 			overlayFollowsReduceMotion: true,
+			cardSizesToContent: true,
 		});
 	});
 });
