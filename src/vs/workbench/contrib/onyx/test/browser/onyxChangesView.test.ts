@@ -31,7 +31,7 @@ class OnyxMotionAccessibilityService extends TestAccessibilityService {
 }
 
 /**
- * The acceptance moment in Lodvane Changes (SURFACES.md item 5): the accept happens on the click, and the
+ * The acceptance moment in Rockling Changes (SURFACES.md item 5): the accept happens on the click, and the
  * accepted hunk shows as accepted for a moment before the view re-renders, unless motion is reduced.
  */
 suite('OnyxChangesView', () => {
@@ -69,7 +69,7 @@ suite('OnyxChangesView', () => {
 		});
 		instantiationService.stub(IOnyxVerificationService, { results: observableValue<readonly IOnyxVerificationResult[]>('results', []) });
 		instantiationService.stub(IViewDescriptorService, disposables.add(instantiationService.createInstance(ViewDescriptorService)));
-		const view = disposables.add(instantiationService.createInstance(OnyxChangesViewPane, { id: OnyxChangesViewPane.ID, title: 'Lodvane Changes', expanded: true }));
+		const view = disposables.add(instantiationService.createInstance(OnyxChangesViewPane, { id: OnyxChangesViewPane.ID, title: 'Rockling Changes', expanded: true }));
 		view.render();
 		const root = view.element;
 		root.querySelector<HTMLElement>('.onyx-change-file-header')!.click();

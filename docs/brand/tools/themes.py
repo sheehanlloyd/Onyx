@@ -4,15 +4,20 @@
 except the per-key alpha suffixes that give washes and translucent marks.
 
 Usage, from the repository root:
-    python3 docs/brand/tools/themes.py docs/brand/tokens/touchstone.json extensions/theme-touchstone/themes
+    python3 docs/brand/tools/themes.py docs/brand/tokens/rockling.json --install          # the product's four themes
     python3 docs/brand/tools/themes.py docs/brand/tokens/rockling.json docs/brand/rockling/themes
+    python3 docs/brand/tools/themes.py docs/brand/tokens/touchstone.json <folder>        # the retired Touchstone themes
+
+With --install, each theme is written to the folder the token file's `install` names for it (the dark and light themes
+to extensions/theme-touchstone, the high-contrast ones to extensions/theme-onyx).
 
 Each entry of the token file's `themes` becomes one theme: `dark` and `light`, and `hcDark` and `hcLight` when present
 (high contrast: every surface gets a border, `contrastBorder`, and focus and the active item get `contrastActiveBorder`).
 """
 import json,sys,pathlib
 TOKENS=json.loads(pathlib.Path(sys.argv[1]).read_text())
-OUT=pathlib.Path(sys.argv[2])
+INSTALL=sys.argv[2]=='--install'
+OUT=None if INSTALL else pathlib.Path(sys.argv[2])
 P=TOKENS['themes']
 def colors(p,dark,hc=False):
  c={}
@@ -118,15 +123,57 @@ def colors(p,dark,hc=False):
  }.items():
   if v is not None: a(k,v)
  if 'inkFill' in p:
-  # Rockling rules (the token file opts in with ink*): primary buttons are ink, gold fills only the buttons that settle a
-  # proposal (onyx.decisionButton.*), acceptance is drawn in onyx.ink, and onyx.glow is gone.
-  for k,v in {'button.background':p['inkFill'],'button.hoverBackground':p['inkFillHover'],'button.foreground':p['inkOnFill'],'button.separator':p['inkOnFill']+'40',
+  # Rockling rules (the token file opts in with ink*). The chrome follows the shell spec's key-to-role table
+  # (docs/brand/specs/shell.md b6) and the AI-surfaces spec's theme keys (ai-surfaces.md, "Theme keys this spec needs"):
+  # primary buttons are ink, gold fills only the buttons that settle a proposal (onyx.decisionButton.*), acceptance is
+  # onyx.ink, proposal diffs have their own added-line colour, onyx.glow is gone, and gold appears only on the keys of
+  # the gold allow-list.
+  border=p['line']
+  for k,v in {
+   'commandCenter.background':p['recessed'],'commandCenter.inactiveBorder':'#00000000',
+   'badge.foreground':p['fgStrong'],
+   'tab.activeBorderTop':'#00000000','tab.unfocusedActiveBorderTop':'#00000000',
+   'statusBarItem.remoteForeground':p['fgMuted'],
+   'button.background':p['inkFill'],'button.hoverBackground':p['inkFillHover'],'button.foreground':p['inkOnFill'],'button.separator':p['inkOnFill']+'40',
+   'button.secondaryBackground':p['raised'],
    'onyx.decisionButton.background':p['gold'],'onyx.decisionButton.hoverBackground':p['goldHover'],'onyx.decisionButton.foreground':p['goldFg'],
-   'onyx.ink':p['ink']}.items(): a(k,v)
+   'onyx.ink':p['ink'],
+   # Proposal diffs: the added lines are a proposal, so they take the proposal wash, never ok green. Git diffs keep diffEditor.*.
+   'onyx.proposalInsertedBackground':p['gold']+('26' if dark else '1F'),
+   # Charts: the product's charts stop using yellow; its value is a yellow of its own, not the decision gold.
+   'charts.yellow':p['ansi']['yellow'],
+  }.items(): a(k,v)
   c.pop('onyx.glow',None)
   if hc:
-   # High contrast: ghost text is the full decision text colour, with a border, so a proposal never relies on alpha.
-   a('editorGhostText.foreground',p['goldText']); a('editorGhostText.border',p['goldMark'])
+   ground,text,muted=p['base'],p['fg'],p['fgMuted']
+   for k,v in {
+    # Shell spec b6, high-contrast column.
+    'titleBar.activeForeground':text,'commandCenter.foreground':text,'commandCenter.activeBackground':p['hover'],'commandCenter.inactiveBorder':border,
+    'activityBar.activeBorder':p['focusOutline'],'activityBarTop.activeBorder':p['focusOutline'],
+    'activityBarBadge.background':text,'activityBarBadge.foreground':ground,'badge.background':text,'badge.foreground':ground,
+    'sideBar.foreground':text,'sideBarTitle.foreground':text,'sideBarSectionHeader.foreground':text,
+    'tab.activeBorderTop':p['focusOutline'],'tab.unfocusedActiveForeground':text,'tab.lastPinnedBorder':border,
+    'breadcrumb.focusForeground':text,'breadcrumb.activeSelectionForeground':text,'breadcrumbPicker.background':ground,
+    'panelTitle.activeBorder':p['focusOutline'],
+    'statusBar.foreground':text,'statusBar.noFolderForeground':text,
+    'statusBarItem.activeBackground':ground,'statusBarItem.prominentBackground':ground,
+    'quickInput.background':ground,'menu.background':ground,'notifications.background':ground,
+    'quickInputTitle.background':ground,'notificationCenterHeader.background':ground,'notificationCenterHeader.foreground':text,
+    'quickInputList.focusBackground':p['hover'],'menu.selectionBackground':p['hover'],
+    'notificationLink.foreground':p['steelText'],
+    'widget.shadow':'#00000000',
+    'button.border':border,'button.foreground':ground,'button.separator':ground+'40','button.secondaryBackground':ground,'button.secondaryHoverBackground':p['hover'],
+    'onyx.decisionButton.foreground':p['goldFg'],
+    'checkbox.background':ground,'checkbox.border':border,'checkbox.selectBackground':ground,
+    'inputOption.activeBackground':'#00000000',
+    'scrollbarSlider.background':muted+'66','scrollbarSlider.hoverBackground':muted+'99','scrollbarSlider.activeBackground':muted+'CC',
+    'textLink.activeForeground':text,'editorLineNumber.activeForeground':text,
+    'onyx.accentForeground':p['goldText'],'onyx.accentSoft':'#00000000',
+    # The proposal wash is transparent in high contrast (the dashed rule carries it); proposal diffs keep a visible tint.
+    'onyx.proposalInsertedBackground':p['gold']+'33',
+    # Ghost text is the full decision text colour with a gold border, so a proposal never relies on transparency.
+    'editorGhostText.foreground':p['goldText'],'editorGhostText.border':p['goldMark'],
+   }.items(): a(k,v)
  if hc:
   # High contrast: a border on every surface, and the active item and focus outlined.
   for k,v in {'contrastBorder':p['line'],'contrastActiveBorder':p['focusOutline']}.items(): a(k,v)
@@ -168,9 +215,10 @@ def tokens(s,dark):
 def semantic(s):
  return {'comment':s['comment'],'keyword':s['keyword'],'string':s['string'],'number':s['number'],'regexp':s['regexp'],'function':s['func'],'method':s['func'],'class':s['type'],'interface':s['type'],'type':s['type'],'typeParameter':s['type'],'enum':s['type'],'enumMember':s['constant'],'namespace':s['type'],'parameter':{'foreground':s['param'],'italic':True},'property':s['property'],'variable':s['variable'],'variable.readonly':s['constant'],'decorator':s['decorator'],'*.deprecated':{'strikethrough':True}}
 KIND={'dark':('dark',True,False),'light':('light',False,False),'hcDark':('hcDark',True,True),'hcLight':('hcLight',False,True)}
-OUT.mkdir(parents=True,exist_ok=True)
 for mode,p in P.items():
  ui,dark,hc=KIND[mode]
  d={'$schema':'vscode://schemas/color-theme','name':TOKENS['labels'][mode],'type':ui,'semanticHighlighting':True,'colors':colors(p,dark,hc),'tokenColors':tokens(p['syn'],dark),'semanticTokenColors':semantic(p['syn'])}
- (OUT/TOKENS['themeFile'].format(mode=mode)).write_text(json.dumps(d,indent='\t')+'\n')
+ out=pathlib.Path(TOKENS['install'][mode]) if INSTALL else OUT
+ out.mkdir(parents=True,exist_ok=True)
+ (out/TOKENS['themeFile'].format(mode=mode)).write_text(json.dumps(d,indent='\t')+'\n')
 print('ok')

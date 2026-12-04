@@ -20,7 +20,7 @@ import { IOnyxDatasheetService } from './models/onyxDatasheetService.js';
 import { describeMeasured } from './onyxStatusBar.js';
 
 /** True once at least one local model has been discovered on this machine. */
-export const OnyxHasLocalRuntimeContext = new RawContextKey<boolean>('onyxHasLocalRuntime', false, localize('onyxHasLocalRuntime', "Whether Lodvane has found at least one local inference runtime."));
+export const OnyxHasLocalRuntimeContext = new RawContextKey<boolean>('onyxHasLocalRuntime', false, localize('onyxHasLocalRuntime', "Whether Rockling has found at least one local inference runtime."));
 
 /** Command that reruns discovery and lists what it found. */
 const SHOW_RUNTIMES_COMMAND = 'onyx.showLocalRuntimes';
@@ -89,7 +89,7 @@ export class OnyxChatWelcomeContribution extends Disposable implements IWorkbenc
 		chatViewsWelcomeRegistry.register({
 			title: localize('onyx.chatWelcome.title', "No local model yet"),
 			content: new MarkdownString([
-				localize('onyx.chatWelcome.body', "Lodvane uses models served by a runtime on this machine. Install a runtime, pull a coding model, and it shows up here on its own. Lodvane reports what the runtime says about where a model runs; it does not use one the runtime reports as cloud-backed unless you say so."),
+				localize('onyx.chatWelcome.body', "Rockling uses models served by a runtime on this machine. Install a runtime, pull a coding model, and it shows up here on its own. Rockling reports what the runtime says about where a model runs; it does not use one the runtime reports as cloud-backed unless you say so."),
 				'',
 				'```',
 				'brew install ollama',
@@ -98,7 +98,7 @@ export class OnyxChatWelcomeContribution extends Disposable implements IWorkbenc
 				'',
 				`[${localize('onyx.chatWelcome.check', "Check for local runtimes")}](command:${SHOW_RUNTIMES_COMMAND})`,
 				'',
-				localize('onyx.chatWelcome.alternatives', "LM Studio, llama.cpp and vLLM work too — Lodvane probes their ports as well."),
+				localize('onyx.chatWelcome.alternatives', "LM Studio, llama.cpp and vLLM work too — Rockling probes their ports as well."),
 			].join('\n'), { isTrusted: { enabledCommands: [SHOW_RUNTIMES_COMMAND] } }),
 			when: ContextKeyExpr.equals(OnyxHasLocalRuntimeContext.key, false),
 		});

@@ -129,7 +129,7 @@ export class OnyxReviewChanges {
 		try {
 			const raw = await this._progressService.withProgress({
 				location: ProgressLocation.Notification,
-				title: localize('onyx.review.progress', "Lodvane is reviewing your changes locally…"),
+				title: localize('onyx.review.progress', "Rockling is reviewing your changes locally…"),
 				cancellable: true,
 			}, () => runOneShot(this._modelService, ONYX_REVIEW_SYSTEM_PROMPT, buildCommitDiffDigest(combinedText, qualifiedFiles, MAX_DIFF_CHARS), cancellation.token, { run: handle, controlPlane: this._controlPlaneService }),
 				() => cancellation.cancel());

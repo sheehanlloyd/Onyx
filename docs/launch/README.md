@@ -16,7 +16,7 @@ Rules these drafts follow, and that an edit must keep:
 - A quoted number should link to the committed file that holds it. If a number changes in `docs/research/data/numbers.json`, change it here. The drafts have not been checked against this rule beyond the entries in [docs/CLAIMS.md](../CLAIMS.md).
 - The unflattering result is the lead, not a footnote.
 - The campaigns before Amendment 6 predate the harness changes of 2026-11-26 and 2026-12-01; the six campaigns of Amendment 6 ran on 2026-12-02 on build `9e0be2bcb1f`, which contains those changes, and their results are in `docs/research/REPORT.md`, section 6.13. A draft that quotes an Amendment 6 figure points to the report instead of restating a number the report may revise.
-- The product was renamed Lodvane on 2026-12-02. Links assume the repository's current name, which keeps "Onyx"; redo them if the repository is renamed, and add "formerly Onyx" to a public text only then.
+- The product was renamed Lodvane on 2026-12-02 and Rockling on 2026-12-04. Links assume the repository's current name, which keeps "Onyx"; redo them if the repository is renamed, and add "formerly Onyx" to a public text only then.
 - Nothing is posted before a signed release exists and its links resolve.
 
 ## Repository description and social card: proposal
@@ -26,6 +26,6 @@ These are proposed texts only. This pull request changes no repository setting; 
 | Where | Proposed text |
 |---|---|
 | GitHub repository description | Experimental code editor for macOS, a fork of Code - OSS. Agent edits are staged for review and shell commands ask first. Models run through local runtimes by default. Alpha, not released. |
-| Social card (text on the image) | Lodvane, experimental alpha. A fork of Code - OSS for local coding models. Edits are proposals until you accept them. |
+| Social card (text on the image) | Rockling, experimental alpha. A fork of Code - OSS for local coding models. Edits are proposals until you accept them. |
 
 The current description and card say that every model runs on your machine. That is not what the product does when an opt-in is set (`onyx.inference.allowLan`, `onyx.inference.strictLocal`, `onyx.agent.networkTools`), so the proposals say "by default".

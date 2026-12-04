@@ -94,7 +94,7 @@ export function closableBy(token: CancellationToken | undefined): { readonly tok
 export function approvalCard(token: CancellationToken | undefined, dangerous: boolean, proposedBy?: string): { readonly token?: CancellationToken; readonly custom: ICustomDialogOptions } {
 	const lines = [
 		...(proposedBy ? [localize('onyx.terminal.approve.proposedBy', "Proposed by: {0}", proposedBy)] : []),
-		// Lodvane does not limit a command's network: the fact says so, rather than "off", which would be untrue.
+		// Rockling does not limit a command's network: the fact says so, rather than "off", which would be untrue.
 		localize('onyx.terminal.approve.network', "Network: not restricted; the command runs with your access"),
 	];
 	const facts = new MarkdownString(lines.map(line => escapeMarkdownSyntaxTokens(line)).join('  \n'));
@@ -129,7 +129,7 @@ export function decidedLine(command: string, exitCode: number | null | undefined
 	const longestRun = Math.max(0, ...(command.match(/`+/g) ?? []).map(run => run.length));
 	const fence = '`'.repeat(longestRun + 1);
 	const code = `${fence}${command.startsWith('`') || command.endsWith('`') ? ` ${command} ` : command}${fence}`;
-	// The disc leads the line; a refused command is struck through. Lodvane's CSS draws the row's rule and colours the
+	// The disc leads the line; a refused command is struck through. Rockling's CSS draws the row's rule and colours the
 	// disc from these two marks (`onyxChanges.css`), in the ok colour for a command you allowed, the error colour for one refused.
 	return new MarkdownString(`$(circle-large-filled) ${exitCode === undefined
 		? localize('onyx.terminal.decided.denied', "Denied {0} · you refused it", `~~${code}~~`)
@@ -338,7 +338,7 @@ export class OnyxTerminalService extends Disposable implements IOnyxTerminalServ
 			type: request.kind === 'network' ? Severity.Warning : Severity.Info,
 			message: request.kind === 'network'
 				? localize('onyx.terminal.approveNetwork', "The agent wants to use the network")
-				: localize('onyx.terminal.approveCheck', "Lodvane wants to run a project check"),
+				: localize('onyx.terminal.approveCheck', "Rockling wants to run a project check"),
 			detail: [
 				request.subject,
 				'',
@@ -571,7 +571,7 @@ registerAction2(class KillOnyxTerminalCommandAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.terminal.killRunning',
-			title: localize2('onyx.terminal.killRunning', "Lodvane: Kill Running Terminal Command"),
+			title: localize2('onyx.terminal.killRunning', "Rockling: Kill Running Terminal Command"),
 			f1: true,
 		});
 	}
@@ -584,7 +584,7 @@ registerAction2(class ShowOnyxApprovalHistoryAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.terminal.showApprovalHistory',
-			title: localize2('onyx.terminal.showApprovalHistory', "Lodvane: Show Terminal Approval History"),
+			title: localize2('onyx.terminal.showApprovalHistory', "Rockling: Show Terminal Approval History"),
 			f1: true,
 		});
 	}
@@ -603,7 +603,7 @@ registerAction2(class ClearOnyxLegacyGrantsAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.terminal.clearLegacyGrants',
-			title: localize2('onyx.terminal.clearLegacyGrants', "Lodvane: Clear Legacy Terminal Grants"),
+			title: localize2('onyx.terminal.clearLegacyGrants', "Rockling: Clear Legacy Terminal Grants"),
 			f1: true,
 		});
 	}

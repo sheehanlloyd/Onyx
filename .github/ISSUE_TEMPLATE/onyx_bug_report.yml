@@ -1,5 +1,5 @@
-name: Lodvane bug report
-description: Something in Lodvane behaves incorrectly
+name: Rockling bug report
+description: Something in Rockling behaves incorrectly
 labels: ['onyx', 'bug']
 body:
   - type: markdown
@@ -9,7 +9,7 @@ body:
         usually the first thing that matters — please fill those in even if the
         bug looks unrelated to the model.
 
-        For bugs in stock VS Code behaviour that Lodvane did not change, please
+        For bugs in stock VS Code behaviour that Rockling did not change, please
         report upstream at [microsoft/vscode](https://github.com/microsoft/vscode/issues)
         instead.
 
@@ -20,7 +20,7 @@ body:
       description: What you did, what you expected, and what you got instead.
       placeholder: |
         I asked the agent to rename a symbol across the repo. I expected staged
-        edits in Lodvane Changes. Instead the panel stayed empty and the run
+        edits in Rockling Changes. Instead the panel stayed empty and the run
         journal showed the tool call being rejected.
     validations:
       required: true
@@ -31,7 +31,7 @@ body:
       label: Steps to reproduce
       placeholder: |
         1. Open a TypeScript project
-        2. Run "Lodvane: Start Agent Run"
+        2. Run "Rockling: Start Agent Run"
         3. Ask "rename foo to bar everywhere"
     validations:
       required: true
@@ -48,7 +48,7 @@ body:
   - type: input
     id: onyx-version
     attributes:
-      label: Lodvane version
+      label: Rockling version
       description: From the About dialog, or the commit you built from.
       placeholder: built from 4fdc235
     validations:
@@ -67,9 +67,9 @@ body:
     attributes:
       label: Diagnostics bundle
       description: |
-        Run **Lodvane: Export Diagnostics** from the command palette, then drag the
+        Run **Rockling: Export Diagnostics** from the command palette, then drag the
         saved `.zip` into this issue. It contains run journals, model capability
-        profiles, your machine profile, discovered runtimes, Lodvane settings, and
+        profiles, your machine profile, discovered runtimes, Rockling settings, and
         recent logs.
 
         **Prompt text and file contents are redacted by default** — the export

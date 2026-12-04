@@ -51,7 +51,7 @@ export function speculativeSetupHint(runtime: OnyxRuntimeKind, target: string, d
 		case 'vllm':
 			return `Restart vLLM with a draft model:\n  vllm serve ${target} --speculative-model ${draft}`;
 		default:
-			return `${runtime} has no speculative decoding option Lodvane can reach.`;
+			return `${runtime} has no speculative decoding option Rockling can reach.`;
 	}
 }
 

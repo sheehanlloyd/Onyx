@@ -39,26 +39,26 @@ export function decideEnergyPolicy(state: IOnyxPowerState, setting: OnyxEnergyPo
 
 	if (setting === 'efficiency') {
 		if (state.onBattery && hot) {
-			return { maxParameterB: 4, autocompleteEnabled: false, autocompleteExtraDebounceMs: 0, downshifted: true, reason: 'On battery and running hot, so Lodvane is using its smallest models and autocomplete is off.' };
+			return { maxParameterB: 4, autocompleteEnabled: false, autocompleteExtraDebounceMs: 0, downshifted: true, reason: 'On battery and running hot, so Rockling is using its smallest models and autocomplete is off.' };
 		}
 		if (state.onBattery) {
-			return { maxParameterB: 4, autocompleteEnabled: false, autocompleteExtraDebounceMs: 0, downshifted: true, reason: 'On battery in efficiency mode, so Lodvane is using its smallest models and autocomplete is off.' };
+			return { maxParameterB: 4, autocompleteEnabled: false, autocompleteExtraDebounceMs: 0, downshifted: true, reason: 'On battery in efficiency mode, so Rockling is using its smallest models and autocomplete is off.' };
 		}
 		if (hot) {
-			return { maxParameterB: 4, autocompleteEnabled: true, autocompleteExtraDebounceMs: 500, downshifted: true, reason: 'The machine is running hot, so Lodvane is using its smallest models and completing less often.' };
+			return { maxParameterB: 4, autocompleteEnabled: true, autocompleteExtraDebounceMs: 500, downshifted: true, reason: 'The machine is running hot, so Rockling is using its smallest models and completing less often.' };
 		}
-		return { maxParameterB: 8, autocompleteEnabled: true, autocompleteExtraDebounceMs: 200, downshifted: true, reason: 'Efficiency mode keeps Lodvane on models up to 8B even on power.' };
+		return { maxParameterB: 8, autocompleteEnabled: true, autocompleteExtraDebounceMs: 200, downshifted: true, reason: 'Efficiency mode keeps Rockling on models up to 8B even on power.' };
 	}
 
 	// balanced (the default)
 	if (state.onBattery && hot) {
-		return { maxParameterB: 4, autocompleteEnabled: true, autocompleteExtraDebounceMs: 700, downshifted: true, reason: 'On battery and running hot, so Lodvane routes to models up to 4B and completes less often.' };
+		return { maxParameterB: 4, autocompleteEnabled: true, autocompleteExtraDebounceMs: 700, downshifted: true, reason: 'On battery and running hot, so Rockling routes to models up to 4B and completes less often.' };
 	}
 	if (hot) {
-		return { maxParameterB: 8, autocompleteEnabled: true, autocompleteExtraDebounceMs: 500, downshifted: true, reason: 'The machine is running hot, so Lodvane routes to models up to 8B and completes less often.' };
+		return { maxParameterB: 8, autocompleteEnabled: true, autocompleteExtraDebounceMs: 500, downshifted: true, reason: 'The machine is running hot, so Rockling routes to models up to 8B and completes less often.' };
 	}
 	if (state.onBattery) {
-		return { maxParameterB: 8, autocompleteEnabled: true, autocompleteExtraDebounceMs: 300, downshifted: true, reason: 'On battery, so Lodvane routes to models up to 8B to stretch the charge.' };
+		return { maxParameterB: 8, autocompleteEnabled: true, autocompleteExtraDebounceMs: 300, downshifted: true, reason: 'On battery, so Rockling routes to models up to 8B to stretch the charge.' };
 	}
 	return FULL_SPEED;
 }

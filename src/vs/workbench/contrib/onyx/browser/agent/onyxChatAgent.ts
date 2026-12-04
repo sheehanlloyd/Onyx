@@ -36,12 +36,12 @@ export class OnyxChatAgentContribution extends Disposable {
 		const agentData: IChatAgentData = {
 			id: ONYX_AGENT_ID,
 			name: ONYX_AGENT_ID,
-			fullName: localize('onyx.agent.fullName', "Lodvane"),
+			fullName: localize('onyx.agent.fullName', "Rockling"),
 			description: localize('onyx.agent.description', "Local AI agent — by default, inference runs on this machine"),
 			extensionId: new ExtensionIdentifier('vscode.onyx'),
 			extensionVersion: undefined,
 			extensionPublisherId: 'vscode',
-			extensionDisplayName: localize('onyx.agent.extensionDisplayName', "Lodvane"),
+			extensionDisplayName: localize('onyx.agent.extensionDisplayName', "Rockling"),
 			isDefault: true,
 			isDynamic: true,
 			isCore: true,
@@ -106,7 +106,7 @@ export function onyxChatWelcome(context: IOnyxChatWelcomeContext = {}): NonNulla
 	return {
 		title: localize('onyx.chat.empty.title', "Ask the model on this machine"),
 		message: new MarkdownString(context.model ? `${escapeMarkdownSyntaxTokens(body)}\n\n$(server-environment) ${escapeMarkdownSyntaxTokens(context.model)}` : escapeMarkdownSyntaxTokens(body), { supportThemeIcons: true }),
-		icon: FileAccess.asBrowserUri('vs/workbench/contrib/onyx/browser/media/streak-glyph.svg'),
+		icon: FileAccess.asBrowserUri('vs/workbench/contrib/onyx/browser/media/rockling-glyph.svg'),
 		tips: new MarkdownString(chatWelcomeSuggestions(context).map(suggestion).join('\n'), { isTrusted: { enabledCommands: [OPEN_CHAT_COMMAND] } }),
 	};
 }

@@ -3,8 +3,9 @@
 """Builds the platform icon files of the Streak mark from the PNG renders.
 
 Run after `node docs/brand/tools/render-identity.mts`, from the repository root:
-    python3 docs/brand/tools/package-icons.py                       # the Streak, into resources/
+    python3 docs/brand/tools/package-icons.py                       # the Rockling mark, into resources/
     python3 docs/brand/tools/package-icons.py docs/brand/rockling/mark/png icon docs/brand/rockling/platform
+    python3 docs/brand/tools/package-icons.py docs/brand/mark/png streak <folder>      # the retired Streak
 The second form reads <png dir>/<prefix>-<size>.png and <prefix>-full-<size>.png and writes the same tree as
 resources/ (darwin/code.icns, win32/code.ico, ...) under the given folder, so a rename can copy it over resources/.
 Needs Pillow (for the XPM palette only) and macOS `iconutil`. Every size is a
@@ -20,8 +21,8 @@ import sys
 import tempfile
 
 root = pathlib.Path(__file__).resolve().parents[3]
-png = root / (sys.argv[1] if len(sys.argv) > 1 else 'docs/brand/mark/png')
-PREFIX = sys.argv[2] if len(sys.argv) > 2 else 'streak'
+png = root / (sys.argv[1] if len(sys.argv) > 1 else 'docs/brand/rockling/mark/png')
+PREFIX = sys.argv[2] if len(sys.argv) > 2 else 'icon'
 
 
 def ico(out, sizes, prefix=None):
@@ -59,7 +60,7 @@ def xpm(out, source):
 	w, h = image.size
 	used = sorted(set(quantised.getdata()))
 	code = {index: chars[i] for i, index in enumerate(used)}
-	lines = ['/* XPM */', 'static char * streak_xpm[] = {', f'"{w} {h} {len(used) + 1} 1",', '" \tc None",']
+	lines = ['/* XPM */', 'static char * code_xpm[] = {', f'"{w} {h} {len(used) + 1} 1",', '" \tc None",']
 	for index in used:
 		r, g, b = palette[index * 3:index * 3 + 3]
 		lines.append(f'"{code[index]}\tc #{r:02X}{g:02X}{b:02X}",')

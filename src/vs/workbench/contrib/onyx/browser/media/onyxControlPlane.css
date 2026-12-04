@@ -831,7 +831,7 @@
 }
 
 /* The VS Code logo is a codicon (`vscode`, `vscode-insiders`) that upstream uses for chat's "Working" row, tool sets,
-   release notes and the profile icon list. In this product it is the Streak glyph, in whatever colour the icon is given:
+   release notes and the profile icon list. In this product it is the Rockling glyph, in whatever colour the icon is given:
    one rule here rather than an edit at each place that names the codicon. The glyph is inline: the bundled CSS
    finds only the media files the build copies next to it. */
 .codicon.codicon-vscode::before,
@@ -844,6 +844,6 @@
 	height: 1em;
 	vertical-align: -0.125em;
 	background-color: currentColor;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg transform='rotate%28-36 8 8%29'%3E%3Crect x='0.3' y='5.9' width='3.2' height='4.2' rx='0.8'/%3E%3Crect x='6.1' y='5.9' width='9.6' height='4.2' rx='0.8'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
-	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg transform='rotate%28-36 8 8%29'%3E%3Crect x='0.3' y='5.9' width='3.2' height='4.2' rx='0.8'/%3E%3Crect x='6.1' y='5.9' width='9.6' height='4.2' rx='0.8'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20fill-rule='evenodd'%20d='M1.59%2012.75%20C0.72%2012.65%200.39%2011.93%200.53%2010.92%20C0.72%209.14%201.88%206.97%204.04%206.01%20C5.92%205.19%208.09%205.05%2010.01%205.43%20C12.80%206.01%2014.82%207.60%2015.40%209.91%20C15.74%2011.45%2015.21%2012.55%2014.15%2012.75%20C10.01%2013.08%205.68%2013.08%201.59%2012.75%20Z%20M3%2010%20h3%20v2%20h-3%20Z%20M7%209%20h7%20v2%20h-7%20Z'/%3E%3C/svg%3E") center / contain no-repeat;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20fill-rule='evenodd'%20d='M1.59%2012.75%20C0.72%2012.65%200.39%2011.93%200.53%2010.92%20C0.72%209.14%201.88%206.97%204.04%206.01%20C5.92%205.19%208.09%205.05%2010.01%205.43%20C12.80%206.01%2014.82%207.60%2015.40%209.91%20C15.74%2011.45%2015.21%2012.55%2014.15%2012.75%20C10.01%2013.08%205.68%2013.08%201.59%2012.75%20Z%20M3%2010%20h3%20v2%20h-3%20Z%20M7%209%20h7%20v2%20h-7%20Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }

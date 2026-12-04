@@ -12,16 +12,16 @@
   "contributes": {
     "themes": [
       {
-        "id": "Touchstone Dark",
+        "id": "Rockling Dark",
         "label": "%themeLabelDark%",
         "uiTheme": "vs-dark",
-        "path": "./themes/touchstone-dark-color-theme.json"
+        "path": "./themes/rockling-dark-color-theme.json"
       },
       {
-        "id": "Touchstone Light",
+        "id": "Rockling Light",
         "label": "%themeLabelLight%",
         "uiTheme": "vs",
-        "path": "./themes/touchstone-light-color-theme.json"
+        "path": "./themes/rockling-light-color-theme.json"
       }
     ]
   },

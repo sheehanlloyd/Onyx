@@ -12,16 +12,16 @@
   "contributes": {
     "themes": [
       {
-        "id": "Onyx Dark High Contrast",
+        "id": "Rockling Dark High Contrast",
         "label": "%themeLabelDarkHC%",
         "uiTheme": "hc-black",
-        "path": "./themes/onyx-dark-hc-color-theme.json"
+        "path": "./themes/rockling-hcDark-color-theme.json"
       },
       {
-        "id": "Onyx Light High Contrast",
+        "id": "Rockling Light High Contrast",
         "label": "%themeLabelLightHC%",
         "uiTheme": "hc-light",
-        "path": "./themes/onyx-light-hc-color-theme.json"
+        "path": "./themes/rockling-hcLight-color-theme.json"
       }
     ],
     "walkthroughs": [
@@ -77,7 +77,7 @@
                 "hc": "media/control-plane-dark.png",
                 "hcLight": "media/control-plane-light.png"
               },
-              "altText": "The Lodvane control plane showing an agent run: routing, model turns, tool calls and the verification verdict"
+              "altText": "The Rockling control plane showing an agent run: routing, model turns, tool calls and the verification verdict"
             }
           },
           {
@@ -91,7 +91,7 @@
                 "hc": "media/models-dark.png",
                 "hcLight": "media/models-light.png"
               },
-              "altText": "The Lodvane model library listing installed and recommended models against this machine's unified memory"
+              "altText": "The Rockling model library listing installed and recommended models against this machine's unified memory"
             }
           },
           {
@@ -111,7 +111,7 @@
             }
           }
         ],
-        "icon": "media/streak-glyph.svg"
+        "icon": "media/rockling-glyph.svg"
       }
     ]
   },

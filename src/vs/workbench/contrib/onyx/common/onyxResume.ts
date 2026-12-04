@@ -112,7 +112,7 @@ export function resumeConditionMessages(conditions: IOnyxResumeConditions): stri
 	}
 	if (conditions.pendingEditFiles > 0) {
 		const files = conditions.pendingEditFiles === 1 ? '1 file' : `${conditions.pendingEditFiles} files`;
-		messages.push(`${files} of proposed edits from the interrupted run are still staged in Lodvane Changes — review them there; the resumed run knows about them.`);
+		messages.push(`${files} of proposed edits from the interrupted run are still staged in Rockling Changes — review them there; the resumed run knows about them.`);
 	}
 	return messages;
 }

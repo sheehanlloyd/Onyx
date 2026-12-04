@@ -1,5 +1,5 @@
 /* XPM */
-static char * streak_xpm[] = {
+static char * code_xpm[] = {
 "1024 1024 49 1",
 " 	c None",
 ".	c #E4DCCE",

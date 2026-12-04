@@ -1,6 +1,6 @@
-# Lodvane test harness
+# Rockling test harness
 
-Lodvane's own checks come in two layers.
+Rockling's own checks come in two layers.
 
 ## Unit tests
 
@@ -16,7 +16,7 @@ covered by the normal suite — 168 tests:
 ## Mock runtime
 
 `mock-ollama.mts` is an OpenAI-compatible server that behaves like Ollama
-without needing a model. Start it on the port Lodvane probes:
+without needing a model. Start it on the port Rockling probes:
 
 ```bash
 node test/onyx/mock-ollama.mts          # :11434, or set ONYX_MOCK_PORT
@@ -53,7 +53,7 @@ with-draft arm of a measurement is not the last one).
 `ONYX_MOCK_WORD_DELAY_MS` slows the streamed answer (default 5ms per word) so
 resilience tests have a real mid-stream window to interrupt.
 
-It also recognizes Lodvane's commit-message and review system prompts and answers
+It also recognizes Rockling's commit-message and review system prompts and answers
 in the shape those flows parse, so both features can be driven without a model.
 
 > Restart the mock after editing it — a stale process on the port keeps serving
@@ -98,7 +98,7 @@ because it reloads models through the `lms` CLI.
 ## End-to-end
 
 `run-e2e.mts` drives the real workbench against the mock and asserts on the run
-journal Lodvane writes per workspace:
+journal Rockling writes per workspace:
 
 ```bash
 pnpm run compile                   # the runner runs the app, it does not build it
@@ -111,7 +111,7 @@ debugging, completes onboarding, and then drives every user-facing flow,
 asserting on the run journal and the live DOM (73 checks):
 
 - the tool list a default run advertises on the 7B profile (the six essential
-  tools and the two documented optional ones, R-36), Lodvane's own `listDirectory`
+  tools and the two documented optional ones, R-36), Rockling's own `listDirectory`
   and `readFile`, and a read → staged edit (R-31), all with the Copilot
   extension disabled, as `scripts/code.sh` now launches by default
 - that upstream's Agent Host never starts (no `agenthost.log` in the profile)
@@ -122,17 +122,17 @@ asserting on the run journal and the live DOM (73 checks):
   nothing (R-21); the edit flow further down checks "not applied" before an
   acceptance and a result for the accepted content after it
 - inline (FIM) autocomplete, including the cross-file context header
-- **Fix with Lodvane** and **Explain with Lodvane** routing into chat runs
+- **Fix with Rockling** and **Explain with Rockling** routing into chat runs
 - the model library quick pick, including installed models outside the catalog
 - commit-message generation from a staged diff
 - **⌘I inline edit**: the widget, the reply staged for review with nothing of
   it in the file, keeping the hunk applying it, and undo restoring the original
   line verbatim
-- `Lodvane: Review My Changes`, its replayable prompt snapshot and a `file:line`
+- `Rockling: Review My Changes`, its replayable prompt snapshot and a `file:line`
   finding
 - staged agent edits: `editFile` stages instead of writing, the file appears in
-  Lodvane Changes, and accepting applies and clears the set
-- **the proposal diff** (R-25): opened from Lodvane Changes, the file on the left
+  Rockling Changes, and accepting applies and clears the set
+- **the proposal diff** (R-25): opened from Rockling Changes, the file on the left
   and the proposal on the right; one hunk accepted from the editor lands in the
   file, the other does not, and the side bar shows one hunk left
 - the terminal tool: the approval dialog (with the exact command, and Run
@@ -161,7 +161,7 @@ the repository's own dependencies and runs with the same Node; no `npx` or
 push and pull request, after the unit tests, and uploads the journals on
 failure — see `.github/workflows/onyx-ci.yml`. The harness never clicks at a
 coordinate: files open through Quick Open, the editor is focused through the
-DOM, code actions are picked with the keyboard, and Lodvane views open through
+DOM, code actions are picked with the keyboard, and Rockling views open through
 their commands, so the same script drives the workbench on macOS and under a
 Linux framebuffer.
 
@@ -186,14 +186,14 @@ checks a branch-protection rule requires; everything else is reached through the
 
 | Required check | Workflow | Passes when |
 |---|---|---|
-| `CI required` | `onyx-ci.yml` | `Commit and tree policy`, `Hygiene` and `Typecheck, layers, lint, Lodvane unit tests` all succeeded. A skipped or cancelled job fails it |
+| `CI required` | `onyx-ci.yml` | `Commit and tree policy`, `Hygiene` and `Typecheck, layers, lint, Rockling unit tests` all succeeded. A skipped or cancelled job fails it |
 | `Packaged smoke required` | `onyx-packaged.yml` | The macOS build and both smoke modes passed, or the `changes` job found that the pull request touches nothing the packaged app is built from, and printed the files it compared |
 
 What the jobs run:
 
 - **Commit and tree policy** (`run-policy.mts`): no commit in the pull request credits an AI assistant as an
   author or generator; no planning or audit document that is kept out of the public tree is tracked; no added
-  line is a merge-conflict marker; no added line in an Lodvane test is `.only` or `.skip`; no added file is 10 MB
+  line is a merge-conflict marker; no added line in a Rockling test is `.only` or `.skip`; no added file is 10 MB
   or more. Its fixtures (`checks/policy.test.mts`) prove each rule fails.
 - **Workflow rules** (`checks/workflows.test.mts`): every workflow sets read-only `permissions`, pins each
   action to a commit, gives each job a timeout, limits concurrency, pastes no person-written expression into a
@@ -201,7 +201,7 @@ What the jobs run:
   `paths:` filter that could keep them from starting.
 - **Hygiene** and the **claims ledger** (`run-hygiene.mts`, `checks/claims-ledger.test.mts`).
 - **Type check, layer check, lint, stylelint, compile.**
-- **Lodvane unit tests**, the **simulation smoke campaign** (2,000 episodes), the **trace conformance replay**.
+- **Rockling unit tests**, the **simulation smoke campaign** (2,000 episodes), the **trace conformance replay**.
 - **End-to-end** against the two mock runtimes, the **pure-logic benchmarks**, the **harness self-checks**
   (which include the module-gate runner's rules on filtered runs and stale output, and the report check), and
   the **research reproduction** (`reproduce.mts`).

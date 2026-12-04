@@ -66,7 +66,7 @@ export class OnyxInlineCompletionsContribution extends Disposable {
 export class OnyxInlineCompletionsProvider extends Disposable implements InlineCompletionsProvider {
 
 	readonly groupId = 'onyx';
-	readonly displayName = 'Lodvane';
+	readonly displayName = 'Rockling';
 
 	/** Base debounce plus whatever the energy policy adds on battery / heat. */
 	get debounceDelayMs(): number {

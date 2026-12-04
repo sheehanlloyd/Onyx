@@ -53,7 +53,7 @@ Python brings two dependencies with it, `ms-python.debugpy` 2026.6.0 and
 `ms-python.vscode-python-envs` 1.44.0. Versions are whatever the gallery serves; nothing is pinned.
 
 Failure recorded: the first attempt failed for all four with "Signature verification was not
-executed". This build has no signature verifier. **Lodvane therefore does not verify extension
+executed". This build has no signature verifier. **Rockling therefore does not verify extension
 signatures**: `extensions.verifySignature` is off by default and cannot usefully be turned on.
 A package is fetched over HTTPS from open-vsx.org and nothing else about it is checked. Install
 extensions you would install anyway.
@@ -99,12 +99,12 @@ The agent's tool set in a supported edit-capable run (B1, B3, DEC-03):
 | Slot cap | The supported 7B profile keeps **eight** slots in total |
 | Optional tools | `repoSymbols`, `docs`, `remember`, `playbook`, in that deterministic order, filling the spare slots: on the eight-slot profile, `repoSymbols` then `docs`. A tool the user asks for by name takes the last spare slot in place of a default: the word "playbook" or the name of one of the repository's playbooks, "remember", "docs" or "documentation" (`requestedOptionalTools` in `common/onyxToolSlots.ts`). Nothing is inferred beyond those words |
 | Profiles below six slots | Read-only: `readFile`, `grep`, `findFiles`, `listDirectory`, in that order, as many as fit. No `editFile`, no `terminal`; the run says so in the chat and on the timeline. Agent editing is unsupported on such a profile |
-| Capability classes | Every exposed tool is classified read / write / execute / network / persist in a reviewed table keyed by tool id (`common/onyxToolContract.ts`, B3). Writes go through Lodvane Changes; every shell invocation needs the Lodvane approval dialog (B2); a tool that is not in the table is excluded; the network opt-in never bypasses staging, approval or the slot budget |
+| Capability classes | Every exposed tool is classified read / write / execute / network / persist in a reviewed table keyed by tool id (`common/onyxToolContract.ts`, B3). Writes go through Rockling Changes; every shell invocation needs the Rockling approval dialog (B2); a tool that is not in the table is excluded; the network opt-in never bypasses staging, approval or the slot budget |
 | Persistent state | A note the model asks to remember is stored only after the user confirms a dialog that shows the note and where its text came from (I-14, R-59). Pins and playbooks have no model-facing writer |
 
 ## Tool capability contract (B3, DEC-03)
 
-`Lodvane: Show Agent Tools` lists, for the running build and the current settings, every registered tool the
+`Rockling: Show Agent Tools` lists, for the running build and the current settings, every registered tool the
 contract admits with its capabilities and gates, and every one it refuses with the reason. The table below is
 contract version 1. The module gate checks the packaged build against it (R-05).
 
@@ -114,8 +114,8 @@ slot policy above (on the supported eight-slot profile: the six essential tools,
 | Tool | Can | Gate |
 |---|---|---|
 | `readFile`, `listDirectory`, `findFiles`, `grep` | read | none needed: contained to the workspace roots by the containment check (R-30). A path whose real location cannot be determined is refused, so virtual workspaces from extension-host providers are refused by the agent's file tools |
-| `editFile` | write | Lodvane Changes: every edit is staged and nothing changes until the user accepts it |
-| `terminal` | execute | the Lodvane approval dialog, every invocation, Run Once or Deny |
+| `editFile` | write | Rockling Changes: every edit is staged and nothing changes until the user accepts it |
+| `terminal` | execute | the Rockling approval dialog, every invocation, Run Once or Deny |
 | `repoSymbols`, `docs`, `playbook`, `debugState` | read | none needed. `repoSymbols` keeps only locations inside the workspace; `docs` searches a mirror built from files already on disk; `playbook` returns repository-authored text |
 | `remember` | persist | a confirmation that shows the note and the origin of its text |
 | `usages`, `testFailure` (core) | read | none needed: language-service references and the user's last test results |
@@ -127,18 +127,18 @@ a URL), and changes no other gate.
 
 | Tool | Can | Gate |
 |---|---|---|
-| `openBrowserPage` | network | the Lodvane approval dialog for each call, showing the tool and the URL |
-| `vscode_fetchWebPage_internal` | network | the Lodvane approval dialog for each call |
+| `openBrowserPage` | network | the Rockling approval dialog for each call, showing the tool and the URL |
+| `vscode_fetchWebPage_internal` | network | the Rockling approval dialog for each call |
 | `readPage` | read | none needed: reads a page the agent opened with approval |
 
 **Excluded, whatever the settings.** Contract version 1 (`common/onyxToolContract.ts`; the packaged build is checked against it by R-05). A tool that is not in the contract's table is excluded.
 
 | Tools | Why |
 |---|---|
-| `runInTerminal`, `sendToTerminal`, `killTerminal`, `runTask`, `createAndRunTask`, `runTests` | execute without the Lodvane approval dialog |
-| `rename`, core's own `editFile` | write without staging in Lodvane Changes |
+| `runInTerminal`, `sendToTerminal`, `killTerminal`, `runTask`, `createAndRunTask`, `runTests` | execute without the Rockling approval dialog |
+| `rename`, core's own `editFile` | write without staging in Rockling Changes |
 | `runSubagent`, `installExtensions`, `runPlaywrightCode` | start another agent, install code, or run arbitrary script |
-| `navigatePage`, `clickElement`, `dragElement`, `hoverElement`, `typeInPage`, `handleDialog`, `extensions` | act on a web page or query a marketplace with no Lodvane gate per action |
+| `navigatePage`, `clickElement`, `dragElement`, `hoverElement`, `typeInPage`, `handleDialog`, `extensions` | act on a web page or query a marketplace with no Rockling gate per action |
 | `getTerminalOutput`, `terminalSelection`, `terminalLastCommand`, `getTaskOutput` | read terminal or task output, which is outside the workspace files and may hold secrets |
 | `screenshotPage`, `list_browser_pages`, `todo`, `askQuestions`, `reviewPlan`, the confirmation tools, `task_complete`, `inline_chat_exit`, the artifact tools | not part of the supported workflow |
 | Any tool not in the table: an extension's, a new core tool | unknown tools are excluded, not guessed at |
@@ -146,12 +146,12 @@ a URL), and changes no other gate.
 
 **Upstream's Agent Host is excluded.** The Agent Host is upstream's utility process for the Copilot SDK
 harness; with upstream's defaults it starts with every window, registers `agent-host-…` session types and
-language-model vendors, and starts a closed-source runtime binary. Lodvane registers upstream's own switch for
+language-model vendors, and starts a closed-source runtime binary. Rockling registers upstream's own switch for
 "no Agent Host runtime" (`browser/onyxAgentHost.ts`), so the process is never started, no agent-host session
 type or model is registered, and the Agents window, a second workbench built around it, does not open
 (`REBASE.md`). The packaged smoke recorded no `agenthost.log` in the profile and that asking for the Agents window opens no
 second workbench (`docs/progress/packaged-smoke-release.json`). The Agent Host's
-code and the SDK's runtime binary are still inside the application bundle; nothing in Lodvane starts them.
+code and the SDK's runtime binary are still inside the application bundle; nothing in Rockling starts them.
 Removing them from the bundle is a packaging change left to D8's dependency review.
 
 ## Shell approval (B2)
@@ -163,14 +163,14 @@ offers **Run Once** or **Deny**. An answer covers that one invocation.
 | Question | Answer in the alpha |
 |---|---|
 | Session or persistent grants | None. The earlier "Run for This Session" and "Always Run This Command" choices are removed |
-| `terminalAllowlist` in `.onyx/config.json` | Read as `recommendedCommands`: repository-authored suggestions, shown by `Lodvane: Show Effective Project Configuration`. It grants nothing and is never migrated to consent. `Lodvane: Clear Legacy Terminal Grants` removes the key from the file and keeps the rest |
+| `terminalAllowlist` in `.onyx/config.json` | Read as `recommendedCommands`: repository-authored suggestions, shown by `Rockling: Show Effective Project Configuration`. It grants nothing and is never migrated to consent. `Rockling: Clear Legacy Terminal Grants` removes the key from the file and keeps the rest |
 | Workspace Trust | Changes nothing about approval (R-02) |
 | A check task (`onyx.verification.task`, or `verificationTask` in `.onyx/config.json`) | Asks before each run, naming the task and who configured it. The dialog cannot show the commands a task runs and says so |
-| Past decisions | Kept in machine-local workspace storage, at most 200, shown by `Lodvane: Show Terminal Approval History`. A record, never a permission. Nothing about approval is written to a tracked file |
+| Past decisions | Kept in machine-local workspace storage, at most 200, shown by `Rockling: Show Terminal Approval History`. A record, never a permission. Nothing about approval is written to a tracked file |
 
 ## What streams, and what is held back (C5)
 
-A model that does not use the tool channel may write its tool call as text. Lodvane runs such a call only where it sits
+A model that does not use the tool channel may write its tool call as text. Rockling runs such a call only where it sits
 as the whole reply (bare, in a `json` or unlabelled fence, or in a template's tool-call wrapper) or as unfenced
 JSON that ends the reply after prose. A call in a code fence after prose, or inside a sentence, is shown as the JSON
 it is and not run, and the chat adds a line saying so (the `OnyxSim` case "a call written as text is run only in the positions the repair accepts"). To run a call it has to
@@ -196,7 +196,7 @@ runs. An answer whose envelope turns out not to match is shown once, not twice.
 
 A model that thinks before it answers sends its thinking in the text, inside `<think>…</think>` (or
 `<thinking>…</thinking>`), or in a field of its own (`reasoning` on Ollama's OpenAI-compatible endpoint,
-`reasoning_content` on LM Studio, llama.cpp and vLLM). Lodvane strips both (R-26, on constructed transcripts):
+`reasoning_content` on LM Studio, llama.cpp and vLLM). Rockling strips both (R-26, on constructed transcripts):
 
 - The thinking is taken out before the tool-call repair reads the reply (`stripReasoning`). A tool call written
   inside the thinking is a thought, not a call.
@@ -227,17 +227,17 @@ A refused model is not in the list any chooser draws from (Auto routing, autocom
 is not warmed up, and a request that names it fails with the reason. It stays in the picker with a label
 ("cloud-backed · not used") and a tooltip that gives the reason and both facts. Configured endpoints are
 still probed for their model list, which is how they can be shown at all; that probe carries no prompt.
-`Lodvane: Show Where Inference Happens` opens the full list.
+`Rockling: Show Where Inference Happens` opens the full list.
 
 Runtimes are identified by what they answer, not by their port: Ollama by `/api/tags`, LM Studio by
 `/api/v0/models`, llama.cpp and vLLM by `owned_by` in `/v1/models`. A server on a well-known port that
 answers none of these is shown under that runtime's name and its execution is unknown.
 
-Lodvane reports what the runtime says about itself; it does not verify it.
+Rockling reports what the runtime says about itself; it does not verify it.
 
 ## Context: what a request is fitted into (B13)
 
-**Three numbers; the smallest known one is the budget (B13, `onyxContextBudget.test.ts`).** For each model Lodvane keeps what the architecture allows (as the
+**Three numbers; the smallest known one is the budget (B13, `onyxContextBudget.test.ts`).** For each model Rockling keeps what the architecture allows (as the
 runtime reports it), what the server is configured to allocate when it says so (Ollama's `num_ctx` in the
 model's parameters, LM Studio's loaded context length), and what was observed to fit (learned from an
 overflow error; L5's datasheet measures it). The context a request is budgeted against is the smallest of
@@ -246,7 +246,7 @@ which one was used.
 
 A runtime that allocates less than the model's architecture and does not say so is not detected from its
 metadata. On Ollama 0.33.0 the reference machine's record shows the server's default of 4,096 tokens and a longer
-prompt cut without an error (`docs/research/results/2026-11-21-context-allocation/`). Until the datasheet has measured the model, Lodvane budgets against the architectural number
+prompt cut without an error (`docs/research/results/2026-11-21-context-allocation/`). Until the datasheet has measured the model, Rockling budgets against the architectural number
 in that case, and the oldest part of a long prompt may be lost at the runtime.
 Once the model is loaded an Ollama server says what it allocated, and that number is used from the next
 discovery on. Asking the runtime for a larger context is the next section.
@@ -267,7 +267,7 @@ the schemas still do not fit, nothing is sent and the chat says so with the numb
 
 **Workspace context is data.** The ranked paths, context pins, "changes with" reasons, playbook index and
 remembered notes are placed inside the user message, ahead of the request text, between a header saying it is data
-gathered by Lodvane and an end marker. They are not a system message. Every repository-controlled string in the block,
+gathered by Rockling and an end marker. They are not a system message. Every repository-controlled string in the block,
 and the workspace folder in the system prompt, is reduced to one line, stripped of control and invisible formatting
 characters, and capped in length. This removes system-role authority and line structure; it does not stop a
 model from obeying an instruction written in a file name, and the test checks placement and shape, not model
@@ -289,8 +289,8 @@ tool result in view at a time.
 
 On Ollama 0.33.0 on the reference machine, each pinned model was served at 4,096 tokens by default, whatever the
 model was trained with (32,768 for both), and a longer prompt was cut without an error
-(`docs/research/results/2026-11-21-context-allocation/`). Lodvane can ask for more.
-It does so only when you run **Lodvane: Request a Larger Model Context**, only after you agree to what that
+(`docs/research/results/2026-11-21-context-allocation/`). Rockling can ask for more.
+It does so only when you run **Rockling: Request a Larger Model Context**, only after you agree to what that
 creates, and it uses the result only after a check has seen it work.
 
 **How a context can be asked of Ollama 0.33.0** (measured on the reference machine with
@@ -306,9 +306,9 @@ creates, and it uses the result only after a check has seen it work.
 | Derived model | `POST /api/create {from, parameters: {num_ctx}}, then POST /v1/chat/completions to the new name` | 8,192 | 8,192 | yes |
 | Server setting | `a server started with OLLAMA_CONTEXT_LENGTH=8192, then POST /v1/chat/completions` | 8,192 | 8,192 | yes |
 
-Lodvane speaks the OpenAI-style endpoint, which ignores a context sent with a request and reloads the model at
+Rockling speaks the OpenAI-style endpoint, which ignores a context sent with a request and reloads the model at
 the server's own allocation even when it had been loaded with more. Two ways remain that such a request then
-gets: a server setting, which is yours to change and applies to every model, and a derived model. Lodvane uses
+gets: a server setting, which is yours to change and applies to every model, and a derived model. Rockling uses
 the derived model. The native endpoint's per-request option also works; it is another wire protocol, whose
 tool calls, schemas and stream endings L5 did not measure, and any request on the OpenAI-style endpoint
 (autocomplete, another tool) would reload the model at the old context.
@@ -327,20 +327,20 @@ default both pinned models recall up to 6,989 tokens and lose a prompt from 8,73
 at 14,745 and lose a prompt past it. In the probe, a prompt longer than the loaded context was cut **without an error**. The
 weights LM Studio loads here are the same files as Ollama's (the same SHA-256).
 
-**What Lodvane does with this.** Lodvane asks LM Studio for nothing and budgets against the loaded context LM
+**What Rockling does with this.** Rockling asks LM Studio for nothing and budgets against the loaded context LM
 Studio reports. Before a model has been loaded, LM Studio reports only the trained context (32,768), which
 would be four times the 8,192 it is served. So before an agent run on an LM Studio model that is not loaded,
-Lodvane loads it the way the first request would (a one-token warm-up, no settings changed) and reads the loaded
+Rockling loads it the way the first request would (a one-token warm-up, no settings changed) and reads the loaded
 context back from LM Studio's model list; any profile built while the model is still not loaded assumes
 4,096 tokens, shown as "an assumption until the runtime loads the model". The simulation rig checks this
 (R-61: no prompt larger than what LM Studio loaded, none cut silently), and a mutant that skips the load is
 caught. For more context than LM Studio's default, load the model at the context you want (its own load
-settings, or `lms load <model> --context-length <tokens>`); Lodvane then budgets against that.
+settings, or `lms load <model> --context-length <tokens>`); Rockling then budgets against that.
 
 **What is created, and how to undo it.** A model alias: a second model name over the same weights, with
 `num_ctx` in its parameters, named `<model>-onyx-ctx<tokens>` (for example `qwen2.5-coder:7b-onyx-ctx16384`). It adds
 a parameters layer of a few bytes and no second copy of the weights; it appears in `ollama list`. Undo with
-**Lodvane: Remove Model Context Alias**, or `ollama rm qwen2.5-coder:7b-onyx-ctx16384`. Lodvane removes only names of that form (`removeContextAlias` refuses any other name;
+**Rockling: Remove Model Context Alias**, or `ollama rm qwen2.5-coder:7b-onyx-ctx16384`. Rockling removes only names of that form (`removeContextAlias` refuses any other name;
 `onyxContextAlias.test.ts`).
 
 **The number asked for** is the smallest of three, rounded down to a multiple of 1,024:
@@ -356,14 +356,14 @@ The memory cost of a token was measured between 4,096 and 16,384 tokens at 69 Ki
 system and everything else. On the reference machine (24 GiB) the ceiling is 83,433 tokens for the 7B
 model, so the setting decides. To change the context, change the setting and run the command again.
 
-**Requested, reported, verified.** After the alias is created Lodvane sends three prompts with a code at the
+**Requested, reported, verified.** After the alias is created Rockling sends three prompts with a code at the
 start and a question about it at the end: one inside the old allocation, one aimed at nine tenths of the new
 allocation in the runtime's own tokens, and one a quarter longer than the new allocation. The context
 is **verified** when the code comes back from the first two; the third shows the cut. The budget (B13) uses
 the verified number and no other. When the runtime does not raise the context, or reports a context and
 loses the start of a prompt inside it, the alias is removed again, the server's own allocation stays in
 force, and the configuration view says the request was not honoured. If you decline, nothing is created.
-**Lodvane: Show Effective Project Configuration** shows each model's budgeted context and where the number
+**Rockling: Show Effective Project Configuration** shows each model's budgeted context and where the number
 came from; a request that does not fit names both and the command.
 
 **Measured on the reference machine** (M4 Pro, 24 GiB, Ollama 0.33.0;
@@ -396,7 +396,7 @@ name does not describe it, so measure again after requesting a context.
 
 ## Speculative-decoding measurement
 
-`Lodvane: Measure Speculative Decoding` measures the target as it is loaded, gives the command that loads it with
+`Rockling: Measure Speculative Decoding` measures the target as it is loaded, gives the command that loads it with
 the draft (on LM Studio 0.4.23, the runtime in the record, a draft is attached at load time), waits, then measures again. What it
 reports, and what it refuses:
 
@@ -465,17 +465,17 @@ has an id that does not change while that generation lasts. Accepting a hunk nam
 A proposal for a file that is not open is computed against its content on disk and treated the same way.
 Staged proposals and their conflicts are stored and read back after a reload, as a new generation, and checked against the files as they are then. Stored state that cannot be read back is reported, not dropped (`onyxChangeSetService.test.ts`). Surviving a crash, as opposed to a reload, was not tested.
 
-**Review in a diff editor (C1).** "Open the file" on a staged file in Lodvane Changes opens a diff: your file
+**Review in a diff editor (C1).** "Open the file" on a staged file in Rockling Changes opens a diff: your file
 as it is on the left, the proposal on the right. The proposal is a document of its own
 (`onyx-proposal:`), not your file, and no editor can write to it; opening the diff changes nothing. Put the
-caret on a changed line of the proposal and run **Lodvane: Accept Hunk at Cursor** or **Lodvane: Reject Hunk at
+caret on a changed line of the proposal and run **Rockling: Accept Hunk at Cursor** or **Rockling: Reject Hunk at
 Cursor**; a caret on an unchanged line accepts nothing. Each hunk also carries Accept and Reject code lenses,
-which appear when `diffEditor.codeLens` is on (the editor's default is off, and Lodvane does not change it).
+which appear when `diffEditor.codeLens` is on (the editor's default is off, and Rockling does not change it).
 Both name the hunk by the same id the side bar uses, so the rules in the table above apply unchanged. A
 proposed new file has nothing to compare with and opens as the proposal alone. During an inline review `⌥D`
 opens the same diff.
 
-**Inline edits (`⌘I`) are proposals too (B9).** The model's reply is staged in Lodvane Changes and shown under
+**Inline edits (`⌘I`) are proposals too (B9).** The model's reply is staged in Rockling Changes and shown under
 the lines it would replace, in a read-only zone that is not part of the file. Until a hunk is kept the file,
 whether it is unsaved, and what a save or an autosave writes are yours alone. `⌘⏎` keeps the current hunk
 as one undoable edit; `⌘⌫` rejects it; `esc` discards what is left. If you type, switch files, close the
@@ -498,7 +498,7 @@ about 25 MiB; the diff before C9 took 588 ms and 215 ms and over 300 MiB for the
 
 ## Edit certificates: what was checked for each hunk (L6)
 
-When an edit is staged, Lodvane has decided things on your behalf: that the text the model quoted is in the
+When an edit is staged, Rockling has decided things on your behalf: that the text the model quoted is in the
 file exactly once, and against which content. A certificate is the record of that, with one observation
 added: whether the model had been sent the text it is editing in the turn it edited it.
 
@@ -589,7 +589,7 @@ diagnostics for the file are not about the proposal.
 | It says | When | What it means |
 |---|---|---|
 | not applied | A file has staged changes and none was accepted | Nothing was checked. A run that staged edits ends with this line for each file |
-| running | You accepted a hunk | Lodvane is waiting for the file's diagnostics to be reported again |
+| running | You accepted a hunk | Rockling is waiting for the file's diagnostics to be reported again |
 | verified | Diagnostics for the file arrived after the acceptance, while the buffer held the accepted content, and none is a problem that was not there before. The line reads "diagnostics for {file} arrived after the acceptance and report no problems", or "no new problems in {file} after the acceptance ({n} in all)" | No new error or warning in that file. Not that the change is correct |
 | not checked | No diagnostics for the file arrived in the wait, and the file had no problems before or after. The line says either that a language service is attached to the file (named by what it answers: symbols, definitions, hovers, references) but nothing shows it examined the accepted content, or that no language service answers for the file's language | Nothing looked at the accepted content. The marker service sends nothing when an empty set stays empty, so most clean edits to a clean file read this way |
 | new problems | Diagnostics were reported again, and some were not there before | The line names how many, and the first with its line |
@@ -606,8 +606,8 @@ count is unchanged. Errors and warnings are compared; hints and information are 
 
 **The project check reads the disk, so it runs on what you saved.** When the repository names a check task
 (B2 asks you before it runs), it runs after an acceptance only if the accepted file is saved. If it is not,
-Lodvane says which file is unsaved and does not save it for you; the check runs when you save it. The result
-records the file and a digest of the content it ran on. Lodvane does not save another buffer to make a check
+Rockling says which file is unsaved and does not save it for you; the check runs when you save it. The result
+records the file and a digest of the content it ran on. Rockling does not save another buffer to make a check
 possible.
 
 Verification starts from the change set's accept (`onyxVerificationService.ts`). Limits:
@@ -615,7 +615,7 @@ Verification starts from the change set's accept (`onyxVerificationService.ts`).
 - Only the accepted file's diagnostics are compared. A problem the change causes in another file is not
   reported here; the project check is what finds those.
 - A language service that looks at the accepted content and reports exactly what it reported before may send
-  no update. Lodvane cannot tell that from silence, so a file with no language service and a file whose problems
+  no update. Rockling cannot tell that from silence, so a file with no language service and a file whose problems
   did not change at all end as "not checked" when the file had no problems, and as "timed out" when it had some.
   "Verified" needs a report that arrives after the acceptance while the buffer holds the accepted version
   (`onyxVerification.test.ts`). Markers carry no document version, so a report computed for earlier content
@@ -629,7 +629,7 @@ Verification starts from the change set's accept (`onyxVerificationService.ts`).
 
 **How a reply ended is said, not assumed.**
 
-| Ending | What it means | What Lodvane does |
+| Ending | What it means | What Rockling does |
 |---|---|---|
 | complete | the runtime sent a finish reason or `[DONE]` | the reply is used |
 | truncated | the response body ended without either | the run ends as failed; the chat says the reply was cut off; nothing from that reply is parsed for a tool call, run or staged |
@@ -730,7 +730,7 @@ produce the traces recorded in the behaviour baseline (`OnyxHarnessConfigRun`, R
 regenerated on purpose several times, so it shows that the default has not changed since the last regeneration, not
 that it equals the code from before the switches existed.
 
-**Lab values come from a manifest, in a development build only.** Starting Lodvane with `ONYX_LAB_MANIFEST`
+**Lab values come from a manifest, in a development build only.** Starting Rockling with `ONYX_LAB_MANIFEST`
 set to a lab manifest (and optionally `ONYX_LAB_HARNESS` to the name of one of its harness configurations)
 asks for that configuration. A build from source applies it over the default and says so on the run's
 timeline. A packaged build refuses it whatever it asks for, runs the default configuration, and says so on
@@ -752,7 +752,7 @@ A development build started with `ONYX_LAB_CAMPAIGN` set to a work order runs th
 ## Model datasheets (L5)
 
 A model's profile used to be a guess from its size. A datasheet is what the model, on its runtime, was
-measured to do. `Lodvane: Measure This Model` runs a suite of short requests (the probes below) against the model's own runtime,
+measured to do. `Rockling: Measure This Model` runs a suite of short requests (the probes below) against the model's own runtime,
 keeps the result on this machine, and shows it. The prompts are fixed text that carries nothing of the user's.
 They go to the model's runtime, which is not on this machine when the endpoint is a LAN or remote one that the
 location settings allow.
@@ -789,7 +789,7 @@ model's digest, the runtime or the runtime's version differs from what was measu
 but not used, the profile goes back to defaults, and the model library says why.
 
 **What an Ollama server says about a loaded model.** `/api/ps` reports the context the server allocated when
-it loaded the model. Lodvane reads it: for a loaded model that number is the server context, ahead of the
+it loaded the model. Rockling reads it: for a loaded model that number is the server context, ahead of the
 model's own parameters. Checked against Ollama 0.33.0, which allocates 4,096 tokens for both pinned models
 by default, whatever the 32,768 their architecture allows.
 
@@ -858,7 +858,7 @@ The dates are as recorded when the catalog was written (2026-11-22), except the 
 - The command is the one you typed. A dialog shows it byte for byte with the most times it will be run, says that model-written code will be executed, and nothing runs unless you agree. Another command, or one run more, is refused.
 - It runs inside the operating system's sandbox, in a disposable worktree: no network operation, and no write outside that worktree. Its temporary folder and home folder are pointed inside the worktree.
 - The sandbox was probed first on this machine: a connection to a listener the probe opens on the loopback interface is made once from outside the sandbox, as the control, and must fail from inside; a write outside the stand-in worktree must fail and leave no file; a write inside must succeed.
-- Only macOS has a sandbox Lodvane uses (`sandbox-exec`, which Apple marks as deprecated and which is present on current macOS). On any other platform the oracle is unavailable, and a command that was to be sandboxed is never run without the sandbox.
+- Only macOS has a sandbox Rockling uses (`sandbox-exec`, which Apple marks as deprecated and which is present on current macOS). On any other platform the oracle is unavailable, and a command that was to be sandboxed is never run without the sandbox.
 
 The probe on the reference machine, macOS 26.5.1, 2026-11-22 (`node test/onyx/lab/probe-oracle.mts`):
 
@@ -876,7 +876,7 @@ The probe tested only that the network and writes outside the worktree are denie
 
 ## Measuring models on your repository (L11)
 
-**`Lodvane: Measure Models for This Repository`** gives each model you pick this repository's own tasks (above), one request a task, and opens a scorecard. Before anything runs it says how many models and tasks there are and how long it expects to take, from each model's measured speed; a model that was never measured is named, not guessed. A measurement that is stopped shows what finished as a **partial** scorecard, which lists what did not run and is not ranked.
+**`Rockling: Measure Models for This Repository`** gives each model you pick this repository's own tasks (above), one request a task, and opens a scorecard. Before anything runs it says how many models and tasks there are and how long it expects to take, from each model's measured speed; a model that was never measured is named, not guessed. A measurement that is stopped shows what finished as a **partial** scorecard, which lists what did not run and is not ranked.
 
 **The scorecard** is Markdown, with an SVG and a JSON form written beside it when you choose to save it (`.onyx/scorecards/<time>/` in the workspace). It is not uploaded. It carries: the ranking, or why there is none; for each model the scored tasks, the tasks reproduced exactly, the mean score, the tasks it could not be served, and the lines it removed that the author kept; the task counts by source and by holdout; the repository's commit, the machine, the parameters, the estimate and the time taken; for each model the weights digest, the runtime and its version, the context, the publication day, and its datasheet as measured on this machine; every attempt with its reason; and everything that was planned and not run.
 
@@ -884,16 +884,16 @@ The probe tested only that the network and writes outside the worktree are denie
 
 **The router's picks.** The scorecard reports how often the router's pick was the model you picked in a tournament, and how often you kept what a routed run staged, each as a count out of a count. A routed run counts once it staged an edit, as "not kept" until you accept part of it. These are logged choices in this workspace on this machine. They are not a randomized comparison and say nothing about a model the router did not pick; the word "learns" is not used for them anywhere in the product's documents on the strength of these counts alone.
 
-**`Lodvane: Should I Switch Models?`** (`common/onyxScorecard.ts`) replays your own accepted requests in this workspace (the setting `onyx.lab.requestTasks` has to be on) against one model and reports how often it reproduced what you accepted, as counts. Below 10 replayable requests it says there are not enough to say. It says how often the model writes what you kept; it does not say that its other answers were wrong.
+**`Rockling: Should I Switch Models?`** (`common/onyxScorecard.ts`) replays your own accepted requests in this workspace (the setting `onyx.lab.requestTasks` has to be on) against one model and reports how often it reproduced what you accepted, as counts. Below 10 replayable requests it says there are not enough to say. It says how often the model writes what you kept; it does not say that its other answers were wrong.
 
-**Sharing.** `docs/scorecards/` in the repository collects scorecards people chose to submit by pull request. Lodvane does not send one: saving a scorecard writes it to the workspace and says nothing was uploaded.
+**Sharing.** `docs/scorecards/` in the repository collects scorecards people chose to submit by pull request. Rockling does not send one: saving a scorecard writes it to the workspace and says nothing was uploaded.
 
 **What these commands do not do.** They do not run the agent loop: a task is one request with the file and the instruction, answered with edit blocks, so they measure a model's editing on your code, not its use of tools. They do not execute anything: scores are tier 1. They do not use a model you did not pick.
 
 ## Command execution and its limits (B5)
 
 An approved command is started by one module, `src/vs/platform/onyxRuntime/node/onyxCommandRunner.ts`, and by
-nothing else in Lodvane (R-40).
+nothing else in Rockling (R-40).
 
 | Question | Answer in the alpha |
 |---|---|
@@ -901,7 +901,7 @@ nothing else in Lodvane (R-40).
 | Windows | Refused: the runner returns `unsupported-platform` and starts nothing. The tool tells the model so (DEC-02; Milestone M2 fills this in) |
 | Working directory | The first workspace folder, or the directory inside the workspace that the call names as `cwd`. It goes through the same gate as the read tools: an absolute path, a `..` segment, a path that is not a directory and a symbolic link that leaves the workspace are refused before anyone is asked. The dialog shows the directory |
 | Timeout | 60 s by default, 600 s at most, 1 s at least. The whole process group is killed |
-| Killed when | the timeout passes, or the user stops it (`Lodvane: Kill Running Terminal Command`, or Stop on the run) (R-15, R-18). A window that crashes does not announce itself: the timeout ends the command |
+| Killed when | the timeout passes, or the user stops it (`Rockling: Kill Running Terminal Command`, or Stop on the run) (R-15, R-18). A window that crashes does not announce itself: the timeout ends the command |
 | Not reached by a kill | A process that left the group (`setsid`, a daemon). If such a process holds the output pipes open, the result is reported two seconds after the kill anyway |
 | Output, per event | 8,192 characters at most |
 | Output, streamed per command | 262,144 characters at most; the rest is counted, not sent |
@@ -912,7 +912,7 @@ nothing else in Lodvane (R-40).
 
 ## Diagnostics export (B11)
 
-`Lodvane: Export Diagnostics` writes one zip where the user says. Nothing is uploaded. Entries are built from
+`Rockling: Export Diagnostics` writes one zip where the user says. Nothing is uploaded. Entries are built from
 an allowlist of fields (`common/onyxDiagnostics.ts`), and text the user opted into is redacted by patterns. The
 bundle's own `README.txt` says which mode produced it and that recognition is pattern-based: a credential in a shape
 no pattern knows, inside content the user chose to include, still leaves. The query-name rule is broad and also
@@ -934,9 +934,9 @@ redacts innocent parameters such as `keyword=`. Tested by `OnyxDiagnosticsExport
 | Endpoint API keys | not a field; a configured key's value is also replaced wherever it appears in exported text, and a key under 4 characters is matched as a whole token | the same |
 | Credentials and query strings inside URLs, bearer tokens, credential headers (`Authorization`, `x-api-key`, `Cookie` and similar) | removed by pattern, including query names containing key, token, secret, password, signature or credential | the same |
 
-An endpoint's API key lives in the system's secret storage (`Lodvane: Set Endpoint API Key`). `apiKey` inside
+An endpoint's API key lives in the system's secret storage (`Rockling: Set Endpoint API Key`). `apiKey` inside
 `onyx.endpoints` is deprecated: a key found there is moved to the secret storage and removed from the setting
-when Lodvane next reads its endpoints. If that move fails, Lodvane shows a warning once a session, with an **Open User
+when Rockling next reads its endpoints. If that move fails, Rockling shows a warning once a session, with an **Open User
 Settings (JSON)** button; the key stays in the setting in plain text and is still used.
 
 What "kept" means for names: a tool name, a model id or a runtime name is exported as it is. That is a
@@ -944,8 +944,8 @@ decision, not an oversight; it is what makes a redacted bundle useful.
 
 ## Read-side tools and their limits (B1)
 
-The agent reads the workspace with Lodvane's own tools. They go through the workbench's file and search services;
-nothing is spawned from Lodvane code, and a development launch (`scripts/code.sh`) disables the Copilot extension
+The agent reads the workspace with Rockling's own tools. They go through the workbench's file and search services;
+nothing is spawned from Rockling code, and a development launch (`scripts/code.sh`) disables the Copilot extension
 by default, so dev and packaged runs use the same four tools.
 
 | Tool | What it returns | Limits and refusals |
@@ -979,7 +979,7 @@ looks like a numbered read is refused with the reason.
 
 ## Observed inventory
 
-Recorded by `node test/onyx/run-packaged-smoke.mts --app ../VSCode-darwin-arm64/Lodvane.app --mode release`
+Recorded by `node test/onyx/run-packaged-smoke.mts --app ../VSCode-darwin-arm64/Rockling.app --mode release`
 against the packaged build. Release mode is the `packaged-release` check of `test/onyx/gates/module-1.json` and a step of
 `.github/workflows/onyx-packaged.yml`, which runs on demand, on `release/**` branches and on pull requests that touch
 certain paths. `docs/progress/packaged-smoke-release.json` holds the run recorded on 2026-11-27, which passed.
@@ -1001,7 +1001,7 @@ tools; it makes no claim that reading or editing works.
 | Launch, CDP, throwaway profile, mock runtime | pass (4 infrastructure checks) |
 | Tools advertised to the model (8) | `repoSymbols`, `editFile`, `terminal`, `docs`, `remember`, `openBrowserPage`, `readPage`, `playbook` |
 | Essential tools present | `editFile`, `terminal` |
-| **Essential tools missing** | **`readFile`, `listDirectory`, `findFiles`, `grep`** — the packaged build excludes the development Copilot extension that supplied read tools in dev, and Lodvane has no read-side tools of its own yet. Owner: **B1** (tools) and **B3** (contract becomes a required check) |
+| **Essential tools missing** | **`readFile`, `listDirectory`, `findFiles`, `grep`** — the packaged build excludes the development Copilot extension that supplied read tools in dev, and Rockling has no read-side tools of its own yet. Owner: **B1** (tools) and **B3** (contract becomes a required check) |
 | Tools exposed that the contract does not list | `openBrowserPage`, `readPage` (core browser tools reaching the model through core's registry). Owner: **B3** classifies or excludes them |
 | Release mode | failed at that baseline, for the missing read-side tools, and was recorded then as a baseline exception owned by B1 and B3. This table is history |
 
@@ -1017,7 +1017,7 @@ tested. The module gate runner reads this table (`| item | state |`).
 | C7 broader index coverage | included | 2 | Not needed: included. Source folders are indexed first, `files.exclude`, `search.exclude` and the root `.gitignore` are honoured, the cap is 20,000 files and 256 MB after measurement, and coverage is reported (`OnyxWorkspaceIndexer`, `OnyxIndexOptions`; "The content index: what it covers") |
 | C9 bounded line diff | included | 3 | Not needed: included. The line diff is a bounded Myers search in `common/onyxInlineEdit.ts` (R-29, measured on the reference machine and in plain Node). A size guard stays, at 20,000 lines a side and 1 MiB, and its test (R-38 as it stands with C9) with it |
 | C10 benign repeated-dot names | included | 3 | Not needed: included. A `..` segment is refused and a name that contains two dots is not, on the read side and the write side (R-30, every subcase). Traversal, absolute paths and symbolic links out of the workspace are refused on both sides whatever this row says |
-| D3 Check for Updates command | included | 5 | Not needed: included. `Lodvane: Check for Updates` reads the project's public release list once, when invoked, and reports a newer release, no newer release, or that it could not tell; it downloads and installs nothing (`OnyxUpdateCheck`: newer, not newer, no releases, network failure, rate limit, unreadable answer, a link outside the repository). No automatic updater: `product.json` has no `updateUrl`. Manual replacement, rollback and uninstall are in `docs/UPDATING.md` and are exercised by `test/onyx/run-replace-check.mts` |
+| D3 Check for Updates command | included | 5 | Not needed: included. `Rockling: Check for Updates` reads the project's public release list once, when invoked, and reports a newer release, no newer release, or that it could not tell; it downloads and installs nothing (`OnyxUpdateCheck`: newer, not newer, no releases, network failure, rate limit, unreadable answer, a link outside the repository). No automatic updater: `product.json` has no `updateUrl`. Manual replacement, rollback and uninstall are in `docs/UPDATING.md` and are exercised by `test/onyx/run-replace-check.mts` |
 | L7 constrained anchors | included | 3 | Not needed: included as an **experimental** protocol, off by default and reachable only as a lab arm of the harness configuration (R-47). L14 decided, in Module 4, that it stays out of the product ("Decisions recorded here", below): a lab arm only, which a packaged build refuses; the fallback is what ships: search and replace |
 | L10 executable oracle | included | 4 | Not needed: included. The sandbox probe passes on the reference machine ("The private benchmark", below, has its output) and R-50's sandbox cases pass (`OnyxOracle`, `OnyxLabTasks`). Where the probe fails, or without the user's consent, scoring is tier 1 only and the result says so |
 | L16 confidence badge | included | 4 | The study is done and its result is that no badge ships: H-8 is inconclusive (`docs/research/results/2026-11-22-confidence/`: 120 labelled hunks, 6 of them correct, where the registration needs 20 of each class). The review pane shows no confidence for a hunk and makes no claim about one. The rule that decides it is in the product (`common/onyxCalibration.ts`, R-55): a line of confidence is rendered only for an estimator the study supported and found calibrated, and none is named |

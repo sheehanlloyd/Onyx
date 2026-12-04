@@ -6,7 +6,7 @@
 /**
  * Measured budgets of the packaged application on this machine (D8).
  *
- *   node test/onyx/run-budgets.mts --app <path/to/Lodvane.app> --runtime http://127.0.0.1:11500 --json-out <file> [--allow-busy]
+ *   node test/onyx/run-budgets.mts --app <path/to/Rockling.app> --runtime http://127.0.0.1:11500 --json-out <file> [--allow-busy]
  *
  * Measurements, not promises, and of one machine:
  *   models      for each pinned model, straight at the runtime: time to the first token cold (the
@@ -40,7 +40,7 @@ const runtime = argValue('--runtime')?.replace(/\/$/, '');
 const jsonOut = argValue('--json-out');
 const allowBusy = process.argv.includes('--allow-busy');
 if (!appArg || !fs.existsSync(appArg) || !runtime || !jsonOut) {
-	console.error('usage: node test/onyx/run-budgets.mts --app <path/to/Lodvane.app> --runtime http://127.0.0.1:11500 --json-out <file> [--allow-busy]');
+	console.error('usage: node test/onyx/run-budgets.mts --app <path/to/Rockling.app> --runtime http://127.0.0.1:11500 --json-out <file> [--allow-busy]');
 	process.exit(2);
 }
 

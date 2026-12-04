@@ -409,7 +409,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		return {
 			ok: true,
 			retained: true,
-			summary: `Staged ${result.appliedCount} edit(s) to ${path} (+${summary.addedLines} −${summary.removedLines}). The user reviews them in Lodvane Changes before anything is applied — do not re-apply the same edit.`,
+			summary: `Staged ${result.appliedCount} edit(s) to ${path} (+${summary.addedLines} −${summary.removedLines}). The user reviews them in Rockling Changes before anything is applied — do not re-apply the same edit.`,
 		};
 	}
 
@@ -473,7 +473,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		this._upsert(this._certify(staged, [certifiedEdit(certificate, resolved.replaced, replace)]));
 		this._scoreRisk(proposal).catch(() => { /* risk stays unknown */ });
 		const summary = summarizeChangeSet([proposal]);
-		return { ok: true, retained: true, summary: `Staged an edit of lines ${resolved.startLine} to ${resolved.endLine} of ${path} (+${summary.addedLines} −${summary.removedLines}). The user reviews it in Lodvane Changes before anything is applied — do not re-apply the same edit.` };
+		return { ok: true, retained: true, summary: `Staged an edit of lines ${resolved.startLine} to ${resolved.endLine} of ${path} (+${summary.addedLines} −${summary.removedLines}). The user reviews it in Rockling Changes before anything is applied — do not re-apply the same edit.` };
 	}
 
 	async stageProposal(path: string, proposedContent: string, runId?: string, origin?: IOnyxEditOrigin): Promise<OnyxStageOutcome> {
@@ -611,7 +611,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 				// call) but say so, rather than leaving a diff against nothing.
 				this._notificationService.notify({
 					severity: Severity.Warning,
-					message: localize('onyx.changes.fileGone', "{0} no longer exists, so its staged edit cannot be applied. Reject it in Lodvane Changes when you are ready.", staged.proposal.path),
+					message: localize('onyx.changes.fileGone', "{0} no longer exists, so its staged edit cannot be applied. Reject it in Rockling Changes when you are ready.", staged.proposal.path),
 				});
 				continue;
 			}
@@ -642,7 +642,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		await this._editorService.openEditor({
 			original: { resource: uri },
 			modified: { resource: proposal },
-			label: localize('onyx.changes.diffLabel', "{0} ↔ Lodvane proposal", path),
+			label: localize('onyx.changes.diffLabel', "{0} ↔ Rockling proposal", path),
 			options: { pinned: true },
 		});
 	}
@@ -947,5 +947,5 @@ function wholeLines(text: string, start: number, length: number): string {
 
 /** The user-facing name of the review surface, shared by view, tool text and help. */
 export function onyxChangesViewTitle(): string {
-	return localize('onyx.changes.title', "Lodvane Changes");
+	return localize('onyx.changes.title', "Rockling Changes");
 }

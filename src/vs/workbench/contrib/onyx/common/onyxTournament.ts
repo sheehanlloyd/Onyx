@@ -52,7 +52,7 @@ export function diffStats(diffText: string): { added: number; removed: number } 
 /** The side-by-side comparison document, one section per contestant. */
 export function buildComparisonDocument(instruction: string, candidates: readonly IOnyxTournamentCandidate[]): string {
 	const lines: string[] = [
-		`# Lodvane tournament — "${instruction}"`,
+		`# Rockling tournament — "${instruction}"`,
 		'',
 		`${candidates.length === 1 ? '1 model' : `${candidates.length} models`} attempted the same edit in isolated git worktrees. Pick a winner to apply its diff to your working tree; every other worktree is discarded.`,
 		'',

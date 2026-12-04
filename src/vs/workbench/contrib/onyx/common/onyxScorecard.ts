@@ -179,7 +179,7 @@ export function renderScorecardMarkdown(scorecard: IOnyxScorecard, minimum = ONY
 	const standings = ranking.ranked ? ranking.order : ranking.standings;
 	const tasks = scorecard.tasks;
 	const lines: string[] = [
-		`# Lodvane scorecard${scorecard.partial ? ' (partial)' : ''}`,
+		`# Rockling scorecard${scorecard.partial ? ' (partial)' : ''}`,
 		'',
 		`Local models measured on this repository's own tasks, on this machine. ${scorecard.attempts.length} of ${scorecard.plannedUnits} planned units ran${scorecard.partial ? '; the measurement was stopped' : ''}.`,
 		'',
@@ -214,7 +214,7 @@ export function renderScorecardMarkdown(scorecard: IOnyxScorecard, minimum = ONY
 			`- Runtime: ${model.runtime}${model.runtimeVersion ? ` ${model.runtimeVersion}` : ', version not reported'}`,
 			`- Context: ${model.contextTokens ?? 'unknown'} tokens${model.contextSource ? ` (${model.contextSource})` : ''}`,
 			`- Published: ${model.publishedAt ?? 'not known to the catalog'}`,
-			model.datasheet.length ? `- Datasheet, measured ${model.datasheetMeasuredAt ?? 'at an unrecorded time'}:` : '- Datasheet: this model has not been measured on this machine (run "Lodvane: Measure This Model").',
+			model.datasheet.length ? `- Datasheet, measured ${model.datasheetMeasuredAt ?? 'at an unrecorded time'}:` : '- Datasheet: this model has not been measured on this machine (run "Rockling: Measure This Model").',
 			...model.datasheet.map(line => `  - ${line}`),
 			'',
 		]),
@@ -260,7 +260,7 @@ export function renderScorecardSvg(scorecard: IOnyxScorecard, minimum = ONYX_MIN
 	const barLeft = 250;
 	const barWidth = 300;
 	const height = top + standings.length * rowHeight + 110;
-	const title = `Lodvane scorecard${scorecard.partial ? ' (partial)' : ''}`;
+	const title = `Rockling scorecard${scorecard.partial ? ' (partial)' : ''}`;
 	const note = ranking.ranked ? 'Ranked by mean score' : ranking.reason === 'partial' ? 'Not ranked: partial result' : ranking.reason === 'one-model' ? 'Not ranked: one model' : `Not ranked: fewer than ${minimum} scored tasks for a model`;
 	const rows = standings.map((standing, index) => {
 		const y = top + index * rowHeight;

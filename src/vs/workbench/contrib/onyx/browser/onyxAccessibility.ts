@@ -36,11 +36,11 @@ export class OnyxControlPlaneAccessibilityHelp implements IAccessibleViewImpleme
 
 	getProvider(_accessor: ServicesAccessor) {
 		const content = [
-			localize('onyx.a11y.help.overview', "You are in the Lodvane control plane, which shows what the local agent is doing and what it costs."),
-			localize('onyx.a11y.help.views', "It has five views: Agent Activity (every step of every run), Lodvane Changes (edits the agent proposed, reviewable per file and per hunk — nothing is applied until you accept), Context Budget (what the next prompt will carry, and the files you pinned), Compute (throughput, first-token latency and the compute ledger) and Inspector (past runs, replayable, and a comparison of any two)."),
+			localize('onyx.a11y.help.overview', "You are in the Rockling control plane, which shows what the local agent is doing and what it costs."),
+			localize('onyx.a11y.help.views', "It has five views: Agent Activity (every step of every run), Rockling Changes (edits the agent proposed, reviewable per file and per hunk — nothing is applied until you accept), Context Budget (what the next prompt will carry, and the files you pinned), Compute (throughput, first-token latency and the compute ledger) and Inspector (past runs, replayable, and a comparison of any two)."),
 			localize('onyx.a11y.help.accessibleView', "- Open the accessible view to read the selected run as plain text."),
 			localize('onyx.a11y.help.open', "- {0}: open the control plane", '<keybinding:onyx.openControlPlane>'),
-			localize('onyx.a11y.help.hub', "- {0}: open the Lodvane hub, which fronts every Lodvane command with its live state", '<keybinding:onyx.openHub>'),
+			localize('onyx.a11y.help.hub', "- {0}: open the Rockling hub, which fronts every Rockling command with its live state", '<keybinding:onyx.openHub>'),
 			localize('onyx.a11y.help.runs', "Runs are announced as they progress. Each timeline row is a step: its kind, what happened, and why. Rows that point at code open that file when activated."),
 			localize('onyx.a11y.help.controls', "While a run is live, the run header exposes pause, redirect and stop buttons, reachable with Tab."),
 		].join('\n');
@@ -108,7 +108,7 @@ export class OnyxInlineEditAccessibilityHelp implements IAccessibleViewImplement
 
 	getProvider(_accessor: ServicesAccessor) {
 		const content = [
-			localize('onyx.a11y.inlineEdit.overview', "You are in Lodvane inline edit. Type an instruction and press Enter; a local model proposes a change to the selected lines. The proposal is shown under the lines it would replace and is not in the file: each changed region is a hunk you keep or reject."),
+			localize('onyx.a11y.inlineEdit.overview', "You are in Rockling inline edit. Type an instruction and press Enter; a local model proposes a change to the selected lines. The proposal is shown under the lines it would replace and is not in the file: each changed region is a hunk you keep or reject."),
 			localize('onyx.a11y.inlineEdit.accept', "- {0}: keep the current hunk", '<keybinding:onyx.inlineEdit.acceptHunk>'),
 			localize('onyx.a11y.inlineEdit.reject', "- {0}: reject the current hunk; the file was not changed by it", '<keybinding:onyx.inlineEdit.rejectHunk>'),
 			localize('onyx.a11y.inlineEdit.next', "- {0}: go to the next hunk, {1}: the previous one", '<keybinding:onyx.inlineEdit.nextHunk>', '<keybinding:onyx.inlineEdit.previousHunk>'),

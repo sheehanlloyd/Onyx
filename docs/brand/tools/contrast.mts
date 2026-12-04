@@ -3,11 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// Prints the WCAG 2.2 contrast table for colour themes as Markdown. With no arguments it measures the Touchstone themes;
-// otherwise each argument is a theme file, and the table is headed by each theme's own name.
+// Prints the WCAG 2.2 contrast table for colour themes as Markdown. With no arguments it measures the product's four
+// Rockling themes; otherwise each argument is a theme file, and the table is headed by each theme's own name.
 // Usage, from the repository root:
 //   node docs/brand/tools/contrast.mts > docs/brand/CONTRAST.md
-//   node docs/brand/tools/contrast.mts docs/brand/rockling/themes/rockling-{dark,light,hcDark,hcLight}-color-theme.json
 // Colours with alpha are blended over the background they sit on before measuring.
 
 import { readFileSync } from 'node:fs';
@@ -82,6 +81,10 @@ const pairs: Pair[] = [
 	{ foreground: 'editor.foreground', background: 'editor.background+onyx.accentSoft', minimum: text, role: 'Code on a proposed line (proposal wash)' },
 	{ foreground: 'editor.foreground', background: 'editor.background+diffEditor.removedTextBackground', minimum: text, role: 'Code on a replaced line' },
 	{ foreground: 'editor.foreground', background: 'editor.background+diffEditor.insertedLineBackground', minimum: text, role: 'Code on an inserted line (git diff)' },
+	{ foreground: 'editor.foreground', background: 'editor.background+onyx.proposalInsertedBackground', minimum: text, role: 'Code on a proposed added line (proposal diff)' },
+	{ foreground: 'onyx.ink', background: 'panel.background', minimum: nonText, role: 'Accepted: ink rule on panel' },
+	{ foreground: 'onyx.ok', background: 'editor.background', minimum: nonText, role: 'Verified: ok mark on editor' },
+	{ foreground: 'button.foreground', background: 'button.hoverBackground', minimum: text, role: 'Primary button, hover' },
 	{ foreground: 'onyx.accent', background: 'editor.background', minimum: nonText, role: 'Proposed: dashed rule on editor' },
 	{ foreground: 'onyx.accent', background: 'panel.background', minimum: nonText, role: 'Proposed: dashed rule on panel' },
 	{ foreground: 'onyx.ink', background: 'editor.background', minimum: nonText, role: 'Accepted: ink rule on editor' },
@@ -137,8 +140,10 @@ const themes = args.length
 		return { label: theme.name as string, theme };
 	})
 	: [
-		{ label: 'Touchstone Dark', theme: load('../../../extensions/theme-touchstone/themes/touchstone-dark-color-theme.json') },
-		{ label: 'Touchstone Light', theme: load('../../../extensions/theme-touchstone/themes/touchstone-light-color-theme.json') },
+		{ label: 'Rockling Dark', theme: load('../../../extensions/theme-touchstone/themes/rockling-dark-color-theme.json') },
+		{ label: 'Rockling Light', theme: load('../../../extensions/theme-touchstone/themes/rockling-light-color-theme.json') },
+		{ label: 'Rockling Dark High Contrast', theme: load('../../../extensions/theme-onyx/themes/rockling-hcDark-color-theme.json') },
+		{ label: 'Rockling Light High Contrast', theme: load('../../../extensions/theme-onyx/themes/rockling-hcLight-color-theme.json') },
 	];
 
 const out: string[] = [];

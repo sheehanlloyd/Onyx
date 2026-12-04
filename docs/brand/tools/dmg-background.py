@@ -3,7 +3,7 @@
 # (a proposal), then a solid stroke (what you accepted). No text, so nothing in it needs translating.
 # Light ground on purpose: Finder draws icon labels in black on a light window, white text would vanish.
 # Usage, from the repository root:
-#   python3 docs/brand/tools/dmg-background.py                                    # Touchstone, into build/darwin
+#   python3 docs/brand/tools/dmg-background.py docs/brand/tokens/rockling.json build/darwin    # the product's files
 #   python3 docs/brand/tools/dmg-background.py docs/brand/tokens/rockling.json docs/brand/rockling/platform/darwin
 # With a token file, the ground, dashes and ink come from its light theme (recessed, fgMuted, fg).
 import json
@@ -17,7 +17,7 @@ DASH = (140, 147, 159)    # graphite muted
 INK = (29, 32, 38)        # graphite primary
 
 if len(sys.argv) > 2:
-	light = json.loads(pathlib.Path(sys.argv[1]).read_text())['themes']['light']
+	light = json.loads(pathlib.Path(sys.argv[1]).read_text())['themes']['light']  # without arguments: the retired Touchstone colours
 	rgb = lambda value: tuple(int(value[i:i + 2], 16) for i in (1, 3, 5))
 	GROUND, DASH, INK = rgb(light['recessed']), rgb(light['fgMuted']), rgb(light['fg'])
 

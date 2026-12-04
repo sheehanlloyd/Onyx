@@ -117,7 +117,7 @@ export class OnyxSpeculativeService extends Disposable implements IOnyxSpeculati
 		// The "before" numbers have to be without a draft: a target that already has one attached is not measured.
 		const before = await this._draftOf(baseUrl, targetId);
 		if (before.known && before.draft) {
-			this._notificationService.notify({ severity: Severity.Warning, message: localize('onyx.speculative.alreadyAttached', "{0} is loaded with {1} attached as a draft, so Lodvane cannot measure it without one. Load it without a draft first (for example: lms load {0}), then measure again.", targetId, before.draft) });
+			this._notificationService.notify({ severity: Severity.Warning, message: localize('onyx.speculative.alreadyAttached', "{0} is loaded with {1} attached as a draft, so Rockling cannot measure it without one. Load it without a draft first (for example: lms load {0}), then measure again.", targetId, before.draft) });
 			return;
 		}
 
@@ -140,7 +140,7 @@ export class OnyxSpeculativeService extends Disposable implements IOnyxSpeculati
 				'',
 				speculativeSetupHint(target.model.discovered.runtime, targetId, draft.label),
 				'',
-				localize('onyx.speculative.thenContinue', "Do that, then continue — Lodvane runs the identical prompt again and reports the honest difference."),
+				localize('onyx.speculative.thenContinue', "Do that, then continue — Rockling runs the identical prompt again and reports the honest difference."),
 			].join('\n'),
 			primaryButton: localize('onyx.speculative.measureAgain', "Measure Again"),
 		});
@@ -247,7 +247,7 @@ registerAction2(class MeasureSpeculativeDecodingAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.measureSpeculative',
-			title: localize2('onyx.measureSpeculative', "Lodvane: Measure Speculative Decoding"),
+			title: localize2('onyx.measureSpeculative', "Rockling: Measure Speculative Decoding"),
 			f1: true,
 		});
 	}

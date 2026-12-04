@@ -1,9 +1,9 @@
-# Contributing to Lodvane
+# Contributing to Rockling
 
 > **Cloning:** the SQLite test fixtures under `extensions/copilot/test/simulation/cache/` are Git LFS
-> pointers that Lodvane never reads. Clone and install with `GIT_LFS_SKIP_SMUDGE=1` (CI does), or without
+> pointers that Rockling never reads. Clone and install with `GIT_LFS_SKIP_SMUDGE=1` (CI does), or without
 > `git-lfs` installed; the pointers check out as 3-line text files and the install completes without the
-> fixture warning. Nothing in Lodvane needs the fixture contents. See `REBASE.md`, "Git LFS fixtures".
+> fixture warning. Nothing in Rockling needs the fixture contents. See `REBASE.md`, "Git LFS fixtures".
 
 > **Toolchain:** Node 24.22.1 or a newer 24.x, and pnpm 12.16.0, which `corepack enable pnpm` provides
 > from the pin in `package.json`. Install with
@@ -13,20 +13,20 @@
 
 > **Note:** the `CONTRIBUTING.md` in the repository root belongs to upstream
 > Visual Studio Code and describes contributing to *that* project. This file
-> takes precedence on GitHub and is the one that applies to Lodvane. The upstream
+> takes precedence on GitHub and is the one that applies to Rockling. The upstream
 > file is left untouched on purpose — see [`REBASE.md`](../REBASE.md).
 
-Lodvane is a fork of VS Code that runs entirely on local models. Contributions are
+Rockling is a fork of VS Code that runs entirely on local models. Contributions are
 welcome. This document is short because most of what you need to know is a
 consequence of one constraint.
 
-## The one constraint: Lodvane must stay rebaseable
+## The one constraint: Rockling must stay rebaseable
 
-Lodvane tracks upstream VS Code. If the fork accumulates edits scattered across
+Rockling tracks upstream VS Code. If the fork accumulates edits scattered across
 upstream files, every rebase becomes a merge marathon and the project dies of
 maintenance. So:
 
-**All new code goes in Lodvane-owned paths.**
+**All new code goes in Rockling-owned paths.**
 
 ```
 src/vs/platform/onyxRuntime/     pure logic + Node-side services
@@ -68,7 +68,7 @@ checks; without one those are reported as skipped and the gate fails, which is t
 
 ```bash
 pnpm run gulp vscode-darwin-arm64-min
-ONYX_PACKAGED_APP=../VSCode-darwin-arm64/Lodvane.app node test/onyx/run-module-gate.mts --module 5
+ONYX_PACKAGED_APP=../VSCode-darwin-arm64/Rockling.app node test/onyx/run-module-gate.mts --module 5
 ```
 
 What a pull request must pass in CI, and how to run the same steps before you push:
@@ -103,18 +103,18 @@ node test/onyx/run-e2e.mts
 New behaviour should come with both a unit test for the decision and an
 end-to-end check for the wiring. `test/onyx/README.md` explains how to add one.
 
-## What makes a good Lodvane change
+## What makes a good Rockling change
 
-- **It works on a 1.5B model.** Lodvane's whole premise is that a laptop-sized model
+- **It works on a 1.5B model.** Rockling's whole premise is that a laptop-sized model
   is enough if the harness around it is good. Features that only work when the
-  model is smart are not Lodvane features. Test against the smallest model you have.
-- **It fails honestly.** Lodvane would rather tell you it could not do something than
+  model is smart are not Rockling features. Test against the smallest model you have.
+- **It fails honestly.** Rockling would rather tell you it could not do something than
   silently produce a plausible wrong answer. Parsers that guess, retrieval that
   returns something rather than nothing, and benchmarks that flatter the tool are
   all bugs.
 - **It measures rather than claims.** If you add a performance feature, add it to
   `test/onyx/run-benchmarks.mts` so the claim is reproducible on someone else's
-  machine. Lodvane ships a measurement showing speculative decoding *not* helping on
+  machine. Rockling ships a measurement showing speculative decoding *not* helping on
   the author's hardware; that is the standard.
 
 ## Sign-off
@@ -139,6 +139,6 @@ why that is a build requirement rather than a statement about who wrote what.
 
 ## Reporting bugs and asking for features
 
-Use the Lodvane issue templates. Include which model and runtime you were on —
+Use the Rockling issue templates. Include which model and runtime you were on —
 "qwen2.5-coder:7b on Ollama" — because with local models that is usually the
 first thing that matters.

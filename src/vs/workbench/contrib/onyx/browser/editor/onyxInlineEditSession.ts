@@ -87,7 +87,7 @@ export class OnyxInlineEditSession {
 	 * path, and the reply staged. The editor's controller calls this and draws what comes back; the simulation
 	 * rig calls it too, so everything between the request and the staging, the streaming the user can type
 	 * through included, is the same code in both. `isShown`: whether the editor still shows this request when
-	 * its reply is staged; when it does not, the outcome is in Lodvane Changes and nothing is said here.
+	 * its reply is staged; when it does not, the outcome is in Rockling Changes and nothing is said here.
 	 */
 	async request(instruction: string, path: string, languageId: string, services: IOnyxInlineRequestServices, cancellation: CancellationTokenSource, onDelta?: (text: string) => void, isShown: () => boolean = () => true): Promise<OnyxInlineRequestResult> {
 		const run = services.controlPlaneService.beginRun({
@@ -111,7 +111,7 @@ export class OnyxInlineEditSession {
 			}
 			const outcome = await this.stageReply(reply, run.runId);
 			if (!isShown()) {
-				// The widget was closed or moved on while the reply was being staged; the proposal, if any, is in Lodvane Changes.
+				// The widget was closed or moved on while the reply was being staged; the proposal, if any, is in Rockling Changes.
 				run.complete(outcome.kind === 'staged' ? 'completed' : 'cancelled');
 				return { kind: 'outcome', outcome };
 			}
@@ -173,7 +173,7 @@ export class OnyxInlineEditSession {
 			return { kind: 'refused', message: localize('onyx.inlineEdit.outside', "Inline edits are staged for review, and only files in the workspace can be. Nothing was changed.") };
 		}
 		if (this._changeSetService.files.get().some(file => file.proposal.path === this.path)) {
-			return { kind: 'refused', message: localize('onyx.inlineEdit.alreadyStaged', "This file already has changes waiting in Lodvane Changes. Accept or reject them first; nothing was changed.") };
+			return { kind: 'refused', message: localize('onyx.inlineEdit.alreadyStaged', "This file already has changes waiting in Rockling Changes. Accept or reject them first; nothing was changed.") };
 		}
 		// The whole file as it would be: the text the request was made from, with the selected lines replaced.
 		const lines = this._baseText.split('\n');

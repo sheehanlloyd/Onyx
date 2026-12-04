@@ -116,7 +116,7 @@ registerAction2(class ExplainFailureAction extends Action2 {
 	constructor() {
 		super({
 			id: 'onyx.explainFailure',
-			title: localize2('onyx.explainFailure', "Lodvane: Explain This Failure"),
+			title: localize2('onyx.explainFailure', "Rockling: Explain This Failure"),
 			f1: true,
 			menu: [
 				{ id: MenuId.DebugCallStackContext, group: 'z_onyx', order: 10 },

@@ -128,7 +128,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Packaged smoke, baseline mode (must pass)
-        run: node test/onyx/run-packaged-smoke.mts --app ../VSCode-darwin-arm64/Lodvane.app --mode baseline --json-out smoke-baseline.json
+        run: node test/onyx/run-packaged-smoke.mts --app ../VSCode-darwin-arm64/Rockling.app --mode baseline --json-out smoke-baseline.json
 
       # The smoke reads the reviewed tool contract from transpiled output, the
       # same module the app was just built from, to check the inventory (R-05).
@@ -136,7 +136,7 @@ jobs:
         run: pnpm run transpile-client
 
       - name: Packaged smoke, release mode (must pass)
-        run: node test/onyx/run-packaged-smoke.mts --app ../VSCode-darwin-arm64/Lodvane.app --mode release --json-out smoke-release.json
+        run: node test/onyx/run-packaged-smoke.mts --app ../VSCode-darwin-arm64/Rockling.app --mode release --json-out smoke-release.json
 
       - name: Upload smoke reports
         if: always()

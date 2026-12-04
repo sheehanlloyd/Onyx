@@ -1,6 +1,6 @@
 # Brand
 
-**Current direction: Rockling (2026-12-04), brand files only.** The product still ships the Lodvane identity until the rename sweep wires Rockling in. The design keeps "pencil, then ink" and gives it a new form: a stone carrying its lateral line, in warm stone and tide-pool ink.
+**Current identity: Rockling (2026-12-04).** The product ships it since the rename on `rockling-rename`. The design keeps "pencil, then ink" and gives it a new form: a stone carrying its lateral line, in warm stone and tide-pool ink.
 
 Read in this order:
 1. [IDENTITY.md](IDENTITY.md): the name, the idea, colour, the mark, type, space, motion, and how to regenerate.
@@ -22,8 +22,9 @@ Contrast for all four themes: [CONTRAST.md](CONTRAST.md).
 | `rockling/social-card.svg`, `.png` | Social card template and render, with the tagline |
 | `rockling/explorations/` | The three directions explored for the mark |
 | `tools/` | `themes.py`, `contrast.mts`, `rockling-marks.py`, `wordmarks.py`, `render-identity.mts`, `package-icons.py`, `dmg-background.py`, `inno-bitmaps.py`, `rockling-sheet.mts`, `mockup-tokens.py` |
-| `mark/`, `wordmarks/` (lodvane, lydstone), `mockups/` | The Lodvane identity (the Streak, Touchstone), as shipped today |
-| `../../extensions/theme-touchstone/` | Touchstone Dark and Light, labelled Lodvane, the shipped themes |
+| `mark/`, `wordmarks/` (lodvane, lydstone) | The retired Lodvane identity (the Streak, Touchstone), kept as a record |
+| `mockups/` | Static HTML mockups that load the real Onyx CSS and the Rockling colours; `mockups/png/` renders |
+| `../../extensions/theme-touchstone/themes/`, `../../extensions/theme-onyx/themes/` | The four shipped Rockling themes, written by `themes.py --install` |
 
 The rest of this file is the earlier proposal: three icon directions, kept as a record. The Streak supersedes them (IDENTITY.md says what it kept from each).
 
