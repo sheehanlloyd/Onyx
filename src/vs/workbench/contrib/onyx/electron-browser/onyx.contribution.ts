@@ -156,7 +156,9 @@ class OnyxModelsContribution extends Disposable {
 
 		// Order matters: the vendor descriptor must exist before the provider
 		// registers under it (registerLanguageModelProvider throws otherwise).
-		const vendorDescriptor = { vendor: ONYX_VENDOR, displayName: localize('onyx.vendor', "Rockling Local"), configuration: undefined, managementCommand: undefined, when: undefined };
+		// The icon is the Rockling glyph (onyxControlPlane.css draws it wherever upstream's VS Code logo codicon is used).
+		// Without one, the model picker's tab for these models fell back to upstream's generic sparkle.
+		const vendorDescriptor = { vendor: ONYX_VENDOR, displayName: localize('onyx.vendor', "Rockling Local"), configuration: undefined, managementCommand: undefined, when: undefined, icon: Codicon.vscode };
 		languageModelsService.deltaLanguageModelChatProviderDescriptors([vendorDescriptor], []);
 		this._register({ dispose: () => languageModelsService.deltaLanguageModelChatProviderDescriptors([], [vendorDescriptor]) });
 		this._register(languageModelsService.registerLanguageModelProvider(ONYX_VENDOR, onyxModelService));
