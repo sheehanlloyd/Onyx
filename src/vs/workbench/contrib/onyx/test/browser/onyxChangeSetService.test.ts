@@ -456,7 +456,7 @@ suite('OnyxChangeSetService', () => {
 		});
 	});
 
-	test('c.2: two runs that staged into one file each have their own hunks waiting, whichever staged last; after one run\'s hunk is accepted only the other waits; a reload belongs to no run', async () => {
+	test('c.2: two runs that staged into one file each have their own hunks waiting, whichever staged last; after one run\'s hunk is accepted only the other waits and only that run has an acceptance; a reload belongs to no run', async () => {
 		const result = await withRig(async rig => {
 			await rig.changeSet.stage(PATH, [ADD], 'run-a');
 			await rig.changeSet.stage(PATH, [SUB], 'run-b');
@@ -465,13 +465,16 @@ suite('OnyxChangeSetService', () => {
 			const runAHunk = rig.changeSet.files.get()[0].hunks.find(hunk => hunk.newLines.some(line => line.includes('// first')))!;
 			await rig.changeSet.acceptHunk(PATH, runAHunk.id);
 			const afterAccept = stagedByRun(rig.changeSet.files.get());
+			const accepted = { 'run-a': rig.changeSet.hasAcceptance('run-a'), 'run-b': rig.changeSet.hasAcceptance('run-b') };
 			const reloaded = stagedByRun(rig.reloadChangeSet().files.get());
-			return { both, lastStaged, afterAccept, reloaded };
+			return { both, lastStaged, afterAccept, accepted, reloaded };
 		});
 		assert.deepStrictEqual(result, {
 			both: [{ runId: 'run-a', hunks: 1 }, { runId: 'run-b', hunks: 1 }],
 			lastStaged: 'run-b',
 			afterAccept: [{ runId: 'run-b', hunks: 1 }],
+			// The accepted hunk was run A's, so run A has an acceptance, though run B staged into the file last.
+			accepted: { 'run-a': true, 'run-b': false },
 			reloaded: [{ runId: undefined, hunks: 1 }],
 		});
 	});

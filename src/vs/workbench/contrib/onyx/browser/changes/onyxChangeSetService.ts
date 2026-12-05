@@ -567,8 +567,12 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 			const outcome = await this._apply(staged, hunkId);
 			const accepted = hunkId === undefined ? staged.hunks : staged.hunks.filter(hunk => hunk.id === hunkId);
 			if (outcome.applied) {
-				if (staged.runId) {
-					this._acceptedRuns.add(staged.runId);
+				// Each accepted hunk counts for the run whose edit it came from, not for whichever run staged into the file last.
+				for (const hunk of accepted) {
+					const runId = editForHunk(staged.edits, hunk)?.runId ?? staged.runId;
+					if (runId) {
+						this._acceptedRuns.add(runId);
+					}
 				}
 				const decisions = this._decisionsObs.get();
 				this._decisionsObs.set({ ...decisions, accepted: decisions.accepted + accepted.length }, undefined);

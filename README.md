@@ -244,7 +244,7 @@ runtime reported, not that the location was verified.
 
 ### Edits and commands go through review
 
-<img src="docs/images/onyx-changes.png" alt="Onyx Changes: two staged hunks of one file, each with its dashed rule, what was checked for it, and accept and reject" width="900" />
+<img src="docs/images/onyx-changes.png" alt="Onyx Changes: three hunks of one file under one note that says what was checked for them; one just accepted and drawn solid, two still proposals with dashed rules and accept and reject" width="900" />
 
 <img src="docs/images/onyx-terminal-approval.png" alt="The approval for one command: Run this command?, the exact command, its folder and time limit, and Run Once or Deny" width="900" />
 
@@ -366,7 +366,7 @@ runtime reported, not that the location was verified.
 
 ### The editor you already know
 
-<img src="docs/images/onyx-inline-edit.png" alt="Inline edit on the packaged build: qwen2.5-coder:7b's proposal shown as a dashed hunk under the line it would replace, the file unchanged" width="900" />
+<img src="docs/images/onyx-inline-edit.png" alt="Inline edit on the packaged build: qwen2.5-coder:7b's proposal shown as a dashed hunk under the lines it would replace, the file unchanged" width="900" />
 
 <sub>The packaged build with qwen2.5-coder:7b, 2026-12-04. The proposal is shown, not applied; whether it is right is yours to judge (`docs/images/MANIFEST.md`).</sub>
 

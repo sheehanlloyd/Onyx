@@ -201,7 +201,9 @@
 	padding: var(--vscode-spacing-size20) var(--vscode-spacing-size80);
 	border-radius: var(--vscode-cornerRadius-circle);
 	font-size: var(--vscode-fontSize-label3);
-	color: var(--vscode-descriptionForeground);
+	/* The badge's own pair, the one CONTRAST.md audits: muted text on the badge fell under 4.5:1 in Dark and Light and
+	   vanished in high contrast, where the badge inverts. The chip stays quiet by its size and its muted surface. */
+	color: var(--vscode-badge-foreground);
 	background: var(--vscode-badge-background);
 }
 
