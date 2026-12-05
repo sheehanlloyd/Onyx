@@ -1,8 +1,8 @@
 {
-	"ranAt": "2026-12-03T18:48:57.777Z",
+	"ranAt": "2026-12-05T03:00:57.006Z",
 	"product": {
-		"nameShort": "Lodvane",
-		"commit": "1e175bc0f4ea34a4c1d9a2de5614916a4f60cd93"
+		"nameShort": "Onyx",
+		"commit": "9f8856cd480d21681f267ad54e598d3f3b94aae7"
 	},
 	"machine": {
 		"model": "Mac16,8",
@@ -20,22 +20,22 @@
 			"adapterWatts": 82,
 			"batteryPercent": 100,
 			"loadAverage": [
-				1.28,
-				1.25,
-				1.44
+				0.89,
+				1.03,
+				1.32
 			],
-			"swap": "total = 2048.00M  used = 793.69M  free = 1254.31M  (encrypted)"
+			"swap": "total = 2048.00M  used = 713.69M  free = 1334.31M  (encrypted)"
 		},
 		"after": {
 			"onMains": true,
 			"adapterWatts": 82,
 			"batteryPercent": 100,
 			"loadAverage": [
-				1.03,
-				1.16,
-				1.35
+				1.23,
+				1.13,
+				1.28
 			],
-			"swap": "total = 2048.00M  used = 793.69M  free = 1254.31M  (encrypted)"
+			"swap": "total = 2048.00M  used = 713.69M  free = 1334.31M  (encrypted)"
 		},
 		"busy": false,
 		"otherApplicationsOpen": "yes: the owner's applications were not closed; the load average above is what they cost"
@@ -43,24 +43,24 @@
 	"models": {
 		"qwen2.5-coder:7b": {
 			"digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
-			"coldFirstTokenMs": 977,
-			"coldLoadMs": 812,
+			"coldFirstTokenMs": 2463,
+			"coldLoadMs": 2308,
 			"warmFirstTokenMs": {
-				"median": 23,
-				"best": 23,
+				"median": 24,
+				"best": 22,
 				"rounds": [
-					24,
-					23,
-					23
+					32,
+					22,
+					24
 				]
 			},
 			"tokensPerSecond": {
-				"median": 52.1,
+				"median": 52,
 				"best": 52.2,
 				"rounds": [
 					52.2,
-					52.1,
-					52.1
+					52,
+					51.9
 				]
 			},
 			"tokensGenerated": [
@@ -68,11 +68,11 @@
 				84,
 				84
 			],
-			"runtimeModelProcessMb": 4795
+			"runtimeModelProcessMb": 4732
 		},
 		"qwen2.5-coder:1.5b": {
 			"digest": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
-			"coldFirstTokenMs": 851,
+			"coldFirstTokenMs": 849,
 			"coldLoadMs": 796,
 			"warmFirstTokenMs": {
 				"median": 9,
@@ -87,9 +87,9 @@
 				"median": 171.8,
 				"best": 172.2,
 				"rounds": [
-					172.2,
 					171.8,
-					171.7
+					172.2,
+					170.9
 				]
 			},
 			"tokensGenerated": [
@@ -97,48 +97,48 @@
 				133,
 				133
 			],
-			"runtimeModelProcessMb": 1145
+			"runtimeModelProcessMb": 1146
 		}
 	},
 	"coldStartMs": {
 		"runs": [
+			990,
 			936,
-			919,
-			936,
-			932,
-			919
+			924,
+			925,
+			931
 		],
-		"median": 932,
-		"min": 919,
-		"max": 936,
+		"median": 931,
+		"min": 924,
+		"max": 990,
 		"note": "each on a fresh profile; the application's files were already in the disk cache, so this is not a start after a reboot"
 	},
 	"idle": {
 		"seconds": 120,
 		"cpuPercentOfOneCore": {
-			"mean": 2,
-			"max": 6.9
+			"mean": 2.1,
+			"max": 4.1
 		},
 		"allProcessesMb": {
-			"median": 1379,
-			"max": 1381
+			"median": 1367,
+			"max": 1374
 		},
 		"rendererMb": {
-			"median": 634,
-			"max": 635
+			"median": 634.5,
+			"max": 641
 		},
 		"processes": 8
 	},
 	"agentRun": {
 		"prompt": "Read src/math.ts and add a multiplyNumbers function next to addNumbers.",
 		"model": "onyx:127.0.0.1:11500/qwen2.5-coder:7b",
-		"applicationMbBefore": 1408,
-		"seconds": 5,
+		"applicationMbBefore": 1404,
+		"seconds": 6,
 		"endedAs": "completed",
 		"filesWithAProposal": 0,
-		"applicationPeakMb": 1414,
-		"rendererPeakMb": 660,
-		"runtimeModelProcessPeakMb": 4831
+		"applicationPeakMb": 1411,
+		"rendererPeakMb": 668,
+		"runtimeModelProcessPeakMb": 4600
 	},
 	"passed": true
 }

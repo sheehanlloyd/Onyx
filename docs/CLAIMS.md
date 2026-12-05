@@ -554,7 +554,7 @@ File: `docs/SUPPORT.md`
 Support: `docs/progress/extension-smoke.json`
 
 ```text
-active on 2026-12-03, on the packaged Lodvane build
+active on 2026-12-04, on the packaged Onyx build of `9f8856cd480`
 ```
 
 ## C-57

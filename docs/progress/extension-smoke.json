@@ -1,13 +1,13 @@
 {
-	"ranAt": "2026-12-03T18:03:42.469Z",
+	"ranAt": "2026-12-05T02:15:32.014Z",
 	"product": {
-		"nameShort": "Lodvane",
-		"commit": "1e175bc0f4ea34a4c1d9a2de5614916a4f60cd93"
+		"nameShort": "Onyx",
+		"commit": "9f8856cd480d21681f267ad54e598d3f3b94aae7"
 	},
 	"gallery": "https://open-vsx.org/vscode/gallery",
 	"alsoInstalled": [
 		"ms-python.debugpy@2026.6.0",
-		"ms-python.vscode-python-envs@1.44.0"
+		"ms-python.vscode-python-envs@1.46.0"
 	],
 	"results": [
 		{
