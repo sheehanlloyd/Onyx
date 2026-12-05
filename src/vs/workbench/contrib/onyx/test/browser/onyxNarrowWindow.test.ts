@@ -53,6 +53,7 @@ class FakeWindowLayout extends TestLayoutService {
 		if (part === Parts.AUXILIARYBAR_PART) {
 			this.sideBarVisible = !hidden;
 			this.visibilityEmitter.fire({ partId: part, visible: !hidden });
+			this.layoutEmitter.fire(this.mainContainerDimension); // as the workbench does once the grid has laid out
 		}
 	}
 
@@ -132,6 +133,48 @@ suite('OnyxNarrowWindow', () => {
 			'editor 642, secondary side bar hidden',
 			'editor 342, secondary side bar 300',
 			'editor 342, secondary side bar 300',
+		]);
+	});
+
+	test('a side bar someone else shows again still gets its width back as the window widens, and one the user hides stays hidden', () => {
+		const shownAgain = new FakeWindowLayout(store.add(new DisposableStore()), 1440, 300, 200);
+		store.add(new OnyxNarrowWindowContribution(shownAgain));
+		const states = [`1440: ${shownAgain.state()}`];
+		for (const width of [900, 800]) {
+			shownAgain.resizeWindow(width);
+			states.push(`${width}: ${shownAgain.state()}`);
+		}
+		shownAgain.setPartHidden(false, Parts.AUXILIARYBAR_PART); // the layout restoring it, or the user's toggle
+		states.push(`shown: ${shownAgain.state()}`);
+		for (const width of [900, 1440]) {
+			shownAgain.resizeWindow(width);
+			states.push(`${width}: ${shownAgain.state()}`);
+		}
+
+		const hiddenByUser = new FakeWindowLayout(store.add(new DisposableStore()), 1440, 300, 200);
+		store.add(new OnyxNarrowWindowContribution(hiddenByUser));
+		hiddenByUser.resizeWindow(900);
+		hiddenByUser.setPartHidden(true, Parts.AUXILIARYBAR_PART);
+		hiddenByUser.resizeWindow(1440);
+		states.push(`user hid, 1440: ${hiddenByUser.state()}`);
+
+		const resizedByUser = new FakeWindowLayout(store.add(new DisposableStore()), 1440, 300, 200);
+		store.add(new OnyxNarrowWindowContribution(resizedByUser));
+		resizedByUser.resizeWindow(800);
+		resizedByUser.setPartHidden(false, Parts.AUXILIARYBAR_PART);
+		resizedByUser.setSize(Parts.AUXILIARYBAR_PART, { width: 180, height: 700 });
+		resizedByUser.resizeWindow(1440);
+		states.push(`user resized, 1440: ${resizedByUser.state()}`);
+
+		assert.deepStrictEqual(states, [
+			'1440: editor 940, secondary side bar 300',
+			'900: editor 480, secondary side bar 220',
+			'800: editor 600, secondary side bar hidden',
+			'shown: editor 380, secondary side bar 220',
+			'900: editor 480, secondary side bar 220',
+			'1440: editor 940, secondary side bar 300',
+			'user hid, 1440: editor 1240, secondary side bar hidden',
+			'user resized, 1440: editor 1060, secondary side bar 180',
 		]);
 	});
 });

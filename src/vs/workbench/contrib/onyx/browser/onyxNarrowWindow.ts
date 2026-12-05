@@ -55,7 +55,9 @@ export function secondarySideBarCanReturn(editorWidth: number, width: number, mi
  * on a layout the user started: opening the secondary side bar in a narrow
  * window keeps it open. As the window widens again, the side bar gets back the
  * width it gave up, and one it hid returns once there is room for its old width.
- * If the user opens, closes or resizes the side bar in the meantime, that wins.
+ * If something else shows the side bar again (the user's toggle, or the layout
+ * restoring it), it still grows back as the window widens; a side bar hidden by
+ * anything else is never shown again; and a width the user sets by hand wins.
  */
 export class OnyxNarrowWindowContribution extends Disposable implements IWorkbenchContribution {
 
@@ -64,8 +66,12 @@ export class OnyxNarrowWindowContribution extends Disposable implements IWorkben
 	private lastWindowWidth: number;
 	/** The side bar's width before it first gave up room; undefined when it has nothing to get back. */
 	private widthBeforeYield: number | undefined;
-	/** The width this last gave the side bar, to tell a later resize by the user from its own. */
+	/** Whether this hid the side bar for room, and so may show it again. */
+	private hiddenForRoom = false;
+	/** The width this last gave the side bar, or found after someone else showed it, to tell a later resize by the user. */
 	private widthSet: number | undefined;
+	/** Someone else showed or hid the side bar; take its width at the next layout, once the grid has laid it out. */
+	private widthPending = false;
 	private applying = false;
 
 	constructor(
@@ -75,7 +81,12 @@ export class OnyxNarrowWindowContribution extends Disposable implements IWorkben
 		this.lastWindowWidth = layoutService.mainContainerDimension.width;
 		this._register(layoutService.onDidChangePartVisibility(event => {
 			if (event.partId === Parts.AUXILIARYBAR_PART && !this.applying) {
-				this.widthBeforeYield = undefined; // the user decided; do not undo it later
+				// Someone else showed or hid it. Never show again what they hid, but keep
+				// the width to give back if it is shown. The visibility event comes before
+				// the grid lays out, so the width is read at the layout that follows.
+				this.hiddenForRoom = false;
+				this.widthSet = undefined;
+				this.widthPending = true;
 			}
 		}));
 		this._register(layoutService.onDidLayoutMainContainer(dimension => this.onWindowLayout(dimension.width)));
@@ -87,6 +98,10 @@ export class OnyxNarrowWindowContribution extends Disposable implements IWorkben
 		const narrowed = atStartup || windowWidth < this.lastWindowWidth;
 		const widened = windowWidth > this.lastWindowWidth;
 		this.lastWindowWidth = windowWidth;
+		if (this.widthPending) {
+			this.widthPending = false;
+			this.widthSet = this.layoutService.isVisible(Parts.AUXILIARYBAR_PART) ? this.layoutService.getSize(Parts.AUXILIARYBAR_PART).width : undefined;
+		}
 		if ((!narrowed && !widened) || this.layoutService.isAuxiliaryBarMaximized() || !this.layoutService.isVisible(Parts.EDITOR_PART, mainWindow)) {
 			return;
 		}
@@ -109,12 +124,14 @@ export class OnyxNarrowWindowContribution extends Disposable implements IWorkben
 				this.setWidth(action.width, sideBar.height);
 			} else if (action.kind === 'hide') {
 				this.apply(() => this.layoutService.setPartHidden(true, Parts.AUXILIARYBAR_PART));
+				this.hiddenForRoom = true;
 			}
 		} else if (widened && this.widthBeforeYield !== undefined) {
 			const width = this.widthBeforeYield;
 			if (!sideBarVisible) {
-				if (secondarySideBarCanReturn(editorWidth, width)) {
+				if (this.hiddenForRoom && secondarySideBarCanReturn(editorWidth, width)) {
 					this.widthBeforeYield = undefined;
+					this.hiddenForRoom = false;
 					this.apply(() => this.layoutService.setPartHidden(false, Parts.AUXILIARYBAR_PART));
 					this.setWidth(width, this.layoutService.getSize(Parts.AUXILIARYBAR_PART).height);
 				}
