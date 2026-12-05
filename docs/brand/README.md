@@ -1,6 +1,6 @@
 # Brand
 
-**Current identity: the onyx tile (2026-12-04).** Onyx is a black banded stone. The mark is a tile of polished black onyx with one band running through it, drawn in pencil (gold dashes), then ink (a solid ivory stroke); the dark theme is onyx near-black with ivory text, the light theme warm stone. The design keeps "pencil, then ink" from the Lodvane identity. It was first drawn the day the product was briefly named Rockling and redrawn for the name Onyx ([naming history](../naming/README.md)).
+**Current identity: the onyx tile (2026-12-04).** Onyx is a black banded stone. The mark is a tile of polished black onyx with one band running through it, drawn in pencil (gold dashes), then ink (a solid ivory stroke); the dark theme is onyx near-black with ivory text, the light theme warm stone. The design keeps "pencil, then ink" from the Lodvane identity.
 
 Read in this order:
 1. [IDENTITY.md](IDENTITY.md): the name, the idea, colour, the mark, type, space, motion, and how to regenerate.

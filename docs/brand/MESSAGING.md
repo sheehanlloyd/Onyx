@@ -18,7 +18,7 @@ This file says what Onyx is, who it is for, and how it talks. It is the source f
 - **New entry** means the sentence is supported by existing tests or data but has no ledger entry. Phase 3 adds one, with the support paths named here, before the sentence ships.
 - **REPORT** means the sentence restates the research report. The report's numbers are covered by `node test/onyx/lab/make-report.mts --check`, not by the ledger. Use the generated blocks as they are rather than retyping their numbers.
 - **needs a record: do not publish** means no record exists. The sentence stays out of every public text until one does.
-- The ledger's sentences still say "Lodvane". The rename sweep changes them in the same commit as the files they quote. This file was written while the product was briefly named Rockling and now writes "Onyx" throughout (naming history: `docs/naming/README.md`).
+- Nothing was published under an earlier name, so no public text carries rename history. The naming history is in `docs/naming/README.md`, and the migration steps for anyone who built from source are in `docs/UPDATING.md`.
 
 ## 1. Positioning
 
@@ -241,14 +241,14 @@ Apple M4 Pro with 24 GB ([what is supported](./docs/SUPPORT.md)).
 [Download](#download) · [What the agent can do](./docs/SUPPORT.md#tool-capability-contract-b3-dec-03) · [Research](#research) · [Report](./docs/research/REPORT.md) · [Status](./ROADMAP.md)
 ```
 
-The picture is the existing Changes screenshot, retaken after the rename. It shows the idea in one frame and is honest about its mock model. The CI badges move below the fold so the hero stays calm.
+The picture is the existing Changes screenshot, retaken in the Onyx build. It shows the idea in one frame and is honest about its mock model. The CI badges move below the fold so the hero stays calm.
 
 Record for each hero sentence:
 
 | Sentence | Record |
 |---|---|
-| "By default, the model runs on this Mac." | C-61 ("By default, Lodvane runs models on this machine."): keep the ledger's wording where it appears, or add a new entry for this one with the same support. |
-| "What it writes is a proposal ... reaches your file only when you accept a hunk." | C-03 (verbatim sentence: "A model's edit is staged in Lodvane Changes and is written to your file only when you accept a hunk."). The hero version is a paraphrase: new entry, same support. |
+| "By default, the model runs on this Mac." | C-61 ("By default, Onyx runs models on this machine."): keep the ledger's wording where it appears, or add a new entry for this one with the same support. |
+| "What it writes is a proposal ... reaches your file only when you accept a hunk." | C-03 (verbatim sentence: "A model's edit is staged in Onyx Changes and is written to your file only when you accept a hunk."). The hero version is a paraphrase: new entry, same support. |
 | "What you accept is drawn in ink." | docs/brand/IDENTITY.md, C-48 (the gold accent sentence). A description of the interface; no behavioural claim. |
 | "Every shell command the agent proposes asks before it runs, with Run Once or Deny." | C-01, verbatim. |
 | "There is no download yet." | ROADMAP.md ("Not released. There is no download."). New entry. |
@@ -267,7 +267,7 @@ Record for each hero sentence:
 | `## Download` | There is none, and why. One short paragraph (rewrite 3). | "Download" |
 | `## Build from source` | The existing commands, unchanged. | "Building from source" |
 | `## Benchmarks` | Charts with scope table, as now, collapsed by default. | "Benchmark results" |
-| `## How Onyx compares` | The table, re-read before ship. | "How Lodvane compares" |
+| `## How Onyx compares` | The table, re-read before ship. | unchanged |
 | `## Documentation`, `## Testing`, `## Who built what` | As now. | same |
 
 The "Contents" table goes: a README this size needs it, but the shorter one proposed here does not.
@@ -377,9 +377,8 @@ Records: each number appears in the current SHOW-HN.md, THREAD.md and README wit
 | The same finding is told four times in four registers (0 of 3,739, 0 of 320 envelope runs, "no model reproduced a task", the 7B 0 of 40) | README lines 31, 32, 80, 86, 512, SHOW-HN.md, THREAD.md | One statement in Evidence; the other places link to it |
 | No plain answer to "so is it useful today?" | README, ROADMAP.md section "What the measurements say about usefulness" has it, and it is not linked from the first screen | Put the sentence in Limits, linked from the hero's status line |
 | Launch drafts carry a stale placeholder and unchecked numbers | docs/launch/SHOW-HN.md ("[Placeholder: results of the Amendment 6 campaigns...]"), docs/launch/THREAD.md post 8, docs/launch/README.md ("not checked beyond the entries") | Replace with the post above; check numbers against `numbers.json` |
-| Identity is split across three names | `Onyx` in the repository URL, workflow names, badge URLs; "formerly Onyx" in README line 34 and ROADMAP; Lodvane in product strings; CITATION.cff title | Phase 2 renames the product strings; the repository URL is the owner's. Decide on one "formerly" note and keep it in one place |
 | `docs/images/badges.svg` says "No telemetry" and "168 unit tests and 45 end-to-end checks", with no ledger record. DEC and D6 removed it from the README, but the file is still in the tree | docs/images/badges.svg | Delete, or give "no telemetry" a record (ROADMAP "Not planned" says no telemetry is planned, which is not a measurement; the egress audit, C-47, is the closest record) |
-| TRADEMARK.md says the name has no registration and was not reviewed by a lawyer; no clearance search for "Onyx" exists, and other software already uses the name | TRADEMARK.md, ROADMAP.md "Rename and new logo" | Say so in the rename notes; do not add rights claims |
+| TRADEMARK.md says the name has no registration and was not reviewed by a lawyer; no clearance search for "Onyx" exists, and other software already uses the name | TRADEMARK.md, ROADMAP.md "Name and logo" | Say so once in each; do not add rights claims |
 
 ## 7. Claims to keep out until a record exists
 
@@ -399,7 +398,7 @@ Each of these has appeared, or is likely to appear, in a draft. None has a recor
 
 These are text only. They live in `src/` and `extensions/`, which phase 3 does not edit. Each ledger-pinned string changes together with its ledger entry.
 
-| Where | Today (after the rename) | Proposal | Note |
+| Where | Today | Proposal | Note |
 |---|---|---|---|
 | About dialog | none | "Onyx is an experimental code editor, a fork of Code - OSS. By default its models run on this Mac, through a runtime you choose. What they write is a proposal until you accept it." (one more paragraph with the name story, if there is room) | Records: C-24, C-61, C-03 |
 | First-run welcome, lede | the walkthrough description in `extensions/theme-onyx/package.nls.json` (C-68 is a different string) | "Onyx runs models on this Mac by default. What they propose waits in pencil until you decide." | Keep the C-62 sentence ("By default, models run on this machine — there is no account to create") as the line after it, so the first-run screen still says there is no account |

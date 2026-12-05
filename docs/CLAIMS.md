@@ -484,7 +484,7 @@ File: `README.md`
 Support: `docs/images/MANIFEST.md`, `docs/brand/IDENTITY.md`
 
 ```text
-Onyx Dark and Onyx Light use graphite and one gold accent that marks what waits for your decision
+Onyx Dark is a near-black and Onyx Light a warm stone, and both use one gold accent that marks what waits for your decision
 ```
 
 ## C-49
@@ -507,24 +507,14 @@ Support: `docs/research/results/2026-12-02-test-protocol/campaign.json`
 the six of Amendment 6 ran on 2026-12-02 on build `9e0be2bcb1f`, which has those changes
 ```
 
-## C-51
-
-File: `README.md`
-
-Support: `product.json`, `docs/progress/STATE.md`
-
-```text
-The product was renamed Lodvane on 2026-12-02 and Rockling on 2026-12-04, and returned to the name Onyx the same day; the repository, its URL and internal identifiers have kept the name Onyx throughout
-```
-
 ## C-52
 
 File: `ROADMAP.md`
 
-Support: `product.json`, `docs/progress/STATE.md`
+Support: `docs/naming/README.md`, `TRADEMARK.md`
 
 ```text
-**Done in the product on 2026-12-04** (the name is Onyx again; it was Lodvane from 2026-12-02 and, for part of 2026-12-04, Rockling).
+**Waiting on the owner**: a clearance search by a person for the name Onyx (none has been done; other software already uses the name, among it an open-source AI platform and a macOS maintenance utility, and no rights in the name are claimed)
 ```
 
 ## C-53

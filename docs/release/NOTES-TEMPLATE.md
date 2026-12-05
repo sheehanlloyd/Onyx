@@ -18,16 +18,6 @@ shasum -a 256 -c {{DMG}}.sha256
 
 Install by opening the disk image and dragging {{PRODUCT}} to Applications. Updating, rolling back and uninstalling are manual: [docs/UPDATING.md](https://github.com/{{REPOSITORY}}/blob/v{{VERSION}}/docs/UPDATING.md). `{{PRODUCT}}: Check for Updates` tells you whether a newer release exists; it downloads nothing.
 
-## Formerly Lodvane, briefly Rockling
-
-The product was called Onyx, then Lodvane, then briefly Rockling, and is Onyx again; nothing was published under any of those names. Each rename changed the data folder and the bundle identifier (now `com.onyx.editor`, as before the first rename), and there is no migration. If you ran a build named Lodvane or Rockling, copy its data once, before the first launch, with both applications quit:
-
-```bash
-cp -R ~/Library/Application\ Support/Lodvane ~/Library/Application\ Support/{{PRODUCT}}   # or …/Rockling
-```
-
-Endpoint API keys were kept in the keychain under the old name and must be entered again. Details: [docs/UPDATING.md](https://github.com/{{REPOSITORY}}/blob/v{{VERSION}}/docs/UPDATING.md#coming-from-a-build-named-onyx).
-
 ## Supported
 
 This is the whole of what was tested. Everything else is best effort.
