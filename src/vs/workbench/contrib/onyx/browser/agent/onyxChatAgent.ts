@@ -46,7 +46,7 @@ export class OnyxChatAgentContribution extends Disposable {
 			isDynamic: true,
 			isCore: true,
 			// The Onyx glyph, in the text colour: `codicon-vscode` is drawn as the glyph (onyxControlPlane.css). Never a sparkle.
-			metadata: { themeIcon: Codicon.vscode, welcome: onyxChatWelcome() },
+			metadata: { themeIcon: Codicon.vscode, welcome: onyxChatWelcome(), inputPlaceholder: onyxInputPlaceholder(), defaultPermissions: onyxDefaultPermissions() },
 			slashCommands: [],
 			locations: [ChatAgentLocation.Chat],
 			modes: [ChatModeKind.Agent, ChatModeKind.Ask, ChatModeKind.Edit],
@@ -60,6 +60,24 @@ export class OnyxChatAgentContribution extends Disposable {
 			},
 		}));
 	}
+}
+
+/** The empty chat input's placeholder in Agent mode, in the product's voice: ask, or ask for a change, which comes back as a proposal. */
+export function onyxInputPlaceholder(): string {
+	return localize('onyx.chat.placeholder', "Ask, or describe a change to propose");
+}
+
+/**
+ * How the permission picker names its Default level in Onyx: what that default is. Only the words change; what
+ * the level does is upstream's, and Onyx's own approvals and staging apply under it as before.
+ */
+export function onyxDefaultPermissions(): NonNullable<IChatAgentMetadata['defaultPermissions']> {
+	return {
+		label: localize('onyx.permissions.default', "Every command asks; edits are proposals"),
+		shortLabel: localize('onyx.permissions.default.short', "Every command asks"),
+		detail: localize('onyx.permissions.default.detail', "Edits wait in Onyx Changes until you accept them"),
+		description: localize('onyx.permissions.default.description', "The default: every command the agent proposes asks before it runs, and its edits wait in Onyx Changes until you accept them."),
+	};
 }
 
 const OPEN_CHAT_COMMAND = 'workbench.action.chat.open';

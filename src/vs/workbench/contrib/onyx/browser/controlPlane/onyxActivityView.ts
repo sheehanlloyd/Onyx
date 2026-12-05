@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { OnyxRunStatus } from '../../common/onyxTypes.js';
+import { OnyxRunStatus, OnyxTaskKind } from '../../common/onyxTypes.js';
 import * as DOM from '../../../../../base/browser/dom.js';
 import * as aria from '../../../../../base/browser/ui/aria/aria.js';
 import { DisposableMap, DisposableStore } from '../../../../../base/common/lifecycle.js';
@@ -31,7 +31,7 @@ import { IOnyxModelService } from '../model/onyxLanguageModelProvider.js';
 import { onyxNoRuntimeState, renderOnyxEmptyState } from './onyxEmptyState.js';
 import { IOnyxActivityEntry, IOnyxControlPlaneService, IOnyxLiveRun } from './onyxControlPlaneService.js';
 import { IOnyxOutcomeService } from '../outcomes/onyxOutcomeService.js';
-import { IOnyxChangeSetService } from '../changes/onyxChangeSetService.js';
+import { IOnyxChangeSetService, stagedByRun } from '../changes/onyxChangeSetService.js';
 import { IOnyxTerminalService } from '../terminal/onyxTerminalTool.js';
 import { OnyxRunMark, runMark, whatIsWaiting } from '../../common/onyxWaiting.js';
 
@@ -255,7 +255,7 @@ export class OnyxActivityViewPane extends ViewPane {
 	private _mark(run: IOnyxLiveRun): OnyxRunMark {
 		const waiting = whatIsWaiting({
 			approvalRuns: this._terminalService.waitingRuns.get(),
-			stagedByRun: this._changeSetService.files.get().map(file => ({ runId: file.runId, hunks: file.hunks.length })),
+			stagedByRun: stagedByRun(this._changeSetService.files.get()),
 			runs: [{ runId: run.runId, status: run.status.get() }],
 		});
 		return runMark(run.status.get(), waiting.runs.length > 0, this._changeSetService.hasAcceptance(run.runId));
@@ -277,8 +277,7 @@ export class OnyxActivityViewPane extends ViewPane {
 		const title = DOM.append(header, $('.onyx-run-title'));
 		title.textContent = run.title || localize('onyx.activity.untitled', "Untitled run");
 		title.title = run.title;
-		const chip = DOM.append(header, $('.onyx-chip'));
-		chip.textContent = run.task;
+		DOM.append(header, $('.onyx-chip')).textContent = describeTaskKind(run.task);
 
 		const actions = DOM.append(header, $('.onyx-run-actions'));
 		if (status === 'running') {
@@ -440,5 +439,17 @@ export function runStatusLabel(status: OnyxRunStatus): string {
 		case 'failed': return localize('onyx.run.status.failed', "Failed");
 		case 'cancelled': return localize('onyx.run.status.cancelled', "Stopped");
 		case 'budget-exhausted': return localize('onyx.run.status.budgetExhausted', "Ended at its turn or time limit, unfinished");
+	}
+}
+
+/** What a run was for, in sentence case, for the chip on its row in Agent Activity and the Inspector. */
+export function describeTaskKind(task: OnyxTaskKind): string {
+	switch (task) {
+		case 'chat': return localize('onyx.run.task.chat', "Chat");
+		case 'quick-edit': return localize('onyx.run.task.quickEdit', "Quick edit");
+		case 'implement': return localize('onyx.run.task.implement', "Implement");
+		case 'debug': return localize('onyx.run.task.debug', "Debug");
+		case 'plan': return localize('onyx.run.task.plan', "Plan");
+		case 'review': return localize('onyx.run.task.review', "Review");
 	}
 }

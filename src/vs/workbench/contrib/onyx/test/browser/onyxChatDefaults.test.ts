@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { chatWelcomeSuggestions, firstNamedSymbol } from '../../browser/agent/onyxChatAgent.js';
+import { chatWelcomeSuggestions, firstNamedSymbol, onyxDefaultPermissions, onyxInputPlaceholder } from '../../browser/agent/onyxChatAgent.js';
 import assert from 'assert';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
@@ -119,6 +119,17 @@ suite('OnyxChatDefaults', () => {
 			withSymbol: ['Explain math.ts', 'Find a likely bug in addNumbers', 'Write tests for addNumbers'],
 			withoutSymbol: ['Explain notes.md', 'Find a likely bug in notes.md', 'Write tests for notes.md'],
 			nothingOpen: ['Explain the open file', 'Find a likely bug in the open file', 'Write tests for the open file'],
+		});
+	});
+	test('the chat input speaks for Onyx: its placeholder is not upstream\'s, and the permissions chip says what the default is', () => {
+		assert.deepStrictEqual({ placeholder: onyxInputPlaceholder(), permissions: onyxDefaultPermissions() }, {
+			placeholder: 'Ask, or describe a change to propose',
+			permissions: {
+				label: 'Every command asks; edits are proposals',
+				shortLabel: 'Every command asks',
+				detail: 'Edits wait in Onyx Changes until you accept them',
+				description: 'The default: every command the agent proposes asks before it runs, and its edits wait in Onyx Changes until you accept them.',
+			},
 		});
 	});
 });

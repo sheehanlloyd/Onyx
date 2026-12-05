@@ -94,6 +94,8 @@ suite('OnyxInferenceLocation', () => {
 			details: Object.fromEntries(picker.filter(entry => entry.metadata.id !== 'auto').map(entry => [entry.metadata.name, entry.metadata.detail])),
 			everyTooltipNamesBoth: picker.filter(entry => entry.metadata.id !== 'auto').every(entry => /Requests are sent/.test(entry.metadata.tooltip ?? '') && /(reports that|does not say where)/.test(entry.metadata.tooltip ?? '')),
 			anythingSaysVerified: picker.some(entry => /verif|guarantee|100%/i.test(`${entry.metadata.detail ?? ''} ${entry.metadata.tooltip ?? ''}`)),
+			// The picker draws each model, Auto included, with the Onyx glyph, not Copilot's icon or a generic sparkle.
+			icons: [...new Set(picker.map(entry => entry.metadata.statusIcon?.id))],
 		};
 	}
 
@@ -112,6 +114,7 @@ suite('OnyxInferenceLocation', () => {
 			},
 			everyTooltipNamesBoth: true,
 			anythingSaysVerified: false,
+			icons: ['vscode'],
 		});
 	});
 

@@ -162,6 +162,9 @@ class OnyxModelsContribution extends Disposable {
 		languageModelsService.deltaLanguageModelChatProviderDescriptors([vendorDescriptor], []);
 		this._register({ dispose: () => languageModelsService.deltaLanguageModelChatProviderDescriptors([], [vendorDescriptor]) });
 		this._register(languageModelsService.registerLanguageModelProvider(ONYX_VENDOR, onyxModelService));
+		// The chat service lists a provider's models only once something asks for them, and the model picker
+		// does not ask: until the first request it had none of these models and offered a Copilot sign-in.
+		languageModelsService.selectLanguageModels({ vendor: ONYX_VENDOR }).catch(() => { /* listed when the provider next changes */ });
 
 		this._register(onyxModelService.onDidMeasureRequest(measurement => {
 			onyxProfileService.reportMeasurement(measurement);
@@ -221,7 +224,9 @@ class OnyxModelsContribution extends Disposable {
 }
 
 registerWorkbenchContribution2(OnyxModelsContribution.ID, OnyxModelsContribution, WorkbenchPhase.AfterRestored);
-registerWorkbenchContribution2(OnyxChatAgentContribution.ID, OnyxChatAgentContribution, WorkbenchPhase.AfterRestored);
+// Before the views restore: registering the agent is cheap (each request makes its own loop), and until it is
+// registered the chat pane's first frame was upstream's "Build with Agent" welcome with a sparkle.
+registerWorkbenchContribution2(OnyxChatAgentContribution.ID, OnyxChatAgentContribution, WorkbenchPhase.BlockRestore);
 registerWorkbenchContribution2(OnyxProposalDocuments.ID, OnyxProposalDocuments, WorkbenchPhase.AfterRestored);
 registerWorkbenchContribution2(OnyxStatusBarContribution.ID, OnyxStatusBarContribution, WorkbenchPhase.AfterRestored);
 registerWorkbenchContribution2(OnyxInlineCompletionsContribution.ID, OnyxInlineCompletionsContribution, WorkbenchPhase.Eventually);

@@ -112,15 +112,7 @@
 }
 
 /* Risk asks for closer reading; it is not a failure, so it is ember (warn), never error. Moderate is text only;
-   elevated adds an outline, so the two differ by shape as well as by weight. In sentence case ("Moderate risk"),
-   not the chip's uppercase, so it does not outshout the code (ai-surfaces.md). */
-.onyx-chip.onyx-risk-low,
-.onyx-chip.onyx-risk-moderate,
-.onyx-chip.onyx-risk-elevated {
-	text-transform: none;
-	letter-spacing: normal;
-}
-
+   elevated adds an outline, so the two differ by shape as well as by weight. */
 .onyx-chip.onyx-risk-moderate,
 .onyx-chip.onyx-risk-elevated {
 	color: var(--vscode-onyx-warn);
@@ -177,7 +169,16 @@
 	margin-left: auto;
 }
 
-/* What was checked when the hunk was staged (L6): one quiet line, louder only when the hunk wants closer reading. */
+/*
+ * What was checked when the hunks were staged (L6): said once for the file in secondary text, and under a hunk
+ * only where it differs. Ember only for a hunk that wants closer reading than its neighbours.
+ */
+.onyx-change-file-certificate {
+	padding: var(--vscode-spacing-size40) var(--vscode-spacing-size80) var(--vscode-spacing-size20);
+	font-size: var(--vscode-fontSize-label2);
+	color: var(--vscode-descriptionForeground);
+}
+
 .onyx-change-hunk-certificate {
 	padding: 0 var(--vscode-spacing-size80) var(--vscode-spacing-size20);
 	font-size: var(--vscode-fontSize-label2);

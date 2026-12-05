@@ -502,14 +502,17 @@ When an edit is staged, Onyx has decided things on your behalf: that the text th
 file exactly once, and against which content. A certificate is the record of that, with one observation
 added: whether the model had been sent the text it is editing in the turn it edited it.
 
-| Under a hunk it says | When |
+When every hunk of a file has the same note, it is said once, under the file's name, and a hunk carries
+its own note only where it differs. A screen reader reads each hunk's note with the hunk.
+
+| The note says | When |
 |---|---|
-| Anchored exactly once · seen this turn | Every line the model quoted was in something it was sent this turn: a file it read, a search result, your message, the retrieved context |
-| Anchored exactly once · not shown to the model this turn; read closely | At least one quoted line was in nothing it was sent this turn. Typically the file was read earlier and that result has since been dropped to fit the context window, so the model is quoting from memory |
-| Anchored exactly once · what the model was shown is not on record | The edit did not come from an agent run |
-| New file · nothing existing was replaced | The edit creates the file |
-| From the lines you selected | An inline edit: you chose the lines |
-| Whole-file proposal · no quoted text to place | A refactor's result |
+| Placed by exact match. The model was shown these lines this turn. | Every line the model quoted was in something it was sent this turn: a file it read, a search result, your message, the retrieved context |
+| Placed by exact match. The model was not shown these lines this turn, so read them closely. | At least one quoted line was in nothing it was sent this turn. Typically the file was read earlier and that result has since been dropped to fit the context window, so the model is quoting from memory |
+| Placed by exact match. What the model was shown is not on record. | The edit did not come from an agent run |
+| New file. Nothing existing was replaced. | The edit creates the file |
+| From the lines you selected. | An inline edit: you chose the lines |
+| Whole-file proposal. There was no quoted text to place. | A refactor's result |
 
 **A certificate says what was checked. It does not say the edit is right.** "Not shown this turn" blocks
 nothing: the edit was placed exactly, or it would have been refused. It is a reason to read that hunk more

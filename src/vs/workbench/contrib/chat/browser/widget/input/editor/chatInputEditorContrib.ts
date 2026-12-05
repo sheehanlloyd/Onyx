@@ -39,6 +39,8 @@ import { ThrottledDelayer } from '../../../../../../../base/common/async.js';
 import { isCancellationError } from '../../../../../../../base/common/errors.js';
 import { IEditorService } from '../../../../../../services/editor/common/editorService.js';
 import { getChatSessionType } from '../../../../common/model/chatUri.js';
+import { ChatMode } from '../../../../common/chatModes.js';
+import { ChatModeKind } from '../../../../common/constants.js';
 import { ICustomizationHarnessService } from '../../../../common/customizationHarnessService.js';
 import { getSandboxPlaceholder } from './chatInputSandboxContribution.js';
 import { AgentHostCompletionReferenceKind, getAgentHostCompletionReferenceKindFromValue } from '../../../../common/attachments/chatVariableEntries.js';
@@ -274,7 +276,9 @@ class InputEditorDecorations extends Disposable {
 			}
 
 			const mode = this.widget.input.currentModeObs.get();
-			const placeholder = mode.argumentHint?.get() ?? mode.description.get() ?? '';
+			// The default agent may word Agent mode's placeholder itself (Onyx).
+			const agentPlaceholder = mode.id === ChatMode.Agent.id ? this.chatAgentService.getDefaultAgent(this.widget.location, ChatModeKind.Agent)?.metadata.inputPlaceholder : undefined;
+			const placeholder = mode.argumentHint?.get() ?? agentPlaceholder ?? mode.description.get() ?? '';
 			const displayPlaceholder = getSandboxPlaceholder(viewModel.inputPlaceholder || placeholder, this.widget.input.sandboxToggleChecked.get());
 
 			const decoration: IDecorationOptions[] = [

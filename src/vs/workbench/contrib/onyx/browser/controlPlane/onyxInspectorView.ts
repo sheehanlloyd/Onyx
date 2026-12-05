@@ -20,6 +20,7 @@ import { IViewletViewOptions } from '../../../../browser/parts/views/viewsViewle
 import { IViewDescriptorService } from '../../../../common/views.js';
 import { diffRuns, IOnyxRunDiffSection } from '../../common/onyxRunDiff.js';
 import { IOnyxRequestRecord, IOnyxRunSummary } from '../../common/onyxTypes.js';
+import { describeTaskKind } from './onyxActivityView.js';
 import { IOnyxOutcomeService } from '../outcomes/onyxOutcomeService.js';
 import { renderOnyxEmptyState } from './onyxEmptyState.js';
 
@@ -113,8 +114,7 @@ export class OnyxInspectorViewPane extends ViewPane {
 		const turns = run.turnCount === 1 ? localize('onyx.inspector.turn', "1 turn") : localize('onyx.inspector.turns', "{0} turns", run.turnCount);
 		const toolCalls = run.toolCallCount === 1 ? localize('onyx.inspector.toolCall', "1 tool call") : localize('onyx.inspector.toolCalls', "{0} tool calls", run.toolCallCount);
 		meta.textContent = localize('onyx.inspector.meta', "{0} · {1}", turns, toolCalls);
-		const chip = DOM.append(header, $('.onyx-chip'));
-		chip.textContent = run.task;
+		DOM.append(header, $('.onyx-chip')).textContent = describeTaskKind(run.task);
 
 		const compare = DOM.append(header, $('button.onyx-icon-button.codicon.codicon-git-compare')) as HTMLButtonElement;
 		compare.classList.toggle('checked', this._compareAnchorId === run.runId);

@@ -14,9 +14,9 @@ import { registerIcon } from '../../../../../platform/theme/common/iconRegistry.
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
 import { ViewPaneContainer } from '../../../../browser/parts/views/viewPaneContainer.js';
-import { Extensions as ViewExtensions, IViewContainersRegistry, IViewsRegistry, ViewContainer, ViewContainerLocation } from '../../../../common/views.js';
-import { OnyxChangesViewPane } from '../changes/onyxChangesView.js';
-import { IOnyxChangeSetService } from '../changes/onyxChangeSetService.js';
+import { Extensions as ViewExtensions, IViewContainersRegistry, IViewDescriptorService, IViewsRegistry, ViewContainer, ViewContainerLocation } from '../../../../common/views.js';
+import { giveViewTheRoom, OnyxChangesViewPane } from '../changes/onyxChangesView.js';
+import { IOnyxChangeSetService, stagedByRun } from '../changes/onyxChangeSetService.js';
 import { IOnyxTerminalService } from '../terminal/onyxTerminalTool.js';
 import { whatIsWaiting } from '../../common/onyxWaiting.js';
 import { Action2, registerAction2 } from '../../../../../platform/actions/common/actions.js';
@@ -146,9 +146,10 @@ registerAction2(class FocusOnyxWaitingAction extends Action2 {
 		const changeSetService = accessor.get(IOnyxChangeSetService);
 		const terminalService = accessor.get(IOnyxTerminalService);
 		const viewsService = accessor.get(IViewsService);
+		const viewDescriptorService = accessor.get(IViewDescriptorService);
 		const waiting = whatIsWaiting({
 			approvalRuns: terminalService.waitingRuns.get(),
-			stagedByRun: changeSetService.files.get().map(file => ({ runId: file.runId, hunks: file.hunks.length })),
+			stagedByRun: stagedByRun(changeSetService.files.get()),
 			runs: [],
 		});
 		if (waiting.approvals > 0) {
@@ -159,6 +160,13 @@ registerAction2(class FocusOnyxWaitingAction extends Action2 {
 		}
 		if (waiting.hunks > 0) {
 			const view = await viewsService.openView<OnyxChangesViewPane>(OnyxChangesViewPane.ID, true);
+			// The hunk is on show without scrolling: Changes is expanded and the other views of wherever it is
+			// (the control plane, unless the user moved it) fold to their headers.
+			const location = viewDescriptorService.getViewContainerByViewId(OnyxChangesViewPane.ID);
+			const container = location ? viewsService.getActiveViewPaneContainerWithId(location.id) : null;
+			if (container) {
+				giveViewTheRoom(container.views, OnyxChangesViewPane.ID);
+			}
 			view?.focusHunk(1);
 			return;
 		}
