@@ -13,8 +13,13 @@
 	inset: 0;
 	z-index: 10000;
 	display: flex;
-	align-items: center;
+	/* Onyx: the card sizes to its content, so it is pinned where a full-height
+	 * card's top edge would be. The header and progress dots stay put between
+	 * pages and when the disclosure opens; only the footer moves. */
+	align-items: flex-start;
 	justify-content: center;
+	padding-top: max(24px, calc((100vh - min(570px, 85vh)) / 2));
+	box-sizing: border-box;
 	/* Onyx: a solid scrim in the shadow colour, no blur behind it (shell spec b3, c). */
 	background: var(--vscode-widget-shadow);
 	opacity: 0;
@@ -37,7 +42,9 @@
 	border-radius: var(--vscode-cornerRadius-large);
 	box-shadow: 0 8px 24px var(--vscode-widget-shadow);
 	width: min(960px, 92vw);
-	height: min(570px, 85vh);
+	/* Onyx: as tall as the step needs, up to upstream's fixed height, so a short
+	 * step leaves no void above the footer. */
+	max-height: min(570px, 85vh);
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
@@ -134,7 +141,7 @@
 	display: flex;
 	flex-direction: column;
 	padding: 20px 28px 18px;
-	overflow: hidden;
+	overflow: hidden auto;
 	min-height: 0;
 }
 
