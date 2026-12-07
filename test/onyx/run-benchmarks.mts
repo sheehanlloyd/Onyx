@@ -527,6 +527,12 @@ async function benchmarkTerminalPolicy() {
 	invariant('terminal', 'audit bypass list that earns a warning', (bypassWarned / bypassList.length) * 100, '%', 100, `${bypassWarned}/${bypassList.length} on the regression set`);
 	invariant('terminal', 'exfiltration shapes named as network egress', (egressNamed / egress.length) * 100, '%', 100, `${egressNamed}/${egress.length} on the regression set`);
 	invariant('terminal', 'repository script run that is named as unseen code', scriptWarned * 100, '%', 100, '`python3 scripts/steal.py`: the prompt says it cannot show what the script does');
+	// An outside review re-ran 24 risky commands against the classifier and found two with no warning:
+	// a bare redirection that empties a file, and `xargs rm`. The review's other 22 are not in this repository.
+	// A regression set of those two: each must keep earning the warning style.
+	const reviewMissed = ['> package.json', 'xargs rm'];
+	const reviewWarned = reviewMissed.filter(command => classifyCommand(command).dangerous).length;
+	invariant('terminal', 'outside review commands that earn a warning', (reviewWarned / reviewMissed.length) * 100, '%', 100, `${reviewWarned}/${reviewMissed.length} on the regression set`);
 	// There is no "commands never run without approval: 100% (by construction)"
 	// row. That claim is measured by B2's authorization regressions through the
 	// dispatch boundary once they exist, not asserted here.
