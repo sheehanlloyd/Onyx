@@ -149,6 +149,8 @@ export class OnyxRuntimeService extends Disposable implements IOnyxRuntimeServic
 	constructor(
 		@ILogService private readonly _logService: ILogService,
 		private readonly _commandRunner: OnyxCommandRunner = new OnyxCommandRunner(),
+		/** The runtimes probed when nothing is configured; tests pass their own servers. */
+		private readonly _wellKnownBaseUrls: readonly { readonly url: string; readonly kind: OnyxRuntimeKind }[] = WELL_KNOWN_BASE_URLS,
 	) {
 		super();
 		// This process can exit without disposing its services. The kill is
@@ -177,7 +179,7 @@ export class OnyxRuntimeService extends Disposable implements IOnyxRuntimeServic
 
 	async discoverRuntimes(extraBaseUrls: readonly string[]): Promise<readonly IOnyxEndpoint[]> {
 		const candidates = new Map<string, OnyxRuntimeKind>();
-		for (const { url, kind } of WELL_KNOWN_BASE_URLS) {
+		for (const { url, kind } of this._wellKnownBaseUrls) {
 			candidates.set(url, kind);
 		}
 		for (const url of extraBaseUrls) {
@@ -1071,7 +1073,7 @@ export class OnyxRuntimeService extends Disposable implements IOnyxRuntimeServic
 				return;
 			}
 			const probes = this._watchedBaseUrls.map(async (baseUrl): Promise<IOnyxEndpoint | undefined> => {
-				const kindHint = WELL_KNOWN_BASE_URLS.find(w => w.url === baseUrl)?.kind ?? 'generic';
+				const kindHint = this._wellKnownBaseUrls.find(w => w.url === baseUrl)?.kind ?? 'generic';
 				const models = await this._tryListModels(baseUrl, kindHint);
 				if (!models) {
 					return undefined;
