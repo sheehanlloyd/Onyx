@@ -26,7 +26,7 @@ With temperature 0 and a fixed seed, 160 of 160 repeated agent runs on a local r
 → docs/research/results/2026-11-22-determinism-2/
 
 **7.**
-One machine, four models from 1.5B to 14B, three repositories (two of real commits, one of original tasks with tests), one person. I have not measured any model larger than 14B. If you run local models on a Mac and want to try it or tear the method apart: the supported matrix and the commands for the report's numbers are here.
+One machine, four models from 1.5B to 14B, three repositories (two of real commits, one of original tasks with tests), one maintainer working with AI coding assistants (Claude). I have not measured any model larger than 14B. If you run local models on a Mac and want to try it or tear the method apart: the supported matrix and the commands for the report's numbers are here.
 → [release link] · docs/SUPPORT.md · docs/research/REPRODUCE.md
 
 **8.**
