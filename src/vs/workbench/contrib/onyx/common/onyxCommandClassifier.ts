@@ -106,8 +106,38 @@ function add(context: IClassifierContext, category: OnyxCommandCategory, reason:
 	}
 }
 
-/** Strips wrappers and leading assignments: `sudo -u x env A=1 nice rm -rf .` is classified as `rm -rf .`, with the privilege noted. */
-function unwrap(words: readonly string[], context: IClassifierContext): readonly string[] {
+/**
+ * What a command can do to the files `xargs` feeds it, for the commands that can lose their contents; undefined
+ * for any other. No arguments of its own are needed for that, because `xargs` supplies them.
+ */
+function xargsDestructiveReason(name: string): string | undefined {
+	switch (name) {
+		case 'rm': case 'rmdir': case 'unlink': case 'srm':
+			return localize('onyx.classifier.xargsDelete', "can delete the files named on standard input (xargs {0})", name);
+		case 'shred':
+			return localize('onyx.classifier.xargsShred', "can overwrite the files named on standard input (xargs {0})", name);
+		case 'mv':
+			return localize('onyx.classifier.xargsMove', "can move or overwrite the files named on standard input (xargs {0})", name);
+		case 'truncate':
+			return localize('onyx.classifier.xargsTruncate', "can empty the files named on standard input (xargs {0})", name);
+		case 'dd':
+			return localize('onyx.classifier.xargsDd', "runs dd on arguments read from standard input, which can overwrite files or devices (xargs {0})", name);
+		default:
+			return undefined;
+	}
+}
+/** Commands that do nothing, so a redirection after them is all that happens: `: > file`, `true > file`. */
+const NO_OP_COMMANDS = new Set([':', 'true', 'false']);
+/** Redirection operators that empty their target before anything is written: `>`, `>|`, `&>`, and `>&` to a file. */
+const TRUNCATING_REDIRECTIONS = new Set(['>', '>|', '&>', '>&']);
+/** Devices a truncating redirection cannot empty. */
+const NOT_EMPTIED = /^\/dev\/(null|stdout|stderr|tty|fd\/\d+)$/;
+
+/**
+ * Strips wrappers and leading assignments: `sudo -u x env A=1 nice rm -rf .` is classified as `rm -rf .`, with the privilege noted.
+ * Each wrapper taken off is added to `through`, when given.
+ */
+function unwrap(words: readonly string[], context: IClassifierContext, through?: Set<string>): readonly string[] {
 	let rest = [...words];
 	// No fixed number of wrappers: each pass takes off at least one word, so the words' count bounds the passes.
 	for (let guard = 0; guard <= words.length && rest.length > 0; guard++) {
@@ -122,6 +152,7 @@ function unwrap(words: readonly string[], context: IClassifierContext): readonly
 			continue;
 		}
 		if (WRAPPERS.has(name)) {
+			through?.add(name);
 			rest = rest.slice(1);
 			const valueOptions = WRAPPER_VALUE_OPTIONS[name] ?? [];
 			// The wrapper's own options with their values, numeric values (`nice -n 5`, `timeout 30s`) and `env` assignments.
@@ -245,15 +276,35 @@ function classifyTargets(command: IOnyxSimpleCommand, name: string, args: readon
 	}
 }
 
+/**
+ * A redirection with no command in front of it, or only a command that does nothing, empties its target:
+ * `> package.json`, `: > package.json`. Not read in quoted text, comments and here-documents, where a line
+ * starting with `>` is far more often a quotation than a command.
+ */
+function classifyEmptyingRedirection(command: IOnyxSimpleCommand, name: string, context: IClassifierContext): void {
+	if (context.prose || (name !== '' && !NO_OP_COMMANDS.has(name))) {
+		return;
+	}
+	for (const redirection of command.redirections) {
+		const toDescriptor = redirection.operator === '>&' && /^(\d+|-)$/.test(redirection.target);
+		if (TRUNCATING_REDIRECTIONS.has(redirection.operator) && !toDescriptor && redirection.target && !NOT_EMPTIED.test(redirection.target)) {
+			add(context, 'destructive', localize('onyx.classifier.emptyingRedirection', "can empty {0}: a redirection with no command truncates the file", redirection.target));
+		}
+	}
+}
+
 function classifySimple(command: IOnyxSimpleCommand, all: readonly IOnyxSimpleCommand[], index: number, context: IClassifierContext): void {
-	const words = unwrap(command.words, context);
+	const through = new Set<string>();
+	const words = unwrap(command.words, context, through);
 	if (words.length === 0) {
 		classifyTargets(command, '', [], context);
+		classifyEmptyingRedirection(command, '', context);
 		return;
 	}
 	const name = executableName(words[0]);
 	const args = words.slice(1);
 	classifyTargets(command, name, args, context);
+	classifyEmptyingRedirection(command, name, context);
 	if (!context.prose && /[$`]/.test(words[0])) {
 		// `$X -rf ~`, `rm${IFS}-rf${IFS}~`, `$(echo rm) -rf ~`: the shell builds the command name when it runs.
 		add(context, 'interpreter', localize('onyx.classifier.variableCommand', "the command name is only known when it runs ({0}), so what it runs could not be read", words[0]));
@@ -297,6 +348,11 @@ function classifySimple(command: IOnyxSimpleCommand, all: readonly IOnyxSimpleCo
 	}
 	if (name === 'truncate' || (name === 'history' && args.includes('-c')) || (name === 'unset' && args.includes('HISTFILE'))) {
 		add(context, 'destructive', name === 'truncate' ? 'truncates files' : 'clears shell history');
+	}
+	const fedReason = through.has('xargs') ? xargsDestructiveReason(name) : undefined;
+	if (fedReason) {
+		// `xargs rm` with no arguments of its own still deletes: the file names arrive on standard input.
+		add(context, 'destructive', fedReason);
 	}
 	if (name === 'git') {
 		classifyGit(args, context);
