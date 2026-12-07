@@ -716,7 +716,7 @@ trace, so two runs can be told to have been run the same way.
 
 | Switch | What it decides | What the product runs | Other values (lab only) |
 |---|---|---|---|
-| `toolCallProtocol` | How a tool call is read | `constrained-envelope` when the model's tool calls are well-formed less than 75% of the time and its runtime enforces a JSON schema; otherwise `repaired-text` (the tool channel, and a call written as text is recognised and run) | `native`: the tool channel only |
+| `toolCallProtocol` | How a tool call is read | `constrained-envelope` when the model's tool calls are well-formed less than 75% of the time and its runtime enforces a JSON schema; otherwise `repaired-text` (the tool channel, and a call written as text is recognised and run) | `native`: the tool channel only. `constrained-edit-first`: the envelope with no answer action until the run has staged an edit; also reachable for one request on the measured 7B (see "Edit-first for one request") |
 | `editProtocol` | How an edit is proposed | `search-replace` | `constrained-anchors` (experimental; see "Constrained anchors") |
 | `promptStyle` | How much the prompt carries | `compact` or `full`, from the model's profile | the other one |
 | `toolResultChars` | The most of one tool result that goes back to the model | 4,000 with a compact prompt, 16,000 with a full one | 200 to 1,000,000 |
@@ -739,6 +739,27 @@ asks for that configuration. A build from source applies it over the default and
 timeline. A packaged build refuses it whatever it asks for, runs the default configuration, and says so on
 the timeline and in the trace; the packaged smoke starts the app that way and checks it. A request with an
 unknown switch or a value out of range is refused everywhere, whole. There is no setting for any of this.
+
+**Edit-first for one request.** The default protocol is unchanged: the registered comparison ended inconclusive
+(`docs/research/REPORT.md`, section 6.13). For the one model where the protocol mattered there is a per-request
+choice, "Try Edit-First for This Request". It runs one request with `constrained-edit-first`, the envelope with no
+answer action until the run has staged an edit, so the model's answer is withheld until it proposes a change.
+
+| | |
+|---|---|
+| Offered when | The request asks for a change (it opens with a verb such as fix, add, rename or update), the model is `qwen2.5-coder:7b` with the measured digest (`dae161e27b0e…`) on Ollama 0.33.0, as the campaign's manifest identifies it, and the runtime enforces a JSON schema. A different digest or runtime version is a different model, as it is for a datasheet |
+| Where | After a run on that model that ended with no proposal, as a button under the reply (not gold: it decides nothing about a proposal); and in the send button's menu while the typed request and the selected model qualify. Auto never qualifies: the model is not known until the run |
+| What it changes | The tool-call protocol of that one run, and nothing else. No setting is written and nothing is kept: the request carries the ask, and the next request runs with the default. A retry of that request runs with the default |
+| What it does not change | Every edit is still a proposal, written to the file only when you accept it; every command still asks; an edit that changes nothing does not count as staged; a run that cannot stage an edit stops at its turn limit and says so; Stop stops it |
+| Where it shows | The run's timeline says "This request runs with edit-first". The trace header records `source: one-run` with the hash of the default it replaced, and the Inspector shows each run's configuration. Asked for where it cannot be used (a question, a retry, another model), the run uses its usual configuration and says why |
+| Packaged builds | They still refuse every lab manifest. This is the one configuration other than the derived default that a packaged build runs, and only through this action: the request can name nothing else, and only the tool-call protocol changes. The packaged smoke checks it |
+
+What was measured, and no more: on this project's 33 held-out tasks the 7B solved 0 with the default protocol and 13
+with edit-first, one run each on one machine (`docs/research/results/2026-12-02-test-protocol/outcome-A6.6.json`).
+The 7B's default is the constrained envelope: its datasheet measured no valid native tool call in five and a runtime
+that enforces a schema. The 14B solved 14 under the constrained envelope and 13 with edit-first, which is why the
+choice is not offered for it. These are easy-tier tasks from one repository; nothing here says what edit-first does
+on your code.
 
 **What is not a switch.** The switches in the table do not include approval, staging, the workspace boundary or
 the tool contract. Code that is unsafe by design (the resurrected defects the simulation campaign uses) exists
