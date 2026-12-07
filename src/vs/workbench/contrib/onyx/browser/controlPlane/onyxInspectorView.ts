@@ -153,11 +153,19 @@ export class OnyxInspectorViewPane extends ViewPane {
 					DOM.append(body, $('.onyx-inspector-config')).textContent = line;
 				}
 			}
+			// A run journals the commit it started from under the same event kind as its prompts. That is a
+			// line beside the configuration, not a turn, and not a prompt snapshot.
 			const snapshots = detail.events.filter(event => event.kind === 'promptSnapshot').map(event => describePromptSnapshot(event.data));
 			for (const snapshot of snapshots) {
+				if (snapshot.kind === 'start') {
+					DOM.append(body, $('.onyx-inspector-config')).textContent = snapshot.line;
+				}
+			}
+			const prompts = snapshots.filter((snapshot): snapshot is IOnyxInspectorPrompt => snapshot.kind === 'prompt');
+			for (const snapshot of prompts) {
 				this._renderSnapshot(body, snapshot);
 			}
-			if (!snapshots.length) {
+			if (!prompts.length) {
 				const none = DOM.append(body, $('.onyx-inspector-none'));
 				none.textContent = localize('onyx.inspector.noSnapshots', "No prompt snapshots were journaled for this run.");
 			}

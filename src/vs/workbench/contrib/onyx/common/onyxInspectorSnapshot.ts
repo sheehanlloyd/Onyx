@@ -19,14 +19,42 @@ export interface IOnyxInspectorPrompt {
 	readonly messages: readonly IOnyxSnapshotMessage[];
 }
 
-export type OnyxInspectorSnapshot = IOnyxInspectorPrompt;
+/**
+ * The other `promptSnapshot` a run journals: once per run, the commit the
+ * workspace was at when the run started (`resumeMeta`), which a later resume
+ * compares with the workspace. It is not a prompt and not a turn.
+ */
+export interface IOnyxInspectorStart {
+	readonly kind: 'start';
+	readonly line: string;
+}
 
-/** What the Inspector shows for the data of one `promptSnapshot` journal event. */
+export type OnyxInspectorSnapshot = IOnyxInspectorPrompt | IOnyxInspectorStart;
+
+/**
+ * What the Inspector shows for the data of one `promptSnapshot` journal
+ * event. A field the journal lacks is left out of the label, never shown as a
+ * placeholder.
+ */
 export function describePromptSnapshot(data: unknown): OnyxInspectorSnapshot {
-	const snapshot = (data ?? {}) as { turn?: number; model?: string; tools?: string[]; messages?: IOnyxSnapshotMessage[] };
+	const snapshot = (data ?? {}) as { turn?: number; model?: string; tools?: string[]; messages?: IOnyxSnapshotMessage[]; resumeMeta?: { head?: string } };
+	if (snapshot.resumeMeta) {
+		const head = snapshot.resumeMeta.head;
+		return {
+			kind: 'start',
+			line: typeof head === 'string' && head
+				? localize('onyx.inspector.startCommit', "The run started from commit {0}.", head)
+				: localize('onyx.inspector.startNoCommit', "The run recorded no commit to start from."),
+		};
+	}
+	const turn = typeof snapshot.turn === 'number' ? snapshot.turn : undefined;
+	const model = typeof snapshot.model === 'string' && snapshot.model ? snapshot.model : undefined;
 	return {
 		kind: 'prompt',
-		header: localize('onyx.inspector.turnHeader', "Turn {0} → {1}", snapshot.turn ?? '?', snapshot.model ?? '?'),
+		header: turn !== undefined && model !== undefined ? localize('onyx.inspector.turnHeader', "Turn {0} → {1}", turn, model)
+			: turn !== undefined ? localize('onyx.inspector.turnOnly', "Turn {0}", turn)
+				: model !== undefined ? localize('onyx.inspector.promptToModel', "Prompt sent to {0}", model)
+					: localize('onyx.inspector.promptSnapshot', "Prompt snapshot"),
 		tools: snapshot.tools ?? [],
 		messages: snapshot.messages ?? [],
 	};
