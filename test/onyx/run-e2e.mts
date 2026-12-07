@@ -1496,11 +1496,20 @@ async function main() {
 	// localhost, under 127.0.0.1: the shape a real Ollama 0.33 was counted twice in (one server, two names).
 	fs.writeFileSync(settingsFile, JSON.stringify({ ...JSON.parse(fs.readFileSync(settingsFile, 'utf8')), 'onyx.endpoints': [{ baseUrl: `http://127.0.0.1:${measuredPort}/v1` }, { baseUrl: `http://localhost:${measuredPort}` }, { baseUrl: `http://127.0.0.1:${mockPort}/v1` }] }, null, '\t'));
 	await sleep(3000);
-	await runCommand('Onyx: Show Local Runtimes');
-	await sleep(1500);
-	const runtimeRows = JSON.parse(pwValue(pw('run-code', `async (page) => { const rows = await page.$$('.quick-input-widget .monaco-list-row'); const texts = []; for (const row of rows) { texts.push((await row.textContent()) || ''); } return JSON.stringify(texts); }`)) || '[]') as string[];
-	pw('press', 'Escape');
-	await sleep(500);
+	// The pick lists the models known when it opens, so it is opened again until the new endpoints have been discovered.
+	const readRuntimeRows = () => JSON.parse(pwValue(pw('run-code', `async (page) => { const rows = await page.$$('.quick-input-widget .monaco-list-row'); const texts = []; for (const row of rows) { texts.push((await row.textContent()) || ''); } return JSON.stringify(texts); }`)) || '[]') as string[];
+	let runtimeRows: string[] = [];
+	for (const deadline = Date.now() + 20_000; ;) {
+		await runCommand('Onyx: Show Local Runtimes');
+		await waitUntil(() => readRuntimeRows().length > 0, 5_000, 250);
+		runtimeRows = readRuntimeRows();
+		pw('press', 'Escape');
+		await waitUntil(() => !paletteVisible(), 5_000, 250);
+		if (runtimeRows.some(row => row.includes('qwen2.5-coder:7b')) || Date.now() > deadline) {
+			break;
+		}
+		await sleep(1000);
+	}
 	// Rows carry the base URL: the LM Studio mock lists the same names on a server of its own, and is a runtime of its own.
 	const listed = (model: string, port: number) => runtimeRows.filter(row => row.includes(model) && row.includes(`:${port}/`)).length;
 	check('Discovery: one runtime under two loopback names is listed once: each model of the measured Ollama and of the first mock appears once, and the LM Studio mock on its own port stays its own',
