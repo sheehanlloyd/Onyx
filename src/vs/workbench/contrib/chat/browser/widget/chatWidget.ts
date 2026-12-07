@@ -4290,6 +4290,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
 				modeInfo,
 				agentIdSilent: this._lockedAgent?.id,
 				queue: options?.queue,
+				metadata: options?.metadata,
 				instructionContext: autoAttachEnabled ? {
 					modeKind,
 					...resolveEditedRequestSelection(editedInstructionRouting, this._getInstructionRouting()),

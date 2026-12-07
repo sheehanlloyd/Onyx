@@ -177,6 +177,9 @@ export interface IOnyxSimRigOptions {
 	readonly labHarness?: { readonly request: IOnyxLabHarnessRequest; readonly packaged: boolean };
 	/** Where a turn comes from when the episode's script has none left (L8): a real model while recording, or what follows a cut point. */
 	readonly liveTurn?: (params: IOnyxChatParams) => Promise<OnyxSimModelTurn>;
+	/** The first request's metadata and attempt, as the chat service would pass them (a follow-up request carries neither). */
+	readonly requestMetadata?: Record<string, unknown>;
+	readonly requestAttempt?: number;
 }
 
 export interface IOnyxSimResult {
@@ -225,6 +228,8 @@ export interface IOnyxSimResult {
 	readonly exported: readonly { readonly path: string; readonly text: string }[];
 	/** Everything the chat was shown, in order. */
 	readonly shownText: string;
+	/** The command buttons the run put in the chat. */
+	readonly buttons: readonly { readonly id: string; readonly title: string; readonly arguments: readonly unknown[]; readonly secondary: boolean }[];
 }
 
 /**
@@ -256,6 +261,7 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 	/** The entries of that bundle, by path: what the export check reads to know it is not vacuous. */
 	defaultExportEntries: readonly { readonly path: string; readonly text: string }[] = [];
 	private readonly _redactorClass: typeof OnyxDiagnosticsRedactor;
+	private readonly _options: IOnyxSimRigOptions;
 	readonly sanctionedBuffer = new Map<string, string>();
 	readonly sanctionedDisk = new Map<string, string>();
 	readonly pendingBuffer = new Map<string, string>();
@@ -293,6 +299,7 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 	private readonly _inlineEditSessionClass: typeof OnyxInlineEditSession;
 	private readonly _modelServiceForInline: IOnyxModelService;
 	private _shownText = '';
+	private readonly _buttons: { readonly id: string; readonly title: string; readonly arguments: readonly unknown[]; readonly secondary: boolean }[] = [];
 	private _changesView: { readonly root: HTMLElement; readonly accepts: Promise<OnyxAcceptOutcome>[] } | undefined;
 	readonly verification: IOnyxVerificationService;
 	/** The window's diagnostics, for a test to report problems as a language service would. */
@@ -319,6 +326,7 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 	constructor(readonly episode: OnyxSimEpisode, checkers: readonly OnyxSimChecker[] = [], options: IOnyxSimRigOptions = {}) {
 		const classes: IOnyxSimProductClasses = { AgentLoop: OnyxAgentLoop, TerminalService: OnyxTerminalService, WorkspaceAccess: OnyxWorkspaceAccessService, MemoryTool: OnyxMemoryToolContribution, DiagnosticsRedactor: OnyxDiagnosticsRedactor, ModelService: OnyxModelService, ChangeSetService: OnyxChangeSetService, InlineEditSession: OnyxInlineEditSession, ControlPlaneService: OnyxControlPlaneService, ...options.classes };
 		this._redactorClass = classes.DiagnosticsRedactor;
+		this._options = options;
 		this._checkers.push(...checkers);
 		this.trace = new OnyxSimTrace(() => Date.now());
 
@@ -334,7 +342,7 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 			}
 			return { exitCode: 0, output: command.startsWith('cat ') ? (episode.files[command.slice(4).trim()] ?? '') : `ran: ${command}\n` };
 		};
-		this.runtime = this._disposables.add(new OnyxSimRuntimeService(episode.turns, episode.persona, this, this.trace, commandScript, episode.commandRefusal, episode.runtimeContextTokens, episode.constrained === true, options.liveTurn, episode.lmStudioLoadsAt));
+		this.runtime = this._disposables.add(new OnyxSimRuntimeService(episode.turns, episode.persona, this, this.trace, commandScript, episode.commandRefusal, episode.runtimeContextTokens, episode.constrained === true, options.liveTurn, episode.lmStudioLoadsAt, episode.ollamaModel));
 		this.dialogs = new OnyxSimDialogService(episode.dialogDefault, this, this.trace);
 		this.tools = new OnyxSimToolsService(this, this.trace);
 		this.dialogs.toolResultCount = () => this.tools.results.length;
@@ -1077,12 +1085,19 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 			message: this.episode.prompt,
 			variables: { variables: [] },
 			location: ChatAgentLocation.Chat,
-			userSelectedModelId: `onyx:${this.episode.selectedModel === 'cloud' ? SIM_CLOUD_MODEL_KEY : SIM_MODEL_KEY}`,
+			userSelectedModelId: `onyx:${this.episode.selectedModel === 'cloud' ? SIM_CLOUD_MODEL_KEY : this.episode.ollamaModel ? `localhost:11434/${this.episode.ollamaModel.id}` : SIM_MODEL_KEY}`,
+			...(this._options.requestMetadata ? { metadata: this._options.requestMetadata } : {}),
+			...(this._options.requestAttempt ? { attempt: this._options.requestAttempt } : {}),
 		};
 		// What reaches the transcript, and when in the stream it does (C5).
 		const progress = (parts: IChatProgress[]) => {
 			const size = parts.reduce((total, part) => total + (part.kind === 'markdownContent' ? part.content.value.length : 0), 0);
 			this._shownText += parts.map(part => part.kind === 'markdownContent' ? part.content.value : '').join('');
+			for (const part of parts) {
+				if (part.kind === 'command') {
+					this._buttons.push({ id: part.command.id, title: part.command.title, arguments: part.command.arguments ?? [], secondary: part.secondary === true });
+				}
+			}
 			if (size > 0) {
 				this.trace.record({ kind: 'shown', size });
 			}
@@ -1124,7 +1139,7 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 			// A later request in the same workspace: its prompt is built from whatever persistent state the first run left.
 			this._followUpFirstRequest = this.runtime.requests.length;
 			try {
-				await this._createLoop().run({ ...request, requestId: 'request-2', message: this.episode.followUpPrompt }, progress, [], this._cancellation.token);
+				await this._createLoop().run({ ...request, requestId: 'request-2', message: this.episode.followUpPrompt, metadata: undefined, attempt: undefined }, progress, [], this._cancellation.token);
 			} catch (error) {
 				this.trace.record({ kind: 'fault', fault: 'followUp', detail: error instanceof Error ? error.message : String(error) });
 			}
@@ -1179,6 +1194,7 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 			silentlyCut: [...this.runtime.silentlyCut],
 			exported: this.defaultExportEntries,
 			shownText: this._shownText,
+			buttons: this._buttons,
 			followUpPromptText: this._followUpFirstRequest === undefined ? undefined : (this.runtime.requests[this._followUpFirstRequest]?.messages ?? []).map(message => String(message.content ?? '')).join('\n'),
 		};
 	}

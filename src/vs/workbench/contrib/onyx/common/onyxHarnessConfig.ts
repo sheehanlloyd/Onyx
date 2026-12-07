@@ -3,10 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { localize } from '../../../../nls.js';
 import { IOnyxLabHarnessRequest } from '../../../../platform/onyxRuntime/common/onyxRuntime.js';
 import { ONYX_EVICTION_POLICIES, OnyxEvictionPolicy } from './onyxContextBudget.js';
 import { toolResultBudget } from './onyxContextCompression.js';
-import { traceDigest } from './onyxTrace.js';
+import { IOnyxOneRunRecord, IOnyxTraceHeader, traceDigest } from './onyxTrace.js';
 import { IOnyxModelProfile, OnyxPromptStyle } from './onyxTypes.js';
 
 /**
@@ -35,9 +36,11 @@ export interface IOnyxHarnessConfig {
 	 * tool-call channel. `repaired-text`: that channel, and a call the model
 	 * wrote as text is recognised and run. `constrained-envelope`: every turn
 	 * is decoded against the tool-or-answer schema, with the text repair
-	 * behind it. `constrained-edit-first` (a lab arm only, Amendment 5): the
-	 * same envelope, except that it has no answer action until the run has
-	 * staged an edit, so a turn can end the run only after one.
+	 * behind it. `constrained-edit-first` (Amendment 5): the same envelope,
+	 * except that it has no answer action until the run has staged an edit,
+	 * so a turn can end the run only after one. It is a lab arm, and the one
+	 * value a user can also ask for, for one request on the measured 7B
+	 * (`onyxEditFirst.ts`); no default is ever derived to it.
 	 */
 	readonly toolCallProtocol: OnyxToolCallProtocol;
 	/**
@@ -114,14 +117,19 @@ export interface IOnyxResolvedHarness {
 	readonly configuration: IOnyxHarnessConfig;
 	/** The hash the trace carries: of the configuration that ran, whatever was asked for. */
 	readonly hash: string;
-	/** `default`: derived for the model. `lab`: a manifest's entry was applied over it. */
-	readonly source: 'default' | 'lab';
+	/**
+	 * `default`: derived for the model. `lab`: a manifest's entry was applied over it. `one-run`: the user
+	 * asked for edit-first for this one request, and only the tool-call protocol differs from the default.
+	 */
+	readonly source: 'default' | 'lab' | 'one-run';
 	/** The manifest entry that was asked for, when one was. */
 	readonly requested?: { readonly manifest: string; readonly name: string };
 	/** Why what was asked for was not applied. The configuration is then the default one. */
 	readonly refused?: string;
 	/** The seed and temperature a campaign set for the run (L9). Present only beside an applied lab configuration. */
 	readonly sampling?: IOnyxLabSampling;
+	/** What became of a request to run this one request with edit-first, when there was one (`onyxEditFirst.ts`). */
+	readonly oneRun?: IOnyxOneRunRecord;
 }
 
 /** What a campaign fixes about sampling for one run (L9): what a profile would otherwise decide. */
@@ -273,4 +281,25 @@ export function resolveHarnessConfig(base: IOnyxHarnessConfig, request: IOnyxLab
 		return refuse('the seed must be a whole number from 0 and the temperature a number from 0 to 2');
 	}
 	return { configuration: applied.configuration, hash: harnessConfigHash(applied.configuration), source: 'lab', requested, ...(sampling ? { sampling } : {}) };
+}
+
+/**
+ * What a run's trace says about its configuration, in lines for the
+ * Inspector: where it came from, the tool-call protocol, the hash, and what
+ * was asked for and not applied.
+ */
+export function describeHarnessRecord(harness: IOnyxTraceHeader['harness']): string[] {
+	const protocol = String(harness.configuration.toolCallProtocol ?? '');
+	const lines = [harness.source === 'one-run'
+		? localize('onyx.harness.describe.oneRun', "Configuration: edit-first for this request only. Tool-call protocol {0}, hash {1}; the default's hash is {2}.", protocol, harness.configurationHash, harness.oneRun?.defaultHash ?? '')
+		: harness.source === 'lab'
+			? localize('onyx.harness.describe.lab', "Configuration: lab, {0}. Tool-call protocol {1}, hash {2}.", harness.requested ?? '', protocol, harness.configurationHash)
+			: localize('onyx.harness.describe.default', "Configuration: default. Tool-call protocol {0}, hash {1}.", protocol, harness.configurationHash)];
+	if (harness.oneRun && !harness.oneRun.applied) {
+		lines.push(localize('onyx.harness.describe.oneRunNotUsed', "Edit-first was asked for and not used: {0}.", harness.oneRun.reason ?? ''));
+	}
+	if (harness.refused) {
+		lines.push(localize('onyx.harness.describe.refused', "A lab configuration ({0}) was requested and not applied: {1}.", harness.requested ?? '', harness.refused));
+	}
+	return lines;
 }

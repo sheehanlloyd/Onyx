@@ -35,6 +35,8 @@ const benchMetric = /export const ONYX_BENCH_METRIC = '(?<metric>[^']+)';/.exec(
 const keep = process.argv.includes('--keep');
 const mockPort = Number(process.env.ONYX_MOCK_PORT ?? 11434);
 const lmStudioPort = Number(process.env.ONYX_MOCK_LMSTUDIO_PORT ?? 1234);
+/** A third mock, started near the end: an Ollama 0.33.0 holding only the measured 7B, for "Try Edit-First for This Request". */
+const measuredPort = Number(process.env.ONYX_MOCK_MEASURED_PORT ?? 11436);
 const cdpPort = Number(process.env.ONYX_CDP_PORT ?? 9333);
 const session = `onyx-e2e-${process.pid}`;
 const packagedApp = process.env.ONYX_E2E_APP ? path.resolve(process.env.ONYX_E2E_APP) : undefined;
@@ -495,6 +497,22 @@ async function waitForMockOn(port: number, timeoutMs: number) {
 
 function waitForMock(timeoutMs: number) {
 	return waitForMockOn(mockPort, timeoutMs);
+}
+
+/** Waits for the measured-7B mock: it lists that model, and it is ours (a real Ollama has no debug route). */
+async function waitForMeasuredMock(timeoutMs: number) {
+	const deadline = Date.now() + timeoutMs;
+	while (Date.now() < deadline) {
+		try {
+			const models = await (await fetch(`http://127.0.0.1:${measuredPort}/v1/models`)).json() as { data?: { id: string }[] };
+			const ours = (await fetch(`http://127.0.0.1:${measuredPort}/debug/last-chat`)).ok;
+			return ours && (models.data ?? []).some(model => model.id === 'qwen2.5-coder:7b');
+		} catch {
+			// not up yet
+		}
+		await sleep(200);
+	}
+	return false;
 }
 
 /** Whether anything already answers the OpenAI model list on a port. */
@@ -1456,6 +1474,65 @@ async function main() {
 	await sleep(2500);
 	const debugNotification = pw('run-code', `async (page) => page.evaluate(() => Array.from(document.querySelectorAll('.notifications-toasts .notification-list-item-message')).map(el => el.textContent).join(' | '))`);
 	check('explain-failure explains when no session is paused', debugNotification.includes('No debug session is running'), debugNotification.slice(0, 160));
+
+	// --- Try Edit-First for This Request. Last, because it adds an endpoint and pins a model. An Ollama holding the
+	// measured 7B joins through onyx.endpoints and the repository pins it for this request's task. Its first run, under
+	// the default protocol, answers and proposes nothing; the chat then offers edit-first, a secondary button. Clicking
+	// it runs the same request once with edit-first: the model proposes an edit, which is staged and not written. The
+	// next request runs with the default again.
+	children.push(spawn(process.execPath, [path.join(repoRoot, 'test', 'onyx', 'mock-ollama.mts')], {
+		cwd: repoRoot,
+		env: { ...process.env, ONYX_MOCK_PORT: String(measuredPort), ONYX_MOCK_MEASURED_7B: '1' },
+		stdio: 'ignore',
+		detached: true,
+	}));
+	if (!await waitForMeasuredMock(10_000)) {
+		throw new Error(`the measured-7B mock never answered on :${measuredPort} — stop whatever serves that port, or set ONYX_MOCK_MEASURED_PORT`);
+	}
+	fs.writeFileSync(path.join(workspace, 'src', 'math.ts'), MATH_TS_CONTENT);
+	fs.writeFileSync(path.join(workspace, '.onyx', 'config.json'), JSON.stringify({ models: { chat: 'qwen2.5-coder:7b' } }, null, '\t'));
+	const settingsFile = path.join(userDataDir, 'User', 'settings.json');
+	fs.writeFileSync(settingsFile, JSON.stringify({ ...JSON.parse(fs.readFileSync(settingsFile, 'utf8')), 'onyx.endpoints': [{ baseUrl: `http://127.0.0.1:${measuredPort}/v1` }] }, null, '\t'));
+	await sleep(3000);
+	const editFirstRequest = 'Swap the operands in addNumbers EDITFIRSTTEST src/math.ts';
+	type HarnessHeader = { model?: { identifier?: string }; harness?: { source?: string; configuration?: Record<string, unknown>; oneRun?: { applied?: boolean; defaultHash?: string }; configurationHash?: string } };
+	const runCountBefore = readRuns().length;
+	const headersSince = () => readRuns().slice(runCountBefore).map(run => run.events.find(event => event.kind === 'trace')?.data as HarnessHeader | undefined).filter((header): header is HarnessHeader => !!header);
+	const offerButtons = () => pwValue(pw('run-code', `async (page) => page.evaluate(() => JSON.stringify(Array.from(document.querySelectorAll('.chat-command-button .monaco-button')).filter(el => (el.textContent || '').includes('Try Edit-First for This Request')).map(el => el.className)))`));
+	const offersBefore = (JSON.parse(offerButtons() || '[]') as string[]).length;
+	await send(editFirstRequest);
+	await waitUntil(() => (JSON.parse(offerButtons() || '[]') as string[]).length > offersBefore, 30_000);
+	const offered = JSON.parse(offerButtons() || '[]') as string[];
+	const standard = headersSince()[0];
+	check('Edit-first: a run on the measured 7B under the default protocol that proposed nothing is offered Try Edit-First for This Request, as a secondary button',
+		offered.length > offersBefore && offered[offered.length - 1].includes('secondary') && !!standard?.model?.identifier?.includes('qwen2.5-coder:7b') && standard.harness?.source === 'default' && standard.harness.configuration?.toolCallProtocol !== 'constrained-edit-first',
+		JSON.stringify({ offered, model: standard?.model?.identifier, harness: standard?.harness?.source, protocol: standard?.harness?.configuration?.toolCallProtocol }));
+	pw('run-code', `async (page) => { await page.locator('.chat-command-button .monaco-button', { hasText: 'Try Edit-First for This Request' }).last().click(); }`);
+	await waitUntil(() => headersSince().some(header => header.harness?.source === 'one-run'), 30_000);
+	const editFirstSnapshots = () => JSON.stringify(readRuns().slice(runCountBefore).flatMap(run => run.events).filter(event => event.kind === 'promptSnapshot'));
+	await waitUntil(() => editFirstSnapshots().includes('reviews them in Onyx Changes'), 30_000);
+	const oneRun = headersSince().find(header => header.harness?.source === 'one-run');
+	const withoutProtocol = (configuration: Record<string, unknown> | undefined) => JSON.stringify({ ...configuration, toolCallProtocol: undefined });
+	check('Edit-first: the button runs the request once with edit-first, and the trace records it: only the tool-call protocol differs from the default run',
+		oneRun?.harness?.oneRun?.applied === true && oneRun.harness.configuration?.toolCallProtocol === 'constrained-edit-first' && oneRun.harness.oneRun.defaultHash === standard?.harness?.configurationHash && withoutProtocol(oneRun.harness.configuration) === withoutProtocol(standard?.harness?.configuration),
+		JSON.stringify(oneRun?.harness ?? headersSince().map(header => header.harness?.source)).slice(0, 400));
+	const measuredChats = await (await fetch(`http://127.0.0.1:${measuredPort}/debug/recent-chats`)).json() as { response_format?: { json_schema?: { schema?: { properties?: { action?: { enum?: string[] } } } } } }[];
+	const offeredActions = measuredChats.map(chat => (chat.response_format?.json_schema?.schema?.properties?.action?.enum ?? []).join('|'));
+	check('Edit-first: under it the runtime was asked for a turn with no answer action until the edit was staged',
+		offeredActions.includes('tool') && offeredActions.indexOf('tool') < offeredActions.lastIndexOf('tool|answer'),
+		JSON.stringify(offeredActions));
+	check('Edit-first: the edit it proposed is staged for review and not written to the file',
+		!fs.readFileSync(path.join(workspace, 'src', 'math.ts'), 'utf8').includes('edited-first-by-mock') && editFirstSnapshots().includes('reviews them in Onyx Changes'),
+		'the file changed on disk, or nothing was staged');
+	const headersBeforeNext = headersSince().length;
+	await send(editFirstRequest);
+	await waitUntil(() => headersSince().length > headersBeforeNext, 30_000);
+	const next = headersSince()[headersBeforeNext];
+	check('Edit-first: the next request runs with the default protocol again', next?.harness?.source === 'default' && next.harness.oneRun === undefined && next.harness.configuration?.toolCallProtocol === standard?.harness?.configuration?.toolCallProtocol, JSON.stringify(next?.harness).slice(0, 300));
+	await runCommand('Open Onyx Control Plane');
+	pw('run-code', 'async (page) => { const reject = page.locator(".onyx-changes-summary button").nth(1); if (await reject.count()) { await reject.click(); } }'); // Reject All
+	await sleep(1000);
+	check('Edit-first: rejecting its proposal leaves the file untouched', fs.readFileSync(path.join(workspace, 'src', 'math.ts'), 'utf8') === MATH_TS_CONTENT);
 }
 
 try {

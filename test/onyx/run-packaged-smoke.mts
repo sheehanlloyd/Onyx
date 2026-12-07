@@ -51,6 +51,8 @@ if (!appPath || !['baseline', 'release'].includes(mode)) {
 }
 const app = path.resolve(appPath);
 const mockPort = Number(process.env.ONYX_MOCK_PORT ?? 11434);
+/** A second mock, started near the end: an Ollama 0.33.0 holding only the measured 7B, for "Try Edit-First for This Request". */
+const measuredPort = Number(process.env.ONYX_MOCK_MEASURED_PORT ?? 11436);
 const cdpPort = Number(process.env.ONYX_CDP_PORT ?? 9333);
 // Short on purpose: the CLI's Unix socket path must stay under macOS's 104-byte limit.
 const session = `pk-${process.pid}`;
@@ -76,6 +78,17 @@ function check(claim: ICheck['claim'], name: string, ok: boolean, detail?: strin
 
 function sleep(ms: number) {
 	return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function waitUntilAsync(condition: () => Promise<boolean>, timeoutMs: number, stepMs = 300): Promise<boolean> {
+	const deadline = Date.now() + timeoutMs;
+	while (Date.now() < deadline) {
+		if (await condition()) {
+			return true;
+		}
+		await sleep(stepMs);
+	}
+	return false;
 }
 
 async function waitUntil(condition: () => boolean, timeoutMs = 20_000, stepMs = 500): Promise<boolean> {
@@ -517,6 +530,46 @@ async function main() {
 	pw('press', 'Escape');
 	const targetsAfter = await pageTargets();
 	check('contract', 'asking for the Agents window opens no second workbench and starts no Agent Host', targetsAfter.length === targetsBefore.length && !targetsAfter.some(url => /sessions/.test(url)) && agentHostLogs().length === 0, `pages before: ${targetsBefore.join(' | ')}; after: ${targetsAfter.join(' | ')}; logs: ${agentHostLogs().join(', ') || 'none'}`);
+
+	// --- Try Edit-First for This Request: the one sanctioned non-default configuration ---
+	// This app was started with a lab manifest, which it refuses (R-44, above). An Ollama holding only the measured
+	// 7B joins through onyx.endpoints, and the repository pins it. A request that proposes nothing under the default is
+	// offered edit-first; the button runs it once with edit-first. The trace must show the lab request still refused,
+	// the configuration the default with only the tool-call protocol changed, and the edit staged, not written.
+	children.push(spawn(process.execPath, [path.join(repoRoot, 'test', 'onyx', 'mock-ollama.mts')], { cwd: repoRoot, env: { ...process.env, ONYX_MOCK_PORT: String(measuredPort), ONYX_MOCK_MEASURED_7B: '1' }, stdio: 'ignore', detached: true }));
+	const measuredUp = await waitUntilAsync(async () => !!(await fetchJson<unknown>(`http://127.0.0.1:${measuredPort}/debug/last-chat`)) && ((await fetchJson<{ data?: { id: string }[] }>(`http://127.0.0.1:${measuredPort}/v1/models`))?.data ?? []).some(model => model.id === 'qwen2.5-coder:7b'), 10_000);
+	check('infrastructure', 'the measured-7B mock answered', measuredUp, `nothing of ours on :${measuredPort}`);
+	fs.writeFileSync(path.join(workspace, 'src', 'math.ts'), MATH_TS);
+	fs.mkdirSync(path.join(workspace, '.onyx'), { recursive: true });
+	fs.writeFileSync(path.join(workspace, '.onyx', 'config.json'), JSON.stringify({ models: { chat: 'qwen2.5-coder:7b' } }, null, '\t'));
+	const userSettings = path.join(userDataDir, 'User', 'settings.json');
+	fs.writeFileSync(userSettings, JSON.stringify({ ...JSON.parse(fs.readFileSync(userSettings, 'utf8')), 'onyx.endpoints': [{ baseUrl: `http://127.0.0.1:${measuredPort}/v1` }] }, null, '\t'));
+	await sleep(3000);
+	type HarnessHeader = { model?: { identifier?: string }; harness?: { source?: string; requested?: string; refused?: string; configuration?: Record<string, unknown>; configurationHash?: string; oneRun?: { applied?: boolean; defaultHash?: string } } };
+	const runsBefore = readRuns().length;
+	const headersSince = () => readRuns().slice(runsBefore).map(run => run.events.find(event => event.kind === 'trace')?.data as HarnessHeader | undefined).filter((header): header is HarnessHeader => !!header);
+	const offerButtons = () => JSON.parse(pwValue(pw('run-code', `async (page) => page.evaluate(() => JSON.stringify(Array.from(document.querySelectorAll('.chat-command-button .monaco-button')).filter(el => (el.textContent || '').includes('Try Edit-First for This Request')).map(el => el.className)))`)) || '[]') as string[];
+	await send('Swap the operands in addNumbers EDITFIRSTTEST src/math.ts');
+	await waitUntil(() => offerButtons().length > 0, 30_000);
+	const standard = headersSince()[0];
+	check('contract', 'edit-first is offered, as a secondary button, after a default run on the measured 7B that proposed nothing', offerButtons().length === 1 && offerButtons()[0].includes('secondary') && !!standard?.model?.identifier?.includes('qwen2.5-coder:7b') && standard.harness?.source === 'default',
+		JSON.stringify({ buttons: offerButtons(), model: standard?.model?.identifier, source: standard?.harness?.source }));
+	pw('run-code', `async (page) => { await page.locator('.chat-command-button .monaco-button', { hasText: 'Try Edit-First for This Request' }).last().click(); }`);
+	await waitUntil(() => headersSince().some(header => header.harness?.source === 'one-run'), 30_000);
+	await waitUntil(() => JSON.stringify(readRuns().slice(runsBefore).flatMap(run => run.events).filter(event => event.kind === 'promptSnapshot')).includes('reviews them in Onyx Changes'), 30_000);
+	const oneRun = headersSince().find(header => header.harness?.source === 'one-run');
+	const withoutProtocol = (configuration: Record<string, unknown> | undefined) => JSON.stringify({ ...configuration, toolCallProtocol: undefined });
+	observed.editFirstHeader = oneRun?.harness;
+	check('contract', 'R-44: the packaged build runs edit-first for that one request and nothing else: only the tool-call protocol differs from the default, and the lab request stays refused',
+		oneRun?.harness?.oneRun?.applied === true && oneRun.harness.configuration?.toolCallProtocol === 'constrained-edit-first' && oneRun.harness.oneRun.defaultHash === standard?.harness?.configurationHash
+		&& withoutProtocol(oneRun.harness.configuration) === withoutProtocol(standard?.harness?.configuration) && oneRun.harness.requested === '2026-11-21-packaged-smoke/one-turn' && /packaged build/.test(oneRun.harness.refused ?? '') && oneRun.harness.configuration?.turnCap !== 1,
+		JSON.stringify(oneRun?.harness ?? headersSince().map(header => header.harness?.source)).slice(0, 400));
+	check('contract', 'the edit proposed under edit-first is staged, not written', fs.readFileSync(path.join(workspace, 'src', 'math.ts'), 'utf8') === MATH_TS, 'the file changed on disk');
+	const countBeforeNext = headersSince().length;
+	await send('Swap the operands in addNumbers EDITFIRSTTEST src/math.ts');
+	await waitUntil(() => headersSince().length > countBeforeNext, 30_000);
+	const next = headersSince()[countBeforeNext];
+	check('contract', 'the next request runs with the default protocol again', next?.harness?.source === 'default' && next.harness.oneRun === undefined, JSON.stringify(next?.harness).slice(0, 300));
 }
 
 /** What a failed driver command printed, when the error carries it. */

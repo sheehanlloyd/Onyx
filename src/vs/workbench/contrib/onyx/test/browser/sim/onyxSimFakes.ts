@@ -105,6 +105,8 @@ export class OnyxSimRuntimeService extends Disposable implements IOnyxRuntimeSer
 		private readonly _liveTurn: ((params: IOnyxChatParams) => Promise<OnyxSimModelTurn>) | undefined = undefined,
 		/** An LM Studio that loads the model on demand at this context (B15); undefined for the usual Ollama. */
 		private readonly _lmStudioLoadsAt: number | undefined = undefined,
+		/** What the Ollama reports for the default model in place of `sim-coder:7b`. */
+		private readonly _ollamaModel: { readonly id: string; readonly digest?: string; readonly runtimeVersion?: string } | undefined = undefined,
 	) {
 		super();
 	}
@@ -135,7 +137,7 @@ export class OnyxSimRuntimeService extends Disposable implements IOnyxRuntimeSer
 			return { id: SIM_MODEL_ID, baseUrl: SIM_BASE_URL, runtime: 'lmstudio', family: 'sim', parameterB: 7, contextLength: 32768, ...(this._lmStudioLoaded ? { serverContextLength: this._lmStudioLoadsAt } : {}), supportsTools: true, supportsJsonSchema: this._enforcesJsonSchema, execution: 'local' };
 		}
 		// An Ollama on this machine that reports the model as one it runs itself.
-		return { id: SIM_MODEL_ID, baseUrl: SIM_BASE_URL, runtime: 'ollama', family: 'sim', parameterB: 7, contextLength: 16384, supportsTools: true, supportsJsonSchema: this._enforcesJsonSchema, execution: 'local' };
+		return { id: SIM_MODEL_ID, baseUrl: SIM_BASE_URL, runtime: 'ollama', family: 'sim', parameterB: 7, contextLength: 16384, supportsTools: true, supportsJsonSchema: this._enforcesJsonSchema, execution: 'local', ...this._ollamaModel };
 	}
 
 	get cloudModel(): IOnyxDiscoveredModel {
