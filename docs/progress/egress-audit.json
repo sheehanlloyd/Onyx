@@ -1,13 +1,13 @@
 {
 	"regression": "R-60",
-	"ranAt": "2026-12-05T02:56:16.722Z",
+	"ranAt": "2026-12-07T08:28:41.880Z",
 	"product": {
 		"nameShort": "Onyx",
-		"commit": "9f8856cd480d21681f267ad54e598d3f3b94aae7"
+		"commit": "61f83546b0e2c44e68f84285ad35861b0287c009"
 	},
 	"method": {
 		"proxy": "application started with --proxy-server pointing at a recording proxy; host and port of every CONNECT and plain request, content not read",
-		"sockets": "lsof -nP -i on the application's processes, at most every 300 ms; 7801 samples taken",
+		"sockets": "lsof -nP -i on the application's processes, at most every 300 ms; 7862 samples taken",
 		"cannotSee": [
 			"a direct connection shorter than the sampling interval",
 			"DNS queries, made by the system resolver",
@@ -16,7 +16,7 @@
 		],
 		"runtime": "the mock runtime on 127.0.0.1:11434 (and the suite's second mock); loopback connections are listed by port only"
 	},
-	"suite": "all 75 checks passed",
+	"suite": "all 81 checks passed",
 	"asked": {
 		"extensionRowsShown": 0,
 		"updateDialog": ""
@@ -54,40 +54,41 @@
 	"phases": [
 		{
 			"phase": "workflow",
-			"startedAt": "2026-12-05T02:15:35.446Z",
+			"startedAt": "2026-12-07T07:47:40.184Z",
 			"note": "run-e2e.mts on the packaged application, against the mock runtime",
-			"endedAt": "2026-12-05T02:23:41.719Z",
+			"endedAt": "2026-12-07T07:56:06.639Z",
 			"throughProxy": {},
 			"directNonLoopback": [],
 			"loopbackPortsSeen": [
 				"11434",
+				"11436",
 				"1234",
-				"51207",
-				"51208",
-				"51209"
+				"55540",
+				"55541",
+				"55542"
 			],
 			"violations": []
 		},
 		{
 			"phase": "idle",
-			"startedAt": "2026-12-05T02:23:41.721Z",
+			"startedAt": "2026-12-07T07:56:06.640Z",
 			"note": "a fresh first launch, the first-run dialog stepped through, then 30 minutes untouched",
-			"endedAt": "2026-12-05T02:53:54.805Z",
+			"endedAt": "2026-12-07T08:26:19.807Z",
 			"throughProxy": {},
 			"directNonLoopback": [],
 			"loopbackPortsSeen": [
 				"11434",
-				"51425",
-				"51440",
-				"51441"
+				"55829",
+				"55838",
+				"55839"
 			],
 			"violations": []
 		},
 		{
 			"phase": "asked",
-			"startedAt": "2026-12-05T02:53:54.805Z",
+			"startedAt": "2026-12-07T08:26:19.807Z",
 			"note": "the Extensions view opened and searched, then Onyx: Check for Updates",
-			"endedAt": "2026-12-05T02:55:03.468Z",
+			"endedAt": "2026-12-07T08:27:28.534Z",
 			"throughProxy": {
 				"open-vsx.org:443": 3,
 				"openvsx.eclipsecontent.org:443": 6,
@@ -96,55 +97,55 @@
 			"directNonLoopback": [],
 			"loopbackPortsSeen": [
 				"11434",
-				"51441"
+				"55839"
 			],
 			"violations": []
 		},
 		{
 			"phase": "schema",
-			"startedAt": "2026-12-05T02:55:03.468Z",
+			"startedAt": "2026-12-07T08:27:28.534Z",
 			"note": "schema.json, whose $schema is https://schemas.onyx-egress-audit.invalid/schema.json, opened with the shipped defaults",
-			"endedAt": "2026-12-05T02:55:19.375Z",
+			"endedAt": "2026-12-07T08:27:44.435Z",
 			"throughProxy": {},
 			"directNonLoopback": [],
 			"loopbackPortsSeen": [
 				"11434",
-				"51441"
+				"55839"
 			],
 			"violations": []
 		},
 		{
 			"phase": "packages",
-			"startedAt": "2026-12-05T02:55:19.375Z",
+			"startedAt": "2026-12-07T08:27:44.435Z",
 			"note": "\"onyxegressprobe\" typed in the dependencies of package.json, with the shipped defaults",
-			"endedAt": "2026-12-05T02:55:34.174Z",
+			"endedAt": "2026-12-07T08:27:59.261Z",
 			"throughProxy": {},
 			"directNonLoopback": [],
 			"loopbackPortsSeen": [
-				"51441"
+				"55839"
 			],
 			"violations": []
 		},
 		{
 			"phase": "schemaOptIn",
-			"startedAt": "2026-12-05T02:55:34.174Z",
+			"startedAt": "2026-12-07T08:27:59.261Z",
 			"note": "the same file, after json.schemaDownload.enable is turned on",
-			"endedAt": "2026-12-05T02:55:57.756Z",
+			"endedAt": "2026-12-07T08:28:22.862Z",
 			"throughProxy": {
 				"schemas.onyx-egress-audit.invalid:443": 1
 			},
 			"directNonLoopback": [],
 			"loopbackPortsSeen": [
 				"11434",
-				"51441"
+				"55839"
 			],
 			"violations": []
 		},
 		{
 			"phase": "packagesOptIn",
-			"startedAt": "2026-12-05T02:55:57.756Z",
+			"startedAt": "2026-12-07T08:28:22.862Z",
 			"note": "the same typing, after npm.fetchOnlinePackageInfo is turned on",
-			"endedAt": "2026-12-05T02:56:12.540Z",
+			"endedAt": "2026-12-07T08:28:37.688Z",
 			"throughProxy": {
 				"www.schemastore.org:443": 11,
 				"json.schemastore.org:443": 8,
@@ -152,7 +153,7 @@
 			},
 			"directNonLoopback": [],
 			"loopbackPortsSeen": [
-				"51441"
+				"55839"
 			],
 			"violations": []
 		}

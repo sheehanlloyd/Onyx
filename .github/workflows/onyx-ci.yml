@@ -60,7 +60,8 @@ jobs:
   # Scoped hygiene (A6): NUL bytes in Onyx text files, the old repository
   # name anywhere in the tree, a developer home path in anything Onyx ships,
   # URLs outside the allowlist in the four identity files, and every file
-  # under docs/images/ listed in docs/images/MANIFEST.md with its provenance.
+  # under docs/images/ listed in docs/images/MANIFEST.md with its provenance,
+  # and every tracked JavaScript file on upstream's .eslint-allowed-javascript-files.
   # Needs no dependencies: the checker uses only Node built-ins, and the
   # fixture test proves it fails on a deliberately injected NUL.
   hygiene:

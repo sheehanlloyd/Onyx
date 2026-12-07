@@ -1,8 +1,8 @@
 {
-	"ranAt": "2026-12-05T02:15:32.014Z",
+	"ranAt": "2026-12-07T07:47:36.691Z",
 	"product": {
 		"nameShort": "Onyx",
-		"commit": "9f8856cd480d21681f267ad54e598d3f3b94aae7"
+		"commit": "61f83546b0e2c44e68f84285ad35861b0287c009"
 	},
 	"gallery": "https://open-vsx.org/vscode/gallery",
 	"alsoInstalled": [

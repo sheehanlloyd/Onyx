@@ -25,6 +25,9 @@ build/next/devTunnelsShims/empty.cjs
 build/next/devTunnelsShims/process.js
 build/next/devTunnelsShims/utf8Validate.cjs
 build/next/devTunnelsShims/vscodeJsonrpc.cjs
+# Onyx brand mockups: static pages a browser opens directly, so their two helpers cannot be TypeScript.
+docs/brand/mockups/frame.js
+docs/brand/mockups/theme.js
 eslint.config.js
 extensions/copilot/.mocha-multi-reporters.js
 extensions/copilot/.mocharc.js
