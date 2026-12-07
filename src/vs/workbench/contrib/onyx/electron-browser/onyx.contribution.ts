@@ -65,6 +65,7 @@ import '../browser/editor/onyxInlineEditController.js';
 import '../browser/outcomes/onyxResumeRuns.js';
 import '../browser/refactor/onyxRefactorEngine.js';
 import '../browser/onyxNarrowWindow.js';
+import '../browser/agent/onyxEditFirstAction.js';
 import { IOnyxLedgerService, OnyxLedgerService } from '../browser/compute/onyxLedgerService.js';
 import { IOnyxPinService, OnyxPinService } from '../browser/intelligence/onyxPinService.js';
 import { IOnyxEnergyService, OnyxEnergyService } from '../browser/compute/onyxEnergyService.js';
