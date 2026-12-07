@@ -704,7 +704,7 @@ File: `README.md`
 Support: `src/vs/workbench/contrib/onyx/browser/models/onyxMeasureModel.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxDatasheet.test.ts`, `docs/research/results/2026-11-22-reference-measure/scorecard.md`
 
 ```text
-Onyx measures the models you give it: a one-minute datasheet on your Mac, then scores on tasks from your own git history.
+Onyx measures the models you give it: a one-minute measurement on your Mac, then scores on tasks from your own git history.
 ```
 
 ## C-74
@@ -714,7 +714,7 @@ File: `README.md`
 Support: `docs/research/REPORT.md`, `docs/research/data/numbers.json`
 
 ```text
-Under the product's constrained envelope the 7B staged an edit in 0 of 40 runs
+With the editor's standard protocol the 7B staged an edit in 0 of 40 runs
 ```
 
 ## C-75
@@ -775,4 +775,74 @@ Support: `docs/research/REPORT.md`
 
 ```text
 the 7B solved 0, 10 and 13 of 33 under the three protocols
+```
+
+## C-81
+
+File: `README.md`
+
+Support: `docs/research/REPORT.md`, `docs/research/data/numbers.json`, `docs/research/results/2026-12-02-test-protocol/results.jsonl`
+
+```text
+the 7B model passed the tests on 0 tasks with the editor's standard protocol, on 10 with repaired text and on 13 with edit-first
+```
+
+## C-82
+
+File: `README.md`
+
+Support: `docs/research/results/2026-12-02-test-protocol/results.jsonl`, `docs/research/results/2026-12-02-test-protocol/tasks.json`
+
+```text
+Those 13 span five of the eleven task families.
+```
+
+## C-83
+
+File: `README.md`
+
+Support: `docs/research/REPORT.md`, `docs/research/data/numbers.json`, `docs/research/results/2026-12-02-test-protocol/results.jsonl`
+
+```text
+The 14B model passed 14, 16 and 13.
+```
+
+## C-84
+
+File: `README.md`
+
+Support: `docs/research/REPORT.md`, `docs/research/data/numbers.json`
+
+```text
+0 of 3,739 attempts reproduced the author's change, counting two superseded campaigns.
+```
+
+## C-85
+
+File: `README.md`
+
+Support: `docs/research/REPORT.md`
+
+```text
+That score leaves open how many alternative fixes would have passed the tests.
+```
+
+## C-86
+
+File: `README.md`
+
+Support: `docs/research/REPORT.md`, `ROADMAP.md`
+
+```text
+Neither study shows that the agent is useful with small local models.
+```
+
+## C-87
+
+File: `ROADMAP.md`
+
+Support: `docs/research/REPORT.md`, `docs/research/data/numbers.json`, `docs/research/results/2026-12-02-test-protocol/results.jsonl`
+
+```text
+On the held-out half of the easy tier the 14B passed the tests on 14, 16 and 13 of 33 tasks under the three protocols.
 ```
