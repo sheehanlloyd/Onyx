@@ -24,6 +24,8 @@
  *   PBTEST <name>   - fetch that repository playbook via the playbook tool
  *   NETTEST <url>   - open that URL via the openBrowserPage tool, when it is
  *                     offered (the network tools are an opt-in)
+ *   EDITFIRSTTEST <path> - answer with no edit while an answer is allowed; under
+ *                     edit-first (no answer action) propose an edit to that file
  *   READEDITTEST <path> - read that file via the readFile tool, then propose
  *                     an edit whose SEARCH text is a line it read back (R-31);
  *                     answers "no read tool" when readFile is not offered
@@ -46,7 +48,13 @@ const PORT = Number(process.env.ONYX_MOCK_PORT ?? 11434);
 // the endpoint as LM Studio (detection is by response, not by port).
 const KIND = process.env.ONYX_MOCK_KIND ?? 'ollama';
 
-const MODELS = [
+// ONYX_MOCK_MEASURED_7B=1 makes this instance an Ollama 0.33.0 that holds one model, named and digested as the
+// 7B the edit-first measurement was of (docs/research/results/2026-12-02-test-protocol/manifest.json), so the
+// e2e and the packaged smoke can reach "Try Edit-First for This Request". It serves the markers like any other.
+const MEASURED_7B = process.env.ONYX_MOCK_MEASURED_7B === '1';
+const MODELS: { id: string; family: string; parameter_size: string; quantization_level: string; context_length: number; digest?: string }[] = MEASURED_7B ? [
+	{ id: 'qwen2.5-coder:7b', family: 'qwen2', parameter_size: '7.6B', quantization_level: 'Q4_K_M', context_length: 16384, digest: 'dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364' },
+] : [
 	{ id: 'mock-coder:7b', family: 'mock-coder', parameter_size: '7.6B', quantization_level: 'Q4_K_M', context_length: 16384 },
 	{ id: 'mock-coder:32b', family: 'mock-coder', parameter_size: '32.8B', quantization_level: 'Q4_K_M', context_length: 32768 },
 	// Listed only when asked for: a model the runtime has and cannot serve (L9, R-49).
@@ -112,7 +120,10 @@ const server = http.createServer((req, res) => {
 		if (KIND !== 'ollama') {
 			res.writeHead(404); return res.end();
 		}
-		return json(res, { models: MODELS.map((m: typeof MODELS[number]) => ({ name: m.id, details: { family: m.family, parameter_size: m.parameter_size, quantization_level: m.quantization_level } })) });
+		return json(res, { models: MODELS.map((m: typeof MODELS[number]) => ({ name: m.id, ...(m.digest ? { digest: m.digest } : {}), details: { family: m.family, parameter_size: m.parameter_size, quantization_level: m.quantization_level } })) });
+	}
+	if (req.method === 'GET' && url.pathname === '/api/version' && MEASURED_7B) {
+		return json(res, { version: '0.33.0' });
 	}
 	if (req.method === 'GET' && url.pathname === '/api/v0/models') {
 		// LM Studio's native model list. Onyx identifies a runtime by what it answers, not by its port
@@ -291,6 +302,27 @@ async function streamCompletion(res: http.ServerResponse, body: any) {
 	const wantsTool = wantsSymbols || wantsMemory || wantsEdit || wantsMultiEdit || wantsTerminal || wantsDocs || wantsPlaybook || (body.tools?.length && /TOOLTEST/.test(lastUser?.content ?? '') && !hasToolResult);
 
 	await sleep(120); // simulated TTFT
+	// EDITFIRSTTEST <path>: what the 7B did under the two protocols (2026-12-02). While the envelope offers an
+	// answer, or nothing is constrained, it answers and proposes nothing; when the envelope has no answer action
+	// (edit-first), it proposes an edit to <path>, then answers once the edit's result is back.
+	const editFirstPath = /EDITFIRSTTEST\s+(\S+)/.exec(lastUser?.content ?? '')?.[1];
+	if (editFirstPath && body.tools?.length) {
+		const offered: string[] = body.response_format?.json_schema?.schema?.properties?.action?.enum ?? [];
+		const constrained = offered.length > 0;
+		const reply = hasToolResult
+			? (constrained ? JSON.stringify({ action: 'answer', answer: 'Proposed the change for review.' }) : 'Proposed the change for review.')
+			: !constrained || offered.includes('answer')
+				? (constrained ? JSON.stringify({ action: 'answer', answer: 'The operands could be swapped in addNumbers.' }) : 'The operands could be swapped in addNumbers.')
+				: JSON.stringify({ action: 'tool', tool: 'editFile', arguments: { path: editFirstPath, search: 'return a + b;', replace: 'return b + a; // edited-first-by-mock' } });
+		for (const piece of reply.match(/[\s\S]{1,9}/g) ?? []) {
+			send(chunk({ content: piece }));
+		}
+		send({ id: 'mock', object: 'chat.completion.chunk', model: body.model, choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] });
+		send({ id: 'mock', object: 'chat.completion.chunk', model: body.model, choices: [], usage: { prompt_tokens: 420, completion_tokens: 25 } });
+		res.write('data: [DONE]\n\n');
+		res.end();
+		return;
+	}
 	// PROSECALLTEST: a sentence, then a readFile call written as JSON on a line of its own, as text (2026-11-26: what
 	// the 7B does). After the tool result, a plain answer.
 	if (/PROSECALLTEST/.test(lastUser?.content ?? '') && body.tools?.length) {
