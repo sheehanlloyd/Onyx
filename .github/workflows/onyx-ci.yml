@@ -396,3 +396,27 @@ jobs:
           path: docs/progress/gate-module-${{ inputs.module }}.json
           if-no-files-found: ignore
           retention-days: 90
+
+      # A failed check's whole output is in .build/module-gate (the record keeps
+      # its FAIL lines and the tail). The end-to-end suite keeps its run
+      # directory on a failure on CI and prints "kept <dir>"; its logs, the
+      # abort screenshot and the run journals are copied beside the outputs.
+      - name: Collect the failed checks' output
+        if: failure()
+        run: |
+          set -u
+          mkdir -p .build/module-gate/kept
+          for dir in $(grep -h '^kept ' .build/module-gate/module-*/*.log 2>/dev/null | cut -c6- | sort -u); do
+            [ -d "$dir" ] || continue
+            rsync -a --prune-empty-dirs --include='*/' --include='*.log' --include='*.png' --include='**/onyx/journal/**' --exclude='*' "$dir/" ".build/module-gate/kept/$(basename "$dir")/"
+          done
+          du -sh .build/module-gate || true
+
+      - name: Upload the failed checks' output
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: onyx-gate-module-${{ inputs.module }}-failed-output
+          path: .build/module-gate
+          if-no-files-found: ignore
+          retention-days: 14
