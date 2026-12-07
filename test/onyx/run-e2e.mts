@@ -28,6 +28,7 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { failLine, failureSummary, type IFailedCheck } from './e2e-report.mts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** The benchmark metric the product writes into a scorecard, read from its one definition so a renamed metric is expected here too. */
@@ -50,7 +51,7 @@ const userDataDir = path.join(runDir, 'user-data');
 const extensionsDir = path.join(runDir, 'extensions');
 
 const children: ReturnType<typeof spawn>[] = [];
-const failures: string[] = [];
+const failures: IFailedCheck[] = [];
 /** Counted so the run reports its own total — the docs quote this number, and a
  *  number nobody can re-derive from the output is a number that drifts. */
 let checksRun = 0;
@@ -60,8 +61,9 @@ function check(name: string, condition: boolean, detail?: string) {
 	if (condition) {
 		console.log(`  ok   ${name}`);
 	} else {
-		console.log(`  FAIL ${name}${detail ? ` — ${detail}` : ''}`);
-		failures.push(name);
+		const failure = { name, detail };
+		console.log(failLine(failure));
+		failures.push(failure);
 	}
 }
 
@@ -1035,15 +1037,19 @@ async function main() {
 		proposed: Array.from(document.querySelectorAll('.editor-instance .onyx-inline-proposal-line')).some(l => (l.textContent || '').includes('edited-by-mock')),
 		decorated: !!document.querySelector('.onyx-inline-hunk'),
 	}))`);
-	await waitUntil(() => /"proposed"\s*:\s*true/.test(readHunkState()));
+	// Each wait below waits for the whole state its check asserts: the zone, the decoration and the
+	// buffer are updated in separate renders, and on a slow machine one lands before the others.
+	const isStaged = (state: string) => /"proposed"\s*:\s*true/.test(state) && /"decorated"\s*:\s*true/.test(state) && /"inBuffer"\s*:\s*false/.test(state);
+	await waitUntil(() => isStaged(readHunkState()));
 	const hunkState = readHunkState();
-	check('the inline edit is staged for review and nothing of it is in the file', /"proposed"\s*:\s*true/.test(hunkState) && /"decorated"\s*:\s*true/.test(hunkState) && /"inBuffer"\s*:\s*false/.test(hunkState), hunkState.slice(0, 200));
+	check('the inline edit is staged for review and nothing of it is in the file', isStaged(hunkState), hunkState.slice(0, 200));
 	// Keep the hunk: only now does the file change.
 	focusEditor();
 	pw('press', `${mod}+Enter`);
-	await waitUntil(() => /"inBuffer"\s*:\s*true/.test(readHunkState()));
+	const isKept = (state: string) => /"inBuffer"\s*:\s*true/.test(state) && /"proposed"\s*:\s*false/.test(state);
+	await waitUntil(() => isKept(readHunkState()));
 	const keptState = readHunkState();
-	check('keeping the hunk applies it to the file', /"inBuffer"\s*:\s*true/.test(keptState) && /"proposed"\s*:\s*false/.test(keptState), keptState.slice(0, 200));
+	check('keeping the hunk applies it to the file', isKept(keptState), keptState.slice(0, 200));
 	// The kept hunk is one undoable edit: undo brings the original line back verbatim.
 	focusEditor();
 	pw('press', `${mod}+z`);
@@ -1106,7 +1112,8 @@ async function main() {
 			stat: (document.querySelector('.onyx-change-file-stat') || {}).textContent || '',
 		};
 	})`);
-	await waitUntil(() => /"proposalHasFirst"\s*:\s*true/.test(readDiffState()));
+	// Both proposed lines, as the check below asserts: the two hunks can render in separate frames.
+	await waitUntil(() => { const state = readDiffState(); return /"proposalHasFirst"\s*:\s*true/.test(state) && /"proposalHasSecond"\s*:\s*true/.test(state); });
 	const diffState = readDiffState();
 	check('R-25: the proposal opens in a diff editor, the file on the left without the edits and the proposal on the right with them', openedDiff === 'opened' && /"diff"\s*:\s*true/.test(diffState) && /"fileHasFirst"\s*:\s*false/.test(diffState) && /"fileHasSecond"\s*:\s*false/.test(diffState) && /"proposalHasFirst"\s*:\s*true/.test(diffState) && /"proposalHasSecond"\s*:\s*true/.test(diffState), `${openedDiff}; ${diffState.slice(0, 260)}`);
 	// The caret goes to the first changed line of the proposal, and that hunk is accepted from the editor.
@@ -1117,7 +1124,8 @@ async function main() {
 	pw('press', 'Enter');
 	await sleep(800);
 	await runCommand('Onyx: Accept Hunk at Cursor');
-	await waitUntil(() => /"fileHasFirst"\s*:\s*true/.test(readDiffState()));
+	// The file and the side bar's count, as the check below asserts: the side bar re-renders after the file changes.
+	await waitUntil(() => { const state = readDiffState(); return /"fileHasFirst"\s*:\s*true/.test(state) && /"stat"\s*:\s*"\+1 −1"/.test(state); });
 	const acceptedHunkState = readDiffState();
 	check('R-25: accepting one hunk from the editor puts that hunk in the file and not the other, and the side bar shows one hunk left', /"fileHasFirst"\s*:\s*true/.test(acceptedHunkState) && /"fileHasSecond"\s*:\s*false/.test(acceptedHunkState) && /"stat"\s*:\s*"\+1 −1"/.test(acceptedHunkState), acceptedHunkState.slice(0, 260));
 	// R-21 (C2), end to end: before the acceptance the run's timeline said "not applied"; after it, a result for
@@ -1614,7 +1622,7 @@ try {
 	} catch {
 		// no attached session to capture
 	}
-	failures.push('harness');
+	failures.push({ name: 'harness', detail: `the run aborted: ${error instanceof Error ? error.message : String(error)}` });
 } finally {
 	writeAccessibilityRecord();
 	try {
@@ -1656,6 +1664,6 @@ try {
 }
 
 console.log(failures.length
-	? `\n${failures.length} of ${checksRun} checks failed`
+	? failureSummary(failures, checksRun)
 	: `\nall ${checksRun} checks passed${sessionsLost ? ` (the driver's session was lost and attached again ${sessionsLost} time${sessionsLost === 1 ? '' : 's'}; the workbench was not restarted)` : ''}${pasteRetries ? ` (a paste left the chat input empty and was made again ${pasteRetries} time${pasteRetries === 1 ? '' : 's'})` : ''}${paletteRetries ? ` (F1 left no visible Command Palette and was pressed again ${paletteRetries} time${paletteRetries === 1 ? '' : 's'})` : ''}`);
 process.exit(failures.length ? 1 : 0);

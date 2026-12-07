@@ -49,6 +49,8 @@ interface IGateRunWithFiles {
 	readonly results?: IGateRecord;
 	/** The record of a filtered run, `gate-module-1.partial.json`. */
 	readonly partial?: IGateRecord;
+	/** The whole output the gate kept for each failed check, by id. */
+	readonly logs: Record<string, string>;
 }
 
 function runGate(gates: Record<string, unknown>, extraArgs: string[] = []): IGateRunWithFiles {
@@ -60,12 +62,15 @@ function runGate(gates: Record<string, unknown>, extraArgs: string[] = []): IGat
 		for (const [name, content] of Object.entries(gates)) {
 			fs.writeFileSync(path.join(gatesDir, name), JSON.stringify(content));
 		}
-		const result = spawnSync(process.execPath, [gateRunner, '--module', '1', '--gates', gatesDir, '--out', outDir, ...extraArgs], { cwd: repoRoot, encoding: 'utf8' });
+		const logsDir = path.join(dir, 'logs');
+		const result = spawnSync(process.execPath, [gateRunner, '--module', '1', '--gates', gatesDir, '--out', outDir, '--logs', logsDir, ...extraArgs], { cwd: repoRoot, encoding: 'utf8' });
+		const moduleLogs = path.join(logsDir, 'module-1');
+		const logs = Object.fromEntries((fs.existsSync(moduleLogs) ? fs.readdirSync(moduleLogs) : []).map(name => [path.basename(name, '.log'), fs.readFileSync(path.join(moduleLogs, name), 'utf8')]));
 		const read = (name: string) => {
 			const file = path.join(outDir, name);
 			return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) as IGateRecord : undefined;
 		};
-		return { status: result.status, stdout: result.stdout + result.stderr, results: read('gate-module-1.json'), partial: read('gate-module-1.partial.json') };
+		return { status: result.status, stdout: result.stdout + result.stderr, results: read('gate-module-1.json'), partial: read('gate-module-1.partial.json'), logs };
 	} finally {
 		fs.rmSync(dir, { recursive: true, force: true });
 	}
@@ -111,6 +116,34 @@ test('R-57: a failing check, a missing check and a named exception each report a
 		blockingNamed: true,
 		revision: head,
 		buildRecorded: 'string',
+	}, run.stdout);
+});
+
+test('R-57: a failed check names the failing line of its output, however far above the tail, and keeps the whole output', () => {
+	// A stand-in for the end-to-end suite: one FAIL line, then more output than the tail holds, then the count.
+	const script = [
+		'console.log("  ok   first");',
+		'console.log("  FAIL R-15: a running request is cancelled within two seconds — took 2.4 s");',
+		'for (let i = 0; i < 40; i++) { console.log(`  ok   later check ${i}`); }',
+		'console.log("\\n1 of 42 checks failed");',
+		'process.exit(1);',
+	].join(' ');
+	const run = runGate({ 'module-1.json': { module: 1, checks: [{ id: 'e2e', layer: 'e2e', command: [process.execPath, '-e', script] }] } });
+	const detail = run.results?.results.find(result => result.id === 'e2e')?.detail ?? '';
+	assert.deepStrictEqual({
+		outcome: run.results?.results[0]?.outcome,
+		detailLeadsWithTheFailure: detail.startsWith('FAIL R-15: a running request is cancelled within two seconds — took 2.4 s'),
+		detailKeepsTheCount: detail.includes('1 of 42 checks failed'),
+		printedWhereTheGateSaysBlocking: /blocking: e2e \(fail\) — FAIL R-15/.test(run.stdout),
+		wholeOutputKept: run.logs.e2e?.includes('later check 39') && run.logs.e2e.includes('  ok   first'),
+		passingChecksKeepNoLog: Object.keys(run.logs),
+	}, {
+		outcome: 'fail',
+		detailLeadsWithTheFailure: true,
+		detailKeepsTheCount: true,
+		printedWhereTheGateSaysBlocking: true,
+		wholeOutputKept: true,
+		passingChecksKeepNoLog: ['e2e'],
 	}, run.stdout);
 });
 

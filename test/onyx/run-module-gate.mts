@@ -6,7 +6,7 @@
 /**
  * Module gate runner (A12, DEC-11, R-57). One command proves a module:
  *
- *   node test/onyx/run-module-gate.mts --module <n> [--gates <dir>] [--out <dir>] [--only <id>[,<id>]]
+ *   node test/onyx/run-module-gate.mts --module <n> [--gates <dir>] [--out <dir>] [--logs <dir>] [--only <id>[,<id>]]
  *
  * A gate file (`test/onyx/gates/module-<n>.json`) lists checks: an id, the
  * command it runs or the regression ids it covers, its layer, whether it is
@@ -43,6 +43,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { failedCheckLines } from './e2e-report.mts';
 import { harnessState, isFresh, repoRoot, sourceState } from './run-fresh.mts';
 
 type Expectation = 'pass' | 'fail';
@@ -104,12 +105,14 @@ function argValue(flag: string): string | undefined {
 
 const moduleArg = argValue('--module');
 if (!moduleArg || !/^[1-5]$/.test(moduleArg)) {
-	console.error('usage: node test/onyx/run-module-gate.mts --module <1-5> [--gates <dir>] [--out <dir>] [--only <id>[,<id>]]');
+	console.error('usage: node test/onyx/run-module-gate.mts --module <1-5> [--gates <dir>] [--out <dir>] [--logs <dir>] [--only <id>[,<id>]]');
 	process.exit(2);
 }
 const moduleNumber = Number(moduleArg);
 const gatesDir = path.resolve(argValue('--gates') ?? path.join(path.dirname(fileURLToPath(import.meta.url)), 'gates'));
 const outDir = path.resolve(argValue('--out') ?? path.join(repoRoot, 'docs', 'progress'));
+/** Where the whole output of a failed check is written, so a hosted run can upload it. */
+const logsDir = path.resolve(argValue('--logs') ?? path.join(repoRoot, '.build', 'module-gate'));
 const only = argValue('--only')?.split(',').map(id => id.trim()).filter(Boolean);
 /** A filtered run is never the gate: it writes its own record and cannot claim a pass. */
 const resultsFile = path.join(outDir, only ? `gate-module-${moduleNumber}.partial.json` : `gate-module-${moduleNumber}.json`);
@@ -150,6 +153,20 @@ function loadGate(moduleIndex: number): IGateFile {
 	return gate;
 }
 
+/**
+ * A failed check's detail: the failure lines of its output first (a suite's
+ * `FAIL <check> — <why>`, or its abort), then the tail. The tail alone is the
+ * suite's summary, which can name the count and not the check. The whole
+ * output goes to `<logs>/module-<n>/<id>.log`, which the record points to.
+ */
+function failedDetail(moduleIndex: number, id: string, output: string, tail: string): string {
+	const logFile = path.join(logsDir, `module-${moduleIndex}`, `${id}.log`);
+	fs.mkdirSync(path.dirname(logFile), { recursive: true });
+	fs.writeFileSync(logFile, output);
+	const failed = failedCheckLines(output).join(' ⏎ ').slice(0, 4000);
+	return `${failed ? `${failed} ⏎ … ⏎ ` : ''}${tail} ⏎ whole output: ${path.relative(repoRoot, logFile)}`;
+}
+
 function runCheck(moduleIndex: number, check: IGateCheck, scopeStates: Map<string, string>): IGateResult {
 	const required = check.required !== false;
 	const expect = check.expect ?? 'pass';
@@ -185,12 +202,12 @@ function runCheck(moduleIndex: number, check: IGateCheck, scopeStates: Map<strin
 		return done('missing', { detail: `command not found: ${argv[0]}` });
 	}
 	const exitCode = result.status ?? (result.signal ? 128 : 1);
-	const tail = `${result.stdout ?? ''}${result.stderr ?? ''}`.trim().split('\n').slice(-6).join(' ⏎ ').slice(-700);
+	const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+	const tail = output.trim().split('\n').slice(-6).join(' ⏎ ').slice(-700);
 	if (result.error) {
-		return done('fail', { exitCode, detail: `${result.error.message}; ${tail}` });
+		return done('fail', { exitCode, detail: `${result.error.message}; ${failedDetail(moduleIndex, check.id, output, tail)}` });
 	}
 	// A check that ran no test proved nothing, whatever it expected.
-	const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
 	if (exitCode === 0 && unitTestsRun(argv, output) === 0) {
 		return done('fail', { exitCode, detail: `no test matched ${argv.slice(argv.indexOf('--grep'), argv.indexOf('--grep') + 2).join(' ')}; ${tail}` });
 	}
@@ -202,7 +219,10 @@ function runCheck(moduleIndex: number, check: IGateCheck, scopeStates: Map<strin
 	if (expect === 'fail') {
 		return exitCode === 0 ? done('unexpected-pass', { exitCode, detail: tail }) : done('expected-failure', { exitCode, detail: tail });
 	}
-	return exitCode === 0 ? done('pass', { exitCode, detail: tail }) : done('fail', { exitCode, detail: tail });
+	if (exitCode === 0) {
+		return done('pass', { exitCode, detail: tail });
+	}
+	return done('fail', { exitCode, detail: failedDetail(moduleIndex, check.id, output, tail) });
 }
 
 /**

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { disposableTimeout } from '../../../../base/common/async.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
+import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
 
 /** The ink closes: the dashed rule becomes one solid ink line (IDENTITY.md, Motion; tokens/identity.json, motion.signature). */
 export const ONYX_INK_CLOSE_MS = 160;
@@ -22,13 +22,15 @@ export const ONYX_INK_MS = ONYX_INK_CLOSE_MS + ONYX_INK_HOLD_MS + ONYX_INK_FADE_
  * after the hold they are marked `faded`; after the fade `then` runs, which is where the caller
  * lets the accepted items leave. The accept itself must already have happened: only what is shown waits.
  *
- * With reduced motion, or nothing on show, `then` runs at once and nothing is marked.
- * Disposing cancels whatever has not run yet, `then` included.
+ * With reduced motion, or nothing on show, `then` runs at once, nothing is marked, and nothing is
+ * returned: there is no moment on show, so a caller that holds the result to know whether one is
+ * (and defers drawing while it is) holds nothing. Otherwise disposing the result cancels whatever
+ * has not run yet, `then` included.
  */
-export function inkThen(elements: readonly HTMLElement[], container: HTMLElement, reducedMotion: boolean, then: () => void): IDisposable {
+export function inkThen(elements: readonly HTMLElement[], container: HTMLElement, reducedMotion: boolean, then: () => void): IDisposable | undefined {
 	if (reducedMotion || elements.length === 0) {
 		then();
-		return Disposable.None;
+		return undefined;
 	}
 	const store = new DisposableStore();
 	for (const element of elements) {
