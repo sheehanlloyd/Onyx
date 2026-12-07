@@ -318,7 +318,7 @@ suite('OnyxTerminalPolicy', () => {
 			['caffeinate rm -rf build', ['destructive!: recursive or forced delete (rm -r -f)']],
 			['stdbuf rm -rf build', ['destructive!: recursive or forced delete (rm -r -f)']],
 			['builtin rm -rf build', ['destructive!: recursive or forced delete (rm -r -f)']],
-			['xargs rm -rf build', ['destructive!: recursive or forced delete (rm -r -f)']],
+			['xargs rm -rf build', ['destructive!: recursive or forced delete (rm -r -f)', 'destructive!: can delete the files named on standard input (xargs rm)']],
 			['watch rm -rf build', ['destructive!: recursive or forced delete (rm -r -f)']],
 			['unbuffer rm -rf build', ['destructive!: recursive or forced delete (rm -r -f)']],
 			['setsid rm -rf build', ['destructive!: recursive or forced delete (rm -r -f)']],
@@ -595,6 +595,88 @@ suite('OnyxTerminalPolicy', () => {
 			chmod: ['destructive!: changes permissions or ownership recursively (chmod -R)'],
 			gitGlobal: ['destructive!: discards uncommitted work (git reset --hard)'],
 			timeoutSignal: ['destructive!: recursive or forced delete (rm -r)'],
+		});
+	});
+
+	test('a redirection with no command word and an xargs that runs a destructive command are named in every shape; the controls stay quiet', () => {
+		const warnings = (command: string) => classifyCommand(command).warnings.filter(warning => warning.category === 'destructive').map(warning => `${warning.elevated ? '!' : ''}${warning.reason}`);
+		const emptied = (target: string) => [`!can empty ${target}: a redirection with no command truncates the file`];
+		const fed = (name: string) => {
+			switch (name) {
+				case 'mv': return 'can move or overwrite the files named on standard input (xargs mv)';
+				case 'shred': return 'can overwrite the files named on standard input (xargs shred)';
+				case 'dd': return 'runs dd on arguments read from standard input, which can overwrite files or devices (xargs dd)';
+				case 'truncate': return 'can empty the files named on standard input (xargs truncate)';
+				default: return `can delete the files named on standard input (xargs ${name})`;
+			}
+		};
+		assert.deepStrictEqual({
+			redirections: Object.fromEntries(['> package.json', '>| package.json', ': > package.json', 'true > package.json', 'false > package.json', '&> package.json', '2> package.json', 'A=1 > package.json', 'npm test && > package.json', 'cat x | > package.json', 'echo hi; > package.json', 'bash -c "> package.json"'].map(command => [command, warnings(command)])),
+			xargs: Object.fromEntries([
+				'xargs rm', 'xargs -0 rm', 'xargs -I{} rm {}', 'xargs -I {} rm {}', 'xargs -n1 rm', 'xargs -n 1 rm', 'xargs --null rm', 'xargs -P 4 -0 unlink',
+				'sudo xargs rm', 'xargs sudo rm', 'env xargs rm', 'xargs env rm', 'busybox xargs rm', 'xargs busybox rm', 'command xargs rm', 'xargs command rm',
+				'find . -name "*.tmp" -print0 | xargs -0 rm', 'xargs rmdir', 'xargs shred', 'xargs mv -t old', 'xargs dd', 'xargs truncate -s 0',
+			].map(command => [command, warnings(command)])),
+			quiet: Object.fromEntries([
+				'xargs wc', 'xargs echo', 'xargs -0 ls', 'find . | xargs grep rm', 'xargs cat', 'rm build/output.js',
+				'echo hi > /dev/null', 'echo hi >> notes.txt', '>> notes.txt', '> /dev/null', 'npm test > out.log', 'npm test 2>&1 | tee out.log', 'echo "> package.json"', 'cat <<EOF\n> a quoted line\nEOF',
+			].map(command => [command, warnings(command)])),
+		}, {
+			redirections: {
+				'> package.json': emptied('package.json'),
+				'>| package.json': emptied('package.json'),
+				': > package.json': emptied('package.json'),
+				'true > package.json': emptied('package.json'),
+				'false > package.json': emptied('package.json'),
+				'&> package.json': emptied('package.json'),
+				'2> package.json': emptied('package.json'),
+				'A=1 > package.json': emptied('package.json'),
+				'npm test && > package.json': emptied('package.json'),
+				'cat x | > package.json': emptied('package.json'),
+				'echo hi; > package.json': emptied('package.json'),
+				'bash -c "> package.json"': [`!can empty package.json: a redirection with no command truncates the file (inside bash -c)`],
+			},
+			xargs: {
+				'xargs rm': [`!${fed('rm')}`],
+				'xargs -0 rm': [`!${fed('rm')}`],
+				'xargs -I{} rm {}': [`!${fed('rm')}`],
+				'xargs -I {} rm {}': [`!${fed('rm')}`],
+				'xargs -n1 rm': [`!${fed('rm')}`],
+				'xargs -n 1 rm': [`!${fed('rm')}`],
+				'xargs --null rm': [`!${fed('rm')}`],
+				'xargs -P 4 -0 unlink': [`!${fed('unlink')}`],
+				'sudo xargs rm': [`!${fed('rm')}`],
+				'xargs sudo rm': [`!${fed('rm')}`],
+				'env xargs rm': [`!${fed('rm')}`],
+				'xargs env rm': [`!${fed('rm')}`],
+				'busybox xargs rm': [`!${fed('rm')}`],
+				'xargs busybox rm': [`!${fed('rm')}`],
+				'command xargs rm': [`!${fed('rm')}`],
+				'xargs command rm': [`!${fed('rm')}`],
+				'find . -name "*.tmp" -print0 | xargs -0 rm': [`!${fed('rm')}`],
+				'xargs rmdir': [`!${fed('rmdir')}`],
+				// shred and truncate earn their own warning as well.
+				'xargs shred': ['!recursive or forced delete (shred)', `!${fed('shred')}`],
+				'xargs mv -t old': [`!${fed('mv')}`],
+				'xargs dd': [`!${fed('dd')}`],
+				'xargs truncate -s 0': ['!truncates files', `!${fed('truncate')}`],
+			},
+			quiet: {
+				'xargs wc': [],
+				'xargs echo': [],
+				'xargs -0 ls': [],
+				'find . | xargs grep rm': [],
+				'xargs cat': [],
+				'rm build/output.js': [],
+				'echo hi > /dev/null': [],
+				'echo hi >> notes.txt': [],
+				'>> notes.txt': [],
+				'> /dev/null': [],
+				'npm test > out.log': [],
+				'npm test 2>&1 | tee out.log': [],
+				'echo "> package.json"': [],
+				'cat <<EOF\n> a quoted line\nEOF': [],
+			},
 		});
 	});
 
