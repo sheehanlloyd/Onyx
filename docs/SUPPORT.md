@@ -39,7 +39,7 @@ recommending these two models for agent work is an open question for the owner (
 ## Extensions from Open VSX (D1)
 
 The gallery is open-vsx.org. These four were installed through the packaged application and reported
-active on 2026-12-04, on the packaged Onyx build of `9f8856cd480` (`node test/onyx/run-extension-smoke.mts`, R-32; result in
+active on 2026-12-07, on the packaged Onyx build of `61f83546b0e` (`node test/onyx/run-extension-smoke.mts`, R-32; result in
 `docs/progress/extension-smoke.json`, screenshot `docs/images/onyx-extensions.png`):
 
 | Extension | Open VSX id | Version served that day | Installed | Reported active |
@@ -76,17 +76,17 @@ defaults are asserted in `onyxChatDefaults.test.ts`.
 ## Measured budgets (D8)
 
 One day's measurements on the reference machine (Apple M4 Pro, 24 GB, macOS 26.5.1), on the packaged Onyx build of
-`9f8856cd480`, 2026-12-04 (03:01 UTC on 2026-12-05), on mains (an 82 W adapter), with the owner's other applications open. They are what happened
+`61f83546b0e`, 2026-12-07 (08:33 UTC), on mains (an 82 W adapter), with the owner's other applications open. They are what happened
 there, not promises; on another Mac they will differ. Source and method:
 `docs/progress/production-readiness.md`, raw: `docs/progress/budgets.json`.
 
 | | Measured |
 |---|---|
-| Start to a usable window | median 931 ms (5 starts, 924 to 990; each on a fresh profile with the application's files already in the disk cache) |
-| Idle CPU, all processes | mean 2.1% of one core over two minutes |
+| Start to a usable window | median 964 ms (5 starts, 935 to 1,385; each on a fresh profile with the application's files already in the disk cache) |
+| Idle CPU, all processes | mean 2.3% of one core over two minutes |
 | Idle memory, all processes (resident) | about 1,370 MB (on 2026-11-24 it moved between 650 and 1,370 MB within seconds) |
-| `qwen2.5-coder:7b`: first token cold, tokens a second | 2,463 ms (2,308 ms of it loading the model; 977 ms on 2026-12-03, when the load took 812 ms), 52.0 |
-| `qwen2.5-coder:1.5b`: first token cold, tokens a second | 849 ms, 171.8 |
+| `qwen2.5-coder:7b`: first token cold, tokens a second | 2,737 ms with the model's files read from disk (2,575 ms of it loading the model); with the files already in the disk cache the load took 799 ms. 50.7 |
+| `qwen2.5-coder:1.5b`: first token cold, tokens a second | 1,143 ms (files read from disk), 168.6 |
 | Model memory in the runtime | 7B about 4.7 GB, 1.5B about 1.1 GB |
 
 ## Target alpha contract: tools
