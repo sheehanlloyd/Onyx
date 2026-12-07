@@ -185,7 +185,8 @@ async function main(): Promise<number> {
 			clearInterval(sampler);
 			await sleep(4000);
 			const result = run.timedOut ? `did not finish in ${runTimeoutMinutes} minutes` : run.stdout.trim().split('\n').filter(line => /checks passed|failed|FAIL/.test(line)).slice(-1)[0] ?? `exit ${run.status}`;
-			const failures = run.stdout.split('\n').filter(line => /^\s*(?:✖|FAIL)/.test(line)).map(line => line.trim()).slice(0, 20);
+			// The suite repeats each FAIL line in its closing summary; each failure is listed once.
+			const failures = [...new Set(run.stdout.split('\n').filter(line => /^\s*(?:✖|FAIL)/.test(line)).map(line => line.trim()))].slice(0, 20);
 			const iteration: IIteration = { index, seconds: Math.round((Date.now() - began) / 1000), exitCode: run.timedOut ? null : run.status, result, failures, log: path.relative(repoRoot, logFile), peakRendererMb: megabytes(peakRendererKb), peakTotalMb: megabytes(peakTotalKb), leftBehind: leftBehind() };
 			iterations.push(iteration);
 			if (run.timedOut) {

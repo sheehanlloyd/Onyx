@@ -28,6 +28,7 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { failLine, failureSummary, type IFailedCheck } from './e2e-report.mts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** The benchmark metric the product writes into a scorecard, read from its one definition so a renamed metric is expected here too. */
@@ -50,7 +51,7 @@ const userDataDir = path.join(runDir, 'user-data');
 const extensionsDir = path.join(runDir, 'extensions');
 
 const children: ReturnType<typeof spawn>[] = [];
-const failures: string[] = [];
+const failures: IFailedCheck[] = [];
 /** Counted so the run reports its own total — the docs quote this number, and a
  *  number nobody can re-derive from the output is a number that drifts. */
 let checksRun = 0;
@@ -60,8 +61,9 @@ function check(name: string, condition: boolean, detail?: string) {
 	if (condition) {
 		console.log(`  ok   ${name}`);
 	} else {
-		console.log(`  FAIL ${name}${detail ? ` — ${detail}` : ''}`);
-		failures.push(name);
+		const failure = { name, detail };
+		console.log(failLine(failure));
+		failures.push(failure);
 	}
 }
 
@@ -1593,7 +1595,7 @@ try {
 	} catch {
 		// no attached session to capture
 	}
-	failures.push('harness');
+	failures.push({ name: 'harness', detail: `the run aborted: ${error instanceof Error ? error.message : String(error)}` });
 } finally {
 	writeAccessibilityRecord();
 	try {
@@ -1635,6 +1637,6 @@ try {
 }
 
 console.log(failures.length
-	? `\n${failures.length} of ${checksRun} checks failed`
+	? failureSummary(failures, checksRun)
 	: `\nall ${checksRun} checks passed${sessionsLost ? ` (the driver's session was lost and attached again ${sessionsLost} time${sessionsLost === 1 ? '' : 's'}; the workbench was not restarted)` : ''}${pasteRetries ? ` (a paste left the chat input empty and was made again ${pasteRetries} time${pasteRetries === 1 ? '' : 's'})` : ''}${paletteRetries ? ` (F1 left no visible Command Palette and was pressed again ${paletteRetries} time${paletteRetries === 1 ? '' : 's'})` : ''}`);
 process.exit(failures.length ? 1 : 0);
