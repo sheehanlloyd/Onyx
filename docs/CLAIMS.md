@@ -897,3 +897,33 @@ Support: `docs/research/results/2026-12-02-test-protocol/outcome-A6.6.json`
 ```text
 The 14B solved 14 under the constrained envelope and 13 with edit-first
 ```
+
+## C-93
+
+File: `README.md`
+
+Support: `docs/research/results/2026-12-02-test-protocol/outcome-A6.6.json`, `docs/SUPPORT.md`, `src/vs/workbench/contrib/onyx/test/browser/onyxEditFirst.test.ts`
+
+```text
+The default protocol is unchanged; for one request at a time, a 7B user can choose Try Edit-First for This Request.
+```
+
+## C-94
+
+File: `README.md`
+
+Support: `docs/research/results/2026-12-02-test-protocol/outcome-A6.6.json`, `docs/research/results/2026-12-02-test-protocol/manifest.json`
+
+```text
+on this project's 33 held-out tasks the 7B solved 0 with the default protocol and 13 with edit-first, one run each on one machine
+```
+
+## C-95
+
+File: `ROADMAP.md`
+
+Support: `docs/SUPPORT.md`, `src/vs/workbench/contrib/onyx/test/browser/onyxEditFirst.test.ts`
+
+```text
+The default protocol is unchanged, and for one request at a time the 7B can be run with edit-first through Try Edit-First for This Request
+```
