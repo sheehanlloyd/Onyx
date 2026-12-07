@@ -1,15 +1,15 @@
 {
 	"mode": "release",
 	"app": "../VSCode-darwin-arm64/Onyx.app",
-	"ranAt": "2026-12-05T06:24:57.772Z",
+	"ranAt": "2026-12-07T11:52:52.559Z",
 	"observed": {
 		"product": {
 			"nameShort": "Onyx",
 			"version": "1.147.0",
-			"commit": "9f8856cd480d21681f267ad54e598d3f3b94aae7",
-			"date": "2026-12-04T20:17:11-05:00"
+			"commit": "61f83546b0e2c44e68f84285ad35861b0287c009",
+			"date": "2026-12-07T02:06:36-05:00"
 		},
-		"sourceRevision": "e8d5820b6b6b9505701c3875d62ab0c6c7d4de98",
+		"sourceRevision": "65126db0a342a4cbd773ce759588f04b357cc0fa",
 		"window": {
 			"userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Onyx/1.147.0 Chrome/150.0.7871.250 Electron/43.8.9 Safari/537.36",
 			"title": "math.ts — ws"
@@ -58,15 +58,39 @@
 		},
 		"bundleScan": {
 			"filesScanned": 1009,
-			"charsScanned": 540340122,
+			"charsScanned": 540378920,
 			"markers": 52
+		},
+		"editFirstHeader": {
+			"configurationHash": "11e5e498",
+			"configuration": {
+				"toolCallProtocol": "constrained-edit-first",
+				"editProtocol": "search-replace",
+				"promptStyle": "compact",
+				"toolResultChars": 4000,
+				"evictionPolicy": "oldest-results-first",
+				"contextTokens": 16384,
+				"turnCap": 8,
+				"verificationFeedback": true,
+				"readToolLineNumbering": true,
+				"toolSlotPolicy": "essentials-first",
+				"maxTools": 8
+			},
+			"source": "one-run",
+			"requested": "2026-11-21-packaged-smoke/one-turn",
+			"refused": "a lab configuration is accepted only by a development build; this is a packaged build",
+			"oneRun": {
+				"protocol": "constrained-edit-first",
+				"defaultHash": "9801945d",
+				"applied": true
+			}
 		}
 	},
 	"checks": [
 		{
 			"name": "the app bundle has a product.json with a commit",
 			"ok": true,
-			"detail": "{\"nameShort\":\"Onyx\",\"version\":\"1.147.0\",\"commit\":\"9f8856cd480d21681f267ad54e598d3f3b94aae7\",\"date\":\"2026-12-04T20:17:11-05:00\"}",
+			"detail": "{\"nameShort\":\"Onyx\",\"version\":\"1.147.0\",\"commit\":\"61f83546b0e2c44e68f84285ad35861b0287c009\",\"date\":\"2026-12-07T02:06:36-05:00\"}",
 			"claim": "infrastructure"
 		},
 		{
@@ -89,7 +113,7 @@
 		{
 			"name": "the run journal lives in the throwaway profile",
 			"ok": true,
-			"detail": "/tmp/onyx-packaged-4H3uoB/user-data/User/workspaceStorage/dc45e72f38f3c8039cadef7efeaea5b4/onyx/journal/runs",
+			"detail": "/tmp/onyx-packaged-JaC5Fp/user-data/User/workspaceStorage/1279e9722307f8d4b94dae438c48bd49/onyx/journal/runs",
 			"claim": "infrastructure"
 		},
 		{
@@ -142,19 +166,19 @@
 		{
 			"name": "the terminal tool asks before running",
 			"ok": true,
-			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /tmp/onyx-packaged-4H3uoB/wsStops after: 60 s buttons=Deny+Run Once",
+			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /tmp/onyx-packaged-JaC5Fp/wsStops after: 60 s buttons=Deny+Run Once",
 			"claim": "contract"
 		},
 		{
 			"name": "the approval names the exact command",
 			"ok": true,
-			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /tmp/onyx-packaged-4H3uoB/wsStops after: 60 s buttons=Deny+Run Once",
+			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /tmp/onyx-packaged-JaC5Fp/wsStops after: 60 s buttons=Deny+Run Once",
 			"claim": "contract"
 		},
 		{
 			"name": "the approval offers Run Once and Deny, and nothing that outlives the invocation (B2)",
 			"ok": true,
-			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /tmp/onyx-packaged-4H3uoB/wsStops after: 60 s buttons=Deny+Run Once",
+			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /tmp/onyx-packaged-JaC5Fp/wsStops after: 60 s buttons=Deny+Run Once",
 			"claim": "contract"
 		},
 		{
@@ -215,6 +239,36 @@
 			"name": "asking for the Agents window opens no second workbench and starts no Agent Host",
 			"ok": true,
 			"detail": "pages before: es/app/out/vs/code/electron-browser/workbench/workbench.html; after: es/app/out/vs/code/electron-browser/workbench/workbench.html; logs: none",
+			"claim": "contract"
+		},
+		{
+			"name": "the measured-7B mock answered",
+			"ok": true,
+			"detail": "nothing of ours on :11436",
+			"claim": "infrastructure"
+		},
+		{
+			"name": "edit-first is offered, as a secondary button, after a default run on the measured 7B that proposed nothing",
+			"ok": true,
+			"detail": "{\"buttons\":[\"monaco-button secondary monaco-text-button\"],\"model\":\"onyx:127.0.0.1:11436/qwen2.5-coder:7b\",\"source\":\"default\"}",
+			"claim": "contract"
+		},
+		{
+			"name": "R-44: the packaged build runs edit-first for that one request and nothing else: only the tool-call protocol differs from the default, and the lab request stays refused",
+			"ok": true,
+			"detail": "{\"configurationHash\":\"11e5e498\",\"configuration\":{\"toolCallProtocol\":\"constrained-edit-first\",\"editProtocol\":\"search-replace\",\"promptStyle\":\"compact\",\"toolResultChars\":4000,\"evictionPolicy\":\"oldest-results-first\",\"contextTokens\":16384,\"turnCap\":8,\"verificationFeedback\":true,\"readToolLineNumbering\":true,\"toolSlotPolicy\":\"essentials-first\",\"maxTools\":8},\"source\":\"one-run\",\"requested\":\"2026-11-21-pack",
+			"claim": "contract"
+		},
+		{
+			"name": "the edit proposed under edit-first is staged, not written",
+			"ok": true,
+			"detail": "the file changed on disk",
+			"claim": "contract"
+		},
+		{
+			"name": "the next request runs with the default protocol again",
+			"ok": true,
+			"detail": "{\"configurationHash\":\"9801945d\",\"configuration\":{\"toolCallProtocol\":\"constrained-envelope\",\"editProtocol\":\"search-replace\",\"promptStyle\":\"compact\",\"toolResultChars\":4000,\"evictionPolicy\":\"oldest-results-first\",\"contextTokens\":16384,\"turnCap\":8,\"verificationFeedback\":true,\"readToolLineNumbering\":true",
 			"claim": "contract"
 		}
 	],

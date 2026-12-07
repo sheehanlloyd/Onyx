@@ -23,10 +23,14 @@
  *   sync-duplicates  no file named `<name> 2<.ext>` (or 3, 4, …) under the Onyx paths, .github or
  *                    docs: that is the name a file-sync service gives a conflict copy, and one
  *                    writing into a working tree brings deleted files back under such names
+ *   javascript-allowlist  every tracked .js, .cjs and .mjs file is listed in .eslint-allowed-javascript-files,
+ *                    the list upstream's pre-commit hygiene and its `code-no-new-javascript-files` rule
+ *                    read; neither runs in Onyx CI, so a new JavaScript file would otherwise pass unseen
  *
  * Exit code 1 when any check fails. Widen an allowlist here rather than deleting a fixture.
  */
 
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -338,6 +342,41 @@ function checkSyncDuplicates(): ICheckResult {
 	return { check: 'sync-duplicates', ok: problems.length === 0, scanned, problems };
 }
 
+const JAVASCRIPT_FILE = /\.(js|cjs|mjs)$/;
+
+/** Tracked files when `root` is the top of a git work tree; every file under it otherwise (the test fixtures are not repositories). */
+function trackedOrPresentFiles(): string[] {
+	const topLevel = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: root, encoding: 'utf8' });
+	if (topLevel.status === 0 && path.resolve(topLevel.stdout.trim()) === fs.realpathSync(root)) {
+		const listed = spawnSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+		if (listed.status === 0) {
+			return listed.stdout.split('\0').filter(Boolean);
+		}
+	}
+	return [...walk(root)].map(relative);
+}
+
+/**
+ * Upstream forbids new JavaScript outside `.eslint-allowed-javascript-files`, through a lint rule and its
+ * pre-commit hygiene, neither of which Onyx CI runs. Two mockup helpers went in unlisted in December 2026
+ * and were found only by running upstream's hygiene by hand.
+ */
+function checkJavaScriptAllowlist(): ICheckResult {
+	const problems: string[] = [];
+	const allowlistPath = path.join(root, '.eslint-allowed-javascript-files');
+	if (!fs.existsSync(allowlistPath)) {
+		return { check: 'javascript-allowlist', ok: false, scanned: 0, problems: ['.eslint-allowed-javascript-files is missing'] };
+	}
+	const allowed = new Set(fs.readFileSync(allowlistPath, 'utf8').split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#')));
+	const javascript = trackedOrPresentFiles().filter(file => JAVASCRIPT_FILE.test(file));
+	for (const file of javascript) {
+		if (!allowed.has(file)) {
+			problems.push(`${file} is JavaScript and not in .eslint-allowed-javascript-files: write it in TypeScript, or list it there if it genuinely must be JavaScript`);
+		}
+	}
+	return { check: 'javascript-allowlist', ok: problems.length === 0, scanned: javascript.length, problems };
+}
+
 const CHECKS: Record<string, () => ICheckResult> = {
 	'nul-bytes': checkNulBytes,
 	'stale-strings': checkStaleStrings,
@@ -345,6 +384,7 @@ const CHECKS: Record<string, () => ICheckResult> = {
 	'image-manifest': checkImageManifest,
 	'inherited-automation': checkInheritedAutomation,
 	'sync-duplicates': checkSyncDuplicates,
+	'javascript-allowlist': checkJavaScriptAllowlist,
 };
 
 const selected = only ?? Object.keys(CHECKS);
