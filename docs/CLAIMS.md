@@ -847,6 +847,17 @@ Support: `docs/research/REPORT.md`, `docs/research/data/numbers.json`, `docs/res
 On the held-out half of the easy tier the 14B passed the tests on 14, 16 and 13 of 33 tasks under the three protocols.
 ```
 
+## C-88
+
+File: `.github/SECURITY.md`
+
+Support: `test/onyx/checks/copilot-signin.test.mts`, `src/vs/workbench/services/accounts/browser/defaultAccount.ts`, `product.json`
+
+```text
+Onyx's product configuration
+names no Copilot account address
+```
+
 ## C-89
 
 File: `src/vs/workbench/contrib/onyx/common/onyxEditFirst.ts`

@@ -45,6 +45,14 @@ runtime (`onyx.inference.strictLocal` off), a remote endpoint you configure, and
 the agent's network tools (`onyx.agent.networkTools`); each sends prompts or
 page requests to the host you chose.
 
+**Signing in to GitHub is not signing in to Copilot.** The built-in Git and
+GitHub features can ask you to sign in to GitHub. Onyx's product configuration
+names no Copilot account address: the entitlement, token, managed-settings and
+MCP-registry addresses that upstream's carries are empty, core skips each of
+those requests when its address is empty, and the Copilot Free sign-up has no
+address to send to. With a GitHub Enterprise sign-in, core derives those paths
+on the enterprise server you configured instead.
+
 **Two built-in extensions can reach other hosts, and are off until you turn
 them on.** Both ship in upstream VS Code, and Onyx changes their defaults to off
 (`json.schemaDownload.enable` and `npm.fetchOnlinePackageInfo`); a settings file

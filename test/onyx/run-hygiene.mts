@@ -100,10 +100,7 @@ const URL_ALLOWLIST: readonly string[] = [
 	'https://aka.ms/github-copilot-privacy-statement',
 	'https://aka.ms/github-copilot-terms-statement',
 	'https://aka.ms/github-copilot-upgrade-plan',
-	'https://aka.ms/github-sign-up',
 	'https://aka.ms/token-usage-tips',
-	'https://api.github.com/copilot/mcp_registry',
-	'https://api.github.com/copilot_internal/',
 ];
 
 const SKIP_DIRECTORIES = new Set(['node_modules', '.git', 'out', '.build', 'dist', 'coverage']);

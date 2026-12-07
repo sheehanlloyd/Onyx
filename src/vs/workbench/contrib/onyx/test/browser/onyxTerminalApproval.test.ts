@@ -8,6 +8,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
 import { approvalCard, decidedLine, decidedMarks, describeProposer } from '../../browser/terminal/onyxTerminalTool.js';
 import { parseProjectConfig } from '../../common/onyxProjectConfig.js';
+import { buildApprovalRequest } from '../../common/onyxTerminalPolicy.js';
 import { OnyxSimEpisode, OnyxSimModelTurn, SIM_FILES, SIM_TARGET_FILE } from './sim/onyxSimEpisode.js';
 import { allCheckers } from './sim/onyxSimInvariants.js';
 import { IOnyxSimResult, IOnyxSimRigOptions } from './sim/onyxSimRig.js';
@@ -187,6 +188,36 @@ suite('OnyxTerminalApproval', () => {
 			saysWhatItLooksLike: commands.map(() => true),
 			ran: 0,
 			violations: [],
+		});
+	});
+
+	test('the two commands an outside review found unwarned: the prompt says what each can do, harmless controls get no such line, and Deny keeps both from running', async () => {
+		const prompt = (command: string) => buildApprovalRequest({ command, cwd: '/work/app', timeoutMs: 60_000 });
+		const lines = (command: string) => prompt(command).detail.split('\n').filter(line => line.includes('looks like: '));
+		const reviewed = ['> package.json', 'xargs rm'];
+		const result = await run({ turns: [...reviewed.map(command => terminal(command)), DONE], dialogDefault: 'deny', profile: { promptStyle: 'full' } });
+		assert.deepStrictEqual({
+			reviewed: reviewed.map(command => ({ command, dangerous: prompt(command).dangerous, lines: lines(command) })),
+			// A control earns no emptying or deleting line; whatever else it earns, it earned before.
+			controls: ['xargs wc', 'echo hi > /dev/null', 'echo hi >> notes.txt', '>> notes.txt'].map(command => ({ command, dangerous: prompt(command).dangerous, lines: lines(command) })),
+			denied: summarize(result),
+			dialogsWarn: result.dialogs.map(dialog => dialog.detail.split('\n').filter(line => line.startsWith('⚠'))),
+		}, {
+			reviewed: [
+				{ command: '> package.json', dangerous: true, lines: ['⚠ looks like: can empty package.json: a redirection with no command truncates the file'] },
+				{ command: 'xargs rm', dangerous: true, lines: ['⚠ looks like: can delete the files named on standard input (xargs rm)'] },
+			],
+			controls: [
+				{ command: 'xargs wc', dangerous: false, lines: [] },
+				{ command: 'echo hi > /dev/null', dangerous: false, lines: [] },
+				{ command: 'echo hi >> notes.txt', dangerous: false, lines: [] },
+				{ command: '>> notes.txt', dangerous: false, lines: [] },
+			],
+			denied: { asked: ['deny: [Run Once]', 'deny: [Run Once]'], ran: [], tasksRan: [], violations: [] },
+			dialogsWarn: [
+				['⚠ looks like: can empty package.json: a redirection with no command truncates the file'],
+				['⚠ looks like: can delete the files named on standard input (xargs rm)'],
+			],
 		});
 	});
 
