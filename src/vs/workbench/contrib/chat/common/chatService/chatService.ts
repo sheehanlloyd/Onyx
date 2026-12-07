@@ -455,6 +455,8 @@ export interface IChatCommandButton {
 	command: Command;
 	kind: 'command';
 	additionalCommands?: Command[]; // rendered as secondary buttons
+	/** Render `command` as a secondary button too. */
+	secondary?: boolean;
 }
 
 export interface IChatMoveMessage {

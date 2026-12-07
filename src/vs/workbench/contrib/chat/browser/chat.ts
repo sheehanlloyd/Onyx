@@ -469,6 +469,8 @@ export interface IChatAcceptInputOptions {
 	 * only resolves once the request has been sent.
 	 */
 	onRequestAccepted?: () => void;
+	/** Provider-specific request metadata for this one request, separate from the prompt. */
+	metadata?: Record<string, unknown>;
 }
 
 export interface IChatWidgetViewModelChangeEvent {
