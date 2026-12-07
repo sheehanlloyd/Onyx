@@ -524,6 +524,8 @@ The battery charged throughout the campaign (its manifest records the start and 
 
 **What this amendment shows about the product.** On these tasks, a single request with no agent loop (`2026-12-02-test-rankings`) solves more than the agent does under the product's default protocol, for each of the three models that ran both ways: in the agent loop the 7B solved nothing under the product's protocol, and the 1.5B solved almost nothing under any protocol. That is a statement about the loop as configured, on small single-file tasks, and it is the strongest result of this amendment.
 
+**Note, 2026-12-07: the default protocol is unchanged.** The registered rule for A6.6 ended inconclusive at a floor (`results/2026-12-02-test-protocol/outcome-A6.6.json`), and a registered rule that decides nothing does not change the product's default. The product instead lets a user ask for edit-first for one request, on the 7B only, where the protocol mattered; nothing about it carries over to the next request (`docs/SUPPORT.md`, "Edit-first for one request"). The default would be revisited only after a prospective comparison on fresh, real bugs that come with executable tests, registered before it runs: the tasks here are generated templates from one repository, eleven families of three, each run once on one machine.
+
 ## 7 Negative and inconclusive results
 
 **H-5, refuted.** The registered claim was a difference of at least 0.05 in mean score. The measured difference is 0.021. A fair test needed 300 edits a class and scores away from the floor; there were 163 and 36, and the grounded mean is 0.021.
