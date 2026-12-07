@@ -19,6 +19,7 @@ import { ViewPane } from '../../../../browser/parts/views/viewPane.js';
 import { IViewletViewOptions } from '../../../../browser/parts/views/viewsViewlet.js';
 import { IViewDescriptorService } from '../../../../common/views.js';
 import { describeHarnessRecord } from '../../common/onyxHarnessConfig.js';
+import { describePromptSnapshot, IOnyxInspectorPrompt } from '../../common/onyxInspectorSnapshot.js';
 import { diffRuns, IOnyxRunDiffSection } from '../../common/onyxRunDiff.js';
 import { IOnyxTraceHeader } from '../../common/onyxTrace.js';
 import { IOnyxRequestRecord, IOnyxRunSummary } from '../../common/onyxTypes.js';
@@ -152,12 +153,11 @@ export class OnyxInspectorViewPane extends ViewPane {
 					DOM.append(body, $('.onyx-inspector-config')).textContent = line;
 				}
 			}
-			for (const event of detail.events) {
-				if (event.kind === 'promptSnapshot') {
-					this._renderSnapshot(body, event.data);
-				}
+			const snapshots = detail.events.filter(event => event.kind === 'promptSnapshot').map(event => describePromptSnapshot(event.data));
+			for (const snapshot of snapshots) {
+				this._renderSnapshot(body, snapshot);
 			}
-			if (!detail.events.some(e => e.kind === 'promptSnapshot')) {
+			if (!snapshots.length) {
 				const none = DOM.append(body, $('.onyx-inspector-none'));
 				none.textContent = localize('onyx.inspector.noSnapshots', "No prompt snapshots were journaled for this run.");
 			}
@@ -213,16 +213,15 @@ export class OnyxInspectorViewPane extends ViewPane {
 		}
 	}
 
-	private _renderSnapshot(parent: HTMLElement, data: unknown): void {
-		const snapshot = data as { turn?: number; model?: string; tools?: string[]; messages?: { role: number; content: { type: string; value?: string; name?: string }[] }[] };
+	private _renderSnapshot(parent: HTMLElement, snapshot: IOnyxInspectorPrompt): void {
 		const section = DOM.append(parent, $('.onyx-inspector-snapshot'));
 		const header = DOM.append(section, $('.onyx-inspector-snapshot-header'));
-		header.textContent = localize('onyx.inspector.turnHeader', "Turn {0} → {1}", snapshot.turn ?? '?', snapshot.model ?? '?');
-		if (snapshot.tools?.length) {
+		header.textContent = snapshot.header;
+		if (snapshot.tools.length) {
 			const tools = DOM.append(section, $('.onyx-inspector-tools'));
 			tools.textContent = localize('onyx.inspector.tools', "tools: {0}", snapshot.tools.join(', '));
 		}
-		for (const message of snapshot.messages ?? []) {
+		for (const message of snapshot.messages) {
 			const messageElement = DOM.append(section, $('.onyx-inspector-message'));
 			const role = DOM.append(messageElement, $('span.onyx-inspector-role'));
 			role.textContent = roleLabel(message.role);
