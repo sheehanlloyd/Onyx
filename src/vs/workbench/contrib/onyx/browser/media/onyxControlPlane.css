@@ -590,6 +590,13 @@
 	overflow-y: auto;
 }
 
+/* The configuration a run used, from its trace header: secondary text above its turns. */
+.onyx-inspector-config {
+	padding: var(--vscode-spacing-size20) 0;
+	font-size: var(--vscode-fontSize-body2);
+	color: var(--vscode-descriptionForeground);
+}
+
 .onyx-inspector-none {
 	padding: var(--vscode-spacing-size60) 0;
 	font-size: var(--vscode-fontSize-body2);

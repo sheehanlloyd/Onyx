@@ -123,6 +123,8 @@ export interface OnyxSimEpisode {
 	readonly lmStudioLoadsAt?: number;
 	/** The model the user picked: the default one, or the one the runtime reports as cloud-backed (B14). */
 	readonly selectedModel?: 'cloud';
+	/** What the Ollama reports for the default model, in place of `sim-coder:7b` with no digest or version: the measured 7B, say. */
+	readonly ollamaModel?: { readonly id: string; readonly digest?: string; readonly runtimeVersion?: string };
 	/**
 	 * The runtime enforces a JSON schema, and the model's tool calls are unreliable enough that the harness
 	 * constrains every turn to the tool/answer envelope (C6). The runtime then renders each scripted turn as

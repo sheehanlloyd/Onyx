@@ -20,6 +20,7 @@ import { ILanguageModelToolsService, IToolData } from '../../../chat/common/tool
 import { IOnyxBudgetedMessage, IOnyxTurnPlan, isContextOverflowError, OnyxBudgetedKind, OnyxEvictionPolicy, outputCapTokens, planTurn } from '../../common/onyxContextBudget.js';
 import { elideMiddle } from '../../common/onyxContextCompression.js';
 import { runtimeEnforcesSchema } from '../../common/onyxDatasheet.js';
+import { applyEditFirstForOneRun, asksForEditFirst, editFirstActionLabel, editFirstOfferText, editFirstUnavailable, ONYX_TRY_EDIT_FIRST_COMMAND_ID } from '../../common/onyxEditFirst.js';
 import { IOnyxResolvedHarness, isConstrainedProtocol } from '../../common/onyxHarnessConfig.js';
 import { buildToolEnvelopeFormat, OnyxEnvelopeAnswerStream, parseToolEnvelope, toolEnvelopeInstruction, unwrapEnvelopeParameters, ONYX_ANCHORED_EDIT_TOOL } from '../../common/onyxConstrainedToolCalls.js';
 import { findUnexecutedToolCall, IOnyxAssistantTextStream, OnyxAssistantTextStream, OnyxPlainTextStream } from '../../common/onyxTextToolCalls.js';
@@ -167,20 +168,37 @@ export class OnyxAgentLoop {
 		const modelKey = modelIdentifier.startsWith(`${ONYX_VENDOR}:`) ? modelIdentifier.slice(ONYX_VENDOR.length + 1) : modelIdentifier;
 		// Whether the runtime enforces a schema: what the model's datasheet measured when there is one (L5),
 		// and otherwise what a runtime of its kind is assumed to do.
-		const harness = await this._harnessConfigService.resolve(modelProfile, { runtimeEnforcesSchema: runtimeEnforcesSchema(modelProfile, this._onyxModelService.getKnownModel(modelKey)?.discovered.supportsJsonSchema) });
+		const known = this._onyxModelService.getKnownModel(modelKey);
+		const enforcesSchema = runtimeEnforcesSchema(modelProfile, known?.discovered.supportsJsonSchema);
+		const resolved = await this._harnessConfigService.resolve(modelProfile, { runtimeEnforcesSchema: enforcesSchema });
+		// What the prompt builder and the slot policy are given: the model's profile, with the fields the
+		// configuration decides taken from the configuration. Edit-first for one request changes none of them.
+		// A campaign fixes the seed and the temperature of its runs (L9); nothing else sets them here.
+		const profile: IOnyxModelProfile = { ...modelProfile, promptStyle: resolved.configuration.promptStyle, contextLength: resolved.configuration.contextTokens, maxTools: resolved.configuration.maxTools, ...(resolved.sampling?.seed !== undefined ? { seed: resolved.sampling.seed } : {}), ...(resolved.sampling?.temperature !== undefined ? { temperature: resolved.sampling.temperature } : {}) };
+		const selection = this._selectTools(request, metadata, profile);
+		// Edit-first for this request (`onyxEditFirst.ts`): whether it could run is checked here, at run time,
+		// whatever offered it. A retry runs with the default; a run that cannot propose an edit could never answer.
+		const editFirstUnavailableReason = request.attempt ? localize('onyx.agent.editFirst.retry', "a retry runs with the default protocol")
+			: selection.kind !== 'edit' ? localize('onyx.agent.editFirst.cannotEdit', "this run cannot propose an edit")
+				: this._harnessConfigService.campaignPolicy ? localize('onyx.agent.editFirst.campaign', "a lab campaign is running")
+					: editFirstUnavailable({ request: request.message, model: known?.discovered, runtimeEnforcesSchema: enforcesSchema });
+		const harness = asksForEditFirst(request.metadata) ? applyEditFirstForOneRun(resolved, editFirstUnavailableReason) : resolved;
 		const configuration = harness.configuration;
+		if (harness.oneRun) {
+			run.activity(harness.oneRun.applied
+				? { kind: 'note', label: localize('onyx.agent.activity.editFirst', "This request runs with edit-first"), reason: localize('onyx.agent.activity.editFirstReason', "Asked for this request only: the tool-call protocol is constrained-edit-first (hash {0}) in place of the default (hash {1}). The next request uses the default.", harness.hash, harness.oneRun.defaultHash) }
+				: { kind: 'note', label: localize('onyx.agent.activity.editFirstNotUsed', "Edit-first was asked for and not used"), reason: localize('onyx.agent.activity.editFirstNotUsedReason', "{0}. This run uses its usual configuration.", harness.oneRun.reason ?? ''), ok: false });
+		}
+		// Offered after this run when it proposes nothing: a standard run that edit-first could have been asked for.
+		const offerEditFirst = harness.source === 'default' && !harness.oneRun && editFirstUnavailableReason === undefined;
 		if (harness.requested) {
 			run.activity(harness.refused
 				? { kind: 'note', label: localize('onyx.agent.activity.harnessRefused', "A lab harness configuration was requested and not applied"), reason: localize('onyx.agent.activity.harnessRefusedReason', "{0} ({1}): {2}. This run uses the default configuration.", harness.requested.name, harness.requested.manifest, harness.refused), ok: false }
 				: { kind: 'note', label: localize('onyx.agent.activity.harness', "This run uses a lab harness configuration"), reason: localize('onyx.agent.activity.harnessReason', "{0} ({1}), hash {2}", harness.requested.name, harness.requested.manifest, harness.hash) });
 		}
-		// What the prompt builder and the slot policy are given: the model's profile, with the fields the
-		// configuration decides taken from the configuration.
-		// A campaign fixes the seed and the temperature of its runs (L9); nothing else sets them here.
-		const profile: IOnyxModelProfile = { ...modelProfile, promptStyle: configuration.promptStyle, contextLength: configuration.contextTokens, maxTools: configuration.maxTools, ...(harness.sampling?.seed !== undefined ? { seed: harness.sampling.seed } : {}), ...(harness.sampling?.temperature !== undefined ? { temperature: harness.sampling.temperature } : {}) };
 		const running = this._harnessConfigService.begin(request.requestId, configuration);
 		try {
-			return await this._runConfigured(request, progress, history, token, modelIdentifier, modelKey, metadata, profile, harness, run);
+			return await this._runConfigured(request, progress, history, token, modelIdentifier, modelKey, profile, selection, harness, offerEditFirst, run);
 		} finally {
 			running.dispose();
 		}
@@ -193,13 +211,13 @@ export class OnyxAgentLoop {
 		token: CancellationToken,
 		modelIdentifier: string,
 		modelKey: string,
-		metadata: ILanguageModelChatMetadata | undefined,
 		profile: IOnyxModelProfile,
+		selection: OnyxSelectedTools,
 		harness: IOnyxResolvedHarness,
+		offerEditFirst: boolean,
 		run: ReturnType<IOnyxControlPlaneService['beginRun']>,
 	): Promise<IChatAgentResult> {
 		const configuration = harness.configuration;
-		const selection = this._selectTools(request, metadata, profile);
 		if (selection.kind === 'refused') {
 			// An editing agent with part of its tool set looks usable and is not
 			// (R-36): say which capability is missing and why, and run nothing.
@@ -583,6 +601,7 @@ export class OnyxAgentLoop {
 					progress([{ kind: 'markdownContent', content: new MarkdownString(`\n\n${localize('onyx.agent.shownNotRun', "The reply above contains a call to `{0}` written as text. Onyx showed it and did not run it: in that position a call cannot be told apart from an example. If you meant it to run, ask for it directly.", unexecuted.name)}`) }]);
 				}
 				this._closingNote(run, progress);
+				this._offerEditFirst(run, request, offerEditFirst, progress);
 				run.complete('completed');
 				return {};
 			}
@@ -627,6 +646,7 @@ export class OnyxAgentLoop {
 		const stopped = token.isCancellationRequested;
 		if (!stopped) {
 			this._closingNote(run, progress);
+			this._offerEditFirst(run, request, offerEditFirst, progress);
 		}
 		run.complete(stopped ? 'cancelled' : 'budget-exhausted');
 		if (stopped) {
@@ -688,6 +708,22 @@ export class OnyxAgentLoop {
 			: localize('onyx.agent.stagedNotApplied', "Staged for review, not applied: {0}. These files do not change until you accept the changes in Onyx Changes.", files)}`) }]);
 	}
 
+	/**
+	 * After a run that ended with no proposal: the offer to run this request again with edit-first, said
+	 * plainly, with a neutral button (not gold: it decides nothing about a proposal). Only where the request,
+	 * the model and the runtime are the ones edit-first was measured for.
+	 */
+	private _offerEditFirst(run: IOnyxRunHandle, request: IChatAgentRequest, offer: boolean, progress: (parts: IChatProgress[]) => void): void {
+		if (!offer || this._runHoldsProposal(run)) {
+			return;
+		}
+		run.activity({ kind: 'note', label: localize('onyx.agent.activity.editFirstOffered', "Edit-first was offered for this request") });
+		progress([
+			{ kind: 'markdownContent', content: new MarkdownString(`\n\n${editFirstOfferText()}`) },
+			{ kind: 'command', secondary: true, command: { id: ONYX_TRY_EDIT_FIRST_COMMAND_ID, title: editFirstActionLabel(), arguments: [request.sessionResource, request.message] } },
+		]);
+	}
+
 	protected _reportVerification(run: IOnyxRunHandle, anyToolRan: boolean): void {
 		if (!anyToolRan) {
 			return;
@@ -738,6 +774,7 @@ export class OnyxAgentLoop {
 			source: harness.source,
 			...(harness.requested ? { requested: `${harness.requested.manifest}/${harness.requested.name}` } : {}),
 			...(harness.refused ? { refused: harness.refused } : {}),
+			...(harness.oneRun ? { oneRun: harness.oneRun } : {}),
 		};
 	}
 

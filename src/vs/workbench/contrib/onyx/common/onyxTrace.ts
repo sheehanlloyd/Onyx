@@ -28,6 +28,17 @@ export interface IOnyxTraceTool {
 	readonly schemaHash: string;
 }
 
+/**
+ * A request to run one request with edit-first (`onyxEditFirst.ts`): whether it was applied, why not when it
+ * was not, and the hash of the default configuration it replaced for that run.
+ */
+export interface IOnyxOneRunRecord {
+	readonly protocol: 'constrained-edit-first';
+	readonly applied: boolean;
+	readonly reason?: string;
+	readonly defaultHash: string;
+}
+
 export interface IOnyxTraceHeader {
 	readonly kind: 'trace';
 	readonly v: typeof ONYX_TRACE_VERSION;
@@ -37,9 +48,10 @@ export interface IOnyxTraceHeader {
 	 * The harness configuration the run used and its hash (L4). `source` says
 	 * whether it is the one derived for the model or a lab manifest's;
 	 * `requested` names the manifest entry that was asked for, and `refused`
-	 * says why it was not applied when it was not.
+	 * says why it was not applied when it was not. `one-run` and `oneRun`:
+	 * the user asked for edit-first for this request only.
 	 */
-	readonly harness: { readonly configurationHash: string; readonly configuration: Readonly<Record<string, unknown>>; readonly source?: 'default' | 'lab'; readonly requested?: string; readonly refused?: string };
+	readonly harness: { readonly configurationHash: string; readonly configuration: Readonly<Record<string, unknown>>; readonly source?: 'default' | 'lab' | 'one-run'; readonly requested?: string; readonly refused?: string; readonly oneRun?: IOnyxOneRunRecord };
 	readonly model: { readonly identifier: string; readonly digest: string | null };
 	readonly runtime: { readonly name: string; readonly version: string | null; readonly baseUrl: string };
 	readonly sampling: { readonly temperature: number | null; readonly seed: number | null; readonly maxTokens: number | null; readonly responseFormat: boolean };

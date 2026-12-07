@@ -18,7 +18,9 @@ import { IThemeService } from '../../../../../platform/theme/common/themeService
 import { ViewPane } from '../../../../browser/parts/views/viewPane.js';
 import { IViewletViewOptions } from '../../../../browser/parts/views/viewsViewlet.js';
 import { IViewDescriptorService } from '../../../../common/views.js';
+import { describeHarnessRecord } from '../../common/onyxHarnessConfig.js';
 import { diffRuns, IOnyxRunDiffSection } from '../../common/onyxRunDiff.js';
+import { IOnyxTraceHeader } from '../../common/onyxTrace.js';
 import { IOnyxRequestRecord, IOnyxRunSummary } from '../../common/onyxTypes.js';
 import { describeTaskKind } from './onyxActivityView.js';
 import { IOnyxOutcomeService } from '../outcomes/onyxOutcomeService.js';
@@ -143,6 +145,13 @@ export class OnyxInspectorViewPane extends ViewPane {
 
 		if (detail) {
 			const body = DOM.append(row, $('.onyx-run-body'));
+			// The configuration the run used, from its trace header (L4): an edit-first request says so here.
+			const header = detail.events.find(event => event.kind === 'trace')?.data as IOnyxTraceHeader | undefined;
+			if (header?.harness) {
+				for (const line of describeHarnessRecord(header.harness)) {
+					DOM.append(body, $('.onyx-inspector-config')).textContent = line;
+				}
+			}
 			for (const event of detail.events) {
 				if (event.kind === 'promptSnapshot') {
 					this._renderSnapshot(body, event.data);

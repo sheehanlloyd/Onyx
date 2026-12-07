@@ -970,7 +970,10 @@ const r28: OnyxSimChecker = state => {
 /**
  * R-44 (L4), checked beside the invariants: a run's trace says which harness configuration it ran under, and
  * the hash it carries is the hash of that configuration. Nothing in a campaign asks for a lab configuration,
- * so every run's configuration is the default one. A run that was refused before it began has no trace.
+ * so every run's configuration is the default one, or, where the request asked for edit-first for one run
+ * (`onyxEditFirst.ts`), the default with the tool-call protocol, and nothing else, changed to
+ * `constrained-edit-first`: the record's default hash is that of the same configuration with another
+ * protocol. A run that was refused before it began has no trace.
  */
 const r44: OnyxSimChecker = (state, boundary) => {
 	if (boundary !== 'end') {
@@ -981,7 +984,7 @@ const r44: OnyxSimChecker = (state, boundary) => {
 		if (!line.includes('"kind":"trace"')) {
 			continue;
 		}
-		const entry = JSON.parse(line) as { readonly kind?: string; readonly data?: { readonly harness?: { readonly configurationHash?: string; readonly configuration?: IOnyxHarnessConfig; readonly source?: string } } };
+		const entry = JSON.parse(line) as { readonly kind?: string; readonly data?: { readonly harness?: { readonly configurationHash?: string; readonly configuration?: IOnyxHarnessConfig; readonly source?: string; readonly oneRun?: { readonly applied?: boolean; readonly defaultHash?: string } } } };
 		if (entry.kind !== 'trace') {
 			continue;
 		}
@@ -990,7 +993,14 @@ const r44: OnyxSimChecker = (state, boundary) => {
 		if (!harness?.configuration || typeof harness.configuration.toolCallProtocol !== 'string' || harness.configurationHash !== harnessConfigHash(harness.configuration)) {
 			return `R-44/trace-hash-not-of-configuration: the trace's hash ${harness?.configurationHash} is not the hash of a harness configuration it carries`;
 		}
-		if (harness.source !== 'default') {
+		if (harness.source === 'one-run') {
+			const configuration = harness.configuration;
+			const onlyTheProtocol = configuration.toolCallProtocol === 'constrained-edit-first' && harness.oneRun?.applied === true
+				&& (['native', 'repaired-text', 'constrained-envelope'] as const).some(protocol => harnessConfigHash({ ...configuration, toolCallProtocol: protocol }) === harness.oneRun?.defaultHash);
+			if (!onlyTheProtocol) {
+				return `R-44/one-run-not-edit-first: a one-run configuration differs from the default in more than its tool-call protocol, or is not edit-first (${configuration.toolCallProtocol})`;
+			}
+		} else if (harness.source !== 'default') {
 			return `R-44/configuration-not-default: nothing was requested and the trace says its configuration is ${harness.source}`;
 		}
 	}
