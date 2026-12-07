@@ -1525,8 +1525,29 @@ async function main() {
 	fs.writeFileSync(path.join(workspace, 'src', 'math.ts'), MATH_TS_CONTENT);
 	fs.writeFileSync(path.join(workspace, '.onyx', 'config.json'), JSON.stringify({ models: { chat: 'qwen2.5-coder:7b' } }, null, '\t'));
 	const settingsFile = path.join(userDataDir, 'User', 'settings.json');
-	fs.writeFileSync(settingsFile, JSON.stringify({ ...JSON.parse(fs.readFileSync(settingsFile, 'utf8')), 'onyx.endpoints': [{ baseUrl: `http://127.0.0.1:${measuredPort}/v1` }] }, null, '\t'));
+	// The measured Ollama is configured under two loopback names, and the first mock, which discovery already finds as
+	// localhost, under 127.0.0.1: the shape a real Ollama 0.33 was counted twice in (one server, two names).
+	fs.writeFileSync(settingsFile, JSON.stringify({ ...JSON.parse(fs.readFileSync(settingsFile, 'utf8')), 'onyx.endpoints': [{ baseUrl: `http://127.0.0.1:${measuredPort}/v1` }, { baseUrl: `http://localhost:${measuredPort}` }, { baseUrl: `http://127.0.0.1:${mockPort}/v1` }] }, null, '\t'));
 	await sleep(3000);
+	// The pick lists the models known when it opens, so it is opened again until the new endpoints have been discovered.
+	const readRuntimeRows = () => JSON.parse(pwValue(pw('run-code', `async (page) => { const rows = await page.$$('.quick-input-widget .monaco-list-row'); const texts = []; for (const row of rows) { texts.push((await row.textContent()) || ''); } return JSON.stringify(texts); }`)) || '[]') as string[];
+	let runtimeRows: string[] = [];
+	for (const deadline = Date.now() + 20_000; ;) {
+		await runCommand('Onyx: Show Local Runtimes');
+		await waitUntil(() => readRuntimeRows().length > 0, 5_000, 250);
+		runtimeRows = readRuntimeRows();
+		pw('press', 'Escape');
+		await waitUntil(() => !paletteVisible(), 5_000, 250);
+		if (runtimeRows.some(row => row.includes('qwen2.5-coder:7b')) || Date.now() > deadline) {
+			break;
+		}
+		await sleep(1000);
+	}
+	// Rows carry the base URL: the LM Studio mock lists the same names on a server of its own, and is a runtime of its own.
+	const listed = (model: string, port: number) => runtimeRows.filter(row => row.includes(model) && row.includes(`:${port}/`)).length;
+	check('Discovery: one runtime under two loopback names is listed once: each model of the measured Ollama and of the first mock appears once, and the LM Studio mock on its own port stays its own',
+		listed('qwen2.5-coder:7b', measuredPort) === 1 && listed('mock-coder:7b', mockPort) === 1 && listed('mock-coder:7b', lmStudioPort) === 1,
+		JSON.stringify(runtimeRows).slice(0, 400));
 	const editFirstRequest = 'Swap the operands in addNumbers EDITFIRSTTEST src/math.ts';
 	type HarnessHeader = { model?: { identifier?: string }; harness?: { source?: string; configuration?: Record<string, unknown>; oneRun?: { applied?: boolean; defaultHash?: string }; configurationHash?: string } };
 	const runCountBefore = readRuns().length;

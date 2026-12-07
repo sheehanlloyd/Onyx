@@ -222,7 +222,7 @@ suite('OnyxDiagnosticsExport', () => {
 		readonly secrets?: readonly string[];
 	}
 
-	async function exportBundle(includeContent: boolean, extra: IExtra = {}): Promise<{ readonly text: string; readonly zipText: string; readonly paths: string[]; readonly files: ReadonlyMap<string, string>; readonly logBytesRead: number }> {
+	async function exportBundle(includeContent: boolean, extra: IExtra = {}): Promise<{ readonly text: string; readonly zipText: string; readonly paths: string[]; readonly files: ReadonlyMap<string, string>; readonly logBytesRead: number; readonly discoveredWith: readonly (readonly string[])[] }> {
 		const disposables = store.add(new DisposableStore());
 		const fileService = disposables.add(new FileService(new NullLogService()));
 		const logs = disposables.add(new CountingLogProvider());
@@ -255,10 +255,14 @@ suite('OnyxDiagnosticsExport', () => {
 		const known: IOnyxKnownModel = { key: '10.0.0.5:8000/coder', discovered: DISCOVERED, profile: PROFILE, apiKey: NEVER.apiKeyOnModel, location: { transport: 'lan', execution: 'local' } };
 		instantiationService.stub(IOnyxModelService, { _serviceBrand: undefined, getKnownModels: () => [known] } as Partial<IOnyxModelService> as IOnyxModelService);
 		const endpoint: IOnyxEndpoint = { baseUrl: CREDENTIALED_URL, kind: 'vllm', displayName: 'vLLM', models: [DISCOVERED] };
+		const discoveredWith: (readonly string[])[] = [];
 		instantiationService.stub(IOnyxRuntimeService, {
 			_serviceBrand: undefined,
 			getMachineProfile: async () => ({ totalMemoryBytes: 34_359_738_368, freeMemoryBytes: 1_000_000, cpuModel: 'Apple M3 Max', cpuCount: 14, arch: 'arm64', platform: 'darwin' }),
-			discoverRuntimes: async () => [endpoint],
+			discoverRuntimes: async (extraBaseUrls: readonly string[]) => {
+				discoveredWith.push(extraBaseUrls);
+				return [endpoint];
+			},
 		} as Partial<IOnyxRuntimeService> as IOnyxRuntimeService);
 
 		// The keys as the secret storage holds them. The export asks for them only to know what to remove.
@@ -276,6 +280,7 @@ suite('OnyxDiagnosticsExport', () => {
 			paths: entries.map(entry => entry.path).sort(),
 			files: new Map(entries.map(entry => [entry.path, decoder.decode(entry.data)])),
 			logBytesRead: logs.bytesRead,
+			discoveredWith,
 		};
 	}
 
@@ -397,6 +402,11 @@ suite('OnyxDiagnosticsExport', () => {
 			none: [],
 			readsWithNoEndpoint: 0,
 		});
+	});
+
+	test('the runtimes it records are discovered with the configured endpoints, so the export does not make one vanish from discovery', async () => {
+		const bundle = await exportBundle(false);
+		assert.deepStrictEqual(bundle.discoveredWith, [[CREDENTIALED_URL]]);
 	});
 
 	test('the default bundle still says what happened: kinds, counts, sizes, timings and identifiers survive', async () => {

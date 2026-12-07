@@ -17,7 +17,7 @@ import { IOnyxDiscoveredModel, IOnyxRuntimeService, ONYX_STREAM_DEADLINES, OnyxS
 import { nullExtensionDescription } from '../../../../services/extensions/common/extensions.js';
 import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
 import { IChatMessage, IChatResponsePart, ILanguageModelChatMetadataAndIdentifier, ILanguageModelChatProvider, ILanguageModelChatRequestOptions, ILanguageModelChatResponse } from '../../../chat/common/languageModels.js';
-import { getOnyxEndpointSettings, normalizeEndpointBaseUrl, OnyxSettingId } from '../../common/onyxConfiguration.js';
+import { getOnyxConfiguredBaseUrls, getOnyxEndpointSettings, normalizeEndpointBaseUrl, OnyxSettingId } from '../../common/onyxConfiguration.js';
 import { isContextOverflowError } from '../../common/onyxContextBudget.js';
 import { classifyTransport, decideInferenceUse, describeExecution, describeRefusal, describeTransport, IOnyxInferenceLocation, IOnyxInferencePolicy, locationBadge, OnyxLocationRefusal } from '../../common/onyxInferenceLocation.js';
 import { humanizeRuntimeError } from '../../common/onyxRuntimeErrors.js';
@@ -196,7 +196,7 @@ export class OnyxModelService extends Disposable implements IOnyxModelService {
 		const discovered: IOnyxDiscoveredModel[] = [];
 		if (discoveryEnabled) {
 			try {
-				const endpoints = await this._runtimeService.discoverRuntimes(settings.map(s => s.baseUrl));
+				const endpoints = await this._runtimeService.discoverRuntimes(getOnyxConfiguredBaseUrls(this._configurationService));
 				discovered.push(...endpoints.flatMap(e => e.models));
 			} catch (err) {
 				this._logService.warn('[onyx] runtime discovery failed', err);

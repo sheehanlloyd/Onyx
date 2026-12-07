@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { getOnyxEndpointSettings } from '../common/onyxConfiguration.js';
+import { getOnyxConfiguredBaseUrls, getOnyxEndpointSettings } from '../common/onyxConfiguration.js';
 import '../browser/controlPlane/onyxControlPlane.contribution.js';
 import '../browser/architecture/onyxArchitecture.contribution.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
@@ -765,7 +765,7 @@ CommandsRegistry.registerCommand(ONYX_DETECT_RUNTIMES_COMMAND_ID, async (accesso
 	const runtimeService = accessor.get(IOnyxRuntimeService);
 	// The endpoints the user configured are probed too, as the model service probes them: a runtime on a port of
 	// its own (onyx.endpoints) is a runtime, and the first run said "No local runtime yet" beside its models.
-	const configured = getOnyxEndpointSettings(accessor.get(IConfigurationService)).map(setting => setting.baseUrl);
+	const configured = getOnyxConfiguredBaseUrls(accessor.get(IConfigurationService));
 	try {
 		const endpoints = await runtimeService.discoverRuntimes(configured);
 		return endpoints

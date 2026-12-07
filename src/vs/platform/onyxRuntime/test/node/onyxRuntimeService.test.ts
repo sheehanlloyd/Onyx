@@ -81,4 +81,48 @@ suite('OnyxRuntimeService', () => {
 			silentWithSeed: { text: 'hello', done: { finishReason: 'stop', seedHonoured: undefined, fingerprint: undefined } },
 		});
 	});
+
+	/** A server that answers like Ollama 0.33: `/v1/models`, plus `/api/version`, `/api/tags` with digests, `/api/show` and `/api/ps`. Listens on every loopback name. */
+	async function serveOllama(models: readonly string[]): Promise<{ readonly port: number; close(): Promise<void> }> {
+		const { createServer } = await import('http');
+		const server = createServer((request: http.IncomingMessage, response: http.ServerResponse) => {
+			request.resume();
+			request.on('end', () => {
+				const reply = (body: object) => {
+					response.writeHead(200, { 'Content-Type': 'application/json' });
+					response.end(JSON.stringify(body));
+				};
+				switch (request.url) {
+					case '/v1/models': return reply({ object: 'list', data: models.map(id => ({ id, object: 'model', owned_by: 'library' })) });
+					case '/api/version': return reply({ version: '0.33.0' });
+					case '/api/tags': return reply({ models: models.map((name, index) => ({ name, model: name, digest: `sha256:${index}`.padEnd(71, '0'), size: 4_700_000_000, details: { family: 'qwen2', parameter_size: '7.6B', quantization_level: 'Q4_K_M' } })) });
+					case '/api/show': return reply({ capabilities: ['completion', 'tools'], model_info: { 'qwen2.context_length': 32768 } });
+					case '/api/ps': return reply({ models: [] });
+					default:
+						response.writeHead(404);
+						response.end();
+				}
+			});
+		});
+		await new Promise<void>(resolve => server.listen(0, '::', resolve));
+		const { port } = server.address() as AddressInfo;
+		return { port, close: () => new Promise(resolve => server.close(() => resolve())) };
+	}
+
+	test('one runtime reached under two loopback names is one runtime; a server on another port stays its own', async () => {
+		const ollama = await serveOllama(['qwen2.5-coder:7b', 'llama3.2:3b']);
+		const other = await serveOllama(['phi4:14b']);
+		store.add({ dispose: () => { ollama.close(); other.close(); } });
+		const service = store.add(new OnyxRuntimeService(new NullLogService(), undefined, [{ url: `http://localhost:${ollama.port}/v1`, kind: 'ollama' }]));
+		const endpoints = await service.discoverRuntimes([
+			`http://127.0.0.1:${ollama.port}/v1`,
+			`http://[::1]:${ollama.port}`,
+			`localhost:${ollama.port}/`,
+			`http://127.0.0.1:${other.port}/v1`,
+		]);
+		assert.deepStrictEqual(endpoints.map(endpoint => ({ baseUrl: endpoint.baseUrl, kind: endpoint.kind, models: endpoint.models.map(model => `${model.id} ${model.digest?.slice(0, 8)} ${model.runtimeVersion}`) })), [
+			{ baseUrl: `http://127.0.0.1:${ollama.port}/v1`, kind: 'ollama', models: ['qwen2.5-coder:7b sha256:0 0.33.0', 'llama3.2:3b sha256:1 0.33.0'] },
+			{ baseUrl: `http://127.0.0.1:${other.port}/v1`, kind: 'ollama', models: ['phi4:14b sha256:0 0.33.0'] },
+		]);
+	});
 });
