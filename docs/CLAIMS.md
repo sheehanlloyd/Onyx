@@ -776,3 +776,14 @@ Support: `docs/research/REPORT.md`
 ```text
 the 7B solved 0, 10 and 13 of 33 under the three protocols
 ```
+
+## C-81
+
+File: `.github/SECURITY.md`
+
+Support: `test/onyx/checks/copilot-signin.test.mts`, `src/vs/workbench/services/accounts/browser/defaultAccount.ts`, `product.json`
+
+```text
+Onyx's product configuration
+names no Copilot account address
+```
