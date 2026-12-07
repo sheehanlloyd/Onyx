@@ -143,7 +143,7 @@ export class OnyxRuntimeService extends Disposable implements IOnyxRuntimeServic
 	private readonly _gitRecentCache = new Map<string, { at: number; files: readonly string[] }>();
 	private readonly _gitGroupsCache = new Map<string, { at: number; groups: readonly (readonly string[])[] }>();
 	private _lastDiscovered: readonly IOnyxEndpoint[] = [];
-	private _watchedBaseUrls: readonly string[] = [];
+	private _watched: readonly { readonly url: string; readonly kind: OnyxRuntimeKind }[] = [];
 	private _watchTimer: ReturnType<typeof setTimeout> | undefined;
 
 	constructor(
@@ -178,18 +178,26 @@ export class OnyxRuntimeService extends Disposable implements IOnyxRuntimeServic
 	}
 
 	async discoverRuntimes(extraBaseUrls: readonly string[]): Promise<readonly IOnyxEndpoint[]> {
-		const candidates = new Map<string, OnyxRuntimeKind>();
+		// One candidate per server: `localhost`, `127.0.0.1` and `[::1]` on one port are one runtime,
+		// probed and counted once. A configured URL replaces the well-known one for the same server,
+		// so the user's per-endpoint settings, which are matched by URL, still apply.
+		const candidates = new Map<string, { url: string; kind: OnyxRuntimeKind }>();
 		for (const { url, kind } of this._wellKnownBaseUrls) {
-			candidates.set(url, kind);
+			candidates.set(serverKey(url), { url, kind });
 		}
+		const configured = new Set<string>();
 		for (const url of extraBaseUrls) {
 			const normalized = normalizeBaseUrl(url);
-			if (!candidates.has(normalized)) {
-				candidates.set(normalized, 'generic');
+			const key = serverKey(normalized);
+			if (configured.has(key)) {
+				continue; // the same server under another name: the first configured name stands
 			}
+			configured.add(key);
+			candidates.set(key, { url: normalized, kind: candidates.get(key)?.kind ?? 'generic' });
 		}
+		this._watched = [...candidates.values()];
 
-		const probes = [...candidates].map(async ([baseUrl, kindHint]): Promise<IOnyxEndpoint | undefined> => {
+		const probes = this._watched.map(async ({ url: baseUrl, kind: kindHint }): Promise<IOnyxEndpoint | undefined> => {
 			const models = await this._tryListModels(baseUrl, kindHint);
 			if (!models) {
 				return undefined;
@@ -199,7 +207,6 @@ export class OnyxRuntimeService extends Disposable implements IOnyxRuntimeServic
 		});
 
 		const endpoints = (await Promise.all(probes)).filter((e): e is IOnyxEndpoint => !!e);
-		this._watchedBaseUrls = [...candidates.keys()];
 		this._updateDiscovered(endpoints);
 		this._scheduleWatch();
 		return endpoints;
@@ -1072,8 +1079,7 @@ export class OnyxRuntimeService extends Disposable implements IOnyxRuntimeServic
 			if (this._store.isDisposed) {
 				return;
 			}
-			const probes = this._watchedBaseUrls.map(async (baseUrl): Promise<IOnyxEndpoint | undefined> => {
-				const kindHint = this._wellKnownBaseUrls.find(w => w.url === baseUrl)?.kind ?? 'generic';
+			const probes = this._watched.map(async ({ url: baseUrl, kind: kindHint }): Promise<IOnyxEndpoint | undefined> => {
 				const models = await this._tryListModels(baseUrl, kindHint);
 				if (!models) {
 					return undefined;
@@ -1165,6 +1171,26 @@ function normalizeBaseUrl(url: string): string {
 		normalized = `${normalized}/v1`;
 	}
 	return normalized;
+}
+
+/** The names a server on this machine answers to: one runtime, whichever of them a URL uses. */
+const LOOPBACK_HOSTNAMES: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * What identifies the server behind a normalized base URL: `http://127.0.0.1:11434/v1`,
+ * `http://localhost:11434/v1` and `http://[::1]:11434/v1` are one server. Different
+ * ports, hosts, schemes or paths stay apart.
+ */
+function serverKey(baseUrl: string): string {
+	let url: URL;
+	try {
+		url = new URL(baseUrl);
+	} catch {
+		return baseUrl;
+	}
+	const host = LOOPBACK_HOSTNAMES.has(url.hostname) ? 'loopback' : url.hostname;
+	const port = url.port || (url.protocol === 'https:' ? '443' : '80');
+	return `${url.protocol}//${host}:${port}${url.pathname.replace(/\/+$/, '')}`;
 }
 
 /** `http://localhost:11434/v1` → `http://localhost:11434` (the Ollama native API lives at the root). */
