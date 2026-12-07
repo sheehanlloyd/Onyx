@@ -1,15 +1,15 @@
 {
 	"mode": "baseline",
 	"app": "../VSCode-darwin-arm64/Onyx.app",
-	"ranAt": "2026-12-05T06:23:10.446Z",
+	"ranAt": "2026-12-07T11:50:51.849Z",
 	"observed": {
 		"product": {
 			"nameShort": "Onyx",
 			"version": "1.147.0",
-			"commit": "9f8856cd480d21681f267ad54e598d3f3b94aae7",
-			"date": "2026-12-04T20:17:11-05:00"
+			"commit": "61f83546b0e2c44e68f84285ad35861b0287c009",
+			"date": "2026-12-07T02:06:36-05:00"
 		},
-		"sourceRevision": "e8d5820b6b6b9505701c3875d62ab0c6c7d4de98",
+		"sourceRevision": "65126db0a342a4cbd773ce759588f04b357cc0fa",
 		"window": {
 			"userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Onyx/1.147.0 Chrome/150.0.7871.250 Electron/43.8.9 Safari/537.36",
 			"title": "math.ts — ws"
@@ -31,7 +31,7 @@
 		{
 			"name": "the app bundle has a product.json with a commit",
 			"ok": true,
-			"detail": "{\"nameShort\":\"Onyx\",\"version\":\"1.147.0\",\"commit\":\"9f8856cd480d21681f267ad54e598d3f3b94aae7\",\"date\":\"2026-12-04T20:17:11-05:00\"}",
+			"detail": "{\"nameShort\":\"Onyx\",\"version\":\"1.147.0\",\"commit\":\"61f83546b0e2c44e68f84285ad35861b0287c009\",\"date\":\"2026-12-07T02:06:36-05:00\"}",
 			"claim": "infrastructure"
 		},
 		{
@@ -54,7 +54,7 @@
 		{
 			"name": "the run journal lives in the throwaway profile",
 			"ok": true,
-			"detail": "/tmp/onyx-packaged-7hP6Rd/user-data/User/workspaceStorage/3ef4abdf06c76e9c366516e286e81bc6/onyx/journal/runs",
+			"detail": "/tmp/onyx-packaged-fMHbSt/user-data/User/workspaceStorage/23ead4a3e04647cf1ec78011262d930e/onyx/journal/runs",
 			"claim": "infrastructure"
 		},
 		{
