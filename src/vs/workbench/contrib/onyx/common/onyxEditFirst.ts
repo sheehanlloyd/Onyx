@@ -140,7 +140,7 @@ export function editFirstActionLabel(): string {
  * What the offer says: what edit-first is and what was measured, with no
  * promise. The numbers are the 7B's held-out results in
  * `docs/research/results/2026-12-02-test-protocol/outcome-A6.6.json`
- * (claims ledger, C-81).
+ * (claims ledger, C-89).
  */
 export function editFirstOfferText(): string {
 	return localize('onyx.editFirst.offer', "This run proposed no change. Edit-first runs this request again with the model's answer withheld until it stages an edit; the edit is still a proposal for you to review. On this project's 33 held-out tasks, qwen2.5-coder:7b solved 0 with the default protocol and 13 with edit-first, on one machine. The next request uses the default protocol again.");

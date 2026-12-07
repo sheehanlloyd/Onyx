@@ -2,6 +2,25 @@
 
 *L19. What regenerates each table and the figure of [REPORT.md](REPORT.md) from committed data, what runs each campaign again, and which of these commands were actually run for this document. Run everything from the repository root.*
 
+## Two tasks, side by side
+
+```bash
+node test/onyx/lab/compare-protocols.mts
+```
+
+Needs Node 24 and a clone, nothing else: no `pnpm install`, no build, no model. It reads three committed files of [`results/2026-12-02-test-protocol/`](results/2026-12-02-test-protocol/), `tasks.json`, `results.jsonl` and `traces/records.jsonl`, and prints qwen2.5-coder:7b's run under the product's default protocol (`constrained-envelope`) beside its run under edit-first (`constrained-edit-first`, no answer until an edit is staged), the two matched on task, seed and model digest: each run's id, recorded verdict, tool calls in order, staged patch and recorded test outcome. With no argument it prints the two tasks below; give any held-out task id to see that task (an unknown id prints the valid ones), and add `--json` for the same data.
+
+| Task | Protocol | Run id | Verdict | Patch | New test with the proposal | Existing tests with the proposal |
+|---|---|---|---|---|---|---|
+| `empty-average-1` | `constrained-envelope` | `run-1796176058242-18` | `no-proposal` | none: the run read the file and answered in prose | not run | not run |
+| `empty-average-1` | `constrained-edit-first` | `run-1796176072214-20` | `fail-to-pass` | adds a check that returns 0 for an empty list | 1 of 1 passed | 1 of 1 passed |
+| `roman-numerals-1` | `constrained-envelope` | `run-1796176736010-108` | `no-proposal` | none: the run read the file and answered in prose | not run | not run |
+| `roman-numerals-1` | `constrained-edit-first` | `run-1796176762090-110` | `fails-after` | one edit refused, then the `not implemented` stub replaced by a range check and a loop | 0 of 2 passed | 1 of 1 passed |
+
+**What it shows:** what each recorded run did, so a reader can hold a verdict against its patch and its test result; the second task is there because edit-first failed on it. **What it does not show:** that one protocol is better in general: these are two of 33 project-written tasks in eleven families, one run per task and protocol at seed 1 and temperature 0, on one laptop (an Apple M4 Pro) with one runtime (Ollama 0.33.0); the paired counts and their intervals are in `protocol-tests.json` and [REPORT.md](REPORT.md).
+
+The full check of the report, which needs `pnpm install` once, is the next section.
+
 ## One command
 
 ```bash
@@ -132,5 +151,12 @@ Run again on 2026-12-01 in a worktree of branch `w1e-integrity`, on battery, wit
 | `ONYX_SIM_MUTANT_EPISODES=2000 ONYX_SIM_SEED=1 ./scripts/test.sh --grep "OnyxSim mutants"` | 2026-12-01 | yes | 0 | all 48 mutants killed by their scripts; 42 at a seed of 1 to 2,000, six only by a scripted scenario (`B2-unasked-check-task`, `B8-deletion-leaves-line` and the four `D11-*`). Not committed as a results directory: it is not a campaign record, and the machine was not quiet |
 | `node test/onyx/sim/export-episodes.mts --check` | 2026-12-01 | yes | 0 | "mutants: 48 descriptors in sync" |
 | `node test/onyx/sim/write-assurance.mts --out <dir>` | | **no** | | not run: it is left for the integration step, on a quiet machine |
+
+Run on 2026-12-06 in a worktree of branch `protocol-comparison`, with no `pnpm install` and no `out/` at the time.
+
+| Command | Date | Ran | Exit | Result |
+|---|---|---|---|---|
+| `node test/onyx/lab/compare-protocols.mts` | 2026-12-06 | yes | 0 | printed the two tasks of "Two tasks, side by side"; the table there is checked against the records by `test/onyx/checks/compare-protocols.test.mts` |
+| `node test/onyx/lab/compare-protocols.mts no-such-task` | 2026-12-06 | yes | 1, as it should be | listed the 33 held-out task ids |
 
 What this table does and does not establish. Every outcome file of H-2 to H-10 was recomputed from the committed raw records and matched. H-1 was not recomputed. The raw records themselves were not regenerated: no campaign was run again, so nothing here tests whether a second run of a campaign would give the same records.
