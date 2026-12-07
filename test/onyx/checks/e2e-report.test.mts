@@ -32,6 +32,10 @@ test('the summary repeats each failed check with its detail, and the count stays
 	]);
 });
 
+test('a detail of several lines stays on the FAIL line, so a reader of FAIL lines sees all of it', () => {
+	assert.equal(failLine({ name: 'keeping the hunk applies it to the file', detail: '### Result\n{"inBuffer":true,"proposed":true}\n### Ran Playwright code\n' }), '  FAIL keeping the hunk applies it to the file — ### Result ⏎ {"inBuffer":true,"proposed":true} ⏎ ### Ran Playwright code');
+});
+
 test('a run with no failure has no failure summary', () => {
 	assert.equal(failureSummary([], 83), '');
 });

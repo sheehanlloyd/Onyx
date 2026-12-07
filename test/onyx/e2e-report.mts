@@ -19,9 +19,14 @@ export interface IFailedCheck {
 	readonly detail?: string;
 }
 
-/** The line the suite prints where a check fails; the summary repeats it verbatim. */
+/**
+ * The line the suite prints where a check fails; the summary repeats it
+ * verbatim. A detail of several lines (a driver's output) is kept on the one
+ * line, so that whoever reads only FAIL lines reads all of it.
+ */
 export function failLine(failure: IFailedCheck): string {
-	return `  FAIL ${failure.name}${failure.detail ? ` — ${failure.detail}` : ''}`;
+	const detail = failure.detail?.trim().replace(/\s*\n\s*/g, ' ⏎ ');
+	return `  FAIL ${failure.name}${detail ? ` — ${detail}` : ''}`;
 }
 
 /**
