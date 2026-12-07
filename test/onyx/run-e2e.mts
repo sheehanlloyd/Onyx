@@ -1314,6 +1314,39 @@ async function main() {
 	const resumeRun = readRunIndex().find(run => run.title.startsWith('Resume an interrupted task'));
 	check('resuming rebuilds the task as a new run', !!resumeRun, JSON.stringify(readRunIndex().map(run => run.title).slice(0, 6)));
 
+	// --- Inspector: a run journals the commit it started from under the same event kind as its prompts. The
+	// Inspector shows that as a labelled line, not as a turn card headed "Turn ? → ?", for a resumed run and a
+	// fresh one alike, and every turn card it draws names its turn.
+	await runCommand('Open Onyx Control Plane');
+	await sleep(1500);
+	const inspectRun = (title: string) => JSON.parse(pwValue(pw('run-code', `async (page) => page.evaluate(async title => {
+		const header = Array.from(document.querySelectorAll('.part.auxiliarybar .pane-header')).find(el => ((el.querySelector('.title') || {}).textContent || '') === 'Inspector');
+		if (!header) { return JSON.stringify({ error: 'no Inspector view' }); }
+		if (header.getAttribute('aria-expanded') !== 'true') { header.click(); await new Promise(resolve => setTimeout(resolve, 1000)); }
+		const pane = header.parentElement;
+		const row = Array.from(pane.querySelectorAll('.onyx-run')).find(el => ((el.querySelector('.onyx-run-title') || {}).textContent || '') === title);
+		if (!row) { return JSON.stringify({ error: 'no run titled ' + title }); }
+		if (!row.classList.contains('selected')) { row.querySelector('.onyx-run-header').click(); }
+		// The view rebuilds its rows after the click, and until then the run opened before is still on show: wait
+		// for the row with this title to be the open one, so one run is never read for another.
+		const openRow = () => Array.from(pane.querySelectorAll('.onyx-run.selected')).find(el => ((el.querySelector('.onyx-run-title') || {}).textContent || '') === title && el.querySelector('.onyx-run-body'));
+		for (let waited = 0; waited < 5000 && !openRow(); waited += 200) { await new Promise(resolve => setTimeout(resolve, 200)); }
+		const opened = openRow();
+		if (!opened) { return JSON.stringify({ error: 'the run did not open: ' + title }); }
+		const body = opened.querySelector('.onyx-run-body');
+		return JSON.stringify({
+			lines: Array.from(body ? body.querySelectorAll('.onyx-inspector-config') : []).map(el => el.textContent),
+			turns: Array.from(body ? body.querySelectorAll('.onyx-inspector-snapshot-header') : []).map(el => el.textContent),
+		});
+	}, ${JSON.stringify(title)})`)) || '{}') as { error?: string; lines?: string[]; turns?: string[] };
+	const freshTitle = readRunIndex().find(run => run.title.startsWith('READEDITTEST'))?.title ?? '';
+	for (const [which, title] of [['a resumed run', resumeRun?.title ?? ''], ['a fresh run', freshTitle]] as const) {
+		const shown = inspectRun(title);
+		check(`the Inspector shows ${which}'s start commit as a line, and draws only turns as turns, none headed "?"`,
+			!shown.error && (shown.lines ?? []).some(line => /^The run started from commit [0-9a-f]{7,}\.$/.test(line)) && (shown.turns ?? []).length > 0 && (shown.turns ?? []).every(turn => /^Turn \d+ → \S/.test(turn) && !turn.includes('?')),
+			JSON.stringify({ title, ...shown }).slice(0, 400));
+	}
+
 	// --- Refactor engine: model-suggested rename staged through Onyx Changes.
 	await openFile('report.ts');
 	pw('press', 'Control+g');
