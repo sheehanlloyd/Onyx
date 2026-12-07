@@ -7,10 +7,12 @@ import { CancellationTokenSource } from '../../../../../base/common/cancellation
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
 import { localize } from '../../../../../nls.js';
+import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
 import { IOnyxDiscoveredModel, IOnyxEndpoint, IOnyxRuntimeService } from '../../../../../platform/onyxRuntime/common/onyxRuntime.js';
 import { IProgressService, ProgressLocation } from '../../../../../platform/progress/common/progress.js';
 import { IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '../../../../../platform/quickinput/common/quickInput.js';
+import { getOnyxConfiguredBaseUrls } from '../../common/onyxConfiguration.js';
 import { formatSize, fitModel, IOnyxCatalogModel, ONYX_MODEL_CATALOG, recommendForMachine, toGigabytes } from '../../common/onyxModelCatalog.js';
 import { IOnyxSpeculativeService } from '../compute/onyxSpeculativeService.js';
 import { IOnyxModelService } from '../model/onyxLanguageModelProvider.js';
@@ -38,12 +40,14 @@ export class OnyxModelLibrary {
 		@INotificationService private readonly _notificationService: INotificationService,
 		@IOnyxSpeculativeService private readonly _speculativeService: IOnyxSpeculativeService,
 		@IOnyxDatasheetService private readonly _datasheetService: IOnyxDatasheetService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService,
 	) { }
 
 	async show(): Promise<void> {
 		const [machine, endpoints] = await Promise.all([
 			this._runtimeService.getMachineProfile(),
-			this._runtimeService.discoverRuntimes([]),
+			// The configured endpoints too: discovery watches what it was last asked for.
+			this._runtimeService.discoverRuntimes(getOnyxConfiguredBaseUrls(this._configurationService)),
 		]);
 		const memoryGb = toGigabytes(machine.totalMemoryBytes);
 		const tier = recommendForMachine(memoryGb);

@@ -67,6 +67,15 @@ export function getOnyxEndpointSettings(configurationService: IConfigurationServ
 }
 
 /**
+ * The base URLs of `onyx.endpoints`, as every caller of `discoverRuntimes` passes them. Discovery
+ * watches what its last caller named, so a caller that names fewer makes a configured endpoint
+ * vanish, or reappear under its well-known name, until the next full discovery.
+ */
+export function getOnyxConfiguredBaseUrls(configurationService: IConfigurationService): readonly string[] {
+	return getOnyxEndpointSettings(configurationService).map(setting => setting.baseUrl);
+}
+
+/**
  * Onyx has no account, so the chat stack's account-oriented chrome has nothing
  * to offer here. Overriding the shipped defaults (rather than patching the
  * upstream UI) keeps this a settings decision the user can still reverse.

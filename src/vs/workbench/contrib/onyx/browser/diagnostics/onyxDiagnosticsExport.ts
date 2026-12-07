@@ -13,6 +13,7 @@ import { IFileService } from '../../../../../platform/files/common/files.js';
 import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
 import { IOnyxRuntimeService } from '../../../../../platform/onyxRuntime/common/onyxRuntime.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
+import { getOnyxConfiguredBaseUrls } from '../../common/onyxConfiguration.js';
 import { describeBundle, IOnyxDiagnosticsOptions, OnyxDiagnosticsRedactor } from '../../common/onyxDiagnostics.js';
 import { createStoredZip, IOnyxZipEntry } from '../../common/onyxZip.js';
 import { IOnyxOutcomeService } from '../outcomes/onyxOutcomeService.js';
@@ -128,7 +129,7 @@ export class OnyxDiagnosticsExport {
 		entries.push(json('models.json', this._modelService.getKnownModels().map(model => redactor.record({ key: model.key, discovered: model.discovered, profile: model.profile }))));
 		entries.push(json('machine.json', redactor.record(await this._runtimeService.getMachineProfile())));
 		try {
-			entries.push(json('runtimes.json', redactor.record(await this._runtimeService.discoverRuntimes([]))));
+			entries.push(json('runtimes.json', redactor.record(await this._runtimeService.discoverRuntimes(getOnyxConfiguredBaseUrls(this._configurationService)))));
 		} catch {
 			entries.push(json('runtimes.json', { error: 'discovery unavailable' }));
 		}
