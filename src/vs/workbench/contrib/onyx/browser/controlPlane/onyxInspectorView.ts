@@ -234,7 +234,7 @@ export class OnyxInspectorViewPane extends ViewPane {
 			const role = DOM.append(messageElement, $('span.onyx-inspector-role'));
 			role.textContent = roleLabel(message.role);
 			const text = (message.content ?? [])
-				.map(part => part.type === 'tool_use' ? `⚙ ${part.name}` : part.value ?? `[${part.type}]`)
+				.map(part => part.type === 'tool_use' ? `\u2699 ${part.name}` : part.value ?? `[${part.type}]`)
 				.join('\n');
 			const pre = DOM.append(messageElement, $('pre.onyx-inspector-pre'));
 			pre.textContent = text;
