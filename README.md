@@ -12,16 +12,6 @@
 <p align="center"><b>The model proposes. You decide.</b></p>
 
 <p align="center">
-  <img src="docs/images/onyx-changes.png" alt="Onyx Changes: two proposed hunks with dashed gold rules beside the lines they would replace, and one accepted hunk drawn solid" width="900" />
-</p>
-
-<p align="center"><sub>Proposals in pencil. Accepted work in ink. The packaged build, a frame from the moment one hunk is accepted and its rule turns to ink; the model in this picture is the test suite's scripted mock, not a real one (<code>docs/images/MANIFEST.md</code>).</sub></p>
-
-What a model writes is a proposal, drawn in pencil, and reaches your file only when you accept a hunk. What you accept is drawn in ink. Every shell command the agent proposes asks before it runs.
-
-> **Status: experimental alpha, not yet released.** There is [no download yet](#download); [build from source](#building-from-source) to try it. Onyx is a fork of [Code - OSS](https://github.com/microsoft/vscode). One reference machine, an Apple M4 Pro with 24 GB, with Ollama and two pinned models ([what is supported](./docs/SUPPORT.md)).
-
-<p align="center">
   <a href="#download"><b>Download</b></a> ·
   <a href="./docs/SUPPORT.md">What is supported</a> ·
   <a href="./docs/SUPPORT.md#tool-capability-contract-b3-dec-03">What the agent can do</a> ·
@@ -29,6 +19,30 @@ What a model writes is a proposal, drawn in pencil, and reaches your file only w
   <a href="./docs/research/REPORT.md">Report</a> ·
   <a href="./ROADMAP.md">Status</a>
 </p>
+
+Onyx is a code editor for macOS with an AI agent in it. What a model writes is a proposal, drawn in pencil, and reaches your file only when you accept a hunk. What you accept is drawn in ink. Every shell command the agent proposes asks before it runs.
+
+**To try it:** there is [no download yet](#download), so [build from source](#building-from-source). This is an experimental alpha and a fork of [Code - OSS](https://github.com/microsoft/vscode). One reference machine, an Apple M4 Pro with 24 GB, with Ollama and two pinned models ([what is supported](./docs/SUPPORT.md)).
+
+Onyx was built by its maintainer with substantial help from AI coding assistants (Claude). The maintainer set the direction and requirements, reviewed and accepted the changes, and is responsible for every claim made here.
+
+**What was measured.** Two studies, both on that one Mac with Ollama. They test different things, so they should not be read as one result.
+
+- **Scored by running tests, on held-out tasks.** On 33 small tasks written for this project, the 7B model passed the tests on 0 tasks with the editor's standard protocol, on 10 with repaired text and on 13 with edit-first, which accepts no answer until an edit is staged. Those 13 span five of the eleven task families. The 14B model passed 14, 16 and 13.
+- **Scored by reproducing the original change.** On tasks taken from two real repositories, 0 of 3,739 attempts reproduced the author's change, counting two superseded campaigns. That score leaves open how many alternative fixes would have passed the tests.
+
+Neither study shows that the agent is useful with small local models. The [research section](#research) has the detail and the [report](./docs/research/REPORT.md) has the rest. To inspect it without running a model:
+
+```bash
+node test/onyx/lab/compare-protocols.mts   # two tasks side by side, from committed records
+node test/onyx/reproduce.mts               # every table, number and figure in the report
+```
+
+<p align="center">
+  <img src="docs/images/onyx-changes.png" alt="Onyx Changes: two proposed hunks with dashed gold rules beside the lines they would replace, and one accepted hunk drawn solid" width="900" />
+</p>
+
+<p align="center"><sub>Proposals in pencil. Accepted work in ink. The packaged build, a frame from the moment one hunk is accepted and its rule turns to ink; the model in this picture is the test suite's scripted mock, not a real one (<code>docs/images/MANIFEST.md</code>).</sub></p>
 
 <p align="center">
   <a href="https://github.com/sheehanlloyd/Onyx/actions/workflows/onyx-ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sheehanlloyd/Onyx/onyx-ci.yml?branch=main&label=CI" alt="CI" /></a>
@@ -44,7 +58,7 @@ What a model writes is a proposal, drawn in pencil, and reaches your file only w
 
 **Commands that ask.** Every shell command the agent proposes asks before it runs, with Run Once or Deny. An approved command runs with your privileges. [SUPPORT.md](./docs/SUPPORT.md) names the checks.
 
-**Models on this Mac.** By default, models run on this Mac. Onyx measures the models you give it: a one-minute datasheet on your Mac, then scores on tasks from your own git history. The datasheet's choice has not been shown to be the best one. Under the product's constrained envelope the 7B staged an edit in 0 of 40 runs ([REPORT.md](./docs/research/REPORT.md), section 6.11).
+**Models on this Mac.** By default, models run on this Mac. Onyx measures the models you give it: a one-minute measurement on your Mac, then scores on tasks from your own git history. The measurement's choice has not been shown to be the best one. With the editor's standard protocol the 7B staged an edit in 0 of 40 runs ([REPORT.md](./docs/research/REPORT.md), section 6.11).
 
 [All the features, grouped](#what-you-get).
 
