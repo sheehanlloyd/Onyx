@@ -39,6 +39,8 @@ function cleanFixture(): string {
 	write('docs/images/MANIFEST.md', '| File | Source | Model | Date | Notes |\n|---|---|---|---|---|\n| `shot.png` | dev | unknown | 2026-01-01 | fixture |\n');
 	write('.github/workflows/onyx-ci.yml', 'name: Onyx CI\non: [push]\n');
 	write('.github/README.md', '# inherited and inert\n');
+	write('.eslint-allowed-javascript-files', '# pre-existing JavaScript\ndocs/brand/mockups/frame.js\n');
+	write('docs/brand/mockups/frame.js', 'document.body.textContent = \'mock\';\n');
 	return root;
 }
 
@@ -115,6 +117,28 @@ test('a conflict copy left by a file-sync service fails the sync-duplicates chec
 			// The copied workflow does not start with "onyx-" either once it is renamed; here it does, so only this check fires.
 			failed: ['sync-duplicates'],
 			named: ['.github/CODEOWNERS 2', '.github/workflows/onyx-ci 2.yml', 'docs/progress/A1 2.md', 'src/vs/workbench/contrib/onyx/common/example 3.ts'],
+		});
+	} finally {
+		fs.rmSync(root, { recursive: true, force: true });
+	}
+});
+
+test('a JavaScript file missing from .eslint-allowed-javascript-files fails the javascript-allowlist check, and TypeScript does not', () => {
+	const root = cleanFixture();
+	try {
+		fs.writeFileSync(path.join(root, 'docs/brand/mockups/theme.js'), 'document.documentElement.dataset.theme = \'dark\';\n');
+		fs.mkdirSync(path.join(root, 'test'), { recursive: true });
+		fs.writeFileSync(path.join(root, 'test/helper.mjs'), 'export {};\n');
+		fs.writeFileSync(path.join(root, 'src/vs/workbench/contrib/onyx/common/typed.ts'), 'export {};\n');
+		const { status, stdout } = runHygiene(root);
+		assert.deepStrictEqual({
+			status,
+			failed: lines(stdout, /^FAIL/).map(line => line.split(/\s+/)[1]),
+			named: lines(stdout, /not in \.eslint-allowed-javascript-files/).map(line => line.split(' is JavaScript')[0]).sort(),
+		}, {
+			status: 1,
+			failed: ['javascript-allowlist'],
+			named: ['docs/brand/mockups/theme.js', 'test/helper.mjs'],
 		});
 	} finally {
 		fs.rmSync(root, { recursive: true, force: true });
