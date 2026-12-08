@@ -1,15 +1,15 @@
 {
 	"mode": "release",
 	"app": "../VSCode-darwin-arm64/Onyx.app",
-	"ranAt": "2026-12-07T11:52:52.559Z",
+	"ranAt": "2026-12-08T11:48:07.429Z",
 	"observed": {
 		"product": {
 			"nameShort": "Onyx",
 			"version": "1.147.0",
-			"commit": "61f83546b0e2c44e68f84285ad35861b0287c009",
-			"date": "2026-12-07T02:06:36-05:00"
+			"commit": "504b107685f3668b5fc4814b65125b0d94ddad66",
+			"date": "2026-12-07T17:06:38-05:00"
 		},
-		"sourceRevision": "65126db0a342a4cbd773ce759588f04b357cc0fa",
+		"sourceRevision": "231d56359baa1bd8c15f2c16a24ad54d14db8a8e",
 		"window": {
 			"userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Onyx/1.147.0 Chrome/150.0.7871.250 Electron/43.8.9 Safari/537.36",
 			"title": "math.ts — ws"
@@ -57,8 +57,8 @@
 			"refused": "a lab configuration is accepted only by a development build; this is a packaged build"
 		},
 		"bundleScan": {
-			"filesScanned": 1009,
-			"charsScanned": 540378920,
+			"filesScanned": 939,
+			"charsScanned": 539788210,
 			"markers": 52
 		},
 		"editFirstHeader": {
@@ -90,7 +90,7 @@
 		{
 			"name": "the app bundle has a product.json with a commit",
 			"ok": true,
-			"detail": "{\"nameShort\":\"Onyx\",\"version\":\"1.147.0\",\"commit\":\"61f83546b0e2c44e68f84285ad35861b0287c009\",\"date\":\"2026-12-07T02:06:36-05:00\"}",
+			"detail": "{\"nameShort\":\"Onyx\",\"version\":\"1.147.0\",\"commit\":\"504b107685f3668b5fc4814b65125b0d94ddad66\",\"date\":\"2026-12-07T17:06:38-05:00\"}",
 			"claim": "infrastructure"
 		},
 		{
@@ -113,7 +113,7 @@
 		{
 			"name": "the run journal lives in the throwaway profile",
 			"ok": true,
-			"detail": "/tmp/onyx-packaged-JaC5Fp/user-data/User/workspaceStorage/1279e9722307f8d4b94dae438c48bd49/onyx/journal/runs",
+			"detail": "/tmp/onyx-packaged-ccD6mx/user-data/User/workspaceStorage/f5fd5ac6aee9ad9193838f19aa045ca4/onyx/journal/runs",
 			"claim": "infrastructure"
 		},
 		{
@@ -166,19 +166,19 @@
 		{
 			"name": "the terminal tool asks before running",
 			"ok": true,
-			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /tmp/onyx-packaged-JaC5Fp/wsStops after: 60 s buttons=Deny+Run Once",
+			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /tmp/onyx-packaged-ccD6mx/wsStops after: 60 s buttons=Deny+Run Once",
 			"claim": "contract"
 		},
 		{
 			"name": "the approval names the exact command",
 			"ok": true,
-			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /tmp/onyx-packaged-JaC5Fp/wsStops after: 60 s buttons=Deny+Run Once",
+			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /tmp/onyx-packaged-ccD6mx/wsStops after: 60 s buttons=Deny+Run Once",
 			"claim": "contract"
 		},
 		{
 			"name": "the approval offers Run Once and Deny, and nothing that outlives the invocation (B2)",
 			"ok": true,
-			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /tmp/onyx-packaged-JaC5Fp/wsStops after: 60 s buttons=Deny+Run Once",
+			"detail": "approved:echo onyx-packaged-terminal-okWorking directory: /tmp/onyx-packaged-ccD6mx/wsStops after: 60 s buttons=Deny+Run Once",
 			"claim": "contract"
 		},
 		{
@@ -226,7 +226,7 @@
 		{
 			"name": "R-44: no mutant and nothing of the simulation rig is in the product bundle",
 			"ok": true,
-			"detail": "only 1009 files scanned",
+			"detail": "only 939 files scanned",
 			"claim": "contract"
 		},
 		{
