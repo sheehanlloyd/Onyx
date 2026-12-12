@@ -15,6 +15,7 @@ import { ISearchService } from '../../../../services/search/common/search.js';
 import { ILanguageModelToolsService, IToolData, IToolImpl, IToolInvocation, IToolResult, ToolDataSource } from '../../../chat/common/tools/languageModelToolsService.js';
 import { formatSize, ONYX_LIST_MAX_ENTRIES } from '../../common/onyxReadTools.js';
 import { IOnyxWorkspaceAccessService } from './onyxWorkspaceAccess.js';
+import { ONYX_LIST_DIRECTORY_INPUT_SCHEMA } from '../../common/onyxToolInputSchemas.js';
 
 export const ONYX_LIST_DIRECTORY_TOOL_ID = 'onyx_listDirectory';
 
@@ -54,13 +55,7 @@ export class OnyxListDirectoryToolContribution extends Disposable {
 			source: ToolDataSource.Internal,
 			canBeReferencedInPrompt: true,
 			runsInWorkspace: true,
-			inputSchema: {
-				type: 'object',
-				properties: {
-					path: { type: 'string', description: 'Workspace-relative directory path, e.g. "src". Use "." for the workspace root.' },
-				},
-				required: ['path'],
-			},
+			inputSchema: ONYX_LIST_DIRECTORY_INPUT_SCHEMA,
 		};
 
 		const impl: IToolImpl = {

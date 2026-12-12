@@ -14,6 +14,7 @@ import { IOnyxHarnessConfigService } from '../agent/onyxHarnessConfigService.js'
 import { IOnyxControlPlaneService } from '../controlPlane/onyxControlPlaneService.js';
 import { closableBy } from '../terminal/onyxTerminalTool.js';
 import { IOnyxMemoryService } from './onyxMemoryService.js';
+import { ONYX_MEMORY_INPUT_SCHEMA } from '../../common/onyxToolInputSchemas.js';
 
 export const ONYX_MEMORY_TOOL_ID = 'onyx_memory';
 
@@ -48,13 +49,7 @@ export class OnyxMemoryToolContribution extends Disposable {
 			source: ToolDataSource.Internal,
 			canBeReferencedInPrompt: true,
 			runsInWorkspace: true,
-			inputSchema: {
-				type: 'object',
-				properties: {
-					note: { type: 'string', description: 'The fact to remember, as one concise sentence.' },
-				},
-				required: ['note'],
-			},
+			inputSchema: ONYX_MEMORY_INPUT_SCHEMA,
 		};
 
 		const impl: IToolImpl = {

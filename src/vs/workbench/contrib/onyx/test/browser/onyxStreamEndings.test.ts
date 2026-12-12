@@ -124,8 +124,27 @@ suite('OnyxStreamEndings', () => {
 		}, {
 			boolean: [[], ['arguments must be boolean, got string']],
 			null: [[], ['arguments must be null, got number']],
-			unknownType: [],
+			unknownType: ['arguments has unknown schema type "date"'],
 			choice: ['arguments must be string or number, got boolean'],
 		});
 	});
+
+	test('pattern, length, numeric bounds, oneOf/anyOf, and array items past the check cap are enforced without coercing strings', () => {
+		assert.deepStrictEqual({
+			pattern: [validateToolArguments({ type: 'string', pattern: '^[a-z]+$' }, 'ok'), validateToolArguments({ type: 'string', pattern: '^[a-z]+$' }, 'No')],
+			length: [validateToolArguments({ type: 'string', minLength: 2, maxLength: 4 }, 'hey'), validateToolArguments({ type: 'string', minLength: 2, maxLength: 4 }, 'x')],
+			bounds: [validateToolArguments({ type: 'number', minimum: 1, maximum: 3 }, 2), validateToolArguments({ type: 'number', minimum: 1, maximum: 3 }, 9), validateToolArguments({ type: 'number' }, '2')],
+			oneOf: [validateToolArguments({ oneOf: [{ type: 'string' }, { type: 'number' }] }, 'a'), validateToolArguments({ oneOf: [{ type: 'string' }, { type: 'number' }] }, true)],
+			anyOf: [validateToolArguments({ anyOf: [{ type: 'boolean' }, { type: 'null' }] }, false), validateToolArguments({ anyOf: [{ type: 'boolean' }, { type: 'null' }] }, 1)],
+			itemsPastCap: validateToolArguments({ type: 'array', items: { type: 'number' } }, Array.from({ length: 101 }, (_, i) => i)),
+		}, {
+			pattern: [[], ['arguments must match /^[a-z]+$/']],
+			length: [[], ['arguments must be at least 2 characters']],
+			bounds: [[], ['arguments must be ≤ 3'], ['arguments must be number, got string']],
+			oneOf: [[], ['arguments must match exactly one of 2 schemas']],
+			anyOf: [[], ['arguments must match at least one of 2 schemas']],
+			itemsPastCap: ['arguments has 101 items; only the first 100 were checked'],
+		});
+	});
+
 });

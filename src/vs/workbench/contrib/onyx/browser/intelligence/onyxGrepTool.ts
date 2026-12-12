@@ -19,6 +19,7 @@ import { formatGrepMatch, ONYX_GREP_LINE_MAX_CHARS, ONYX_GREP_MAX_MATCHES, ONYX_
 import { qualifyWorkspacePath, workspacePathProblem } from '../../common/onyxWorkspacePaths.js';
 import { IOnyxWorkspaceAccessService } from './onyxWorkspaceAccess.js';
 import { bm25PersistPath, indexCoverageNotes } from './onyxWorkspaceIndex.js';
+import { ONYX_GREP_INPUT_SCHEMA } from '../../common/onyxToolInputSchemas.js';
 
 export const ONYX_GREP_TOOL_ID = 'onyx_grep';
 
@@ -59,16 +60,7 @@ export class OnyxGrepToolContribution extends Disposable {
 			source: ToolDataSource.Internal,
 			canBeReferencedInPrompt: true,
 			runsInWorkspace: true,
-			inputSchema: {
-				type: 'object',
-				properties: {
-					pattern: { type: 'string', description: 'The text to search for. A literal string unless "regex" is true.' },
-					regex: { type: 'boolean', description: 'Treat "pattern" as a regular expression. Default false.' },
-					caseSensitive: { type: 'boolean', description: 'Match case exactly. Default false.' },
-					include: { type: 'string', description: 'Glob limiting which files are searched, e.g. "src/**/*.ts".' },
-				},
-				required: ['pattern'],
-			},
+			inputSchema: ONYX_GREP_INPUT_SCHEMA,
 		};
 
 		const impl: IToolImpl = {
