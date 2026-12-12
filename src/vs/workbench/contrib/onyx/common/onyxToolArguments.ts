@@ -9,14 +9,38 @@
  * match is answered with what is wrong and never reaches the tool.
  *
  * The subset of JSON Schema that tool schemas use: `type` (one or several),
- * `enum`, `required`, `properties`, `additionalProperties: false` and
- * `items`. Anything else in a schema is ignored, which errs towards letting
- * a call through to the tool's own checks. Nothing is coerced: `"30"` is
- * not a number.
+ * `enum`, `required`, `properties`, `additionalProperties: false`, `items`,
+ * `maxItems`, `pattern`, `minLength`/`maxLength`, `minimum`/`maximum`, and
+ * `oneOf`/`anyOf`. An unknown `type` is rejected rather than left to the
+ * tool. Nothing is coerced: `"30"` is not a number. Every array item is
+ * checked, until {@link MAX_PROBLEMS} problems are found. A `pattern` that is
+ * not a valid regular expression is the schema's mistake and is not held
+ * against the call.
  */
 
 const MAX_PROBLEMS = 5;
-const MAX_ITEMS_CHECKED = 100;
+
+const KNOWN_TYPES = new Set(['object', 'array', 'string', 'boolean', 'number', 'integer', 'null']);
+
+/** JSON Schema keywords this checker recognises on a schema node. */
+const SCHEMA_KEYWORDS = [
+	'additionalProperties',
+	'anyOf',
+	'description',
+	'enum',
+	'items',
+	'maxItems',
+	'maxLength',
+	'maximum',
+	'minItems',
+	'minLength',
+	'minimum',
+	'oneOf',
+	'pattern',
+	'properties',
+	'required',
+	'type',
+] as const;
 
 type Schema = Record<string, unknown>;
 
@@ -43,8 +67,24 @@ function matchesType(value: unknown, type: string): boolean {
 		case 'number': return typeof value === 'number' && Number.isFinite(value);
 		case 'integer': return typeof value === 'number' && Number.isInteger(value);
 		case 'null': return value === null;
-		default: return true; // a type this subset does not know: the tool decides
+		default: return false;
 	}
+}
+
+function declaredTypes(schema: Schema): string[] {
+	if (typeof schema.type === 'string') {
+		return [schema.type];
+	}
+	if (Array.isArray(schema.type)) {
+		return schema.type.filter((type): type is string => typeof type === 'string');
+	}
+	return isRecord(schema.properties) ? ['object'] : [];
+}
+
+function subschemaMatches(schema: unknown, value: unknown): boolean {
+	const inner: string[] = [];
+	check(schema, value, 'arguments', inner);
+	return inner.length === 0;
 }
 
 function check(schema: unknown, value: unknown, path: string, problems: string[]): void {
@@ -52,7 +92,12 @@ function check(schema: unknown, value: unknown, path: string, problems: string[]
 		return;
 	}
 	const declared: Schema = schema;
-	const types = typeof declared.type === 'string' ? [declared.type] : Array.isArray(declared.type) ? declared.type.filter((type): type is string => typeof type === 'string') : isRecord(declared.properties) ? ['object'] : [];
+	const types = declaredTypes(declared);
+	const unknownTypes = types.filter(type => !KNOWN_TYPES.has(type));
+	if (unknownTypes.length > 0) {
+		problems.push(`${path} has unknown schema type ${unknownTypes.map(type => JSON.stringify(type)).join(', ')}`);
+		return;
+	}
 	if (types.length > 0 && !types.some(type => matchesType(value, type))) {
 		problems.push(`${path} must be ${types.join(' or ')}, got ${typeOf(value)}`);
 		return;
@@ -60,6 +105,44 @@ function check(schema: unknown, value: unknown, path: string, problems: string[]
 	if (Array.isArray(declared.enum) && !declared.enum.some(allowed => allowed === value || JSON.stringify(allowed) === JSON.stringify(value))) {
 		problems.push(`${path} must be one of ${declared.enum.map(allowed => JSON.stringify(allowed)).join(', ')}`);
 		return;
+	}
+	if (typeof value === 'string') {
+		if (typeof declared.minLength === 'number' && value.length < declared.minLength) {
+			problems.push(`${path} must be at least ${declared.minLength} characters`);
+		}
+		if (typeof declared.maxLength === 'number' && value.length > declared.maxLength) {
+			problems.push(`${path} must be at most ${declared.maxLength} characters`);
+		}
+		if (typeof declared.pattern === 'string') {
+			let pattern: RegExp | undefined;
+			try {
+				pattern = new RegExp(declared.pattern);
+			} catch {
+				// not a regular expression: nothing to hold the value to
+			}
+			if (pattern && !pattern.test(value)) {
+				problems.push(`${path} must match /${declared.pattern}/`);
+			}
+		}
+	}
+	if (typeof value === 'number' && Number.isFinite(value)) {
+		if (typeof declared.minimum === 'number' && value < declared.minimum) {
+			problems.push(`${path} must be ≥ ${declared.minimum}`);
+		}
+		if (typeof declared.maximum === 'number' && value > declared.maximum) {
+			problems.push(`${path} must be ≤ ${declared.maximum}`);
+		}
+	}
+	if (Array.isArray(declared.oneOf) && declared.oneOf.length > 0) {
+		const matches = declared.oneOf.filter(entry => subschemaMatches(entry, value)).length;
+		if (matches !== 1) {
+			problems.push(`${path} must match exactly one of ${declared.oneOf.length} schemas`);
+		}
+	}
+	if (Array.isArray(declared.anyOf) && declared.anyOf.length > 0) {
+		if (!declared.anyOf.some(entry => subschemaMatches(entry, value))) {
+			problems.push(`${path} must match at least one of ${declared.anyOf.length} schemas`);
+		}
 	}
 	if (isRecord(value)) {
 		const properties = isRecord(declared.properties) ? declared.properties : {};
@@ -78,9 +161,48 @@ function check(schema: unknown, value: unknown, path: string, problems: string[]
 				problems.push(`${path}.${key} is not an argument of this tool`);
 			}
 		}
-	} else if (Array.isArray(value) && declared.items !== undefined) {
-		value.slice(0, MAX_ITEMS_CHECKED).forEach((entry, index) => check(declared.items, entry, `${path}[${index}]`, problems));
+	} else if (Array.isArray(value) && (declared.items !== undefined || typeof declared.maxItems === 'number' || typeof declared.minItems === 'number')) {
+		if (typeof declared.minItems === 'number' && value.length < declared.minItems) {
+			problems.push(`${path} must have at least ${declared.minItems} items`);
+		}
+		if (typeof declared.maxItems === 'number' && value.length > declared.maxItems) {
+			problems.push(`${path} must have at most ${declared.maxItems} items`);
+		}
+		if (declared.items !== undefined) {
+			for (let index = 0; index < value.length && problems.length < MAX_PROBLEMS; index++) {
+				check(declared.items, value[index], `${path}[${index}]`, problems);
+			}
+		}
 	}
+}
+
+/** JSON Schema keywords present on this schema and its nested schemas, sorted. */
+export function toolSchemaKeywords(schema: unknown): string[] {
+	const found = new Set<string>();
+	const visit = (node: unknown): void => {
+		if (!isRecord(node)) {
+			return;
+		}
+		for (const key of Object.keys(node)) {
+			if ((SCHEMA_KEYWORDS as readonly string[]).includes(key)) {
+				found.add(key);
+			}
+		}
+		if (isRecord(node.properties)) {
+			for (const entry of Object.values(node.properties)) {
+				visit(entry);
+			}
+		}
+		visit(node.items);
+		if (Array.isArray(node.oneOf)) {
+			node.oneOf.forEach(visit);
+		}
+		if (Array.isArray(node.anyOf)) {
+			node.anyOf.forEach(visit);
+		}
+	};
+	visit(schema);
+	return [...found].sort();
 }
 
 /** What is wrong with `value` as arguments for a tool with this input schema; empty when nothing is. */

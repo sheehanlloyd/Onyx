@@ -15,6 +15,7 @@ import { ILanguageModelToolsService, IToolData, IToolImpl, IToolInvocation, IToo
 import { ONYX_FIND_DEFAULT_RESULTS, ONYX_FIND_MAX_RESULTS } from '../../common/onyxReadTools.js';
 import { workspacePathProblem } from '../../common/onyxWorkspacePaths.js';
 import { IOnyxWorkspaceAccessService } from './onyxWorkspaceAccess.js';
+import { ONYX_FIND_FILES_INPUT_SCHEMA } from '../../common/onyxToolInputSchemas.js';
 
 export const ONYX_FIND_FILES_TOOL_ID = 'onyx_findFiles';
 
@@ -49,14 +50,7 @@ export class OnyxFindFilesToolContribution extends Disposable {
 			source: ToolDataSource.Internal,
 			canBeReferencedInPrompt: true,
 			runsInWorkspace: true,
-			inputSchema: {
-				type: 'object',
-				properties: {
-					pattern: { type: 'string', description: 'Glob pattern matched against workspace-relative paths, e.g. "**/*.ts".' },
-					maxResults: { type: 'number', description: `How many paths to return (default ${ONYX_FIND_DEFAULT_RESULTS}, max ${ONYX_FIND_MAX_RESULTS}).` },
-				},
-				required: ['pattern'],
-			},
+			inputSchema: ONYX_FIND_FILES_INPUT_SCHEMA,
 		};
 
 		const impl: IToolImpl = {

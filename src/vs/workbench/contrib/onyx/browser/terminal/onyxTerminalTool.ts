@@ -29,6 +29,7 @@ import { OnyxSettingId } from '../../common/onyxConfiguration.js';
 import { ONYX_TERMINAL_OUTPUT_LIMITS, OnyxTimelineOutput } from '../../common/onyxTerminalOutput.js';
 import { IOnyxControlPlaneService } from '../controlPlane/onyxControlPlaneService.js';
 import { IOnyxWorkspaceAccessService } from '../intelligence/onyxWorkspaceAccess.js';
+import { ONYX_TERMINAL_INPUT_SCHEMA } from '../../common/onyxToolInputSchemas.js';
 
 export const ONYX_TERMINAL_TOOL_ID = 'onyx_terminal';
 
@@ -554,15 +555,7 @@ export class OnyxTerminalToolContribution extends Disposable {
 			source: ToolDataSource.Internal,
 			canBeReferencedInPrompt: true,
 			runsInWorkspace: true,
-			inputSchema: {
-				type: 'object',
-				properties: {
-					command: { type: 'string', description: 'The shell command to run, e.g. "npm test". Non-interactive commands only.' },
-					cwd: { type: 'string', description: 'Directory to run in, relative to the workspace root, e.g. "packages/app". Must be inside the workspace. Default: the workspace root.' },
-					timeoutSeconds: { type: 'number', description: 'Kill the command after this many seconds (default 60, max 600).' },
-				},
-				required: ['command'],
-			},
+			inputSchema: ONYX_TERMINAL_INPUT_SCHEMA,
 		};
 
 		const impl: IToolImpl = {

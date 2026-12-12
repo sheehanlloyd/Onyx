@@ -14,6 +14,7 @@ import { INotificationService, Severity } from '../../../../../platform/notifica
 import { IDebugService, IStackFrame, State } from '../../../debug/common/debug.js';
 import { ILanguageModelToolsService, IToolData, IToolImpl, IToolResult, ToolDataSource } from '../../../chat/common/tools/languageModelToolsService.js';
 import { buildExplainFailurePrompt, formatDebugSnapshot, IOnyxDebugSnapshot, IOnyxDebugVariable } from '../../common/onyxDebugContext.js';
+import { ONYX_DEBUG_INPUT_SCHEMA } from '../../common/onyxToolInputSchemas.js';
 
 export const ONYX_DEBUG_TOOL_ID = 'onyx_debugState';
 
@@ -45,7 +46,7 @@ export class OnyxDebugToolContribution extends Disposable {
 			source: ToolDataSource.Internal,
 			canBeReferencedInPrompt: true,
 			runsInWorkspace: true,
-			inputSchema: { type: 'object', properties: {} },
+			inputSchema: ONYX_DEBUG_INPUT_SCHEMA,
 		};
 
 		const impl: IToolImpl = {
