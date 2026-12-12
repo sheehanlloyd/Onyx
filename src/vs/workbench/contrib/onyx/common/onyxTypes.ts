@@ -60,6 +60,8 @@ export interface IOnyxObservedStats {
 	readonly timeToFirstTokenMs: number;
 	/** 0..1 rates over the sample window. */
 	readonly toolCallParseFailureRate: number;
+	/** How many requests carried a tool call on the tool channel, or one that failed to parse. */
+	readonly toolCallSamples?: number;
 	readonly acceptRate: number;
 	/** How many accept/reject verdicts back the accept rate. */
 	readonly acceptSampleCount: number;
