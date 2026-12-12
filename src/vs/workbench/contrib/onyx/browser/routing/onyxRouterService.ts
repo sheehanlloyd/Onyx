@@ -9,6 +9,7 @@ import { createDecorator } from '../../../../../platform/instantiation/common/in
 import { ILogService } from '../../../../../platform/log/common/log.js';
 import { ChatMessageRole, IChatMessage } from '../../../chat/common/languageModels.js';
 import { capCandidatesByParameter } from '../../common/onyxEnergyPolicy.js';
+import { pinnedRoutingReason, routingScoreReasons } from '../../common/onyxRouterReasons.js';
 import { IOnyxEnergyService } from '../compute/onyxEnergyService.js';
 import { IOnyxProjectConfigService } from '../config/onyxProjectConfigService.js';
 import { OnyxTaskKind } from '../../common/onyxTypes.js';
@@ -87,7 +88,7 @@ export class OnyxRouterService extends Disposable implements IOnyxRouterService 
 		if (pinnedId) {
 			const pinned = candidates.find(model => model.key === pinnedId || model.discovered.id === pinnedId);
 			if (pinned) {
-				const reasons = [`pinned for ${task} in .onyx/config.json`];
+				const reasons = [pinnedRoutingReason(task)];
 				this._onDidRoute.fire({ task, modelKey: pinned.key, reasons });
 				return pinned;
 			}
@@ -107,32 +108,21 @@ export class OnyxRouterService extends Disposable implements IOnyxRouterService 
 	}
 
 	private _score(task: OnyxTaskKind, model: IOnyxKnownModel): { model: IOnyxKnownModel; score: number; reasons: string[] } {
-		const reasons: string[] = [];
 		const paramB = model.profile.parameterB ?? 10;
 		const stats = this._profileService.getStats(model.key);
 
 		// Capability score: how much raw model quality the task wants.
 		const wantedSize = task === 'quick-edit' ? 7 : task === 'chat' ? 10 : task === 'implement' ? 20 : 32;
 		const sizeFit = 1 - Math.min(1, Math.abs(Math.log2(paramB / wantedSize)) / 3);
-		reasons.push(`${paramB}B vs ~${wantedSize}B wanted for ${task}`);
 
 		// Speed matters most for small tasks; quality for hard ones.
 		const speedWeight = task === 'quick-edit' || task === 'chat' ? 0.4 : 0.15;
 		const speed = stats && stats.tokensPerSecond > 0 ? Math.min(1, stats.tokensPerSecond / 60) : 0.5;
-		if (stats && stats.tokensPerSecond > 0) {
-			reasons.push(`${Math.round(stats.tokensPerSecond)} tok/s measured`);
-		}
 
 		// Agent tasks need reliable tool calling.
 		const toolWeight = task === 'implement' || task === 'debug' ? 0.3 : 0.1;
-		if (model.profile.toolCallQuality < 0.99) {
-			reasons.push(`tool-call quality ${model.profile.toolCallQuality.toFixed(2)}`);
-		}
 
 		const acceptance = stats && stats.acceptSampleCount >= 3 ? stats.acceptRate : 0.5;
-		if (stats && stats.acceptSampleCount >= 3) {
-			reasons.push(`${Math.round(acceptance * 100)}% accept rate`);
-		}
 
 		// On-your-repo benchmark: how well this model reproduced this
 		// repository's own past commits of this task kind. The strongest
@@ -140,9 +130,18 @@ export class OnyxRouterService extends Disposable implements IOnyxRouterService 
 		// real weight once at least two tasks of the kind have run.
 		const benchSamples = stats?.benchSamples?.[task] ?? 0;
 		const bench = benchSamples >= 2 ? stats!.benchScores[task] : undefined;
-		if (bench !== undefined) {
-			reasons.push(`repo bench ${bench.toFixed(2)} on ${task} (${benchSamples} tasks)`);
-		}
+		const reasons = routingScoreReasons({
+			task,
+			parameterB: paramB,
+			wantedSize,
+			tokensPerSecond: stats && stats.tokensPerSecond > 0 ? stats.tokensPerSecond : undefined,
+			toolCallQuality: model.profile.toolCallQuality,
+			toolCallSamples: stats?.toolCallSamples ?? 0,
+			acceptRate: stats && stats.acceptSampleCount >= 3 ? stats.acceptRate : undefined,
+			acceptSampleCount: stats?.acceptSampleCount ?? 0,
+			bench,
+			benchSamples,
+		});
 
 		const score =
 			sizeFit * 0.35 +
