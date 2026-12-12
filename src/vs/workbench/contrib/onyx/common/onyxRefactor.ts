@@ -118,6 +118,65 @@ export function buildNameSuggestionPrompt(kind: 'rename' | 'extract', currentNam
  * uses `newFunction`/`newMethod`) inside proposed content, word-bounded.
  * Applied to staged text only — the buffer never sees the placeholder.
  */
+/**
+ * What one entry of a language-service WorkspaceEdit is, for staging.
+ * Text edits and file creates can be staged; rename, delete and copy cannot
+ * be applied silently.
+ */
+export type OnyxWorkspaceEditKind = 'text' | 'create' | 'rename' | 'delete' | 'copy' | 'other';
+
+export interface IOnyxWorkspaceEditShape {
+	readonly resource?: unknown;
+	readonly textEdit?: unknown;
+	readonly oldResource?: unknown;
+	readonly newResource?: unknown;
+	readonly options?: { readonly copy?: boolean };
+	readonly undo?: unknown;
+}
+
+export function workspaceEditEntryKind(entry: IOnyxWorkspaceEditShape): OnyxWorkspaceEditKind {
+	if (entry.textEdit !== undefined && entry.resource !== undefined) {
+		return 'text';
+	}
+	if (entry.undo !== undefined) {
+		return 'other';
+	}
+	if (entry.oldResource !== undefined && entry.newResource !== undefined) {
+		return entry.options?.copy ? 'copy' : 'rename';
+	}
+	if (entry.oldResource !== undefined && entry.newResource === undefined) {
+		return 'delete';
+	}
+	if (entry.newResource !== undefined && entry.oldResource === undefined) {
+		return 'create';
+	}
+	return 'other';
+}
+
+export interface IOnyxWorkspaceEditPlan<T> {
+	readonly text: readonly T[];
+	readonly creates: readonly T[];
+	readonly unsupported: readonly { readonly entry: T; readonly kind: Exclude<OnyxWorkspaceEditKind, 'text' | 'create'> }[];
+}
+
+/** Splits a WorkspaceEdit so text edits and creates are kept when a rename or delete is also present. */
+export function planWorkspaceEdits<T extends IOnyxWorkspaceEditShape>(entries: readonly T[]): IOnyxWorkspaceEditPlan<T> {
+	const text: T[] = [];
+	const creates: T[] = [];
+	const unsupported: { entry: T; kind: Exclude<OnyxWorkspaceEditKind, 'text' | 'create'> }[] = [];
+	for (const entry of entries) {
+		const kind = workspaceEditEntryKind(entry);
+		if (kind === 'text') {
+			text.push(entry);
+		} else if (kind === 'create') {
+			creates.push(entry);
+		} else {
+			unsupported.push({ entry, kind });
+		}
+	}
+	return { text, creates, unsupported };
+}
+
 export function renamePlaceholder(content: string, placeholder: string, newName: string): string {
 	if (!IDENTIFIER.test(newName)) {
 		return content;
