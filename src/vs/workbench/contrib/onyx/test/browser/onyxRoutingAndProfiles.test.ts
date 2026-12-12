@@ -123,7 +123,9 @@ suite('OnyxRoutingAndProfiles', () => {
 			let reasons: readonly string[] = [];
 			store.add(router.onDidRoute(decision => { reasons = decision.reasons; }));
 			router.pickModel([user('hello')], [known('small/7b', 7)]);
-			assert.ok(reasons.length > 0 && reasons[0].includes('7B'));
+			assert.deepStrictEqual(reasons, [
+				'Picked by a size heuristic, not by a measurement on this machine (no tokens-per-second, tool-call, or accept-rate sample).',
+			]);
 		});
 
 		test('an energy downshift shrinks the pool and explains itself', () => {

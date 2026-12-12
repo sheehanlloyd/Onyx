@@ -9,7 +9,8 @@ import { localize } from '../../../../../nls.js';
 import { ILanguageModelToolsService, IToolData, IToolImpl, IToolInvocation, IToolResult, ToolDataSource } from '../../../chat/common/tools/languageModelToolsService.js';
 import { IOnyxControlPlaneService } from '../controlPlane/onyxControlPlaneService.js';
 import { isAnchoredCall, readAnchorArguments } from '../../common/onyxAnchorEdit.js';
-import { ONYX_EDIT_CALL_MAX_EDITS, readEditArguments } from '../../common/onyxChangeSet.js';
+import { readEditArguments } from '../../common/onyxChangeSet.js';
+import { ONYX_EDIT_FILE_INPUT_SCHEMA } from '../../common/onyxToolInputSchemas.js';
 import { IOnyxChangeSetService } from './onyxChangeSetService.js';
 
 export const ONYX_EDIT_TOOL_ID = 'onyx_editFile';
@@ -41,28 +42,7 @@ export class OnyxEditToolContribution extends Disposable {
 			source: ToolDataSource.Internal,
 			canBeReferencedInPrompt: true,
 			runsInWorkspace: true,
-			inputSchema: {
-				type: 'object',
-				properties: {
-					path: { type: 'string', description: 'Workspace-relative path of the file, e.g. "src/app.ts".' },
-					search: { type: 'string', description: 'The exact existing lines to replace. Empty when creating a new file.' },
-					replace: { type: 'string', description: 'The lines to put in their place, or the full content of a new file.' },
-					edits: {
-						type: 'array',
-						description: 'Several edits to this one file, instead of "search" and "replace". Each is placed exactly like a single edit, in order.',
-						maxItems: ONYX_EDIT_CALL_MAX_EDITS,
-						items: {
-							type: 'object',
-							properties: {
-								search: { type: 'string', description: 'The exact existing lines to replace.' },
-								replace: { type: 'string', description: 'The lines to put in their place.' },
-							},
-							required: ['search', 'replace'],
-						},
-					},
-				},
-				required: ['path'],
-			},
+			inputSchema: ONYX_EDIT_FILE_INPUT_SCHEMA,
 		};
 
 		const impl: IToolImpl = {

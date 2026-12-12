@@ -17,6 +17,7 @@ import { CompletionItemInsertTextRule, CompletionItemKind } from '../../../../..
 import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
 import { ONYX_PLAYBOOK_KEYS, renderPlaybookInvocation } from '../../common/onyxPlaybooks.js';
 import { IOnyxPlaybookService } from './onyxPlaybookService.js';
+import { ONYX_PLAYBOOK_INPUT_SCHEMA } from '../../common/onyxToolInputSchemas.js';
 
 export const ONYX_PLAYBOOK_TOOL_ID = 'onyx_playbook';
 
@@ -46,13 +47,7 @@ export class OnyxPlaybookToolContribution extends Disposable {
 			source: ToolDataSource.Internal,
 			canBeReferencedInPrompt: true,
 			runsInWorkspace: true,
-			inputSchema: {
-				type: 'object',
-				properties: {
-					name: { type: 'string', description: 'The playbook\'s name, exactly as listed.' },
-				},
-				required: ['name'],
-			},
+			inputSchema: ONYX_PLAYBOOK_INPUT_SCHEMA,
 		};
 
 		const impl: IToolImpl = {

@@ -23,11 +23,12 @@ import { blendRetrievalSignals } from '../../common/onyxRetrievalBlend.js';
 import { qualifyWorkspacePath, resolveWorkspacePath } from '../../common/onyxWorkspacePaths.js';
 import { bm25PersistPath, indexCoverageNotes } from './onyxWorkspaceIndex.js';
 import { IOnyxWorkspaceAccessService } from './onyxWorkspaceAccess.js';
+import { ONYX_REPO_SYMBOLS_DEFAULT_RESULTS, ONYX_REPO_SYMBOLS_MAX_RESULTS, ONYX_RETRIEVAL_INPUT_SCHEMA } from '../../common/onyxToolInputSchemas.js';
 
 export const ONYX_RETRIEVAL_TOOL_ID = 'onyx_repoSymbols';
 
-const DEFAULT_RESULTS = 8;
-const MAX_RESULTS = 20;
+const DEFAULT_RESULTS = ONYX_REPO_SYMBOLS_DEFAULT_RESULTS;
+const MAX_RESULTS = ONYX_REPO_SYMBOLS_MAX_RESULTS;
 const SNIPPET_LINES = 12;
 const SNIPPET_LINE_CAP = 200;
 const MAX_CALL_EDGES = 8;
@@ -69,15 +70,7 @@ export class OnyxRetrievalToolContribution extends Disposable {
 			source: ToolDataSource.Internal,
 			canBeReferencedInPrompt: true,
 			runsInWorkspace: true,
-			inputSchema: {
-				type: 'object',
-				properties: {
-					query: { type: 'string', description: 'Symbol name or prefix to search for, e.g. "AgentLoop" or "invokeTool".' },
-					maxResults: { type: 'number', description: `How many matches to return (default ${DEFAULT_RESULTS}, max ${MAX_RESULTS}).` },
-					expand: { type: 'boolean', description: 'Also report the call graph of the best match: which functions call it and which it calls, each with file and line. Use when you need to understand how a symbol is used before changing it.' },
-				},
-				required: ['query'],
-			},
+			inputSchema: ONYX_RETRIEVAL_INPUT_SCHEMA,
 		};
 
 		const impl: IToolImpl = {

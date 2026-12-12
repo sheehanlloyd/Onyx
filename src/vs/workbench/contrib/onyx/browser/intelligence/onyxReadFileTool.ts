@@ -13,6 +13,7 @@ import { ILanguageModelToolsService, IToolData, IToolImpl, IToolInvocation, IToo
 import { formatNumberedLines, formatSize, ONYX_READ_FILE_MAX_BYTES, ONYX_READ_FILE_MAX_LINES, resolveLineRange, splitLines } from '../../common/onyxReadTools.js';
 import { IOnyxHarnessConfigService } from '../agent/onyxHarnessConfigService.js';
 import { IOnyxWorkspaceAccessService } from './onyxWorkspaceAccess.js';
+import { ONYX_READ_FILE_INPUT_SCHEMA } from '../../common/onyxToolInputSchemas.js';
 
 export const ONYX_READ_FILE_TOOL_ID = 'onyx_readFile';
 
@@ -44,15 +45,7 @@ export class OnyxReadFileToolContribution extends Disposable {
 			source: ToolDataSource.Internal,
 			canBeReferencedInPrompt: true,
 			runsInWorkspace: true,
-			inputSchema: {
-				type: 'object',
-				properties: {
-					path: { type: 'string', description: 'Workspace-relative path of the file, e.g. "src/app.ts".' },
-					startLine: { type: 'number', description: 'First line to return, 1-based. Defaults to 1.' },
-					endLine: { type: 'number', description: 'Last line to return, inclusive. Defaults to the end of the file.' },
-				},
-				required: ['path'],
-			},
+			inputSchema: ONYX_READ_FILE_INPUT_SCHEMA,
 		};
 
 		const impl: IToolImpl = {

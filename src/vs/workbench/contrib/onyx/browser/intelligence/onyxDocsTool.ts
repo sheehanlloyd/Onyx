@@ -14,11 +14,12 @@ import { IWorkbenchEnvironmentService } from '../../../../services/environment/c
 import { qualifyWorkspacePath } from '../../common/onyxWorkspacePaths.js';
 import { IOnyxControlPlaneService } from '../controlPlane/onyxControlPlaneService.js';
 import { docsPersistPath } from './onyxWorkspaceIndex.js';
+import { ONYX_DOCS_DEFAULT_RESULTS, ONYX_DOCS_INPUT_SCHEMA, ONYX_DOCS_MAX_RESULTS } from '../../common/onyxToolInputSchemas.js';
 
 export const ONYX_DOCS_TOOL_ID = 'onyx_docs';
 
-const DEFAULT_RESULTS = 4;
-const MAX_RESULTS = 8;
+const DEFAULT_RESULTS = ONYX_DOCS_DEFAULT_RESULTS;
+const MAX_RESULTS = ONYX_DOCS_MAX_RESULTS;
 
 /**
  * The `docs` tool: the agent's window into the offline documentation mirror —
@@ -49,14 +50,7 @@ export class OnyxDocsToolContribution extends Disposable {
 			source: ToolDataSource.Internal,
 			canBeReferencedInPrompt: true,
 			runsInWorkspace: true,
-			inputSchema: {
-				type: 'object',
-				properties: {
-					query: { type: 'string', description: 'What to look up, e.g. "express middleware error handling".' },
-					maxResults: { type: 'number', description: `How many documents to return (default ${DEFAULT_RESULTS}, max ${MAX_RESULTS}).` },
-				},
-				required: ['query'],
-			},
+			inputSchema: ONYX_DOCS_INPUT_SCHEMA,
 		};
 
 		const impl: IToolImpl = {

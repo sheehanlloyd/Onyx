@@ -15,7 +15,7 @@ import { Position } from '../../../../../editor/common/core/position.js';
 import { Range } from '../../../../../editor/common/core/range.js';
 import { Selection } from '../../../../../editor/common/core/selection.js';
 import { EndOfLinePreference, ITextModel } from '../../../../../editor/common/model.js';
-import { CodeActionProvider, CodeActionTriggerType, IWorkspaceTextEdit, WorkspaceEdit } from '../../../../../editor/common/languages.js';
+import { CodeActionProvider, CodeActionTriggerType, IWorkspaceFileEdit, IWorkspaceTextEdit, WorkspaceEdit } from '../../../../../editor/common/languages.js';
 import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
 import { IResolvedTextEditorModel, ITextModelService } from '../../../../../editor/common/services/resolverService.js';
 import { getCodeActions } from '../../../../../editor/contrib/codeAction/browser/codeAction.js';
@@ -23,12 +23,13 @@ import { CodeActionKind } from '../../../../../editor/contrib/codeAction/common/
 import { rename } from '../../../../../editor/contrib/rename/browser/rename.js';
 import { localize, localize2 } from '../../../../../nls.js';
 import { Action2, registerAction2 } from '../../../../../platform/actions/common/actions.js';
+import { IFileService } from '../../../../../platform/files/common/files.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
 import { IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { applyTextEdits, buildNameSuggestionPrompt, IOnyxTextEdit, parseNameSuggestions, renamePlaceholder } from '../../common/onyxRefactor.js';
+import { applyTextEdits, buildNameSuggestionPrompt, IOnyxTextEdit, parseNameSuggestions, planWorkspaceEdits, renamePlaceholder } from '../../common/onyxRefactor.js';
 import { qualifyWorkspacePath } from '../../common/onyxWorkspacePaths.js';
 import { runOneShot } from '../agent/onyxOneShot.js';
 import { IOnyxChangeSetService } from '../changes/onyxChangeSetService.js';
@@ -111,6 +112,7 @@ export class OnyxRefactorEngine {
 		@IEditorService private readonly _editorService: IEditorService,
 		@IQuickInputService private readonly _quickInputService: IQuickInputService,
 		@INotificationService private readonly _notificationService: INotificationService,
+		@IFileService private readonly _fileService: IFileService,
 	) { }
 
 	async renameSymbol(): Promise<void> {
@@ -266,13 +268,23 @@ export class OnyxRefactorEngine {
 	/** Converts a language-service WorkspaceEdit into staged, reviewable proposals. */
 	private async _stageWorkspaceEdit(edit: WorkspaceEdit, title: string, renameExtractionTo: string | undefined): Promise<void> {
 		const folders = this._workspaceService.getWorkspace().folders.map(f => ({ name: f.name, index: f.index }));
-		const byResource = new Map<string, { uri: URI; edits: IOnyxTextEdit[] }>();
-		for (const entry of edit.edits) {
-			const textEdit = entry as IWorkspaceTextEdit;
-			if (!textEdit.resource || !textEdit.textEdit) {
-				this._notificationService.notify({ severity: Severity.Warning, message: localize('onyx.refactor.unsupportedEdit', "This refactoring includes a file create/rename/delete, which the review surface does not stage yet — run it via the editor's own refactor command instead.") });
-				return;
+		const plan = planWorkspaceEdits(edit.edits);
+		const warned = new Set<string>();
+		for (const { kind } of plan.unsupported) {
+			if (warned.has(kind)) {
+				continue;
 			}
+			warned.add(kind);
+			const message = kind === 'rename'
+				? localize('onyx.refactor.unsupportedRename', "This refactoring renames a file, and the rename is not applied. Its text edits and new files are staged in Onyx Changes, and may refer to the new name — review them before accepting.")
+				: kind === 'delete'
+					? localize('onyx.refactor.unsupportedDelete', "This refactoring deletes a file, and the deletion is not applied. Its text edits and new files are staged in Onyx Changes for review.")
+					: localize('onyx.refactor.unsupportedEdit', "This refactoring includes a file create/rename/delete, which the review surface does not stage yet — run it via the editor's own refactor command instead.");
+			this._notificationService.notify({ severity: Severity.Warning, message });
+		}
+		const byResource = new Map<string, { uri: URI; edits: IOnyxTextEdit[] }>();
+		for (const entry of plan.text) {
+			const textEdit = entry as IWorkspaceTextEdit;
 			const key = textEdit.resource.toString();
 			const group = byResource.get(key) ?? { uri: textEdit.resource, edits: [] };
 			group.edits.push({
@@ -285,9 +297,34 @@ export class OnyxRefactorEngine {
 			byResource.set(key, group);
 		}
 
+		// A new file is staged as one proposal holding its whole content: what the edit creates it with, and
+		// the text edits the same refactoring makes to it. A file that is already there is not replaced
+		// unless the edit says to overwrite it; the edits to it are then staged like any other file's.
+		const creates: { path: string; content: string }[] = [];
+		for (const entry of plan.creates) {
+			const fileEdit = entry as IWorkspaceFileEdit;
+			const uri = fileEdit.newResource;
+			const folder = uri ? this._workspaceService.getWorkspaceFolder(uri) : undefined;
+			if (!uri || !folder || uri.scheme !== Schemas.file) {
+				continue;
+			}
+			if (!fileEdit.options?.overwrite && await this._fileService.exists(uri)) {
+				continue;
+			}
+			const key = uri.toString();
+			const initial = fileEdit.options?.contents ? (await fileEdit.options.contents).toString() : '';
+			const applied = applyTextEdits(initial, byResource.get(key)?.edits ?? []);
+			byResource.delete(key);
+			if (applied.kind === 'error') {
+				this._notificationService.notify({ severity: Severity.Error, message: localize('onyx.refactor.badEdit', "Refactoring aborted: {0}. No file was changed.", applied.error) });
+				return;
+			}
+			creates.push({ path: qualifyWorkspacePath(folders, folder.index, uri.path.slice(folder.uri.path.length + 1)), content: applied.content });
+		}
+
 		const files: IOnyxRefactorFileEdits[] = [];
 		const references: IReference<IResolvedTextEditorModel>[] = [];
-		let staging: OnyxRefactorStaging;
+		let staging: OnyxRefactorStaging = { kind: 'done', staged: [], notStaged: [] };
 		try {
 			for (const group of byResource.values()) {
 				const folder = this._workspaceService.getWorkspaceFolder(group.uri);
@@ -299,7 +336,9 @@ export class OnyxRefactorEngine {
 				const relative = group.uri.path.slice(folder.uri.path.length + 1);
 				files.push({ path: qualifyWorkspacePath(folders, folder.index, relative), model: reference.object.textEditorModel, edits: group.edits });
 			}
-			staging = await stageRefactorEdits(files, renameExtractionTo, this._changeSetService);
+			if (files.length > 0) {
+				staging = await stageRefactorEdits(files, renameExtractionTo, this._changeSetService);
+			}
 		} finally {
 			dispose(references);
 		}
@@ -307,12 +346,21 @@ export class OnyxRefactorEngine {
 			this._notificationService.notify({ severity: Severity.Error, message: localize('onyx.refactor.badEdit', "Refactoring aborted: {0}. No file was changed.", staging.error) });
 			return;
 		}
-		for (const { path, reason } of staging.notStaged) {
+		const stagedPaths = [...staging.staged];
+		const notStaged = [...staging.notStaged];
+		for (const { path, content } of creates) {
+			const outcome = await this._changeSetService.stageProposal(path, content);
+			if (outcome.ok && outcome.retained) {
+				stagedPaths.push(path);
+			} else {
+				notStaged.push({ path, reason: outcome.ok ? outcome.summary : outcome.error });
+			}
+		}
+		for (const { path, reason } of notStaged) {
 			this._notificationService.notify({ severity: Severity.Warning, message: localize('onyx.refactor.notStaged', "{0}: {1} was not staged. {2}", title, path, reason) });
 		}
-		const stagedPaths = staging.staged;
 		if (stagedPaths.length === 0) {
-			if (staging.notStaged.length === 0) {
+			if (notStaged.length === 0 && plan.unsupported.length === 0) {
 				this._notificationService.notify({ severity: Severity.Info, message: localize('onyx.refactor.nothingStaged', "The refactoring produced no stageable change.") });
 			}
 			return;

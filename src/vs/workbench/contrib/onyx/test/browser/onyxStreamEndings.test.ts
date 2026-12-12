@@ -124,7 +124,7 @@ suite('OnyxStreamEndings', () => {
 		}, {
 			boolean: [[], ['arguments must be boolean, got string']],
 			null: [[], ['arguments must be null, got number']],
-			unknownType: [],
+			unknownType: ['arguments has unknown schema type "date"'],
 			choice: ['arguments must be string or number, got boolean'],
 		});
 	});
