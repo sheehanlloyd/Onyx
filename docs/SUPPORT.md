@@ -39,7 +39,7 @@ recommending these two models for agent work is an open question for the owner (
 ## Extensions from Open VSX (D1)
 
 The gallery is open-vsx.org. These four were installed through the packaged application and reported
-active on 2026-12-18, on the packaged Onyx build of `45e6120dd74` (`node test/onyx/run-extension-smoke.mts`, R-32; result in
+active on 2026-12-18, on the packaged Onyx build of `12c719ce566` (`node test/onyx/run-extension-smoke.mts`, R-32; result in
 `docs/progress/extension-smoke.json`, screenshot `docs/images/onyx-extensions.png`):
 
 | Extension | Open VSX id | Version served that day | Installed | Reported active |
@@ -50,7 +50,7 @@ active on 2026-12-18, on the packaged Onyx build of `45e6120dd74` (`node test/on
 | GitLens | `eamodio.gitlens` | 19.8.0 | yes | yes |
 
 Python brings two dependencies with it, `ms-python.debugpy` 2026.6.0 and
-`ms-python.vscode-python-envs` 1.44.0. Versions are whatever the gallery serves; nothing is pinned.
+`ms-python.vscode-python-envs` 1.46.0. Versions are whatever the gallery serves; nothing is pinned.
 
 Failure recorded: the first attempt failed for all four with "Signature verification was not
 executed". This build has no signature verifier. **Onyx therefore does not verify extension
@@ -76,17 +76,17 @@ defaults are asserted in `onyxChatDefaults.test.ts`.
 ## Measured budgets (D8)
 
 One day's measurements on the reference machine (Apple M4 Pro, 24 GB, macOS 26.5.1), on the packaged Onyx build of
-`45e6120dd74`, 2026-12-18 (14:27 UTC), on mains (a 60 W adapter, automatic power mode), with the owner's other applications open. They are what happened
+`12c719ce566`, 2026-12-18 (19:04 UTC), on mains (a 60 W adapter, automatic power mode, the GPU at 37% before the run), with the owner's other applications open. They are what happened
 there, not promises; on another Mac they will differ. Source and method:
 `docs/progress/production-readiness.md`, raw: `docs/progress/budgets.json`.
 
 | | Measured |
 |---|---|
-| Start to a usable window | median 973 ms (5 starts, 964 to 1,389; each on a fresh profile with the application's files already in the disk cache) |
+| Start to a usable window | median 961 ms (5 starts, 946 to 1,367; each on a fresh profile with the application's files already in the disk cache) |
 | Idle CPU, all processes | mean 2.0% of one core over two minutes |
-| Idle memory, all processes (resident) | about 1,371 MB (on 2026-11-24 it moved between 650 and 1,370 MB within seconds) |
-| `qwen2.5-coder:7b`: first token cold, tokens a second | 2,467 ms with the model's files read from disk (2,311 ms of it loading the model); with the files already in the disk cache the load took 797 to 798 ms. 25.1, which is the machine that day and not the speed to expect: plain Ollama outside Onyx gave 22.9 to 23.9 straight after. The last measurement on a quiet machine with an 82 W adapter in High Power mode, on the build of `504b107685f` (2026-12-08), was 52.1 |
-| `qwen2.5-coder:1.5b`: first token cold, tokens a second | 1,123 ms (files read from disk), 165.6 (172.0 on 2026-12-08) |
+| Idle memory, all processes (resident) | about 1,382 MB (on 2026-11-24 it moved between 650 and 1,370 MB within seconds) |
+| `qwen2.5-coder:7b`: first token cold, tokens a second | 2,753 ms with the model's files read from disk (2,584 ms of it loading the model); with the files already in the disk cache the load took 797 to 798 ms. 26.4, which is the machine that day and not the speed to expect: plain Ollama outside Onyx gave 24.4 to 26.1 straight after. The last measurement on a quiet machine with an 82 W adapter in High Power mode, on the build of `504b107685f` (2026-12-08), was 52.1 |
+| `qwen2.5-coder:1.5b`: first token cold, tokens a second | 837 ms (files read from disk), 163.8 (172.0 on 2026-12-08) |
 | Model memory in the runtime | 7B about 4.7 GB, 1.5B about 1.1 GB |
 
 ## Target alpha contract: tools

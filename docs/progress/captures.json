@@ -1,8 +1,8 @@
 {
-	"ranAt": "2026-12-05T01:57:16.507Z",
+	"ranAt": "2026-12-18T19:43:47.053Z",
 	"product": {
 		"nameShort": "Onyx",
-		"commit": "9f8856cd480d21681f267ad54e598d3f3b94aae7"
+		"commit": "12c719ce5668af659d52be69b326f70e577a1d4e"
 	},
 	"runtime": "Ollama 0.33.0",
 	"model": "qwen2.5-coder:7b",
@@ -26,19 +26,19 @@
 		{
 			"file": "onyx-inline-edit.png",
 			"taken": true,
-			"note": "Cmd+I with qwen2.5-coder:7b: the proposal shown as hunks under the lines it would replace; the file unchanged. 3 s to the proposal",
+			"note": "Cmd+I with qwen2.5-coder:7b: the proposal shown as hunks under the lines it would replace; the file unchanged. 5 s to the proposal",
 			"model": "qwen2.5-coder:7b"
 		},
 		{
 			"file": "onyx-demo.mp4",
 			"taken": true,
-			"note": "the frames of onyx-demo.gif as a video, 9 frames at two a second",
+			"note": "the frames of onyx-demo.gif as a video, 11 frames at two a second",
 			"model": "qwen2.5-coder:7b"
 		},
 		{
 			"file": "onyx-demo.gif",
 			"taken": true,
-			"note": "inline edit with qwen2.5-coder:7b, one frame a second of real time played at two frames a second (labelled as sped up twice); 9 frames",
+			"note": "inline edit with qwen2.5-coder:7b, one frame a second of real time played at two frames a second (labelled as sped up twice); 11 frames",
 			"model": "qwen2.5-coder:7b"
 		},
 		{
@@ -56,7 +56,7 @@
 		{
 			"file": "onyx-debug.png",
 			"taken": true,
-			"note": "paused at the third line item (item =null) in src/report.js, then Onyx: Explain This Failure with qwen2.5-coder:7b; the reply is what the model said (7 s)",
+			"note": "paused at the third line item (item =null) in src/report.js, then Onyx: Explain This Failure with qwen2.5-coder:7b; the reply is what the model said (13 s)",
 			"model": "qwen2.5-coder:7b"
 		}
 	]
