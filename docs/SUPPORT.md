@@ -645,8 +645,11 @@ seconds later, in case the first cannot report. They are not settings in this re
 before a cut stays in the chat; the journal's turn record says `truncated` or `stalled`.
 
 **Tool arguments are checked before the tool is called.** A call's arguments are validated against the schema
-the tool was advertised with: `type`, `required`, `enum`, nested `properties`, `items`, and
-`additionalProperties: false`. A call that does not match is answered with what is wrong (for example
+the tool was advertised with: `type`, `required`, `enum`, nested `properties`, `items` (every item of an
+array), `minItems`/`maxItems`, `pattern`, `minLength`/`maxLength`, `minimum`/`maximum`, `oneOf`/`anyOf`, and
+`additionalProperties: false`. A schema whose `type` is not a JSON Schema type rejects the call rather than
+letting it through; a `pattern` that is not a regular expression is not held against the call. A call that
+does not match is answered with what is wrong, up to five problems (for example
 `arguments.timeoutSeconds must be number, got string`) and does not reach the tool. Nothing is coerced:
 `"30"` is not a number.
 
