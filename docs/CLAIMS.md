@@ -38,7 +38,7 @@ A model's edit is staged in Onyx Changes and is written to your file only when y
 
 ## C-04
 
-File: `README.md`
+File: `docs/FEATURES.md`
 
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts`
 
@@ -48,7 +48,7 @@ There is no "for this session" and no "always" in this release, and nothing a re
 
 ## C-05
 
-File: `README.md`
+File: `docs/FEATURES.md`
 
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.ts`
 
@@ -58,7 +58,7 @@ Support: `src/vs/workbench/contrib/onyx/test/browser/onyxTerminalApproval.test.t
 
 ## C-06
 
-File: `README.md`
+File: `docs/FEATURES.md`
 
 Support: `src/vs/workbench/contrib/onyx/test/browser/sim/onyxSim.test.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts`
 
@@ -68,7 +68,7 @@ Stop cancels a pending stage, and a dialog that Stop closed is not recorded as a
 
 ## C-07
 
-File: `README.md`
+File: `docs/FEATURES.md`
 
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxToolContract.test.ts`, `docs/progress/packaged-smoke-release.json`
 
@@ -78,7 +78,7 @@ Core's own `editFile` and `rename` write without staging and are excluded from t
 
 ## C-08
 
-File: `README.md`
+File: `docs/FEATURES.md`
 
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
 
@@ -88,7 +88,7 @@ By default (`onyx.inference.strictLocal`) Onyx uses a model only when the runtim
 
 ## C-09
 
-File: `README.md`
+File: `docs/FEATURES.md`
 
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
 
@@ -98,7 +98,7 @@ It does not use a cloud-backed model even through a runtime on this machine, a s
 
 ## C-10
 
-File: `README.md`
+File: `docs/FEATURES.md`
 
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
 
@@ -108,7 +108,7 @@ An endpoint on your network needs its own opt-in (`onyx.inference.allowLan`)
 
 ## C-11
 
-File: `README.md`
+File: `docs/FEATURES.md`
 
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxInferenceLocation.test.ts`
 
@@ -128,7 +128,7 @@ A clean edit to a clean file usually reads "not checked"
 
 ## C-13
 
-File: `README.md`
+File: `docs/FEATURES.md`
 
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxVerification.test.ts`
 
@@ -138,7 +138,7 @@ only when diagnostics for the file arrive after the acceptance and report no pro
 
 ## C-14
 
-File: `README.md`
+File: `docs/FEATURES.md`
 
 Support: `src/vs/platform/onyxRuntime/test/node/onyxDocsIndexer.test.ts`
 
@@ -148,7 +148,7 @@ The mirror is built from files already on disk; the tool makes no network reques
 
 ## C-15
 
-File: `README.md`
+File: `docs/TESTING.md`
 
 Support: `test/onyx/sim/baseline-exceptions.json`, `test/onyx/checks/module3-gate.test.mts`
 
@@ -158,7 +158,7 @@ The table of baseline exceptions, `test/onyx/sim/baseline-exceptions.json`, is e
 
 ## C-16
 
-File: `README.md`
+File: `docs/BENCHMARK-RESULTS.md`
 
 Support: `docs/benchmarks/2026-11-24/report.json`
 
@@ -168,7 +168,7 @@ used the native tool-call channel in 0 of 6 requests
 
 ## C-17
 
-File: `README.md`
+File: `docs/BENCHMARK-RESULTS.md`
 
 Support: `docs/benchmarks/2026-11-24/report.json`, `docs/research/data/exact.json`
 
@@ -178,7 +178,7 @@ No model reproduced a commit exactly.
 
 ## C-18
 
-File: `README.md`
+File: `docs/BENCHMARK-RESULTS.md`
 
 Support: `docs/benchmarks/2026-11-24/speculative.json`
 
@@ -188,7 +188,7 @@ code went from 47.3 to 70.4 tok/s, **1.49x**
 
 ## C-19
 
-File: `README.md`
+File: `docs/BENCHMARK-RESULTS.md`
 
 Support: `docs/benchmarks/2026-11-24/report.json`
 
@@ -198,7 +198,7 @@ the second runtime's version is null in the main report
 
 ## C-20
 
-File: `README.md`
+File: `docs/BENCHMARK-RESULTS.md`
 
 Support: `test/onyx/checks/c8-published-charts.test.mts`
 
@@ -208,7 +208,7 @@ it does not check the plotted values, so a chart could disagree with its report 
 
 ## C-21
 
-File: `README.md`
+File: `docs/BENCHMARK-RESULTS.md`
 
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxRepoBench.test.ts`, `docs/research/data/exact.json`
 
@@ -218,7 +218,7 @@ Since 2026-12-01 a score of 1.0 means the proposed file equals the author's file
 
 ## C-22
 
-File: `README.md`
+File: `docs/TESTING.md`
 
 Support: `test/onyx/checks/r43-provenance.test.mts`
 
@@ -228,7 +228,7 @@ Each agent run journals a versioned trace header with the harness configuration 
 
 ## C-23
 
-File: `README.md`
+File: `docs/FORK.md`
 
 Support: `NOTICE.md`, `REBASE.md`
 
@@ -238,7 +238,7 @@ Onyx added no third-party dependency to the upstream set.
 
 ## C-24
 
-File: `README.md`
+File: `docs/FORK.md`
 
 Support: `REBASE.md`
 
@@ -248,7 +248,7 @@ Onyx is a fork of [Code - OSS](https://github.com/microsoft/vscode) with the ups
 
 ## C-25
 
-File: `README.md`
+File: `docs/FEATURES.md`
 
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxChatDefaults.test.ts`
 
@@ -479,7 +479,7 @@ non-loopback address in any phase
 
 ## C-48
 
-File: `README.md`
+File: `docs/FEATURES.md`
 
 Support: `docs/images/MANIFEST.md`, `docs/brand/IDENTITY.md`
 
@@ -489,7 +489,7 @@ Onyx Dark is a near-black and Onyx Light a warm stone, and both use one gold acc
 
 ## C-49
 
-File: `README.md`
+File: `docs/research/FINDINGS.md`
 
 Support: `docs/research/results/2026-12-02-test-protocol/manifest.json`, `docs/research/results/2026-12-01-easy-tier/manifest.json`
 
@@ -499,7 +499,7 @@ four models from 1.5B to 14B, and three repositories: two of real commits and an
 
 ## C-50
 
-File: `README.md`
+File: `docs/research/FINDINGS.md`
 
 Support: `docs/research/results/2026-12-02-test-protocol/campaign.json`
 
@@ -777,16 +777,6 @@ Support: `docs/research/REPORT.md`
 the 7B solved 0, 10 and 13 of 33 under the three protocols
 ```
 
-## C-81
-
-File: `README.md`
-
-Support: `docs/research/REPORT.md`, `docs/research/data/numbers.json`, `docs/research/results/2026-12-02-test-protocol/results.jsonl`
-
-```text
-the 7B model passed the tests on 0 tasks with the editor's standard protocol, on 10 with repaired text and on 13 with edit-first
-```
-
 ## C-82
 
 File: `README.md`
@@ -795,16 +785,6 @@ Support: `docs/research/results/2026-12-02-test-protocol/results.jsonl`, `docs/r
 
 ```text
 Those 13 span five of the eleven task families.
-```
-
-## C-83
-
-File: `README.md`
-
-Support: `docs/research/REPORT.md`, `docs/research/data/numbers.json`, `docs/research/results/2026-12-02-test-protocol/results.jsonl`
-
-```text
-The 14B model passed 14, 16 and 13.
 ```
 
 ## C-84
