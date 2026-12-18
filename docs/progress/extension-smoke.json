@@ -1,8 +1,8 @@
 {
-	"ranAt": "2026-12-08T07:39:24.375Z",
+	"ranAt": "2026-12-18T08:02:38.666Z",
 	"product": {
 		"nameShort": "Onyx",
-		"commit": "504b107685f3668b5fc4814b65125b0d94ddad66"
+		"commit": "45e6120dd745569ebe3429fcd5379b80c38cdd9f"
 	},
 	"gallery": "https://open-vsx.org/vscode/gallery",
 	"alsoInstalled": [
@@ -14,7 +14,7 @@
 			"id": "ms-python.python",
 			"what": "Python",
 			"installed": true,
-			"version": "2026.10.0",
+			"version": "2026.14.0",
 			"activated": true,
 			"detail": "active; 36 command(s) registered; no operation: a language server or an interpreter would be needed",
 			"probe": {
@@ -58,13 +58,13 @@
 			"id": "eamodio.gitlens",
 			"what": "GitLens",
 			"installed": true,
-			"version": "19.7.0",
+			"version": "19.8.0",
 			"activated": true,
-			"detail": "active; 1146 command(s) registered; no operation: its views need a signed-in account for most features",
+			"detail": "active; 1150 command(s) registered; no operation: its views need a signed-in account for most features",
 			"probe": {
 				"id": "eamodio.gitlens",
 				"isActive": true,
-				"commands": 1146
+				"commands": 1150
 			}
 		}
 	],
