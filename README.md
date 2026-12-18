@@ -28,7 +28,7 @@
 
 Onyx is a code editor for macOS with an AI agent in it. What a model writes is a proposal, drawn in pencil, and reaches your file only when you accept a hunk. What you accept is drawn in ink. Every shell command the agent proposes asks before it runs.
 
-**Status: experimental alpha, not yet released.** There is [no download yet](#download), so [build from source](#building-from-source). Onyx is a fork of [Code - OSS](https://github.com/microsoft/vscode). One reference machine, an Apple M4 Pro with 24 GB, with Ollama and two pinned models ([what is supported](docs/SUPPORT.md)).
+**Status: experimental alpha, not yet released.** There is [no download yet](#download), so [build from source](#building-from-source). Onyx is a fork of [Code - OSS](https://github.com/microsoft/vscode). It is tested on one reference machine, an Apple M4 Pro with 24 GB, with Ollama and two pinned models ([what is supported](docs/SUPPORT.md)).
 
 Onyx was built by its maintainer with substantial help from AI coding assistants (Claude). The maintainer set the direction and requirements, reviewed and accepted the changes, and is responsible for every claim made here.
 
@@ -36,10 +36,8 @@ Onyx was built by its maintainer with substantial help from AI coding assistants
 
 - Edits are proposals. A model's edit is staged in Onyx Changes and is written to your file only when you accept a hunk. It is placed only where its quoted text matches your file exactly, once; otherwise it is refused and your file is untouched.
 - Commands ask. Every shell command the agent proposes asks before it runs, with Run Once or Deny. An approved command runs with your privileges.
-- Models run on this Mac. By default, models run on this Mac. Onyx measures the models you give it: a one-minute measurement on your Mac, then scores on tasks from your own git history.
+- Local models. Onyx measures the models you give it: a one-minute measurement on your Mac, then scores on tasks from your own git history.
 - It is a fork of Code - OSS, so the editor, the language features and the extension host are the ones you know. Extensions come from Open VSX.
-
-The default protocol is unchanged; for one request at a time, a 7B user can choose Try Edit-First for This Request. It rests on the test-scored study only: on this project's 33 held-out tasks the 7B solved 0 with the default protocol and 13 with edit-first, one run each on one machine ([docs/SUPPORT.md](docs/SUPPORT.md)). The test-scored study is described under [Research](#research).
 
 The full list, with screenshots, is in [docs/FEATURES.md](docs/FEATURES.md). [docs/COMPARISON.md](docs/COMPARISON.md) compares Onyx with Cline, Zed, VS Code with your own model, Void and Continue, task by task.
 
@@ -83,6 +81,8 @@ Scored by running each task's tests on original tasks (Amendment 6, held-out hal
 <!-- /generated:protocol-by-tests -->
 
 Those 13 span five of the eleven task families. With the editor's standard protocol the 7B staged an edit in 0 of 40 runs ([REPORT.md](docs/research/REPORT.md), section 6.11). A staged edit is not a solved task.
+
+Edit-first is a tool-call protocol that accepts no answer from the model until it has staged an edit. The default protocol is unchanged; for one request at a time, a 7B user can choose Try Edit-First for This Request. On the held-out tasks above the 7B solved more under edit-first than under the default protocol, one run each on one machine ([docs/SUPPORT.md](docs/SUPPORT.md)).
 
 The second took tasks from two real repositories and asked whether an attempt reproduced the author's change. On tasks taken from two real repositories, 0 of 3,739 attempts reproduced the author's change, counting two superseded campaigns. That score leaves open how many alternative fixes would have passed the tests. Neither study shows that the agent is useful with small local models.
 

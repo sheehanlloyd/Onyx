@@ -694,7 +694,7 @@ File: `README.md`
 Support: `docs/SUPPORT.md`, `docs/research/results/2026-12-02-test-protocol/manifest.json`
 
 ```text
-One reference machine, an Apple M4 Pro with 24 GB, with Ollama and two pinned models
+one reference machine, an Apple M4 Pro with 24 GB, with Ollama and two pinned models
 ```
 
 ## C-73
@@ -888,15 +888,6 @@ Support: `docs/research/results/2026-12-02-test-protocol/outcome-A6.6.json`, `do
 The default protocol is unchanged; for one request at a time, a 7B user can choose Try Edit-First for This Request.
 ```
 
-## C-94
-
-File: `README.md`
-
-Support: `docs/research/results/2026-12-02-test-protocol/outcome-A6.6.json`, `docs/research/results/2026-12-02-test-protocol/manifest.json`
-
-```text
-on this project's 33 held-out tasks the 7B solved 0 with the default protocol and 13 with edit-first, one run each on one machine
-```
 
 ## C-95
 
