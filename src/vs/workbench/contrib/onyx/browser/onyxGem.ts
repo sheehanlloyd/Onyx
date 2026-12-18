@@ -25,7 +25,7 @@ export function renderOnyxGem(size: number): SVGElement {
 
 	svg.appendChild($.SVG('path', {
 		'fill-rule': 'evenodd',
-		d: 'M4.5 1 H11.5 A3.5 3.5 0 0 1 15 4.5 V11.5 A3.5 3.5 0 0 1 11.5 15 H4.5 A3.5 3.5 0 0 1 1 11.5 V4.5 A3.5 3.5 0 0 1 4.5 1 Z M2 9 h2 v2 h-2 Z M5 8 h2 v2 h-2 Z M8 7 h7 v2 h-7 Z',
+		d: 'M4.5 1 H11.5 A3.5 3.5 0 0 1 15 4.5 V11.5 A3.5 3.5 0 0 1 11.5 15 H4.5 A3.5 3.5 0 0 1 1 11.5 V4.5 A3.5 3.5 0 0 1 4.5 1 Z M1 8 h2 v2 h-2 Z M4 7 h2 v2 h-2 Z M7 6 h8 v2 h-8 Z',
 	}));
 
 	return svg;

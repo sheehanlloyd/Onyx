@@ -63,6 +63,24 @@ def bar(p, q, width):
 	return f'M{f(p[0] + nx, p[1] + ny)} L{f(q[0] + nx, q[1] + ny)} L{f(q[0] - nx, q[1] - ny)} L{f(p[0] - nx, p[1] - ny)} Z'
 
 
+def clip_x(path, left, right):
+	"""Clips a closed polygon path of M/L points (as `bar` writes) to left <= x <= right, so a piece of the band that
+	meets the tile's straight side ends on it exactly (a hole cut by evenodd then leaves no sliver outside the tile)."""
+	numbers = [float(v) for v in path.replace('M', ' ').replace('L', ' ').replace('Z', ' ').split()]
+	points = list(zip(numbers[0::2], numbers[1::2]))
+	for edge, keep in ((left, lambda x: x >= left), (right, lambda x: x <= right)):
+		clipped = []
+		for i, (px, py) in enumerate(points):
+			qx, qy = points[(i + 1) % len(points)]
+			if keep(px):
+				clipped.append((px, py))
+			if keep(px) != keep(qx):
+				t = (edge - px) / (qx - px)
+				clipped.append((edge, py + t * (qy - py)))
+		points = clipped
+	return 'M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in points) + ' Z'
+
+
 def bars(start, end, width, dashes, dash, gap):
 	"""The band as straight-ended bars: `dashes` dashes of length `dash`, gaps of `gap`, then the stroke to the end."""
 	(x0, y0), (x1, y1) = start, end
@@ -92,10 +110,23 @@ def segments(start, end, width, dashes, dash, gap):
 
 
 DIRECTION = brand['direction']
-# Direction a: the tile is the stone. The band crosses the tile, centred, from margin to margin.
-# The band runs through the stone: the first dash starts one corner radius in from the tile's left edge, and the
-# stroke runs off its right edge (clipped).
-BAND_FROM, BAND_TO = line_points(285, 1010, 512)
+# Direction a: the tile is the stone. The band runs through the stone from edge to edge, through the tile's centre:
+# the first dash starts at the tile's left edge and the stroke runs off its right edge (clipped), so the band has no
+# free end and reads as a stratum in the stone, not as an object lying on it.
+BAND_WIDTH = 88
+BAND_DASH, BAND_GAP = 104, 44
+
+
+def band_ends(left, right):
+	"""Where the band, rising at 12 degrees through the tile's centre (512, 512), crosses x = left and x = right."""
+	at = lambda x: (x, 512 - (x - 512) * math.tan(TILT))
+	return at(left), at(right)
+
+
+BAND_FROM, BAND_TO = band_ends(100, 1010)
+# The tile's rim: a lighter edge inside the body, so the black tile keeps its outline on a dark ground and in a dark
+# Dock. It is an edge, not a shine: one even line all round.
+RIM_WIDTH, RIM_OPACITY = 10, 0.12
 
 
 def grad(gid, colours):
@@ -118,11 +149,11 @@ def icon(full, direction=None):
 	tile = {'a': 'onyx', 'b': 'ivoryTile', 'c': 'charcoal'}[d]
 	body = ('<rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#o-tile)"/>') if full else (
 		'<rect x="100" y="100" width="824" height="824" rx="185" fill="url(#o-tile)" filter="url(#o-shadow)"/>'
-		f'<rect x="101.5" y="101.5" width="821" height="821" rx="183.5" fill="none" stroke="#FFFFFF" stroke-opacity="{0.1 if d != "b" else 0.0}" stroke-width="3"/>')
+		f'<rect x="{100 + RIM_WIDTH / 2:g}" y="{100 + RIM_WIDTH / 2:g}" width="{824 - RIM_WIDTH:g}" height="{824 - RIM_WIDTH:g}" rx="{185 - RIM_WIDTH / 2:g}" fill="none" stroke="#FFFFFF" stroke-opacity="{RIM_OPACITY if d != "b" else 0.0}" stroke-width="{RIM_WIDTH}"/>')
 	scale = 'transform="translate(512 512) scale(1.2) translate(-512 -512)"' if full else ''
 	note = 'full bleed, for Linux, Windows tiles and the web manifest' if full else 'macOS grid: 824 body, radius 185'
 	if d == 'a':
-		dashes, stroke = bars(BAND_FROM, BAND_TO, 62, 2, 92, 40)
+		dashes, stroke = bars(BAND_FROM, BAND_TO, BAND_WIDTH, 2, BAND_DASH, BAND_GAP)
 		soft = 'stroke-width="4" stroke-linejoin="round"'
 		inner = (f'<clipPath id="o-clip"><path d="{squircle(100, 100, 824, 824, 185)}"/></clipPath><g clip-path="url(#o-clip)">'
 			f'<path d="{" ".join(dashes)}" fill="{brand["gold"]}" stroke="{brand["gold"]}" {soft}/>'
@@ -144,11 +175,12 @@ def icon(full, direction=None):
 # sizes; the step carries the rise). The stroke is about three times a dash, so the pieces read as one band, not eyes.
 # On black, the gold dashes hold at every size, 16 px included.
 OPTICAL_A = {
-	# size: (body inset, body radius, [(x, y, w, h, colour)])
-	16: (1, 3.5, [(2, 9, 2, 2, 'gold'), (5, 8, 2, 2, 'gold'), (8, 7, 7, 2, 'ivory')]),
-	20: (1, 4.5, [(3, 11, 3, 2, 'gold'), (7, 10, 3, 2, 'gold'), (11, 9, 8, 2, 'ivory')]),
-	24: (1, 5.5, [(3, 13, 4, 2, 'gold'), (8, 12, 4, 2, 'gold'), (13, 11, 10, 2, 'ivory')]),
-	32: (1.5, 7, [(4, 17, 5, 2, 'gold'), (11, 16, 5, 2, 'gold'), (18, 15, 12.5, 2, 'ivory')]),
+	# size: (body inset, body radius, [(x, y, w, h, colour)]). The band runs from the body's left edge to its right
+	# edge and its rows are centred on the tile, as in the master; every edge is on a whole pixel.
+	16: (1, 3.5, [(1, 8, 2, 3, 'gold'), (4, 7, 2, 3, 'gold'), (7, 6, 8, 3, 'ivory')]),
+	20: (1, 4.5, [(1, 10, 3, 3, 'gold'), (5, 9, 3, 3, 'gold'), (9, 8, 10, 3, 'ivory')]),
+	24: (1, 5.5, [(1, 12, 4, 3, 'gold'), (6, 11, 4, 3, 'gold'), (11, 10, 12, 3, 'ivory')]),
+	32: (1, 7, [(1, 16, 5, 4, 'gold'), (8, 15, 5, 4, 'gold'), (15, 14, 16, 4, 'ivory')]),
 }
 OPTICAL_STONE = {
 	# size: (body inset, body radius, stone width, stone base row, [(x, y, w, h, colour)])
@@ -158,6 +190,9 @@ OPTICAL_STONE = {
 	32: (1.5, 7, 25, 24, [(5, 19, 4, 2, 'gold'), (10, 18, 4, 2, 'gold'), (15, 17, 12, 2, 'ivory')]),
 }
 OPTICAL = OPTICAL_A
+# The one-colour glyph's band on the 16 grid: two rows, not three. Cut as holes through a single shape, a three-row band
+# splits the tile into heavy bars that read as a letter; two rows keep it a tile with a band through it.
+GLYPH_16 = [(1, 8, 2, 2), (4, 7, 2, 2), (7, 6, 8, 2)]
 
 
 def stone_transform(size, width, base):
@@ -176,9 +211,11 @@ def icon_optical(size, direction=None):
 	if d == 'a':
 		inset, radius, rects = OPTICAL_A[size]
 		pieces = ''.join(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{brand[c]}"/>' for x, y, w, h, c in rects)
+		rim = (f'\t<rect x="{inset + 0.5:g}" y="{inset + 0.5:g}" width="{size - 2 * inset - 1:g}" height="{size - 2 * inset - 1:g}" rx="{radius - 0.5:g}" '
+			f'fill="none" stroke="#FFFFFF" stroke-opacity="{RIM_OPACITY}" stroke-width="1"/>\n')
 		return (head + f'\t<defs>{grad(f"o{size}-tile", brand[tile])}</defs>\n'
 			f'\t<rect x="{inset}" y="{inset}" width="{size - 2 * inset}" height="{size - 2 * inset}" rx="{radius}" fill="url(#o{size}-tile)"/>\n'
-			f'\t<g shape-rendering="crispEdges">{pieces}</g>\n</svg>\n')
+			f'{rim}\t<g shape-rendering="crispEdges">{pieces}</g>\n</svg>\n')
 	inset, radius, width, base, rects = OPTICAL_STONE[size]
 	pieces = ''.join(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{brand[c]}"/>' for x, y, w, h, c in rects)
 	edge = f' stroke="{brand["edge"]}" stroke-width="{0.9 / (width / STONE_BOX[2]):.1f}"' if d == 'c' else ''
@@ -198,8 +235,10 @@ def glyph_path():
 	"""The one-colour glyph at large sizes, on the 1024 canvas: in direction a the tile with the band as holes; in b and c
 	the stone with one dash and the stroke as holes (fill-rule evenodd)."""
 	if DIRECTION == 'a':
-		dashes, stroke = bars(BAND_FROM, line_points(285, 924, 512)[1], 78, 2, 92, 44)
-		return f'{squircle(100, 100, 824, 824, 185)} {" ".join(dashes)} {stroke}'
+		start, end = band_ends(100, 960)
+		dashes, stroke = bars(start, end, BAND_WIDTH * 1.15, 2, BAND_DASH, BAND_GAP)
+		pieces = [clip_x(piece, 100, 924) for piece in dashes + [stroke]]
+		return f'{squircle(100, 100, 824, 824, 185)} {" ".join(pieces)}'
 	start, end = line_points(318, 742)
 	dashes, stroke = segments(start, end, 84, 1, 150, 54)
 	return f'{STONE} {" ".join(dashes)} {stroke}'
@@ -220,7 +259,7 @@ def glyph():
 	row higher. Directions b and c: the stone with one dash and the stroke as holes."""
 	if DIRECTION == 'a':
 		tile = squircle(1, 1, 14, 14, 3.5)
-		holes = ' '.join(f'M{x} {y} h{w} v{h} h{-w} Z' for x, y, w, h, _ in OPTICAL_A[16][2])
+		holes = ' '.join(f'M{x} {y} h{w} v{h} h{-w} Z' for x, y, w, h in GLYPH_16)
 		body = f'{tile} {holes}'
 		what = 'the tile with its band cut through it, two dashes then the stroke, each a row higher'
 	else:

@@ -143,21 +143,21 @@ It never uses the gold hue, green-as-ok or red-as-error at full strength.
 
 ## The mark: the tile is the stone
 
-A squircle of polished black onyx carries one band, rising at 12 degrees. The band runs through the stone: it starts one corner radius in from the tile's left edge as two gold dashes (proposed) and continues as one solid ivory stroke (accepted) that runs off the tile's right edge. Hard, dark and simple: it reads as a black stone at Dock size and keeps the old streak's direction. The ends of every piece are cut square; nothing is rounded into a pill, so no two pieces read as eyes.
+A squircle of polished black onyx carries one band, rising at 12 degrees through the tile's centre. The band runs through the stone from edge to edge: it enters at the tile's left edge as two gold dashes (proposed) and continues as one solid ivory stroke (accepted) that runs off the tile's right edge. Because it has no free end, it reads as a stratum in the stone, not an object lying on it. A quiet lighter rim keeps the black tile's outline on a dark ground and in a dark Dock. Hard, dark and simple: it reads as a black stone at Dock size and keeps the old streak's direction. The ends of every piece are cut square; nothing is rounded into a pill, so no two pieces read as eyes.
 
 Three directions were drawn and compared at 16, 32, 128 and 512 px (`identity/explorations/onyx-{a,b,c}*`, and the review sheets):
 - **a, the tile is the stone** (chosen): the clearest at 16 px, where the two gold dashes and the ivory stroke stay distinct, and the hardest-looking.
 - **b, a black stone on an ivory tile**: the stone and its band turn to mush at 16 px, and the pale tile reads soft.
 - **c, a black stone on a charcoal tile with a lighter edge**: the edge and the stone merge at 16 and 32 px.
 
-An early long draft of a read as a cigarette (a thick ivory bar with a gold end, sitting low); the band was made thinner and run through the edge so that it reads as a band in stone, not an object.
+An early long draft of a read as a cigarette (a thick ivory bar with a gold end, sitting low); the band was made thinner and run through the right edge. A later version started the band one corner radius in from the left edge, which left it a free gold end and brought the same reading back, and it was thin (62 on the 1024 canvas) and low on the left. On 2026-12-18 the band was run through both edges and the tile's centre and made heavier (88), and the rim was added; the sheet `mark-before-after.png` shows the change at 16 to 1024 px, on light and dark grounds and in a Dock row.
 
 | File | Use |
 | --- | --- |
-| `identity/mark/icon.svg` | App icon master: 1024 canvas, macOS grid (824 body, radius 185, soft shadow) |
+| `identity/mark/icon.svg` | App icon master: 1024 canvas, macOS grid (824 body, radius 185, soft shadow, a 10-unit rim at 12% white) |
 | `identity/mark/icon-{16,20,24,32}.svg` | Optical sizes, each drawn for its own pixel grid (below); 40 px uses the 32 drawing |
 | `identity/mark/icon-full.svg` | Full-bleed body for Linux, Windows tiles and the web manifest |
-| `identity/mark/glyph.svg` | One-colour glyph (`currentColor`) drawn on the 16 grid: the tile with its band cut through it in whole pixels, two dashes then the stroke, each a row higher. One path, `fill-rule="evenodd"` |
+| `identity/mark/glyph.svg` | One-colour glyph (`currentColor`) drawn on the 16 grid: the tile with its band cut through it from edge to edge in whole pixels, two dashes then the stroke, each a row higher, two rows tall (three would split the tile into bars that read as a letter). One path, `fill-rule="evenodd"` |
 | `identity/mark/letterpress-{dark,light,hcDark,hcLight}.svg` | Empty-editor watermark |
 | `identity/mark/theme-preview-onyx-{dark,light,hcDark,hcLight}.svg` | First-run theme picker tiles |
 | `identity/mark/png/` | Renders at 16 to 1024 and the platform sizes; the glyph at 16, 32 and 64 on light and dark |
@@ -170,14 +170,14 @@ An early long draft of a read as a cigarette (a thick ivory bar with a gold end,
 - In the icon, the dashes are gold and the stroke is ivory on black. In one colour, the whole band is cut out.
 - Do not put the glyph on gold, outline it, animate the dashes, round the pieces into pills, or make the stone shine or sparkle like a gem.
 
-**Optical sizes.** Below 48 px the master is not scaled down; each size is its own drawing on its own pixel grid. The body sits on pixel edges, the band is whole-pixel rectangles, and each piece steps up one row (a 12 degree line cannot be drawn crisply this small; the step carries the rise). The stroke is about three times a dash and runs to the tile's edge. On black, the gold dashes hold at every size.
+**Optical sizes.** Below 48 px the master is not scaled down; each size is its own drawing on its own pixel grid. The body sits on pixel edges with a one-pixel rim, the band is whole-pixel rectangles running from the body's left edge to its right edge with its rows centred on the tile, and each piece steps up one row (a 12 degree line cannot be drawn crisply this small; the step carries the rise). The stroke is about three times a dash or more. On black, the gold dashes hold at every size.
 
 | Size | Band | Dashes |
 | --- | --- | --- |
-| 16 | 2 px | two, 2 px each, gold |
-| 20 | 2 px | two, 3 px each, gold |
-| 24 | 2 px | two, 4 px each, gold |
-| 32 (and 40) | 2 px | two, 5 px each, gold |
+| 16 | 3 px | two, 2 px each, gold |
+| 20 | 3 px | two, 3 px each, gold |
+| 24 | 3 px | two, 4 px each, gold |
+| 32 (and 40) | 4 px | two, 5 px each, gold |
 
 Each was checked enlarged and at 1x on light and dark grounds.
 
@@ -254,6 +254,7 @@ python3 docs/brand/tools/package-icons.py docs/brand/identity/mark/png icon docs
 python3 docs/brand/tools/dmg-background.py docs/brand/tokens/identity.json docs/brand/identity/platform/darwin
 python3 docs/brand/tools/inno-bitmaps.py docs/brand/tokens/identity.json docs/brand/identity/mark/png/icon-1024.png docs/brand/identity/platform/win32
 node docs/brand/tools/identity-sheet.mts
+node docs/brand/tools/mark-sheet.mts docs/brand/mark-sheet.png docs/brand/identity/mark   # the mark at 16 to 1024 px, light, dark and Dock
 ```
 
 `package-icons.py` without arguments writes the identity's platform files straight into `resources/`; `dmg-background.py` and `inno-bitmaps.py` take the token file and a folder (`build/darwin`, `resources/win32`) for the product's files, and draw the retired Touchstone versions only when run without arguments.
