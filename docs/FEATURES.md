@@ -42,7 +42,7 @@ What Onyx does today, grouped by what it is for. Every statement describes the b
   asks the runtime whether the draft is attached (LM Studio reports it; a
   runtime that does not say is reported as unknown), then runs the same code and
   prose prompts again and reports each. On this Mac, with LM Studio and a 0.5B
-  draft, the draft [sped up code and did not speed up prose](#speculative-decoding).
+  draft, the draft [sped up code and did not speed up prose](./BENCHMARK-RESULTS.md#speculative-decoding).
 
 #### Where inference happens
 
@@ -188,7 +188,7 @@ runtime reported, not that the location was verified.
   message and must reproduce the change. Scores are F1 over the lines the author
   added and removed, capped at 0.5 when the model deletes a line the author
   kept, and 1.0 now means the author's file exactly (see
-  [scores](#scores-on-this-repositorys-own-commits)). They can feed the router.
+  [scores](./BENCHMARK-RESULTS.md#scores-on-this-repositorys-own-commits)). They can feed the router.
   In the committed runs on this repository no model reproduced a change
   exactly; the scores are low for every model and have not been shown to rank
   them.
@@ -296,6 +296,6 @@ detection. This screen has no account step.*
 <sub>The packaged build, 2026-12-04 (`docs/images/MANIFEST.md`).</sub>
 
 *Onyx Dark is a near-black and Onyx Light a warm stone, and both use one gold accent that marks what waits for your decision
-([docs/brand/IDENTITY.md](docs/brand/IDENTITY.md)). Both themes ship with high-contrast variants, pinned as the product defaults.*
+([docs/brand/IDENTITY.md](./brand/IDENTITY.md)). Both themes ship with high-contrast variants, pinned as the product defaults.*
 
 </details>
