@@ -3,5 +3,6 @@
 	     one row per piece. -->
 	<defs><linearGradient id="o24-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22201E"/><stop offset="1" stop-color="#12100E"/></linearGradient></defs>
 	<rect x="1" y="1" width="22" height="22" rx="5.5" fill="url(#o24-tile)"/>
-	<g shape-rendering="crispEdges"><rect x="3" y="13" width="4" height="2" fill="#E3A93B"/><rect x="8" y="12" width="4" height="2" fill="#E3A93B"/><rect x="13" y="11" width="10" height="2" fill="#EEE8DC"/></g>
+	<rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1"/>
+	<g shape-rendering="crispEdges"><rect x="1" y="12" width="4" height="3" fill="#E3A93B"/><rect x="6" y="11" width="4" height="3" fill="#E3A93B"/><rect x="11" y="10" width="12" height="3" fill="#EEE8DC"/></g>
 </svg>
