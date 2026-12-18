@@ -1,5 +1,7 @@
 # Product name research
 
+*Contents: the research behind the name. Written by hand; not generated.*
+
 Preliminary research, not legal clearance.
 
 **Name (2026-12-04): Onyx, again.** On 2026-12-04 the product was renamed from Lodvane to Rockling (branch `rockling-rename`) and returned to Onyx the same day, at the owner's decision (branch `onyx-integration`). The identity drawn for Rockling was kept: Onyx is a banded stone, and its band is drawn in pencil, then ink (`docs/brand/IDENTITY.md`).

@@ -1034,7 +1034,7 @@ tools; it makes no claim that reading or editing works.
 
 ## Optional feature states
 
-ActionPlan §3 and §15: each item starts **planned**; the module that owns it ends with it **included**
+Each item starts **planned**; the module that owns it ends with it **included**
 (the default under DEC-12) or **deferred** for a HUMAN-approved technical blocker with its fallback
 tested. The module gate runner reads this table (`| item | state |`).
 

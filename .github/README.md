@@ -41,5 +41,5 @@ next one: it fails on any workflow file that is not `onyx-*.yml`.
 | `actions/` | kept | Composite actions; nothing references them now, and they run nothing on their own |
 | `rulesets/`, `codeql/`, `sandbox.yml`, `hooks/` | kept | Inputs of the deleted workflows and of upstream's hosted agent sandbox (ruleset definitions, a code-scanning configuration, a sandbox size, a session hook that runs only inside that sandbox). Nothing in this repository reads them, and they run nothing on their own |
 
-Old disabled entries in GitHub's Actions history are not a failed gate (ActionPlan A11). On an upstream
+Old disabled entries in GitHub's Actions history are not a failed gate (work item A11, `docs/progress/A11.md`). On an upstream
 merge, take the Onyx side for every file in the second table; `REBASE.md` lists each one.

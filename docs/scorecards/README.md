@@ -1,5 +1,7 @@
 # Scorecards from other machines
 
+*Contents: scorecards shared by other people. Each is the output of the measure command; the folder is not otherwise generated.*
+
 A scorecard is what `Onyx: Measure Models for This Repository` produces: local models measured on a repository's own tasks, on one machine, with everything needed to read the numbers. This folder collects scorecards people chose to share.
 
 **Sharing one is opt-in and manual. Onyx never uploads anything.** The command writes three files into `.onyx/scorecards/<time>/` in your workspace only when you choose to save it, and they stay there until you move them.

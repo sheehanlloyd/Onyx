@@ -353,7 +353,7 @@ are tracked. The decision, recorded here so that it is not re-litigated at every
 - On an upstream merge, take upstream's side for every `.sqlite` pointer and for `.gitattributes`.
 
 Removal of the fixtures is therefore **not** a release gate; the documented install strategy handles them
-(ActionPlan A10).
+(work item A10, `docs/progress/A10.md`).
 
 ## Inherited automation (A11)
 
