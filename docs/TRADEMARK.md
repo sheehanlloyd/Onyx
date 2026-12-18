@@ -37,7 +37,7 @@ actually builds and tests.
 
 Everything you need to change is in one file. Set `nameShort`, `nameLong`,
 `applicationName`, `dataFolderName`, and `darwinBundleIdentifier` in
-[`product.json`](product.json), and replace the icons in `resources/`. Onyx
+[`product.json`](../product.json), and replace the icons in `resources/`. Onyx
 deliberately keeps its own branding confined there rather than scattering it
 through the source, so that rebranding a fork is a small, honest edit rather
 than a hunt.
@@ -52,7 +52,7 @@ GitHub profile.
 **No rights in the name Onyx are claimed.** Other software already uses the
 name Onyx, among it an open-source AI platform and a macOS maintenance
 utility, and no clearance search by a person has been done
-([docs/naming/README.md](docs/naming/README.md)). What this file asks of forks
+([naming/README.md](naming/README.md)). What this file asks of forks
 (ship under your own name) is so that people know which build they have, not
 an assertion of a trademark.
 

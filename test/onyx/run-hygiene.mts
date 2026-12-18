@@ -59,13 +59,11 @@ const ONYX_SCOPE = [
 	'.github/pull_request_template.md',
 	'.github/README.md',
 	'README.md',
-	'ONYX.md',
-	'ROADMAP.md',
+	'docs/ROADMAP.md',
 	'CITATION.cff',
-	'LAUNCH.md',
 	'REBASE.md',
 	'NOTICE.md',
-	'TRADEMARK.md',
+	'docs/TRADEMARK.md',
 	'product.json',
 ];
 

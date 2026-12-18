@@ -9,7 +9,7 @@ This file says what Onyx is, who it is for, and how it talks. It is the source f
 1. The descriptor is **"A local-first AI code editor."** with the indefinite article everywhere. The definite article is dropped, so the "if the owner approves" branch in section 1 and the table in section 2 no longer apply.
 2. The tagline "Your machine. Your code. Your call." appears only where the "by default" line can sit directly beneath it (the README hero does). The social card and the repository description use the descriptor instead.
 3. README hero order: tagline, then "The model proposes. You decide." as the subline, then "Proposals in pencil. Accepted work in ink." as the figure caption.
-4. No rights claim for the name anywhere. ROADMAP.md keeps its clearance-search line, written for Onyx, and says that other software already uses the name.
+4. No rights claim for the name anywhere. docs/ROADMAP.md keeps its clearance-search line, written for Onyx, and says that other software already uses the name.
 5. Accepting a proposal is "in ink", never "verified" or "ok". Green and "verified" are for results that were checked (C-13).
 
 ## How to read the citations
@@ -46,7 +46,7 @@ Onyx is a banded stone. Its band is drawn in pencil, then ink. Use this once, in
 
 Each line is a boundary the product's own records already draw. Say them plainly where they matter.
 
-- **Not released.** No download exists and no signed build has been made (docs/RELEASING.md, ROADMAP.md). Building from source is the only route.
+- **Not released.** No download exists and no signed build has been made (docs/RELEASING.md, docs/ROADMAP.md). Building from source is the only route.
 - **Not a model.** It runs models served by Ollama (supported) or another OpenAI-compatible server (best effort).
 - **Not shown to be useful with small local models.** That is the open question of the project, and the results lean against it so far.
 - **Not a sandbox.** An approved command runs with your privileges.
@@ -61,7 +61,7 @@ These are for the coordinator. Neither blocks phase 1.
 1. **"The local-first AI code editor."** The definite article reads as "the only" or "the best", both on the banned list. The comparison document lists tools that run local models. Recommendation: use **"A local-first AI code editor."** in running text, and keep "The" only if the owner approves it as a superlative (`publicClaimsApprovedOn` in `docs/progress/owner-decisions.json` is null, and DEC-09 is a CI check). "Local-first" itself is supported only in the by-default sense (C-61, C-62): the models run on this machine by default, and three settings change that. It must not be used as "your code never leaves".
 2. **"Your machine."** In the tagline, it is a slogan. Anywhere it appears as a statement, the next line has to carry the qualifier "by default" (C-61). On a surface with no room for the second line (a social card, a repository description), use the descriptor line with "by default" or leave the tagline off.
 
-A third, outside the words: **the name Onyx has had no clearance search, and other software already uses it** (among it an open-source AI platform and a macOS maintenance utility). ROADMAP.md records the same gap ("a clearance search by a person"). TRADEMARK.md says it is not legal advice and registers nothing. Do not state any rights claim for the name until someone has searched.
+A third, outside the words: **the name Onyx has had no clearance search, and other software already uses it** (among it an open-source AI platform and a macOS maintenance utility). docs/ROADMAP.md records the same gap ("a clearance search by a person"). docs/TRADEMARK.md says it is not legal advice and registers nothing. Do not state any rights claim for the name until someone has searched.
 
 ## 2. Tagline system
 
@@ -85,13 +85,13 @@ Records: C-61, C-03.
 
 > Onyx is an experimental code editor for macOS, a fork of Code - OSS. By default, models run on this machine through a local runtime such as Ollama. A model's edit is a proposal until you accept a hunk, and every shell command the agent proposes asks before it runs. It is an alpha. No download exists yet.
 
-Records: C-24, C-61, C-03, C-01. "Such as Ollama": docs/SUPPORT.md (Ollama 0.33.0 is the supported runtime; the others are best effort, which "such as" slightly overstates, so phase 3 should write "Ollama is the supported one"). "No download exists yet": ROADMAP.md, new entry.
+Records: C-24, C-61, C-03, C-01. "Such as Ollama": docs/SUPPORT.md (Ollama 0.33.0 is the supported runtime; the others are best effort, which "such as" slightly overstates, so phase 3 should write "Ollama is the supported one"). "No download exists yet": docs/ROADMAP.md, new entry.
 
 **Long** (about 120 words):
 
 > Onyx is an experimental code editor for macOS, built on Code - OSS, for people who want an AI agent that stays on their side of the table. By default the models run on your Mac, through a runtime such as Ollama, and there is no account to create. What a model writes is a proposal, drawn in pencil: dashed and gold, written to your file only when you accept a hunk. What you accept is drawn in ink. Every shell command the agent proposes asks before it runs, once, with no "always". Onyx also measures the models you give it, on tasks taken from your own git history. It is an alpha with no download yet, tested on one machine, and its research report keeps its negative results where you can read them.
 
-Records, in order: C-24 (fork); C-61, C-62 (by default, no account); C-03 (hunk acceptance); C-48 and IDENTITY.md (pencil and ink, gold marks what waits for you); C-01 and C-04 (asks, no "always"); measures models on your git history: **new entry**, support `src/vs/workbench/contrib/onyx/browser/models/onyxMeasureModel.ts` and `docs/research/results/2026-11-22-reference-measure/scorecard.md`; alpha with no download, one machine: ROADMAP.md, docs/SUPPORT.md ("Every run recorded in this repository is on one machine"), **new entry**; negative results kept: REPORT section 7.
+Records, in order: C-24 (fork); C-61, C-62 (by default, no account); C-03 (hunk acceptance); C-48 and IDENTITY.md (pencil and ink, gold marks what waits for you); C-01 and C-04 (asks, no "always"); measures models on your git history: **new entry**, support `src/vs/workbench/contrib/onyx/browser/models/onyxMeasureModel.ts` and `docs/research/results/2026-11-22-reference-measure/scorecard.md`; alpha with no download, one machine: docs/ROADMAP.md, docs/SUPPORT.md ("Every run recorded in this repository is on one machine"), **new entry**; negative results kept: REPORT section 7.
 
 ### Headline options for the README hero
 
@@ -174,7 +174,7 @@ Before:
 After:
 > There is no download yet. The first release will be a signed, notarized disk image, and we will not publish an unsigned one. The signing path has never been run, so no notarized build exists. How releases are built: [RELEASING.md](../RELEASING.md).
 
-Why: the user needs three things (is there one, when, why not): the CI mechanics belong in RELEASING.md. "We" is the project's voice, and the owner may prefer "I"; the existing docs use "I" in SECURITY.md and the launch drafts, so phase 3 should follow the owner's habit. Records: ROADMAP.md table row "Signed, notarized download"; DEC-08.
+Why: the user needs three things (is there one, when, why not): the CI mechanics belong in RELEASING.md. "We" is the project's voice, and the owner may prefer "I"; the existing docs use "I" in SECURITY.md and the launch drafts, so phase 3 should follow the owner's habit. Records: docs/ROADMAP.md table row "Signed, notarized download"; DEC-08.
 
 **4. The caveat heading (README.md line 94).**
 
@@ -238,7 +238,7 @@ Run Once or Deny.
 [Code - OSS](https://github.com/microsoft/vscode). One reference machine, an
 Apple M4 Pro with 24 GB ([what is supported](./docs/SUPPORT.md)).
 
-[Download](#download) · [What the agent can do](./docs/SUPPORT.md#tool-capability-contract-b3-dec-03) · [Research](#research) · [Report](./docs/research/REPORT.md) · [Status](./ROADMAP.md)
+[Download](#download) · [What the agent can do](./docs/SUPPORT.md#tool-capability-contract-b3-dec-03) · [Research](#research) · [Report](./docs/research/REPORT.md) · [Status](../ROADMAP.md)
 ```
 
 The picture is the existing Changes screenshot, retaken in the Onyx build. It shows the idea in one frame and is honest about its mock model. The CI badges move below the fold so the hero stays calm.
@@ -251,8 +251,8 @@ Record for each hero sentence:
 | "What it writes is a proposal ... reaches your file only when you accept a hunk." | C-03 (verbatim sentence: "A model's edit is staged in Onyx Changes and is written to your file only when you accept a hunk."). The hero version is a paraphrase: new entry, same support. |
 | "What you accept is drawn in ink." | docs/brand/IDENTITY.md, C-48 (the gold accent sentence). A description of the interface; no behavioural claim. |
 | "Every shell command the agent proposes asks before it runs, with Run Once or Deny." | C-01, verbatim. |
-| "There is no download yet." | ROADMAP.md ("Not released. There is no download."). New entry. |
-| "Build from source is the only route today." | README "Building from source". The steps have never been run on a clean machine: docs/RUNBOOK-clean-install.md is "waiting" in ROADMAP.md. Needs a record before it says "the only route works". Say "is the route today" and link the section. |
+| "There is no download yet." | docs/ROADMAP.md ("Not released. There is no download."). New entry. |
+| "Build from source is the only route today." | README "Building from source". The steps have never been run on a clean machine: docs/RUNBOOK-clean-install.md is "waiting" in docs/ROADMAP.md. Needs a record before it says "the only route works". Say "is the route today" and link the section. |
 | "A fork of Code - OSS." | C-24. |
 | "An Apple M4 Pro with 24 GB." | docs/SUPPORT.md ("Every run recorded in this repository is on one machine: an Apple M4 Pro with 24 GB, macOS 26.5.1."). New entry. |
 | "Local-first" | **Carries only C-61 and C-62.** Do not expand it. |
@@ -375,10 +375,10 @@ Records: each number appears in the current SHOW-HN.md, THREAD.md and README wit
 | The first screen cannot be skimmed: a single bold run-on of about fifty words, then three bullets of mixed claims and internal study names | README.md lines 7 to 34 | Replace with the hero in section 4 |
 | Internal vocabulary reaches the reader: H-2, R-01, B3, L11, "wave", "Amendment 6", "Erratum 2", anchors like `#tool-capability-contract-b3-dec-03` | README.md lines 30 to 32, 77, 86, 94, 127 and throughout SUPPORT.md | Gloss on first use or move behind a link; rename the anchor when SUPPORT.md's heading is touched, and fix every link to it |
 | The same finding is told four times in four registers (0 of 3,739, 0 of 320 envelope runs, "no model reproduced a task", the 7B 0 of 40) | README lines 31, 32, 80, 86, 512, SHOW-HN.md, THREAD.md | One statement in Evidence; the other places link to it |
-| No plain answer to "so is it useful today?" | README, ROADMAP.md section "What the measurements say about usefulness" has it, and it is not linked from the first screen | Put the sentence in Limits, linked from the hero's status line |
+| No plain answer to "so is it useful today?" | README, docs/ROADMAP.md section "What the measurements say about usefulness" has it, and it is not linked from the first screen | Put the sentence in Limits, linked from the hero's status line |
 | Launch drafts carry a stale placeholder and unchecked numbers | docs/launch/SHOW-HN.md ("[Placeholder: results of the Amendment 6 campaigns...]"), docs/launch/THREAD.md post 8, docs/launch/README.md ("not checked beyond the entries") | Replace with the post above; check numbers against `numbers.json` |
 | `docs/images/badges.svg` says "No telemetry" and "168 unit tests and 45 end-to-end checks", with no ledger record. DEC and D6 removed it from the README, but the file is still in the tree | docs/images/badges.svg | Delete, or give "no telemetry" a record (ROADMAP "Not planned" says no telemetry is planned, which is not a measurement; the egress audit, C-47, is the closest record) |
-| TRADEMARK.md says the name has no registration and was not reviewed by a lawyer; no clearance search for "Onyx" exists, and other software already uses the name | TRADEMARK.md, ROADMAP.md "Name and logo" | Say so once in each; do not add rights claims |
+| docs/TRADEMARK.md says the name has no registration and was not reviewed by a lawyer; no clearance search for "Onyx" exists, and other software already uses the name | docs/TRADEMARK.md, docs/ROADMAP.md "Name and logo" | Say so once in each; do not add rights claims |
 
 ## 7. Claims to keep out until a record exists
 

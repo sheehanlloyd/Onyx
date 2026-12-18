@@ -1,6 +1,6 @@
 # Design: what the measurements changed, and why this is a fork
 
-Short on purpose. The architecture is in [ONYX.md](../ONYX.md); what each part promises is in [SUPPORT.md](./SUPPORT.md). This page records the decisions that came from a measurement and not from a plan, and what being a fork costs.
+Short on purpose. The architecture is in [ARCHITECTURE.md](./ARCHITECTURE.md); what each part promises is in [SUPPORT.md](./SUPPORT.md). This page records the decisions that came from a measurement and not from a plan, and what being a fork costs.
 
 ## Three decisions the measurements changed
 

@@ -438,7 +438,7 @@ Only a replacement and a rollback between two copies of the same build
 
 ## C-44
 
-File: `ROADMAP.md`
+File: `docs/ROADMAP.md`
 
 Support: `docs/research/PREREGISTRATION.md`, `test/onyx/sim/mutation-score.mts`
 
@@ -509,9 +509,9 @@ the six of Amendment 6 ran on 2026-12-02 on build `9e0be2bcb1f`, which has those
 
 ## C-52
 
-File: `ROADMAP.md`
+File: `docs/ROADMAP.md`
 
-Support: `docs/naming/README.md`, `TRADEMARK.md`
+Support: `docs/naming/README.md`, `docs/TRADEMARK.md`
 
 ```text
 **Waiting on the owner**: a clearance search by a person for the name Onyx (none has been done; other software already uses the name, among it an open-source AI platform and a macOS maintenance utility, and no rights in the name are claimed)
@@ -681,7 +681,7 @@ What a model writes is a proposal, drawn in pencil, and reaches your file only w
 
 File: `README.md`
 
-Support: `ROADMAP.md`, `docs/RELEASING.md`
+Support: `docs/ROADMAP.md`, `docs/RELEASING.md`
 
 ```text
 There is no download yet.
@@ -721,7 +721,7 @@ With the editor's standard protocol the 7B staged an edit in 0 of 40 runs
 
 File: `README.md`
 
-Support: `ROADMAP.md`, `docs/research/REPORT.md`
+Support: `docs/ROADMAP.md`, `docs/research/REPORT.md`
 
 ```text
 The agent's usefulness with small local models is not established.
@@ -831,7 +831,7 @@ That score leaves open how many alternative fixes would have passed the tests.
 
 File: `README.md`
 
-Support: `docs/research/REPORT.md`, `ROADMAP.md`
+Support: `docs/research/REPORT.md`, `docs/ROADMAP.md`
 
 ```text
 Neither study shows that the agent is useful with small local models.
@@ -839,7 +839,7 @@ Neither study shows that the agent is useful with small local models.
 
 ## C-87
 
-File: `ROADMAP.md`
+File: `docs/ROADMAP.md`
 
 Support: `docs/research/REPORT.md`, `docs/research/data/numbers.json`, `docs/research/results/2026-12-02-test-protocol/results.jsonl`
 
@@ -920,7 +920,7 @@ on this project's 33 held-out tasks the 7B solved 0 with the default protocol an
 
 ## C-95
 
-File: `ROADMAP.md`
+File: `docs/ROADMAP.md`
 
 Support: `docs/SUPPORT.md`, `src/vs/workbench/contrib/onyx/test/browser/onyxEditFirst.test.ts`
 

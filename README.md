@@ -17,7 +17,7 @@
   <a href="./docs/SUPPORT.md#tool-capability-contract-b3-dec-03">What the agent can do</a> ·
   <a href="#research">Research</a> ·
   <a href="./docs/research/REPORT.md">Report</a> ·
-  <a href="./ROADMAP.md">Status</a>
+  <a href="./docs/ROADMAP.md">Status</a>
 </p>
 
 Onyx is a code editor for macOS with an AI agent in it. What a model writes is a proposal, drawn in pencil, and reaches your file only when you accept a hunk. What you accept is drawn in ink. Every shell command the agent proposes asks before it runs.
@@ -107,7 +107,7 @@ These results come from one laptop (an M4 Pro with 24 GB), one runtime (Ollama),
 
 What the evidence does not show, before the install steps:
 
-- **The agent's usefulness with small local models is not established.** No model reproduced a real task in any campaign on real commits, and for the 7B the product's default protocol staged the fewest edits. [ROADMAP.md](./ROADMAP.md) has the account.
+- **The agent's usefulness with small local models is not established.** No model reproduced a real task in any campaign on real commits, and for the 7B the product's default protocol staged the fewest edits. [ROADMAP.md](./docs/ROADMAP.md) has the account.
 - **One machine, one runtime, four models from 1.5B to 14B, three repositories.** Nothing here is shown to hold on other hardware, on larger models or on LM Studio.
 - **"Verified" is narrow.** It means diagnostics for the file arrived after you accepted a hunk and showed no problems, or no new ones. A clean edit to a clean file usually reads "not checked".
 - **An approved command is not sandboxed.** It runs with your privileges.
@@ -707,13 +707,13 @@ What runs where — [.github/workflows/onyx-ci.yml](./.github/workflows/onyx-ci.
 | [docs/SUPPORT.md](./docs/SUPPORT.md) | The supported matrix, the tool list and its gates, measured budgets, known limits |
 | [docs/research/REPORT.md](./docs/research/REPORT.md) | The research report: contract, hypotheses, outcomes, threats to validity |
 | [docs/research/REPRODUCE.md](./docs/research/REPRODUCE.md) · [RELATED.md](./docs/research/RELATED.md) | Commands that regenerate the report's numbers; related work, with the sources read and the dates |
-| [ROADMAP.md](./ROADMAP.md) | What is done, what is waiting on whom, what is not planned |
+| [ROADMAP.md](./docs/ROADMAP.md) | What is done, what is waiting on whom, what is not planned |
 | [docs/DESIGN.md](./docs/DESIGN.md) | The decisions the measurements changed, and what being a fork costs |
 | [docs/UPDATING.md](./docs/UPDATING.md) · [docs/RELEASING.md](./docs/RELEASING.md) | Manual update, rollback and uninstall; how a release is made |
 | [docs/BENCHMARKS.md](./docs/BENCHMARKS.md) | The benchmark charts: what each measures and how to reproduce it |
 | [SECURITY](./.github/SECURITY.md) · [CONTRIBUTING](./.github/CONTRIBUTING.md) · [CODE_OF_CONDUCT](./.github/CODE_OF_CONDUCT.md) | The threat model and how to report; how to contribute; conduct |
-| [ONYX.md](./ONYX.md) · [REBASE.md](./REBASE.md) | Architecture; the upstream files Onyx modifies and the merge record |
-| [NOTICE.md](./NOTICE.md) · [TRADEMARK.md](./TRADEMARK.md) · [CITATION.cff](./CITATION.cff) | Notices and attribution; the name; how to cite |
+| [ARCHITECTURE.md](./docs/ARCHITECTURE.md) · [REBASE.md](./REBASE.md) | Architecture; the upstream files Onyx modifies and the merge record |
+| [NOTICE.md](./NOTICE.md) · [TRADEMARK.md](./docs/TRADEMARK.md) · [CITATION.cff](./CITATION.cff) | Notices and attribution; the name; how to cite |
 
 ---
 
@@ -724,6 +724,6 @@ Onyx is a fork of [Code - OSS](https://github.com/microsoft/vscode) with the ups
 The Onyx part is in [`src/vs/platform/onyxRuntime/`](./src/vs/platform/onyxRuntime), [`src/vs/workbench/contrib/onyx/`](./src/vs/workbench/contrib/onyx), [`extensions/theme-onyx/`](./extensions/theme-onyx), [`extensions/theme-touchstone/`](./extensions/theme-touchstone), [`docs/brand/`](./docs/brand) and [`test/onyx/`](./test/onyx), plus the documents listed above. It was written by Sheehan Lloyd with heavy use of AI coding assistants, and is contributed under the same MIT licence ([LICENSE.txt](./LICENSE.txt)). Which lines were written by a person and which by a tool is not recorded. [REBASE.md](./REBASE.md) lists the upstream files Onyx modifies. Onyx added no third-party dependency to the upstream set.
 
 - **Licence headers.** Onyx's own new files carry the upstream MIT header because the repository's inherited lint rule requires one. The header is a build requirement, not a statement of authorship; [NOTICE.md](./NOTICE.md) records ownership and attribution.
-- **The name and the mark.** "Onyx", the word mark, the logo and the application icon are not licensed with the code. Fork the code freely and ship it under your own name ([TRADEMARK.md](./TRADEMARK.md)).
+- **The name and the mark.** "Onyx", the word mark, the logo and the application icon are not licensed with the code. Fork the code freely and ship it under your own name ([TRADEMARK.md](./docs/TRADEMARK.md)).
 - **Community files** live in `.github/` because the repository root still carries upstream's `CONTRIBUTING.md` and `SECURITY.md`. GitHub looks in `.github/` before the repository root for these files.
 

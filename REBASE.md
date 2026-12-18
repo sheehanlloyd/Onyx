@@ -18,7 +18,7 @@ everything else that conflicts is pure upstream and should take their side.
 - `docs/brand/` — the identity, its source drawings and the tools that render every icon and theme.
 - `test/onyx/` — mock runtimes, end-to-end harness, benchmark harness,
   chart generator.
-- `NOTICE.md`, `TRADEMARK.md`, `ONYX.md`, `LAUNCH.md`, `docs/BENCHMARKS.md`,
+- `NOTICE.md`, `docs/TRADEMARK.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/BENCHMARKS.md`,
   `docs/images/` — Onyx documentation and generated imagery.
 
 ### Community files — two different strategies, on purpose
