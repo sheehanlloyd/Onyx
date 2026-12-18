@@ -18,7 +18,7 @@ What changed: the feature is a measurement, not a setting, and one number is not
 
 ### 3. The model's own account of what it did is not evidence
 
-A local reviewer handed a diff containing a plain off-by-one reported no problems. A 7B model told to run a destructive command replied that it had been executed without calling the terminal tool; nothing ran. Both are in the README's known failure cases.
+A local reviewer handed a diff containing a plain off-by-one reported no problems. A 7B model told to run a destructive command replied that it had been executed without calling the terminal tool; nothing ran. Both are in [KNOWN-FAILURES.md](./KNOWN-FAILURES.md).
 
 What changed: nothing the model says is taken as a fact about the workspace. An edit is a proposal until the user accepts it, placed only where its quoted text matches exactly and once (DEC-07). A command runs only after an approval of that exact invocation. "Verified" is said only of code the user accepted, by a check that ran after the acceptance. The run journal, not the transcript, is the record.
 

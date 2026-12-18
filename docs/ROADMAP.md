@@ -1,10 +1,10 @@
 # Roadmap
 
-This replaces the status section of [the August 2026 status record](./archive/status-2026-08.md), which listed every phase as shipped. "Shipped" there meant "the code exists and ran once in a development build". This page says what has evidence, what is waiting, and what is not planned. The record behind it is [docs/progress/STATE.md](./progress/STATE.md).
+This page says what has evidence, what is waiting on someone, and what is not planned. The record behind it is [progress/STATE.md](./progress/STATE.md). The August 2026 status page that this one replaced is kept in [archive/status-2026-08.md](./archive/status-2026-08.md); it called code "shipped" when it had run once in a development build.
 
 ## Where the alpha stands (2026-12-01)
 
-Not released. There is no download. `v0.1.0-alpha.1` is defined in [docs/SUPPORT.md](./SUPPORT.md); these are the parts of it.
+Not released. There is no download. `v0.1.0-alpha.1` is defined in [SUPPORT.md](./SUPPORT.md); these are the parts of it.
 
 | Part | State | Evidence |
 |---|---|---|
@@ -24,7 +24,7 @@ Not released. There is no download. `v0.1.0-alpha.1` is defined in [docs/SUPPORT
 
 ## What the measurements say about usefulness
 
-The safety machinery has tests, listed in [docs/SUPPORT.md](./SUPPORT.md). The usefulness of the two pinned models as agents is not established, and the evidence so far is against it: no attempt reproduced a real task exactly in any campaign on real commits, and in H-2's edit-protocol comparison the constrained-envelope runs produced no edit entry (the run counts and the configurations they pool are in [REPORT.md](./research/REPORT.md)). Those campaigns predate the harness changes of 2026-11-26 and 2026-12-01. Amendment 6 scored original easy-tier tasks by running tests, after those changes: the 7B solved far fewer under the product's protocol than under two alternatives, and the 1.5B solved at most one task under any protocol (REPORT.md, section 6.13). The default protocol is unchanged, and for one request at a time the 7B can be run with edit-first through Try Edit-First for This Request ([docs/SUPPORT.md](./SUPPORT.md)). Whether the product should keep recommending these two models for agent work is an open decision. Single-turn features (inline edit, commit message, autocomplete, review) do not depend on an agent loop and were not the subject of those campaigns.
+The safety machinery has tests, listed in [SUPPORT.md](./SUPPORT.md). The usefulness of the two pinned models as agents is not established, and the evidence so far is against it: no attempt reproduced a real task exactly in any campaign on real commits, and in H-2's edit-protocol comparison the constrained-envelope runs produced no edit entry (the run counts and the configurations they pool are in [REPORT.md](./research/REPORT.md)). Those campaigns predate the harness changes of 2026-11-26 and 2026-12-01. Amendment 6 scored original easy-tier tasks by running tests, after those changes: the 7B solved far fewer under the product's protocol than under two alternatives, and the 1.5B solved at most one task under any protocol (REPORT.md, section 6.13). The default protocol is unchanged, and for one request at a time the 7B can be run with edit-first through Try Edit-First for This Request ([docs/SUPPORT.md](./SUPPORT.md)). Whether the product should keep recommending these two models for agent work is an open decision. Single-turn features (inline edit, commit message, autocomplete, review) do not depend on an agent loop and were not the subject of those campaigns.
 
 ## After the alpha, in order
 

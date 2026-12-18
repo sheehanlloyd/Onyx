@@ -1,42 +1,18 @@
-# Onyx — a local-first AI IDE
+# Architecture
 
-Onyx is a macOS-first AI code editor forked from [Code - OSS](https://github.com/microsoft/vscode).
-Requests go to a model runtime on your machine (Ollama is the supported one; LM
-Studio, llama.cpp, vLLM and other OpenAI-compatible servers are best effort), and
-where a model then runs is what that runtime reports. Onyx has no telemetry of its
-own. Its other outbound requests are to Open VSX when you use the Extensions view
-and to GitHub when you run the update check ([docs/SUPPORT.md](./SUPPORT.md)).
+Onyx is a code editor for macOS forked from [Code - OSS](https://github.com/microsoft/vscode). Requests go to a model runtime on your machine: Ollama is the supported one, and LM Studio, llama.cpp, vLLM and other OpenAI-compatible servers are best effort. Where a model then runs is what that runtime reports. Onyx has no telemetry of its own. Its other outbound requests go to Open VSX when you use the Extensions view and to GitHub when you run the update check ([SUPPORT.md](./SUPPORT.md)).
 
-The positioning is not "open-source Cursor with Ollama support". It is an IDE
-whose **entire agent architecture is designed around local inference**: a 7B
-model gets a different harness than a 70B model, the router adapts to which of
-your models is good at what on your hardware, and a visual control plane shows
-exactly what the agent is doing, what it costs in compute, and why.
+The agent is built around local inference. The harness depends on the model: prompt style, tool count, temperature and context budget come from a per-model capability profile. The router uses measurements taken on your hardware to choose among your models. A control plane shows what the agent is doing and what it costs in compute.
 
-## Contents
+## Principles
 
-| | |
-|---|---|
-| [Product principles](#product-principles) | The five rules everything else follows from |
-| [Architecture](#architecture-implemented) | Renderer and shared-process layout, as built |
-| [Status](#status) | Where the current status is kept |
-| [Development](#development) | Build, run, and the gates CI enforces |
+1. **Local inference is the architecture, not a provider option.** One OpenAI-compatible client covers every runtime, and there is no provider-specific code.
+2. **The fork stays rebaseable.** All Onyx code lives in new directories, and upstream files carry only small registration edits ([REBASE.md](../REBASE.md)).
+3. **The harness adapts to the model.** The capability profile is seeded from model metadata and refined by measurements on this machine.
+4. **What the agent does can be seen and steered.** The control plane is part of the product, not a log.
+5. **Compute is the local cost.** Tokens per second, time to first token and context usage are shown the way cloud tools show dollars.
 
-## Product principles
-
-1. **Local-first is architectural, not a provider option.** One
-   OpenAI-compatible client covers every runtime; no provider-specific code.
-2. **Rebaseable forever.** All Onyx code lives in new directories; upstream
-   files carry only one-line registration edits. See [REBASE.md](../REBASE.md).
-3. **The harness adapts to the model.** Prompt style, tool count, temperature,
-   and context budget derive from a per-model capability profile — seeded from
-   model metadata, refined by measurements taken on this machine.
-4. **Everything the agent does is observable and steerable.** The control
-   plane is a first-class UI, not a log.
-5. **Compute is the local cost.** Show tok/s, TTFT, and context usage the way
-   cloud tools show dollars.
-
-## Architecture (implemented)
+## Structure
 
 ```
 ┌───────────────────────────── renderer (workbench) ─────────────────────────────┐
@@ -94,9 +70,11 @@ Integration points consumed (imports only, never patched):
 
 ## Status
 
-The status record written in August 2026 is kept as history in [docs/archive/status-2026-08.md](./archive/status-2026-08.md). Current status is in [ROADMAP.md](./ROADMAP.md).
+Current status is in [ROADMAP.md](./ROADMAP.md). The status record written in August 2026 is kept in [archive/status-2026-08.md](./archive/status-2026-08.md).
 
 ## Development
+
+The first block below is the short loop for working on the Onyx paths. [CONTRIBUTING](../.github/CONTRIBUTING.md) lists what a pull request must pass.
 
 ```bash
 # Node 24.22.1 or a newer 24.x, and pnpm 12.16.0 from corepack (the repo hard-fails otherwise)
