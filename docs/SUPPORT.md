@@ -76,17 +76,17 @@ defaults are asserted in `onyxChatDefaults.test.ts`.
 ## Measured budgets (D8)
 
 One day's measurements on the reference machine (Apple M4 Pro, 24 GB, macOS 26.5.1), on the packaged Onyx build of
-`504b107685f`, 2026-12-08 (08:25 UTC), on mains (an 82 W adapter), with the owner's other applications open. They are what happened
+`45e6120dd74`, 2026-12-18 (14:27 UTC), on mains (a 60 W adapter, automatic power mode), with the owner's other applications open. They are what happened
 there, not promises; on another Mac they will differ. Source and method:
 `docs/progress/production-readiness.md`, raw: `docs/progress/budgets.json`.
 
 | | Measured |
 |---|---|
-| Start to a usable window | median 972 ms (5 starts, 956 to 1,396; each on a fresh profile with the application's files already in the disk cache) |
-| Idle CPU, all processes | mean 2.1% of one core over two minutes |
-| Idle memory, all processes (resident) | about 1,380 MB (on 2026-11-24 it moved between 650 and 1,370 MB within seconds) |
-| `qwen2.5-coder:7b`: first token cold, tokens a second | 2,473 ms with the model's files read from disk (2,315 ms of it loading the model); with the files already in the disk cache the load took 786 to 796 ms. 52.1 |
-| `qwen2.5-coder:1.5b`: first token cold, tokens a second | 855 ms (files read from disk), 172.0 |
+| Start to a usable window | median 973 ms (5 starts, 964 to 1,389; each on a fresh profile with the application's files already in the disk cache) |
+| Idle CPU, all processes | mean 2.0% of one core over two minutes |
+| Idle memory, all processes (resident) | about 1,371 MB (on 2026-11-24 it moved between 650 and 1,370 MB within seconds) |
+| `qwen2.5-coder:7b`: first token cold, tokens a second | 2,467 ms with the model's files read from disk (2,311 ms of it loading the model); with the files already in the disk cache the load took 797 to 798 ms. 25.1, which is the machine that day and not the speed to expect: plain Ollama outside Onyx gave 22.9 to 23.9 straight after. The last measurement on a quiet machine with an 82 W adapter in High Power mode, on the build of `504b107685f` (2026-12-08), was 52.1 |
+| `qwen2.5-coder:1.5b`: first token cold, tokens a second | 1,123 ms (files read from disk), 165.6 (172.0 on 2026-12-08) |
 | Model memory in the runtime | 7B about 4.7 GB, 1.5B about 1.1 GB |
 
 ## Target alpha contract: tools
