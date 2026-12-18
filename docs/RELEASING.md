@@ -1,6 +1,6 @@
 # Releasing
 
-How a release artifact is made (D2, D4, DEC-08). The owner does the parts that need an Apple account; everything else is the `Onyx release` workflow.
+This page describes how a release is made. The owner does the parts that need an Apple account; the `Onyx release` workflow does the rest. Nothing has been released, and the signed path has never run (see "State on 2026-11-22" below).
 
 The release is one file: a signed, notarized, stapled disk image for Apple-silicon Macs, with its SHA-256, attached to a GitHub Release. There is no Mac App Store build, and no instruction anywhere tells a user to bypass Gatekeeper. An artifact Gatekeeper does not accept is not uploaded.
 
@@ -32,7 +32,7 @@ Until all five exist, the workflow's first job fails and names the missing ones.
 4. The workflow builds the app, signs every binary with the hardened runtime and upstream's entitlements, notarizes and staples the app, builds the disk image, signs, notarizes and staples it, records the Gatekeeper evidence, runs the packaged smoke and the extension smoke on the signed application, writes the release notes from `docs/release/NOTES-TEMPLATE.md`, and creates a **draft** release with the disk image, the `.sha256`, `gatekeeper-evidence.json` and both smoke reports attached. It creates no tag. Before anything is built, its first job requires a run of CI and of the packaged smoke started by a push to `main` for this exact commit, in which the job that does the work (not only the summary check) concluded `success`. The rest is split so that no job holds more than it needs: the dependency install and the build run with a read-only token and no signing secret; the job that holds the signing secrets installs only the signing script's dependencies, with install scripts off, and does not launch the app; the smokes run on the signed app in a job with neither; and only the last job, which installs and builds nothing, can write to the repository to create the draft. No checkout keeps the token.
 5. Download the disk image from the draft and carry out `docs/RUNBOOK-clean-install.md` on a fresh macOS user account. Link the recording in the draft's notes where it says the run has not happened yet.
 6. Check that the README's download link is the direct link to this version's asset. `/releases/latest` skips pre-releases, so while the version has a pre-release part the link must name the tag.
-7. Publish the draft. Publishing creates the tag `v<version>` at the built commit. This is E4, and it is the owner's click.
+7. Publish the draft. Publishing creates the tag `v<version>` at the built commit. Publishing is the owner's click.
 
 ## What the evidence is (R-39)
 

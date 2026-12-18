@@ -1,5 +1,7 @@
 # Launch material (E3): drafts
 
+*Contents: drafts of announcement text. Written by hand; not generated.*
+
 Drafted on 2026-11-22 and revised on 2026-12-01 to match the corrected research tallies and the wave-1 behaviour changes. These are drafts. No owner approval is recorded in `docs/progress/owner-decisions.json`, and this repository does not record whether anything was posted. Treat every figure in them as needing a check against `docs/research/data/numbers.json` and [docs/CLAIMS.md](../CLAIMS.md) before use.
 
 | File | What it is |

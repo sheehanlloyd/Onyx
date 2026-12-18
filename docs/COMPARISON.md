@@ -1,4 +1,20 @@
-# Comparison sources: Cline, Zed, VS Code (BYOK / local models), Void, Continue
+# How Onyx compares
+
+By what you are trying to do, from each project's own documentation, repository or release data, read on 2026-11-22. Where the documentation read was silent, the cell says so; that is not a "no". This table makes no claim that another tool cannot work offline, and no performance number for another product appears, because none was measured. The sources, with what could not be opened, are in [docs/COMPARISON.md](./COMPARISON.md).
+
+| You want to | Onyx | Cline | Zed | VS Code with your own model | Void | Continue |
+|---|---|---|---|---|---|---|
+| Know it is alive | Experimental alpha, unreleased | Active | Active | Active | Archived by its owner in June 2026; its README says deprecated | Its site says it was acquired (no date given); its README says it is no longer maintained |
+| Use a local model | Ollama supported; other OpenAI-compatible servers best effort | Ollama, LM Studio and others documented | llama.cpp, Ollama, LM Studio, OpenAI-compatible | Custom endpoints and provider extensions; documented to work without an account or internet for local models | Ollama, vLLM, OpenAI-compatible shown | Ollama guide; a documented no-internet setup |
+| Review an edit before it lands | Staged first; written to your file when you accept a hunk | Each edit shown as a diff needing approval unless auto-approve is on; checkpoints | Review after the agent has edited: accept or reject each hunk or all | Edits are saved to disk, then kept or undone per change; checkpoints | Diff zones after Apply; granularity not stated in the docs read | Inline diffs in Edit mode, accept or reject each; agent mode not stated in the docs read |
+| Run a command the model suggests | Asks for every invocation: Run Once or Deny, no stored grant | Asks by default; auto-approve toggles and a mode that approves everything | Confirms by default; per-tool allow, deny and confirm rules | Asks; once, session and always options, and auto-approve rules | Not stated in the docs read | Asks before each tool call by default; per-tool policies |
+| Measure models on your own code | Built in: a benchmark from your git history, with a scorecard | None found in the docs read | None found in the docs read | None found in the docs read | None found in the docs read | None found in the docs read |
+| Know what is sent home | A recorded capture of what the application sent on the reference machine ([report](./progress/production-readiness.md)); [SECURITY.md](../.github/SECURITY.md) lists the hosts it can contact | Telemetry on by default, with a setting to turn it off | Telemetry, with settings to turn it off | Telemetry levels, including off | Not stated in the docs read | Its README says the final release removed anonymous telemetry |
+| Run it on | macOS on Apple silicon is the target; no other platform is built here | VS Code, JetBrains, a CLI, a desktop app | macOS, Linux, Windows | Windows, macOS, Linux | macOS, Windows and Linux builds of its last release | VS Code, JetBrains, a CLI |
+
+What the table cannot tell you is which of these is better at writing code, how mature each is, or which models each works well with. [Research](./research/FINDINGS.md) reports what Onyx's own measuring found.
+
+## Sources
 
 All sources accessed 2026-11-22. Every cell is a paraphrase of a primary source (product docs, repo README, GitHub repo/release metadata, or the vendor's own site). Source keys in square brackets refer to the URL list at the end.
 

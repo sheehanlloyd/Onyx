@@ -25,12 +25,12 @@ const exists = (relative: string) => fs.existsSync(path.join(repoRoot, relative)
 /** The documents a reader outside the project sees. Progress records and raw results are history, not public claims. */
 function publicDocuments(): string[] {
 	const launch = exists('docs/launch') ? fs.readdirSync(path.join(repoRoot, 'docs', 'launch')).map(name => `docs/launch/${name}`) : [];
-	return ['README.md', 'ROADMAP.md', 'docs/SUPPORT.md', 'docs/DESIGN.md', 'docs/UPDATING.md', 'docs/RELEASING.md', 'docs/RUNBOOK-clean-install.md', 'docs/release/NOTES-TEMPLATE.md', 'docs/research/REPORT.md', 'docs/research/REPRODUCE.md', '.github/SECURITY.md', '.github/CONTRIBUTING.md', 'CITATION.cff', ...launch].filter(exists);
+	return ['README.md', 'docs/ROADMAP.md', 'docs/SUPPORT.md', 'docs/DESIGN.md', 'docs/UPDATING.md', 'docs/RELEASING.md', 'docs/RUNBOOK-clean-install.md', 'docs/release/NOTES-TEMPLATE.md', 'docs/research/REPORT.md', 'docs/research/REPRODUCE.md', '.github/SECURITY.md', '.github/CONTRIBUTING.md', 'CITATION.cff', ...launch].filter(exists);
 }
 
 test('D8: the open-source files and Module 5\'s documents exist', () => {
 	const required = [
-		'LICENSE.txt', 'NOTICE.md', 'ThirdPartyNotices.txt', 'CITATION.cff', 'ROADMAP.md', 'README.md',
+		'LICENSE.txt', 'NOTICE.md', 'ThirdPartyNotices.txt', 'CITATION.cff', 'docs/ROADMAP.md', 'README.md',
 		'.github/CONTRIBUTING.md', '.github/CODE_OF_CONDUCT.md', '.github/SECURITY.md', '.github/pull_request_template.md',
 		'.github/ISSUE_TEMPLATE/onyx_bug_report.yml', '.github/ISSUE_TEMPLATE/onyx_feature_request.yml',
 		'.github/workflows/onyx-release.yml', 'build/darwin/onyx-release.ts',
@@ -91,7 +91,7 @@ test('D6: the README no longer uses the words the plan replaced, and the Researc
 
 test('DEC-08: no document tells a user to get around Gatekeeper', () => {
 	const offenders: string[] = [];
-	for (const file of [...publicDocuments(), 'LAUNCH.md', 'ONYX.md']) {
+	for (const file of [...publicDocuments(), 'docs/archive/macos-shipping-checklist-2026-08.md', 'docs/ARCHITECTURE.md']) {
 		read(file).split('\n').forEach((line, index) => {
 			// A sentence that says not to do it is the opposite of an instruction to do it.
 			const instructs = /xattr\s+-|spctl\s+--master-disable|right-click (?:it )?and choose \*\*Open\*\*|Control-click.*Open/i.test(line) && !/do not|never|no longer|cannot|not use/i.test(line);

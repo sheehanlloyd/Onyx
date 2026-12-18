@@ -1,5 +1,7 @@
 # Pilot kit (E1)
 
+*Contents: the kit for a pilot. Written by hand; not generated.*
+
 Prepared on 2026-11-22. **The pilot has not started. Nobody has been contacted, and there is no signed build to give anyone yet.** The owner leads the pilot; this folder is everything needed up to that point.
 
 | File | What it is |

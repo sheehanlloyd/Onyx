@@ -1,144 +1,82 @@
 # Contributing to Onyx
 
-> **Cloning:** the SQLite test fixtures under `extensions/copilot/test/simulation/cache/` are Git LFS
-> pointers that Onyx never reads. Clone and install with `GIT_LFS_SKIP_SMUDGE=1` (CI does), or without
-> `git-lfs` installed; the pointers check out as 3-line text files and the install completes without the
-> fixture warning. Nothing in Onyx needs the fixture contents. See `REBASE.md`, "Git LFS fixtures".
+Onyx is a fork of Visual Studio Code (Code - OSS) with an AI agent that uses models running on your own machine by default. This page explains how to build it, where new code goes, and what a pull request has to pass. The `CONTRIBUTING.md` in the repository root belongs to upstream VS Code and describes contributing to that project. GitHub shows this file for Onyx; the upstream file is left alone so that merges from upstream stay simple ([REBASE.md](../REBASE.md)).
 
-> **Toolchain:** Node 24.22.1 or a newer 24.x, and pnpm 12.16.0, which `corepack enable pnpm` provides
-> from the pin in `package.json`. Install with
-> `GIT_LFS_SKIP_SMUDGE=1 pnpm_config_frozen_lockfile=true pnpm install --frozen-lockfile`; an unfrozen
-> install rewrites the lockfile. npm is refused by the preinstall check.
+## Set up
 
-
-> **Note:** the `CONTRIBUTING.md` in the repository root belongs to upstream
-> Visual Studio Code and describes contributing to *that* project. This file
-> takes precedence on GitHub and is the one that applies to Onyx. The upstream
-> file is left untouched on purpose — see [`REBASE.md`](../REBASE.md).
-
-Onyx is a fork of VS Code that runs entirely on local models. Contributions are
-welcome. This document is short because most of what you need to know is a
-consequence of one constraint.
-
-## The one constraint: Onyx must stay rebaseable
-
-Onyx tracks upstream VS Code. If the fork accumulates edits scattered across
-upstream files, every rebase becomes a merge marathon and the project dies of
-maintenance. So:
-
-**All new code goes in Onyx-owned paths.**
-
-```
-src/vs/platform/onyxRuntime/     pure logic + Node-side services
-src/vs/workbench/contrib/onyx/   the product surface
-test/onyx/                       mocks, end-to-end harness, benchmarks
-```
-
-**Edits to upstream files need justification and a REBASE.md entry.** When you
-genuinely must touch upstream, prefer in this order:
-
-1. A `product.json` field
-2. A settings default
-3. A context key
-4. A new additive file
-5. A small, guarded edit
-
-Never reformat upstream code, and never make an upstream edit larger than it has
-to be. Every upstream touch gets a row in [`REBASE.md`](../REBASE.md) explaining
-what and why. The current fork is a handful of registration one-liners, and the
-last three rebase drills against upstream produced exactly one trivial conflict
-each. Keep it that way.
-
-## Architecture in one paragraph
-
-Pure decisions live in `common/` as plain functions with no service
-dependencies, so they can be unit tested directly — the edit parsers, the
-terminal approval policy, the hunk algebra, the benchmark scoring. Anything
-touching the filesystem or a model runtime lives in `node/` behind the
-`onyxRuntime` channel. UI lives in `browser/`. If you find yourself writing a
-decision inside a view, it belongs in `common/` with a test.
-
-## Before you open a pull request
-
-Run the gates. All of them pass on `main`; a PR that breaks one will not merge.
-
-The contribution check is the module gate: one command that runs every check of all five modules
-on fresh output and refuses to run on stale output. It needs a packaged build for its packaged
-checks; without one those are reported as skipped and the gate fails, which is the honest answer.
+You need Node 24.22.1 or a newer 24.x, and the pnpm version pinned in `package.json`, which `corepack enable pnpm` provides. The preinstall check refuses npm.
 
 ```bash
-pnpm run gulp vscode-darwin-arm64-min
-ONYX_PACKAGED_APP=../VSCode-darwin-arm64/Onyx.app node test/onyx/run-module-gate.mts --module 5
+git clone https://github.com/sheehanlloyd/Onyx.git && cd Onyx
+corepack enable pnpm
+GIT_LFS_SKIP_SMUDGE=1 pnpm_config_frozen_lockfile=true pnpm install --frozen-lockfile
+pnpm run compile
+./scripts/code.sh
 ```
 
-What a pull request must pass in CI, and how to run the same steps before you push:
+Install with the frozen lockfile, because an unfrozen install rewrites `pnpm-lock.yaml`. Set `GIT_LFS_SKIP_SMUDGE=1` when you clone and install: the SQLite fixtures under `extensions/copilot/test/simulation/cache/` are Git LFS pointers that Onyx never reads, and they check out as three-line text files ([REBASE.md](../REBASE.md), "Git LFS fixtures").
+
+## Where code goes
+
+Onyx tracks upstream VS Code. Edits scattered across upstream files make every merge from upstream harder, so new code goes in Onyx-owned paths:
+
+| Path | Holds |
+|---|---|
+| `src/vs/platform/onyxRuntime/` | Pure logic and Node-side services |
+| `src/vs/workbench/contrib/onyx/` | The product surface |
+| `test/onyx/` | Mocks, the end-to-end harness and the benchmarks |
+
+When a change has to touch an upstream file, use the least invasive option available, in this order: a `product.json` field, a settings default, a context key, a new additive file, a small guarded edit. Do not reformat upstream code. Add a row to [REBASE.md](../REBASE.md) for every upstream file you touch, saying what changed and why.
+
+Inside the Onyx paths, decisions are plain functions in `common/` with no service dependencies, so they can be unit tested directly: the edit parsers, the terminal approval policy, the hunk algebra, the benchmark scoring. Code that touches the filesystem or a model runtime lives in `node/`, behind the `onyxRuntime` channel. Views live in `browser/`. A decision written inside a view belongs in `common/`, with a test.
+
+## What a pull request has to pass
+
+Two checks are required on every pull request: `CI required` and `Packaged smoke required`. Each is the last job of its workflow and passes only when the jobs before it did. [test/onyx/README.md](../test/onyx/README.md), "Pull request gates", lists what they cover and the commit rules the policy job enforces.
+
+Run the same steps locally before you push:
 
 ```bash
 node test/onyx/run-pr-checks.mts          # policy, hygiene, types, layers, lint, unit tests, simulation smoke, trace replay, research reproduction
 node test/onyx/run-pr-checks.mts --full   # also the end-to-end suite, the benchmarks and the harness's own checks
 ```
 
-Two checks are required on every pull request: `CI required` and `Packaged smoke required`. Each is the last
-job of its workflow and passes only when the jobs before it did. `test/onyx/README.md`, "Pull request gates",
-lists what they cover and the commit rules the policy job enforces.
-
-A change that fixes a defect the simulation can see adds a mutant for it under
-`test/onyx/sim/mutants/`, so that the defect cannot come back unnoticed. For a quick loop while you
-work, these are the fast subset:
+For a faster loop while you work:
 
 ```bash
 pnpm run typecheck-client
 pnpm run valid-layers-check
 pnpm run oxlint src/vs/platform/onyxRuntime src/vs/workbench/contrib/onyx test/onyx
 ./scripts/test.sh --grep Onyx
-```
-
-And for anything touching behaviour, the end-to-end harness. It boots a real
-workbench against two mock runtimes and asserts on the run journal and live DOM:
-
-```bash
 node test/onyx/run-e2e.mts
 ```
 
-New behaviour should come with both a unit test for the decision and an
-end-to-end check for the wiring. `test/onyx/README.md` explains how to add one.
+The end-to-end harness boots a real workbench against two mock runtimes and asserts on the run journal and the live DOM. New behaviour needs a unit test for the decision and an end-to-end check for the wiring; [test/onyx/README.md](../test/onyx/README.md) explains how to add one. A change that fixes a defect the simulation can see adds a mutant for it under `test/onyx/sim/mutants/`.
 
-## What makes a good Onyx change
+The module gate runs every check of all five modules on fresh output and refuses to run on stale output. Its packaged checks need a packaged build; without one they are reported as skipped and the gate fails.
 
-- **It works on a 1.5B model.** Onyx's whole premise is that a laptop-sized model
-  is enough if the harness around it is good. Features that only work when the
-  model is smart are not Onyx features. Test against the smallest model you have.
-- **It fails honestly.** Onyx would rather tell you it could not do something than
-  silently produce a plausible wrong answer. Parsers that guess, retrieval that
-  returns something rather than nothing, and benchmarks that flatter the tool are
-  all bugs.
-- **It measures rather than claims.** If you add a performance feature, add it to
-  `test/onyx/run-benchmarks.mts` so the claim is reproducible on someone else's
-  machine. Onyx ships a measurement showing speculative decoding *not* helping on
-  the author's hardware; that is the standard.
+```bash
+pnpm run gulp vscode-darwin-arm64-min
+ONYX_PACKAGED_APP=../VSCode-darwin-arm64/Onyx.app node test/onyx/run-module-gate.mts --module 5
+```
 
-## Sign-off
+## What a good change looks like
 
-Contributions are accepted under the
-[Developer Certificate of Origin](https://developercertificate.org/). Certify it
-by signing off your commits:
+- It works with a small model. The premise is that a laptop-sized model can be useful if the harness around it is good. Test against the smallest model you have.
+- It fails in the open. Say that something could not be done rather than return a plausible wrong answer. A parser that guesses, retrieval that returns something when it should return nothing, and a benchmark that flatters the tool are bugs.
+- It is measured. A performance feature gets a case in `test/onyx/run-benchmarks.mts`, so someone else can reproduce the claim. The repository includes a measurement in which speculative decoding did not help on the author's hardware, and that is the standard.
+- Public claims have records. A strong sentence in a document goes in [docs/CLAIMS.md](../docs/CLAIMS.md) with the file or test that supports it, and a check fails when either goes missing.
+
+## Sign-off and licence
+
+Contributions are accepted under the [Developer Certificate of Origin](https://developercertificate.org/). Sign off your commits:
 
 ```bash
 git commit -s -m "your message"
 ```
 
-This adds a `Signed-off-by:` line, which states you have the right to submit the
-work under the project's license. There is no CLA.
+This adds a `Signed-off-by:` line, which states that you have the right to submit the work under the project's licence. There is no CLA. By contributing you agree that your work is licensed under the MIT licence, like the rest of the project. Source files carry the upstream copyright header because the inherited `header/header` lint rule requires it; [NOTICE.md](../NOTICE.md) explains that this is a build requirement and not a statement about who wrote what.
 
-## Licensing of contributions
+## Bugs and feature requests
 
-By contributing you agree your work is licensed MIT, matching the rest of the
-project. Note that source files must carry the upstream copyright header to pass
-the inherited `header/header` lint rule — [`NOTICE.md`](../NOTICE.md) explains
-why that is a build requirement rather than a statement about who wrote what.
-
-## Reporting bugs and asking for features
-
-Use the Onyx issue templates. Include which model and runtime you were on —
-"qwen2.5-coder:7b on Ollama" — because with local models that is usually the
-first thing that matters.
+Use the issue templates. Say which model and runtime you were on, for example "qwen2.5-coder:7b on Ollama", because with local models that usually matters first. Report security problems privately, as [SECURITY.md](./SECURITY.md) describes.

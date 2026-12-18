@@ -29,7 +29,7 @@ test/onyx/                          # mock runtimes, end-to-end harness, benchma
 .onyx/playbooks/                    # built-in playbooks
 .github/CONTRIBUTING.md  .github/SECURITY.md  .github/CODE_OF_CONDUCT.md
 .github/ISSUE_TEMPLATE/onyx_*.yml   # .github/workflows/onyx-ci.yml
-ONYX.md  REBASE.md  LAUNCH.md  NOTICE.md  TRADEMARK.md  docs/BENCHMARKS.md
+REBASE.md  NOTICE.md  docs/ARCHITECTURE.md  docs/ROADMAP.md  docs/TRADEMARK.md  docs/BENCHMARKS.md
 ```
 
 Outside those paths, Onyx's changes to upstream files are deliberately kept to
@@ -64,7 +64,7 @@ attribution, cite this NOTICE alongside the path.
 ## Trademark
 
 Copyright and trademark are different things, and the MIT license grants no
-trademark rights. See [`TRADEMARK.md`](TRADEMARK.md) for what you may and may
+trademark rights. See [`docs/TRADEMARK.md`](docs/TRADEMARK.md) for what you may and may
 not call your fork.
 
 ## Third-party code
