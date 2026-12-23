@@ -2,6 +2,34 @@
 
 One sheet a session. Fill it in during the session. Copy this file, name it `<date>-<participant code>-<tool>.md`.
 
+## Consent
+
+Signed before the session starts; without it the session does not run.
+
+> I agree that this sheet, my exported scorecards, and a diagnostics bundle if I choose to send one may be kept in the project's public repository. My words may be quoted: **with my name / without my name / not at all** (circle one). I can withdraw my sheet and quotes before the report is published.
+
+| | |
+|---|---|
+| Participant code | |
+| Signature and date | |
+
+## First session (FIRST-SESSION.md)
+
+| | |
+|---|---|
+| Install time (step 1) | |
+| Model download time (step 2, kept apart) | |
+| First-run dialog found the runtime and both models | yes / no |
+| Time to first verified edit (step 1.2 to step 3.4; "none" if none) | |
+| Path that reached it: agent / inline edit after "no proposal" | |
+| What the agent did after the denied command (step 3.2) | |
+| What the verification reported (step 3.4) | |
+| A2 acceptance checks pass | yes / no |
+| Onyx's refusal (step 4, optional): what happened, and was your character kept | |
+| Uninstall (step 5, optional): folders there before, gone after | |
+| Assisted steps: count, and one line each | |
+| Failures: count, and one line each | |
+
 ## Session
 
 | | |

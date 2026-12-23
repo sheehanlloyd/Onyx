@@ -544,6 +544,11 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 		await this._fileService.writeFile(this._uri(path), VSBuffer.fromString(content));
 	}
 
+	/** Removes a file from the in-memory disk, as another program, or the user in a terminal, would. */
+	async deleteDisk(path: string): Promise<void> {
+		await this._fileService.del(this._uri(path));
+	}
+
 	async disk(path: string): Promise<string | undefined> {
 		try {
 			return (await this._fileService.readFile(this._uri(path))).value.toString();
