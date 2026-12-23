@@ -1,6 +1,6 @@
 # Runbook: clean-machine install (D5)
 
-A person runs this once on each release candidate, on the signed and notarized disk image from the draft release. It has **not been run**: no signed candidate exists yet. Budget two hours. Record the screen for the whole run; the recording is linked from the release notes.
+A person runs this once on each release candidate, on the signed and notarized disk image from the draft release. It has **not been run**: no signed candidate exists yet. **Status on 2026-12-23: BLOCKED on the owner**, who needs a signed candidate from the `Onyx release` workflow (`docs/RELEASING.md`) and a Mac on which a fresh user account can be made. Budget two hours. Record the screen for the whole run; the recording is linked from the release notes.
 
 It proves what no automated check can: that someone with a Mac and no checkout can get from the download to a verified change, and that macOS shows only its normal confirmation (the last clause of R-39).
 
@@ -40,7 +40,7 @@ If Python 3.11 is not on the machine, install it as a new user would (python.org
 ## 3. Install (time this: **app setup**, from here to the end of step 4)
 
 1. Start the stopwatch.
-2. In Terminal, in the download folder: `shasum -a 256 -c Onyx-<version>-darwin-arm64.dmg.sha256`. It must print `OK`.
+2. In Terminal, in the download folder: `shasum -a 256 -c Onyx-<version>-darwin-arm64.dmg.sha256`. It must print `OK`. If the GitHub CLI is set up for this account, also `gh attestation verify Onyx-<version>-darwin-arm64.dmg -R sheehanlloyd/Onyx`, which must name the `Onyx release` workflow; otherwise run it afterwards from the owner's account and record it.
 3. **Turn Wi-Fi off.** The first launch must work offline: that is what stapling is for.
 4. Open the disk image. Drag Onyx to Applications. Eject the image.
 5. Open Onyx from Applications. **Record exactly what macOS shows.** Expected: one dialog saying the application was downloaded from the internet, with Open. Anything else (cannot be opened, damaged, unidentified developer, a trip to System Settings) is a failed run.
