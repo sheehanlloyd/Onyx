@@ -98,6 +98,13 @@ suite('OnyxChatDefaults', () => {
 		}, { schemaDownload: false, npmOnlinePackageInfo: false });
 	});
 
+	// Dictation is upstream's: on first use it fetches a speech model, and in builds stamped with a runtime the runtime too,
+	// from hosts the user did not choose. It ships off; the setting stays, so a user can turn it on.
+	test('dictation is off by default: a shipped default the user can change, not a removed or restricted setting', () => {
+		const overrides = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationDefaultsOverrides();
+		assert.deepStrictEqual({ shipped: overrides.get('dictation.enabled')?.value }, { shipped: false });
+	});
+
 	test('the chat chrome draws no VS Code logo and offers no Agents window, GitHub sign-in on the Welcome page or Copilot CLI in the terminal', () => {
 		const overrides = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationDefaultsOverrides();
 		const shipped = (key: string) => overrides.get(key)?.value;
