@@ -122,6 +122,11 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		// .github/SECURITY.md lists what leaves the machine when they are on.
 		'json.schemaDownload.enable': false,
 		'npm.fetchOnlinePackageInfo': false,
+		// Upstream's dictation is on by default. On first use it asks the Foundry Local model catalog for a
+		// speech model and downloads it, and a build stamped with `product.dictationRuntime` also downloads
+		// its native runtime from upstream's CDN: hosts the user did not choose. It is off here; the setting
+		// is unchanged, so turning it on in Settings brings dictation back as upstream ships it.
+		'dictation.enabled': false,
 	},
 }]);
 
