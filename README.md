@@ -18,7 +18,7 @@
   <a href="docs/ROADMAP.md">Status</a>
 </p>
 
-<p align="center"><b>Experimental alpha, not released.</b></p>
+**Experimental alpha, not released.** There is [no download yet](#download), so [build from source](#build-and-install).
 
 ## The problem
 
