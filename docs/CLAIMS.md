@@ -33,7 +33,7 @@ File: `README.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSet.test.ts`
 
 ```text
-A model's edit is staged in Onyx Changes and is written to your file only when you accept a hunk.
+An accepted hunk changes your editor buffer, and the file on disk changes when you save; a proposed new file is the exception, and accepting it creates the file on disk at once.
 ```
 
 ## C-04
@@ -674,7 +674,7 @@ File: `README.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSet.test.ts`
 
 ```text
-What a model writes is a proposal, drawn in pencil, and reaches your file only when you accept a hunk.
+What a model writes is a proposal, drawn with dashed rules beside the lines it would replace (in pencil), and it reaches your project only when you accept a hunk.
 ```
 
 ## C-71
@@ -695,16 +695,6 @@ Support: `docs/SUPPORT.md`, `docs/research/results/2026-12-02-test-protocol/mani
 
 ```text
 one reference machine, an Apple M4 Pro with 24 GB, with Ollama and two pinned models
-```
-
-## C-73
-
-File: `README.md`
-
-Support: `src/vs/workbench/contrib/onyx/browser/models/onyxMeasureModel.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxDatasheet.test.ts`, `docs/research/results/2026-11-22-reference-measure/scorecard.md`
-
-```text
-Onyx measures the models you give it: a one-minute measurement on your Mac, then scores on tasks from your own git history.
 ```
 
 ## C-74

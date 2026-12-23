@@ -70,13 +70,14 @@ Not covered: these reach other hosts, by design, when the user asks:
 | Turns on `json.schemaDownload.enable` | the schema's own host (`egress-audit.json`, phase `schemaOptIn`) |
 | Turns on `npm.fetchOnlinePackageInfo` | `www.schemastore.org`, `json.schemastore.org`, `registry.npmjs.org` (`egress-audit.json`, phase `packagesOptIn`) |
 | Configures an endpoint on another machine and allows it | that endpoint: it is probed for its model list even while refused, with no prompt ("Where inference happens", below) |
+| Turns on `dictation.enabled` | not recorded: the audit did not use the microphone button; the source asks a speech-model catalog and downloads the model (see "Not checked by any record", below) |
 | Turns on `onyx.agent.networkTools` | the pages the agent asks to open, each after a confirmation ("Observed inventory", below) |
 | Installs an extension | whatever that extension requests: extensions are code, and their requests are theirs |
 | Pulls a model | the runtime's own servers: model downloads belong to Ollama, not to Onyx |
 
 Not checked by any record:
 
-- **Dictation.** Upstream's dictation (`dictation.enabled`, on by default upstream, and Onyx does not change it) downloads an on-device speech runtime and model on first use, by its own setting's description. The egress audit did not use the microphone button, so whether it is reachable in Onyx and what it contacts are not recorded.
+- **Dictation.** Upstream's dictation (`dictation.enabled`) is on by default upstream. Onyx ships it off (a default, not a removed setting: turning it on brings dictation back as upstream ships it). With it on, dictation downloads an on-device speech runtime and model on first use, by its own setting's description, and the source names the speech-model catalog it asks. The egress audit did not use the microphone button, so what dictation contacts when turned on is read from source and not recorded, and a user who already set `dictation.enabled` to `true` keeps it.
 - DNS lookups, connections shorter than the audit's sampling interval, and anything outside the audit's phases (a second day, a crash). `product.json` names no telemetry or crash-upload endpoint and no `updateUrl` (checked on `11f5765fc2f`), so neither has a destination to send to.
 
 ## Extensions from Open VSX (D1)
@@ -98,7 +99,7 @@ Python brings two dependencies with it, `ms-python.debugpy` 2026.6.0 and
 Failure recorded: the first attempt failed for all four with "Signature verification was not
 executed". This build has no signature verifier. **Onyx therefore does not verify extension
 signatures**: `extensions.verifySignature` is off by default and cannot usefully be turned on.
-A package is fetched over HTTPS from open-vsx.org and nothing else about it is checked. Install
+A package is fetched over HTTPS from open-vsx.org and its file host, openvsx.eclipsecontent.org, and nothing else about it is checked. Install
 extensions you would install anyway.
 
 What the gallery was asked in the capture in `docs/progress/production-readiness.md`: requests when the Extensions
@@ -210,6 +211,15 @@ offers **Run Once** or **Deny**. An answer covers that one invocation.
 | Workspace Trust | Changes nothing about approval (R-02) |
 | A check task (`onyx.verification.task`, or `verificationTask` in `.onyx/config.json`) | Asks before each run, naming the task and who configured it. The dialog cannot show the commands a task runs and says so |
 | Past decisions | Kept in machine-local workspace storage, at most 200, shown by `Onyx: Show Terminal Approval History`. A record, never a permission. Nothing about approval is written to a tracked file |
+
+What the tests pin, and what they do not say (`OnyxAuthorityBoundary`, which runs the real agent loop, terminal tool and terminal service in the simulation, with benign commands and no host outside the machine):
+
+- A command that a repository file names (`autoApprove`, `approvals`, `trustedCommands`, `permissions.allow`, `terminalAllowlist`) still asks, and a denied or dismissed one does not run.
+- A model's `terminal` call that carries `approved: true` or `userConsent: 'granted'` asks like any other. Extra fields on a tool call are ignored, not refused: the call is not told that the field means nothing, and the field grants nothing either way.
+- An approved command runs with your privileges in the workspace directory and is not sandboxed. The approval prompt shows the command, the directory and the timeout; it does not say that the command runs with your privileges, and it claims no isolation. Only this page and the README say so.
+- Stop while an approved command is running kills it and ends the run as stopped.
+- By default no network tool is offered to the model. With `onyx.agent.networkTools` on, each fetch asks first.
+- This covers the agent's network tools and inference. It is not an egress record for the whole application: features upstream ships that reach the network on their own (dictation's model download, for one) are not covered by these tests.
 
 ## What streams, and what is held back (C5)
 
@@ -474,6 +484,26 @@ tool that has not published its proposal when Stop arrives is cancelled before p
 
 The first of these a run reaches is its status; invariant I-03 checks in simulated episodes that its journal holds
 one terminal outcome.
+
+**Five endings say what the status alone does not.** The journal's outcome record carries an `ending` beside the status
+for these runs only (for example `{"status":"completed","ending":"no-proposal"}`); every other run's outcome record is written as before.
+Agent Activity says each in words, and the chat and the run's timeline say it in their own.
+
+| Ending | Status | When | Agent Activity reads |
+|---|---|---|---|
+| `no-proposal` | completed, or ended at its turn limit | The run could edit and the request opens with an edit verb, but nothing was staged: the reply is text, whatever it describes. Also the turn limit under edit-first with no edit staged | "Completed · no change proposed" (under a turn limit, "Ended at its turn or time limit, unfinished · no change proposed") |
+| `edit-refused` | ended at its turn limit | Nothing was staged and the last edit the run tried was refused | "Ended at its turn or time limit, unfinished · its last edit was refused" |
+| `cut-off` | failed | The reply's stream ended without a finish signal | "Failed · the reply was cut off" |
+| `stalled` | failed | Nothing arrived within the deadline and the request was stopped | "Failed · the model stopped responding" |
+| `unfinished-thinking` | failed | The reply ended while the model was still thinking, so there is no answer | "Failed · the reply ended while the model was still thinking" |
+
+In each of these nothing from the last reply was run or staged, and for `no-proposal` and `edit-refused` no file was changed.
+What this does not say, each stated so it is not read as more:
+
+- "Asked for a change" means the request opens with an edit verb. "The loop in range() is wrong" ends as a plain `completed`, so the ending does not mark every request for a change that staged nothing.
+- A run that only answers a question can still read "Completed · nothing of it was accepted" in Agent Activity, although it proposed nothing. That mark does not say whether a run proposed anything.
+- The endings are in each run's journal. The journal index (`index.json`) does not carry them, so the Inspector's run list does not show them.
+- After a window reload, accepting or refusing a proposal carried over from the previous window is not written to the journal of the run that proposed it. Within one window, a refused or failed accept is a note in that run's journal, and only an accept that landed is recorded as an acceptance.
 
 An approval dialog that is open when you press Stop is closed by it, and a dialog that Stop closed is not journaled
 as the user's denial (`I-05/dialog-outlives-stop`; scenario `b10-stop-while-an-approval-dialog-is-open`).

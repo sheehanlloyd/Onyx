@@ -41,6 +41,8 @@ node test/onyx/run-pr-checks.mts          # policy, hygiene, types, layers, lint
 node test/onyx/run-pr-checks.mts --full   # also the end-to-end suite, the benchmarks and the harness's own checks
 ```
 
+Before any end-to-end run, compile the built-in extensions once with `pnpm run gulp compile-extensions`. `pnpm run compile` does not build them, and without them the suite has no TypeScript server and fails (`docs/progress/STATE.md` records two such failed runs).
+
 For a faster loop while you work:
 
 ```bash

@@ -89,7 +89,7 @@ Records: C-24, C-61, C-03, C-01. "Such as Ollama": docs/SUPPORT.md (Ollama 0.33.
 
 **Long** (about 120 words):
 
-> Onyx is an experimental code editor for macOS, built on Code - OSS, for people who want an AI agent that stays on their side of the table. By default the models run on your Mac, through a runtime such as Ollama, and there is no account to create. What a model writes is a proposal, drawn in pencil: dashed and gold, written to your file only when you accept a hunk. What you accept is drawn in ink. Every shell command the agent proposes asks before it runs, once, with no "always". Onyx also measures the models you give it, on tasks taken from your own git history. It is an alpha with no download yet, tested on one machine, and its research report keeps its negative results where you can read them.
+> Onyx is an experimental code editor for macOS, built on Code - OSS, for people who want an AI agent that stays on their side of the table. By default the models run on your Mac, through a runtime such as Ollama, and there is no account to create. What a model writes is a proposal, drawn in pencil: dashed and gold, applied to your editor buffer (for a new file, the disk) only when you accept a hunk. What you accept is drawn in ink. Every shell command the agent proposes asks before it runs, once, with no "always". Onyx also measures the models you give it, on tasks taken from your own git history. It is an alpha with no download yet, tested on one machine, and its research report keeps its negative results where you can read them.
 
 Records, in order: C-24 (fork); C-61, C-62 (by default, no account); C-03 (hunk acceptance); C-48 and IDENTITY.md (pencil and ink, gold marks what waits for you); C-01 and C-04 (asks, no "always"); measures models on your git history: **new entry**, support `src/vs/workbench/contrib/onyx/browser/models/onyxMeasureModel.ts` and `docs/research/results/2026-11-22-reference-measure/scorecard.md`; alpha with no download, one machine: docs/ROADMAP.md, docs/SUPPORT.md ("Every run recorded in this repository is on one machine"), **new entry**; negative results kept: REPORT section 7.
 
@@ -103,7 +103,7 @@ Each is checked against the ledger. "Use" means it can ship as written.
 | 2 | **The model proposes. You decide.** | C-03 (edits), C-01 (commands). Complete as a description of both gates. | Use |
 | 3 | **Proposals in pencil. Accepted work in ink.** | IDENTITY.md; C-48. Describes the interface, not behaviour of the model. | Use; best with the figure |
 | 4 | **An AI editor that asks first.** | C-01 for commands, C-03 for edits. True of both. | Use |
-| 5 | **Edits are proposals until you accept them.** | Near C-03 ("A model's edit is staged ... written to your file only when you accept a hunk."). Short form is shorter than the ledger text. | Use; keep C-03 in the body so the ledger still matches |
+| 5 | **Edits are proposals until you accept them.** | Near C-03 ("An accepted hunk changes your editor buffer, and the file on disk changes when you save; a proposed new file is the exception, and accepting it creates the file on disk at once."). Short form is shorter than the ledger text. | Use; keep C-03 in the body so the ledger still matches |
 | 6 | **Local models, measured on your own code.** | The command exists (`Measure Models for This Repository`). The measured results are poor, and "measured" can be read as "good". | Use with a limit in the subline; needs a new entry |
 | 7 | **Trust the diff, not the model.** | An instruction, not a fact. But "trust the diff" can suggest diffs are verified, and "verified" often reads "not checked" (C-12). | Do not use |
 | 8 | **Your code never leaves your machine.** | False once `allowLan`, `strictLocal` off or `networkTools` is set. The README test bans the close wording "nothing leaves your machine". | Do not use |
@@ -229,7 +229,7 @@ Order: hero, evidence, limits, then reference. The present README spends its fir
 <p align="center"><sub>The packaged build, driven by the end-to-end suite. The model in this picture is a scripted mock, not a real one (docs/images/MANIFEST.md).</sub></p>
 
 By default, the model runs on this Mac. What it writes is a proposal, drawn in
-pencil, and reaches your file only when you accept a hunk. What you accept is
+pencil, and reaches your editor buffer (for a new file, the disk) only when you accept a hunk. What you accept is
 drawn in ink. Every shell command the agent proposes asks before it runs, with
 Run Once or Deny.
 
@@ -248,7 +248,7 @@ Record for each hero sentence:
 | Sentence | Record |
 |---|---|
 | "By default, the model runs on this Mac." | C-61 ("By default, Onyx runs models on this machine."): keep the ledger's wording where it appears, or add a new entry for this one with the same support. |
-| "What it writes is a proposal ... reaches your file only when you accept a hunk." | C-03 (verbatim sentence: "A model's edit is staged in Onyx Changes and is written to your file only when you accept a hunk."). The hero version is a paraphrase: new entry, same support. |
+| "What it writes is a proposal ... reaches your editor buffer (for a new file, the disk) only when you accept a hunk." | C-03 (verbatim sentence: "An accepted hunk changes your editor buffer, and the file on disk changes when you save; a proposed new file is the exception, and accepting it creates the file on disk at once."). The hero version is a paraphrase: new entry, same support. |
 | "What you accept is drawn in ink." | docs/brand/IDENTITY.md, C-48 (the gold accent sentence). A description of the interface; no behavioural claim. |
 | "Every shell command the agent proposes asks before it runs, with Run Once or Deny." | C-01, verbatim. |
 | "There is no download yet." | docs/ROADMAP.md ("Not released. There is no download."). New entry. |
@@ -336,7 +336,7 @@ Drafted under the launch README's rules: fork stated early, no novelty words, th
 >
 > Onyx is a fork of Code - OSS for Apple-silicon Macs. By default, models run through a local runtime on this machine (Ollama is the supported one), and there is no account. The idea I built around is that a small local model is an untrusted component. So the editor is the part you can check:
 >
-> - What the model writes is a proposal. It reaches your file when you accept a hunk, and it is placed only where its quoted text matches your file exactly, once.
+> - What the model writes is a proposal. It reaches your editor buffer when you accept a hunk (a new file is created on disk at once), and the file on disk changes when you save, and it is placed only where its quoted text matches your file exactly, once.
 > - Every shell command asks before it runs. There is no "always allow", and a file in your repository cannot grant one.
 > - The design is tested by a simulator and a written contract, and by ten pre-registered hypotheses: two supported, one refuted, seven inconclusive. The report says which of them depend on how strictly the registered rule is read.
 >

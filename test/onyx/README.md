@@ -7,7 +7,7 @@ Onyx's own checks come in two layers.
 Pure logic (the OpenAI wire translator, routing and profile math, context
 ranking, co-change mining, compression, the model catalog, the commit-message
 and review parsers, the compute ledger, the FIM trimmer, the debug snapshot) is
-covered by the normal suite — 168 tests:
+covered by the normal suite (it prints its own count; the last recorded one is in `docs/progress/STATE.md`):
 
 ```bash
 ./scripts/test.sh --grep Onyx
@@ -102,13 +102,14 @@ journal Onyx writes per workspace:
 
 ```bash
 pnpm run compile                   # the runner runs the app, it does not build it
+pnpm run gulp compile-extensions   # once: the suite needs the built-in extensions, or it has no TypeScript server
 node test/onyx/run-e2e.mts         # add --keep to inspect the throwaway profile
 ```
 
 It creates a throwaway git workspace and user-data dir, starts two mock
 runtimes (Ollama- and LM-Studio-flavored), launches Code OSS with remote
 debugging, completes onboarding, and then drives every user-facing flow,
-asserting on the run journal and the live DOM (73 checks):
+asserting on the run journal and the live DOM (it prints its own count):
 
 - the tool list a default run advertises on the 7B profile (the six essential
   tools and the two documented optional ones, R-36), Onyx's own `listDirectory`

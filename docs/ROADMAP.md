@@ -2,7 +2,9 @@
 
 This page says what has evidence, what is waiting on someone, and what is not planned. The record behind it is [progress/STATE.md](./progress/STATE.md). The August 2026 status page that this one replaced is kept in [archive/status-2026-08.md](./archive/status-2026-08.md); it called code "shipped" when it had run once in a development build.
 
-## Where the alpha stands (2026-12-01)
+## Where the alpha stands
+
+This is the one page that states the project's status. [progress/STATE.md](./progress/STATE.md) is the dated record behind it, and every figure below is taken from a record named in its row. Last checked against those records on 2026-12-23.
 
 Not released. There is no download. `v0.1.0-alpha.1` is defined in [SUPPORT.md](./SUPPORT.md); these are the parts of it.
 
@@ -10,12 +12,13 @@ Not released. There is no download. `v0.1.0-alpha.1` is defined in [SUPPORT.md](
 |---|---|---|
 | Authority: shell commands ask before each run, repository content grants no approval, tools meet a reviewed contract | Done at the Module 2 gate | Module 2 gate (2026-11-21); `docs/progress/B2.md`, `B3.md`; tests R-01 to R-06 |
 | Edit integrity: exact-or-refuse matching, versioned proposals, review per hunk, Stop, verification of what was accepted | Done at the Module 3 gate, corrected since by #12, #14 and #15 (Stop cancels a pending stage, conflicts survive a reload, "verified" needs fresh diagnostics) | Module 3 gate (2026-11-22); `docs/progress/B6.md` to `B10.md`, `C1.md`, `C2.md` |
-| Simulation rig, harness contract, mutation corpus | Done | 50,000 episodes with no violation on the second run; 37 of 41 mutants killed at a seed of the registered campaign and 4 only by scripted scenarios, so H-1 is not supported as registered (`docs/research/PREREGISTRATION.md`, Erratum 1); 7 later mutants have no committed campaign evidence; `docs/research/results/2026-11-22-assurance/` |
+| Simulation rig, harness contract, mutation corpus | Done | 50,000 episodes with no violation on the second run; 37 of 41 mutants killed at a seed of the registered campaign and 4 only by scripted scenarios, so H-1 is not supported as registered (`docs/research/PREREGISTRATION.md`, Erratum 1). The soak of 2026-12-18 ran the corpus as it now stands: 42 of 48 mutants killed at a seed and 6 more by a scripted scenario, and 50,000 of 50,000 episodes with no violation (`docs/research/results/2026-11-22-assurance/`, `docs/progress/soak.json`) |
 | Measurement: model datasheets, a private benchmark from your history, Measure Models for This Repository | Done | Module 4 gate; `docs/progress/L5.md`, `L10.md`, `L11.md` |
 | Studies H-1 to H-10 | Each has an outcome: two supported, one refuted, seven inconclusive (H-1, H-3 and H-5 read strictly; Errata 1 and 2 of the pre-registration). The six Amendment 6 campaigns ran on 2026-12-02; the reruns are reported beside the earlier verdicts, not in place of them | [docs/research/REPORT.md](./research/REPORT.md) |
 | Extensions from Open VSX | Done for the named set | `docs/progress/D1.md` |
 | Manual update, rollback, uninstall; update check command | Done | `docs/progress/D3.md` |
-| Production readiness pass | Done, with what it could not cover stated | `docs/progress/production-readiness.md` |
+| Production readiness pass | **Run, and not a clean bill of health.** Its own summary says so, and the Module 5 gate does not pass: it failed on six checks that need the owner (`docs/progress/STATE.md`). The gates were not rerun on the build of `12c719ce566` | `docs/progress/production-readiness.md`, `docs/progress/STATE.md` |
+| Records on the current `main` | **Stale.** The soak, the egress audit and the budgets were taken on `12c719ce566`, and non-test code under `src/` has changed since in #61, #63, #65 and #66. They are retaken at the signed release candidate, not before | `docs/progress/STATE.md` |
 | Signed, notarized download | **Blocked on the owner**: needs Apple Developer enrolment, a certificate and a notary key. The workflow exists, builds only from `main` for a commit with green CI and packaged smoke, and staples the app and the disk image; its signed path has never run | `docs/RELEASING.md` |
 | Name and logo | **Waiting on the owner**: a clearance search by a person for the name Onyx (none has been done; other software already uses the name, among it an open-source AI platform and a macOS maintenance utility, and no rights in the name are claimed), the domain and organisation, and the repository rename | `docs/naming/`, `docs/brand/` |
 | Clean-machine install run | **Waiting**: needs the signed download and a person | `docs/RUNBOOK-clean-install.md` |

@@ -151,6 +151,8 @@ has the three misses and why.
 
 #### Test surface
 
-<img src="./images/chart-tests.svg" alt="Test surface" width="720" />
+The chart shows the test surface as it stood on 2026-11-24, from the reports in [benchmarks/2026-11-24](./benchmarks/2026-11-24/). The current counts are in [progress/STATE.md](./progress/STATE.md).
+
+<img src="./images/chart-tests.svg" alt="Test surface on 2026-11-24" width="720" />
 
 </details>
