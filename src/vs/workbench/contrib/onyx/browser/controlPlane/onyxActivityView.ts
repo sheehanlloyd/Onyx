@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { OnyxRunStatus, OnyxTaskKind } from '../../common/onyxTypes.js';
+import { OnyxRunEnding, OnyxRunStatus, OnyxTaskKind } from '../../common/onyxTypes.js';
 import * as DOM from '../../../../../base/browser/dom.js';
 import * as aria from '../../../../../base/browser/ui/aria/aria.js';
 import { DisposableMap, DisposableStore } from '../../../../../base/common/lifecycle.js';
@@ -248,7 +248,7 @@ export class OnyxActivityViewPane extends ViewPane {
 
 	private _signature(run: IOnyxLiveRun, isSelected: boolean): string {
 		const expanded = this._expandedRuns.has(run.runId) || run.status.get() === 'running' || run.status.get() === 'paused';
-		return `${run.status.get()}|${this._mark(run)}|${expanded}|${isSelected}|${this._showAllRuns.has(run.runId)}`;
+		return `${run.status.get()}|${run.ending.get() ?? ''}|${this._mark(run)}|${expanded}|${isSelected}|${this._showAllRuns.has(run.runId)}`;
 	}
 
 	/** The run's mark (improvement c.2): waiting beats every status; a finished run is ink only when something of it was accepted. */
@@ -270,7 +270,7 @@ export class OnyxActivityViewPane extends ViewPane {
 		const header = DOM.append(runElement, $('.onyx-run-header'));
 		// The dot's colour is not the only word on how the run ended (B10): each status has its own name.
 		const statusDot = DOM.append(header, $('.onyx-run-status'));
-		const statusLabel = runMarkLabel(mark, status);
+		const statusLabel = runMarkLabel(mark, status, run.ending.get());
 		statusDot.title = statusLabel;
 		statusDot.setAttribute('role', 'img');
 		statusDot.setAttribute('aria-label', statusLabel);
@@ -420,8 +420,20 @@ function entryKindLabel(kind: IOnyxActivityEntry['kind']): string {
 	}
 }
 
-/** What a run's mark says, in words: its status, and what it waits for or what came of it (improvement c.2). */
-function runMarkLabel(mark: OnyxRunMark, status: OnyxRunStatus): string {
+/**
+ * What a run's mark says, in words: its status, and what it waits for or what came of it (improvement c.2).
+ * A run asked for a change that staged none says that, not that nothing of it was accepted (H2).
+ */
+export function runMarkLabel(mark: OnyxRunMark, status: OnyxRunStatus, ending: OnyxRunEnding | undefined): string {
+	if (mark !== 'waiting' && ending) {
+		switch (ending) {
+			case 'no-proposal': return localize('onyx.run.ending.noProposal', "{0} · no change proposed", runStatusLabel(status));
+			case 'edit-refused': return localize('onyx.run.ending.editRefused', "{0} · its last edit was refused", runStatusLabel(status));
+			case 'cut-off': return localize('onyx.run.ending.cutOff', "{0} · the reply was cut off", runStatusLabel(status));
+			case 'stalled': return localize('onyx.run.ending.stalled', "{0} · the model stopped responding", runStatusLabel(status));
+			case 'unfinished-thinking': return localize('onyx.run.ending.unfinishedThinking', "{0} · the reply ended while the model was still thinking", runStatusLabel(status));
+		}
+	}
 	switch (mark) {
 		case 'waiting': return localize('onyx.run.mark.waiting', "{0} · waiting for you", runStatusLabel(status));
 		case 'accepted': return localize('onyx.run.mark.accepted', "{0} · you accepted some of its changes", runStatusLabel(status));

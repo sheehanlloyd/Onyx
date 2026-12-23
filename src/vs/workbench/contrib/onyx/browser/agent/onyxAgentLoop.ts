@@ -20,7 +20,7 @@ import { ILanguageModelToolsService, IToolData } from '../../../chat/common/tool
 import { IOnyxBudgetedMessage, IOnyxTurnPlan, isContextOverflowError, OnyxBudgetedKind, OnyxEvictionPolicy, outputCapTokens, planTurn } from '../../common/onyxContextBudget.js';
 import { elideMiddle } from '../../common/onyxContextCompression.js';
 import { runtimeEnforcesSchema } from '../../common/onyxDatasheet.js';
-import { applyEditFirstForOneRun, asksForEditFirst, editFirstActionLabel, editFirstOfferText, editFirstUnavailable, ONYX_TRY_EDIT_FIRST_COMMAND_ID } from '../../common/onyxEditFirst.js';
+import { applyEditFirstForOneRun, asksForEditFirst, editFirstActionLabel, editFirstOfferText, editFirstUnavailable, isExplicitEditRequest, ONYX_TRY_EDIT_FIRST_COMMAND_ID } from '../../common/onyxEditFirst.js';
 import { IOnyxResolvedHarness, isConstrainedProtocol } from '../../common/onyxHarnessConfig.js';
 import { buildToolEnvelopeFormat, OnyxEnvelopeAnswerStream, parseToolEnvelope, toolEnvelopeInstruction, unwrapEnvelopeParameters, ONYX_ANCHORED_EDIT_TOOL } from '../../common/onyxConstrainedToolCalls.js';
 import { findUnexecutedToolCall, IOnyxAssistantTextStream, OnyxAssistantTextStream, OnyxPlainTextStream } from '../../common/onyxTextToolCalls.js';
@@ -510,7 +510,7 @@ export class OnyxAgentLoop {
 							: 'the stream ended without a finish signal; nothing from this reply was run or staged',
 					ok: false,
 				});
-				run.complete('failed');
+				run.complete('failed', incomplete === 'stalled' ? 'stalled' : incomplete === 'thinking' ? 'unfinished-thinking' : 'cut-off');
 				return {
 					errorDetails: {
 						message: incomplete === 'stalled'
@@ -601,8 +601,14 @@ export class OnyxAgentLoop {
 					progress([{ kind: 'markdownContent', content: new MarkdownString(`\n\n${localize('onyx.agent.shownNotRun', "The reply above contains a call to `{0}` written as text. Onyx showed it and did not run it: in that position a call cannot be told apart from an example. If you meant it to run, ask for it directly.", unexecuted.name)}`) }]);
 				}
 				this._closingNote(run, progress);
+				// Asked for a change and none is staged: the reply is text, whatever it describes (H2). It is said in
+				// the chat, on the timeline and in the journal's outcome, and the run is not shown as a finished edit.
+				const noProposal = selection.kind === 'edit' && isExplicitEditRequest(request.message) && !this._runHoldsProposal(run);
+				if (noProposal) {
+					this._noProposalNote(run, progress, offerEditFirst);
+				}
 				this._offerEditFirst(run, request, offerEditFirst, progress);
-				run.complete('completed');
+				run.complete('completed', noProposal ? 'no-proposal' : undefined);
 				return {};
 			}
 
@@ -648,12 +654,12 @@ export class OnyxAgentLoop {
 			this._closingNote(run, progress);
 			this._offerEditFirst(run, request, offerEditFirst, progress);
 		}
-		run.complete(stopped ? 'cancelled' : 'budget-exhausted');
+		// When the run was trying to make an edit and holds none, its last word says that, and why.
+		const couldNotStage = !stopped && !this._runHoldsProposal(run) && (editRefused || (editFirst && !editStaged));
+		run.complete(stopped ? 'cancelled' : 'budget-exhausted', couldNotStage ? (editRefused ? 'edit-refused' : 'no-proposal') : undefined);
 		if (stopped) {
 			return {};
 		}
-		// When the run was trying to make an edit and holds none, its last word says that, and why.
-		const couldNotStage = !this._runHoldsProposal(run) && (editRefused || (editFirst && !editStaged));
 		const message = !couldNotStage
 			? localize('onyx.agent.turnCap', "Stopped after the maximum of {0} agent turns.", maxTurns)
 			: editRefused
@@ -706,6 +712,17 @@ export class OnyxAgentLoop {
 		progress([{ kind: 'markdownContent', content: new MarkdownString(`\n\n${staged.length === 1
 			? localize('onyx.agent.stagedNotApplied.one', "Staged for review, not applied: {0}. The file does not change until you accept the change in Onyx Changes.", files)
 			: localize('onyx.agent.stagedNotApplied', "Staged for review, not applied: {0}. These files do not change until you accept the changes in Onyx Changes.", files)}`) }]);
+	}
+
+	/**
+	 * A run asked for a change that ends with nothing staged says so (H2): on the timeline always, and in the
+	 * chat unless the edit-first offer is about to say it in its own words.
+	 */
+	private _noProposalNote(run: IOnyxRunHandle, progress: (parts: IChatProgress[]) => void, offerEditFirst: boolean): void {
+		run.activity({ kind: 'note', label: localize('onyx.agent.activity.noProposal', "No change was proposed"), reason: localize('onyx.agent.activity.noProposalReason', "the request asked for a change; the reply is text and no edit was staged, so no file was changed"), ok: false });
+		if (!offerEditFirst) {
+			progress([{ kind: 'markdownContent', content: new MarkdownString(`\n\n${localize('onyx.agent.noProposal', "No change was proposed: the reply is text, and nothing was staged, so no file was changed. If it describes an edit you want, ask for the edit itself, or make it yourself.")}`) }]);
+		}
 	}
 
 	/**
