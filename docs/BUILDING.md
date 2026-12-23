@@ -1,6 +1,6 @@
 # Building from source
 
-Onyx builds on Apple-silicon Macs. These commands were checked on 2026-12-23 from a fresh worktree of `main` at `11f5765fc2f`, on an Apple M4 Pro with macOS 26.5.1: the install and the compile passed. The launch and the packaging steps were not run that day, because both download Electron and the built-in extensions (below); they ran on the same machine for the records of 2026-12-18.
+Onyx builds on Apple-silicon Macs. These commands were checked on 2026-12-23 from a fresh worktree of `main` at `11f5765fc2f`, on an Apple M4 Pro with macOS 26.5.1: the install and the compile passed. Later that day the install and the packaging passed from a fresh worktree of `96e37c88b26`. Electron was already cached, and the packaging downloaded the built-in extensions (below). `scripts/code.sh` was not run that day.
 
 ## Prerequisites
 
@@ -43,4 +43,12 @@ You also need a local model runtime. The supported one is Ollama 0.33.0 with `qw
 pnpm run gulp vscode-darwin-arm64-min
 ```
 
-This writes `../VSCode-darwin-arm64/Onyx.app` and also downloads Electron if it is not already cached. It is not signed for distribution; do not hand it to someone else. A release is built, signed and notarized by the `Onyx release` workflow ([RELEASING.md](./RELEASING.md)).
+This writes `../VSCode-darwin-arm64/Onyx.app` and also downloads Electron if it is not already cached. On 2026-12-23 it took 1.3 minutes from a fresh worktree of `96e37c88b26`, with Electron already cached.
+
+The build reads the commit for `product.json` from `.git/HEAD`. In a git worktree `.git` is a file, so the packaged app gets no `commit`, and a record taken with it cannot name its build. Set the commit explicitly when you package from a worktree:
+
+```bash
+BUILD_SOURCEVERSION=$(git rev-parse HEAD) pnpm run gulp vscode-darwin-arm64-min
+```
+
+The app is not signed for distribution; do not hand it to someone else. A release is built, signed and notarized by the `Onyx release` workflow ([RELEASING.md](./RELEASING.md)).
