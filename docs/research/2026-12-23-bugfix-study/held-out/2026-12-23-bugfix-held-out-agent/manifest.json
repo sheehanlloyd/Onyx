@@ -1,0 +1,101 @@
+{
+	"version": 1,
+	"name": "2026-12-23-bugfix-held-out-agent",
+	"createdAt": "2026-12-23T06:22:56.651Z",
+	"models": [
+		{
+			"identifier": "ollama:qwen2.5-coder:7b",
+			"digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+			"runtime": {
+				"name": "ollama",
+				"version": "0.33.0"
+			},
+			"context": {
+				"requestedTokens": 16384,
+				"reportedTokens": null,
+				"verifiedTokens": null,
+				"mechanism": "OLLAMA_CONTEXT_LENGTH"
+			}
+		}
+	],
+	"seeds": [
+		1,
+		2,
+		3
+	],
+	"sampling": {
+		"temperature": 0.2,
+		"maxTokens": 4096,
+		"responseFormat": true
+	},
+	"harnessConfigurations": [
+		{
+			"name": "constrained-envelope",
+			"hash": "9801945d",
+			"configuration": {
+				"editProtocol": "search-replace",
+				"promptStyle": "compact",
+				"evictionPolicy": "oldest-results-first",
+				"contextTokens": 16384,
+				"turnCap": 8,
+				"verificationFeedback": true,
+				"toolSlotPolicy": "essentials-first",
+				"maxTools": 8,
+				"toolResultChars": 4000,
+				"readToolLineNumbering": true,
+				"toolCallProtocol": "constrained-envelope"
+			}
+		},
+		{
+			"name": "constrained-edit-first",
+			"hash": "11e5e498",
+			"configuration": {
+				"editProtocol": "search-replace",
+				"promptStyle": "compact",
+				"evictionPolicy": "oldest-results-first",
+				"contextTokens": 16384,
+				"turnCap": 8,
+				"verificationFeedback": true,
+				"toolSlotPolicy": "essentials-first",
+				"maxTools": 8,
+				"toolResultChars": 4000,
+				"readToolLineNumbering": true,
+				"toolCallProtocol": "constrained-edit-first"
+			}
+		}
+	],
+	"taskSet": {
+		"name": "bug-fix study, held-out set",
+		"hash": "8e1c190211e15364",
+		"count": 26
+	},
+	"repetitions": 1,
+	"machine": {
+		"platform": "darwin",
+		"arch": "arm64",
+		"cpu": "Apple M4 Pro",
+		"memoryGiB": 24,
+		"nodeVersion": "24.22.3"
+	},
+	"regenerate": [
+		{
+			"output": "traces/records.jsonl, campaign.json",
+			"command": "node test/onyx/lab/run-lab.mts docs/research/2026-12-23-bugfix-study/held-out/2026-12-23-bugfix-held-out-agent/manifest.json --repo <task repository>"
+		},
+		{
+			"output": "results.jsonl, summary.json",
+			"command": "node test/onyx/lab/run-lab.mts docs/research/2026-12-23-bugfix-study/held-out/2026-12-23-bugfix-held-out-agent/manifest.json --repo <task repository> --rescore"
+		}
+	],
+	"notes": "The bug-fix study (docs/research/2026-12-23-bugfix-study), held-out set, frozen as 5040bb13c8db1cd9. The task repository is built by make-tasks.mts.",
+	"campaign": {
+		"tier": "A",
+		"baseUrl": "http://127.0.0.1:11510/v1",
+		"tasks": "../../tasks/held-out-tasks.json",
+		"unitTimeoutMs": 600000,
+		"oracle": {
+			"maxRunsPerCommand": 12,
+			"consent": "the bug-fix study's PREREGISTRATION.md: the lab runs each task's own test commands in the sandboxed oracle"
+		}
+	}
+}

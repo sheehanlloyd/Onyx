@@ -67,7 +67,8 @@ function main(argv: readonly string[]): number {
 	const tasks: { tasks: { id: string }[] } = JSON.parse(fs.readFileSync(tasksFile, 'utf8'));
 	const freeze: { sha256: string } = JSON.parse(fs.readFileSync(path.join(studyDir, 'tasks', 'freeze.json'), 'utf8'));
 	const seeds = REGISTERED.seeds[set];
-	const campaigns = { agent: `${set}-agent`, single: `${set}-single`, repaired: `${set}-repaired` };
+	// run-lab.mts wants a dated name, the same as the campaign's folder.
+	const campaigns = { agent: `2026-12-23-bugfix-${set}-agent`, single: `2026-12-23-bugfix-${set}-single`, repaired: `2026-12-23-bugfix-${set}-repaired` };
 	for (const [kind, name] of Object.entries(campaigns)) {
 		const dir = path.join(setDir, name);
 		fs.mkdirSync(dir, { recursive: true });
