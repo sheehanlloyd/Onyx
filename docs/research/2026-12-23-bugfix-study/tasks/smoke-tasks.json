@@ -1,0 +1,66 @@
+{
+	"name": "bug-fix study, smoke set",
+	"seed": 1,
+	"tasks": [
+		{
+			"id": "markdown-footnotes-b818f41",
+			"commit": "7c12227928d94131a2d28d235417ffdd27a56e30",
+			"file": "markdown/extensions/footnotes.py",
+			"family": "markdown:markdown/extensions/footnotes.py",
+			"repository": "markdown",
+			"language": "python",
+			"half": "smoke",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_footnotes.TestFootnotes.test_indented_footnote_definition_within_footnote_definition tests.test_syntax.extensions.test_footnotes.TestFootnotes.test_referenced_indented_footnote_definition_within_footnote_definition",
+				"passToPass": "python3 -B -m unittest -q tests.test_syntax.blocks.test_reference_links tests.test_syntax.extensions.test_footnotes",
+				"timeoutMs": 60000,
+				"hidden": "scoring/markdown-footnotes-b818f41"
+			}
+		},
+		{
+			"id": "simplejson-decoder-b84ad54",
+			"commit": "62d88b5f6405f6a487960c771cb914c9da2051bb",
+			"file": "simplejson/decoder.py",
+			"family": "simplejson:simplejson/decoder.py",
+			"repository": "simplejson",
+			"language": "python",
+			"half": "smoke",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q simplejson.tests.test_decode.TestDecode.test_trailing_comma_position",
+				"passToPass": "python3 -B -m unittest -q simplejson.tests.test_decode",
+				"timeoutMs": 60000,
+				"hidden": "scoring/simplejson-decoder-b84ad54"
+			}
+		},
+		{
+			"id": "simplejson-decoder-bded822",
+			"commit": "ff7c9c1d51e944551cfa044b5cfd2f746a54b32d",
+			"file": "simplejson/decoder.py",
+			"family": "simplejson:simplejson/decoder.py",
+			"repository": "simplejson",
+			"language": "python",
+			"half": "smoke",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q simplejson.tests.test_fail.TestFail.test_truncated_input",
+				"passToPass": "python3 -B -m unittest -q simplejson.tests.test_fail",
+				"timeoutMs": 60000,
+				"hidden": "scoring/simplejson-decoder-bded822"
+			}
+		},
+		{
+			"id": "markdown-htmlparser-7c265bc",
+			"commit": "35941eee198e58fb783874d11798f28207b096b5",
+			"file": "markdown/htmlparser.py",
+			"family": "markdown:markdown/htmlparser.py",
+			"repository": "markdown",
+			"language": "python",
+			"half": "smoke",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q tests.test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_additional_tail_cases tests.test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_unterminated_endtag tests.test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_unterminated_endtag_in_code_span",
+				"passToPass": "python3 -B -m unittest -q tests.test_syntax.blocks.test_html_blocks",
+				"timeoutMs": 60000,
+				"hidden": "scoring/markdown-htmlparser-7c265bc"
+			}
+		}
+	]
+}
