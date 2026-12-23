@@ -197,6 +197,15 @@ function reviewChangedMessage(path: string): string {
 	return localize('onyx.changes.reviewChanged', "The review of {0} changed; look again. Nothing was applied.", path);
 }
 
+/** What the run that proposed an edit is told when an accept of it did not land: why, and that nothing was applied. */
+function refusalNote(path: string, reason: 'review-changed' | 'conflict' | 'not-staged'): string {
+	switch (reason) {
+		case 'conflict': return localize('onyx.changes.refusedConflict', "Accept of {0} refused: the file changed under the reviewed hunk, so it no longer applies at one place. Nothing was applied; review it again.", path);
+		case 'review-changed': return localize('onyx.changes.refusedReviewChanged', "Accept of {0} refused: the proposal changed after it was shown. Nothing was applied; review it again.", path);
+		case 'not-staged': return localize('onyx.changes.refusedNotStaged', "Accept of {0} refused: nothing is staged for it any more. Nothing was applied.", path);
+	}
+}
+
 export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetService {
 
 	declare readonly _serviceBrand: undefined;
@@ -550,15 +559,32 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 		// The id names a hunk of one generation. One that is not among the hunks now staged was reviewed
 		// before the proposal changed, or has become a conflict: nothing is applied in its place.
 		if (!staged || !staged.hunks.some(hunk => hunk.id === hunkId)) {
-			return this._refuse(path, staged?.conflicts.some(conflict => conflict.id === hunkId) ? 'conflict' : staged ? 'review-changed' : 'not-staged');
+			return this._refuse(path, staged?.conflicts.some(conflict => conflict.id === hunkId) ? 'conflict' : staged ? 'review-changed' : 'not-staged', staged, hunkId);
 		}
 		return this._applySafely(staged, hunkId);
 	}
 
-	private _refuse(path: string, reason: 'review-changed' | 'conflict' | 'not-staged'): OnyxAcceptOutcome {
+	/**
+	 * An accept that applies nothing. The user is told to look again; the run whose edit it was gets a
+	 * note in its journal, so the record of the run does not read as if the proposal had simply waited.
+	 */
+	private _refuse(path: string, reason: 'review-changed' | 'conflict' | 'not-staged', shown: IOnyxStagedFile | undefined, hunkId: string | undefined): OnyxAcceptOutcome {
 		const message = reviewChangedMessage(path);
 		this._notificationService.notify({ severity: Severity.Warning, message });
+		this._noteOnRun(shown, hunkId, refusalNote(path, reason));
 		return { applied: false, reason, message };
+	}
+
+	/** Writes a note into the journal of the run the hunk (or, for a whole file, the file) was proposed by. */
+	private _noteOnRun(staged: IOnyxStagedFile | undefined, hunkId: string | undefined, label: string): void {
+		if (!staged) {
+			return;
+		}
+		const hunk = hunkId === undefined ? undefined : [...staged.hunks, ...staged.conflicts].find(candidate => candidate.id === hunkId);
+		const runId = (hunk ? editForHunk(staged.edits, hunk)?.runId : undefined) ?? staged.runId;
+		if (runId) {
+			this._controlPlaneService.appendActivity(runId, { kind: 'note', label, ok: false });
+		}
 	}
 
 	/** An accept that cannot land (file deleted, buffer unavailable) says so and leaves the proposal staged. */
@@ -580,10 +606,14 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 			if (outcome.applied && staged.runId) {
 				this._controlPlaneService.recordAcceptance(staged.runId, { path: staged.proposal.path, hunk: hunkId ?? 'all', added: addedLineDigests(accepted.flatMap(hunk => hunk.newLines)) });
 			}
+			if (!outcome.applied && outcome.reason === 'failed') {
+				this._noteOnRun(staged, hunkId, localize('onyx.changes.acceptFailedNote', "Accept of {0} failed: {1}", staged.proposal.path, outcome.message));
+			}
 			return outcome;
 		} catch (error) {
 			const message = localize('onyx.changes.applyFailed', "Could not apply the staged edit to {0}: {1}. The proposal stays staged.", staged.proposal.path, error instanceof Error ? error.message : String(error));
 			this._notificationService.notify({ severity: Severity.Error, message });
+			this._noteOnRun(staged, hunkId, localize('onyx.changes.acceptFailedNote', "Accept of {0} failed: {1}", staged.proposal.path, message));
 			return { applied: false, reason: 'failed', message };
 		}
 	}
@@ -730,7 +760,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 			// rejected, or staged again, while the containment check ran.
 			const staged = this._filesObs.get().find(file => file.proposal.path === path);
 			if (!staged || staged.generation !== shown.generation) {
-				return this._refuse(path, staged ? 'review-changed' : 'not-staged');
+				return this._refuse(path, staged ? 'review-changed' : 'not-staged', shown, hunkId);
 			}
 			const content = hunkId === undefined || staged.hunks.length === 1 ? staged.proposal.proposed : applyHunkSelection('', staged.hunks, index => staged.hunks[index].id === hunkId);
 			this._onWillApply.fire({ path });
@@ -751,7 +781,7 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 			// arrived while the model was being resolved.
 			const staged = this._filesObs.get().find(file => file.proposal.path === path);
 			if (!staged || staged.generation !== shown.generation) {
-				return this._refuse(path, staged ? 'review-changed' : 'not-staged');
+				return this._refuse(path, staged ? 'review-changed' : 'not-staged', shown, hunkId);
 			}
 			let review: IOnyxReview = { generation: staged.generation, hunks: staged.hunks, conflicts: staged.conflicts };
 			let base = staged.proposal.base;
@@ -767,11 +797,11 @@ export class OnyxChangeSetService extends Disposable implements IOnyxChangeSetSe
 			const accepted = review.hunks.filter(hunk => wanted(hunk.id));
 			if (accepted.length === 0) {
 				// The hunk the user accepted did not survive the rebase: nothing else is applied in its place.
-				return this._refuse(path, review.conflicts.some(conflict => conflict.id === hunkId) ? 'conflict' : 'review-changed');
+				return this._refuse(path, review.conflicts.some(conflict => conflict.id === hunkId) ? 'conflict' : 'review-changed', staged, hunkId);
 			}
 			if (hunkId === undefined && review.conflicts.length > 0) {
 				// "Accept the file" means what was shown. With a conflict among it, part of that cannot be applied.
-				return this._refuse(path, 'conflict');
+				return this._refuse(path, 'conflict', staged, hunkId);
 			}
 			this._onWillApply.fire({ path });
 			model.pushStackElement();

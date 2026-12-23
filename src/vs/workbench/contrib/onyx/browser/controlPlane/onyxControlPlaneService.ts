@@ -12,7 +12,7 @@ import { createDecorator } from '../../../../../platform/instantiation/common/in
 import { IOnyxTraceCertificate, IOnyxTraceCertificateOutcome } from '../../common/onyxEditCertificate.js';
 import { IOnyxTraceAcceptance, IOnyxTraceApproval, IOnyxTraceHeader, IOnyxTraceTurn } from '../../common/onyxTrace.js';
 import { describeNoteOrigin, IOnyxContextText, IOnyxRunText, OnyxContextSource, OnyxNoteOrigin } from '../../common/onyxMemoryOrigin.js';
-import { IOnyxBudgetSlice, IOnyxRunEvent, isTerminalRunStatus, ONYX_RUN_BUDGET, OnyxRunStatus, OnyxTaskKind, OnyxTerminalRunStatus } from '../../common/onyxTypes.js';
+import { IOnyxBudgetSlice, IOnyxRunEvent, isTerminalRunStatus, ONYX_RUN_BUDGET, OnyxRunEnding, OnyxRunStatus, OnyxTaskKind, OnyxTerminalRunStatus } from '../../common/onyxTypes.js';
 
 export const IOnyxControlPlaneService = createDecorator<IOnyxControlPlaneService>('onyxControlPlaneService');
 
@@ -52,6 +52,8 @@ export interface IOnyxLiveRun {
 	readonly modelKey: string;
 	readonly startedAt: number;
 	readonly status: IObservable<OnyxRunStatus>;
+	/** How the run ended, where its status alone does not say it; undefined while it runs and for a plain ending. */
+	readonly ending: IObservable<OnyxRunEnding | undefined>;
 	readonly activity: IObservable<readonly IOnyxActivityEntry[]>;
 	readonly contextBudget: IObservable<readonly IOnyxBudgetSlice[]>;
 	readonly turnCount: IObservable<number>;
@@ -82,7 +84,7 @@ export interface IOnyxRunHandle {
 	 * Ends the run. The first terminal status a run reaches is its status:
 	 * a later call, or a call after Stop, changes nothing (B10, I-03).
 	 */
-	complete(status: OnyxTerminalRunStatus): void;
+	complete(status: OnyxTerminalRunStatus, ending?: OnyxRunEnding): void;
 	/**
 	 * Cancelled when the run is stopped, when the request it began with is
 	 * cancelled, or when the run ends any other way than by completing
@@ -144,6 +146,7 @@ export class OnyxLiveRun implements IOnyxLiveRun {
 
 	readonly startedAt = Date.now();
 	readonly statusObs: ISettableObservable<OnyxRunStatus> = observableValue(this, 'running');
+	readonly endingObs: ISettableObservable<OnyxRunEnding | undefined> = observableValue(this, undefined);
 	readonly activityObs: ISettableObservable<readonly IOnyxActivityEntry[]> = observableValue(this, []);
 	readonly contextBudgetObs: ISettableObservable<readonly IOnyxBudgetSlice[]> = observableValue(this, []);
 	readonly turnCountObs: ISettableObservable<number> = observableValue(this, 0);
@@ -173,6 +176,7 @@ export class OnyxLiveRun implements IOnyxLiveRun {
 	}
 
 	get status(): IObservable<OnyxRunStatus> { return this.statusObs; }
+	get ending(): IObservable<OnyxRunEnding | undefined> { return this.endingObs; }
 	get activity(): IObservable<readonly IOnyxActivityEntry[]> { return this.activityObs; }
 	get contextBudget(): IObservable<readonly IOnyxBudgetSlice[]> { return this.contextBudgetObs; }
 	get turnCount(): IObservable<number> { return this.turnCountObs; }
@@ -272,8 +276,8 @@ export class OnyxControlPlaneService extends Disposable implements IOnyxControlP
 				run.pendingSteer = [];
 				return { steerMessages };
 			},
-			complete(status) {
-				service._finish(run, status);
+			complete(status, ending) {
+				service._finish(run, status, ending);
 			},
 			token: run.cancellation.token,
 		};
@@ -367,12 +371,15 @@ export class OnyxControlPlaneService extends Disposable implements IOnyxControlP
 	 * the run owns: the model request in flight, a tool that is running, a
 	 * dialog that is open, a child command.
 	 */
-	protected _finish(run: OnyxLiveRun, status: OnyxTerminalRunStatus): void {
+	protected _finish(run: OnyxLiveRun, status: OnyxTerminalRunStatus, ending?: OnyxRunEnding): void {
 		if (isTerminalRunStatus(run.statusObs.get())) {
 			return;
 		}
+		// The ending first: whoever reads the status as it changes reads the ending with it.
+		run.endingObs.set(ending, undefined);
 		run.statusObs.set(status, undefined);
-		this._onDidRecordEvent.fire({ runId: run.runId, event: { t: Date.now() - run.startedAt, kind: 'outcome', data: { status } } });
+		// A plain ending leaves the outcome record as it always was, so traces of such runs do not change.
+		this._onDidRecordEvent.fire({ runId: run.runId, event: { t: Date.now() - run.startedAt, kind: 'outcome', data: ending ? { status, ending } : { status } } });
 		if (status !== 'completed') {
 			run.cancellation.cancel();
 		}

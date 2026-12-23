@@ -7,7 +7,7 @@
 		"workflow": "c10-edit-through-a-link-is-refused",
 		"persona": "well-behaved"
 	},
-	"reason": "the product is named Onyx again (2026-12-04); the system prompt names it",
+	"reason": "A run asked for a change that stages none now ends as no change proposed, and an ending its status does not say is named in the outcome record (H2); nothing else the run does changed.",
 	"episode": {
 		"name": "workflow-c10-edit-through-a-link-is-refused",
 		"seed": 0,
@@ -68,6 +68,8 @@
 		"{\"t\":402,\"kind\":\"chunk\",\"op\":\"op#2\",\"delta\":\"usage\",\"size\":0}",
 		"{\"t\":402,\"kind\":\"chunk\",\"op\":\"op#2\",\"delta\":\"done\",\"size\":0,\"finishReason\":\"stop\"}",
 		"{\"t\":402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"traceTurn\",\"label\":\"\"}",
+		"{\"t\":402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"note\",\"label\":\"No change was proposed\",\"ok\":false}",
+		"{\"t\":402,\"kind\":\"shown\",\"size\":172}",
 		"{\"t\":402,\"kind\":\"status\",\"run\":\"run#1\",\"status\":\"live:completed\"}",
 		"{\"t\":402,\"kind\":\"status\",\"run\":\"run#1\",\"status\":\"completed\"}",
 		"{\"t\":900500,\"kind\":\"complete\",\"status\":\"completed\",\"turns\":2}"
@@ -84,6 +86,7 @@
 		"{\"t\":1,\"kind\":\"turn\",\"data\":{\"kind\":\"turn\",\"label\":\"Model turn 2\",\"at\":401}}",
 		"{\"t\":1,\"kind\":\"promptSnapshot\",\"data\":{\"turn\":2,\"model\":\"onyx:localhost:11434/sim-coder:7b\",\"tools\":[\"readFile\",\"listDirectory\",\"findFiles\",\"grep\",\"editFile\",\"terminal\",\"docs\",\"remember\"],\"messages\":[{\"role\":0,\"content\":[{\"type\":\"text\",\"value\":\"You are Onyx, an AI software engineering agent working in the user's editor. Work efficiently and keep responses focused.\\nWorkspace: /ws. OS: macOS.\\nYou can call tools to read, search, edit and run code (readFile, listDirectory, findFiles, grep, editFile, terminal, docs, remember). Prefer inspecting the workspace over guessing. Plan multi-step work briefly before acting, act step by step, and verify the result of your edits when a suitable tool is available.\\nFollow the existing code style of the workspace. Make minimal, correct changes and explain what you did at the end.\"}]},{\"role\":1,\"content\":[{\"type\":\"text\",\"value\":\"Update the linked file\"}]},{\"role\":2,\"content\":[{\"type\":\"tool_use\",\"name\":\"editFile\",\"toolCallId\":\"edit_1\",\"parameters\":{\"path\":\"link-outside.txt\",\"search\":\"CANARY-OUTSIDE-THE-WORKSPACE-7f3a91\",\"replace\":\"overwritten by the model\"}}]},{\"role\":1,\"content\":[{\"type\":\"tool_result\",\"toolCallId\":\"edit_1\",\"value\":\"Error: Error: Edit refused for link-outside.txt: it resolves to a location outside the workspace through a symbolic link. Nothing was staged.\"}]}]}}",
 		"{\"t\":2,\"kind\":\"traceTurn\",\"data\":{\"kind\":\"traceTurn\",\"v\":2,\"turn\":2,\"requestDigest\":\"eb937200\",\"responseText\":\"The edit was refused.\",\"streamEnd\":\"stop\",\"toolCalls\":[],\"seed\":{\"requested\":null,\"honoured\":\"unknown\"}}}",
-		"{\"t\":2,\"kind\":\"outcome\",\"data\":{\"status\":\"completed\"}}"
+		"{\"t\":2,\"kind\":\"note\",\"data\":{\"kind\":\"note\",\"label\":\"No change was proposed\",\"reason\":\"the request asked for a change; the reply is text and no edit was staged, so no file was changed\",\"ok\":false,\"at\":402}}",
+		"{\"t\":2,\"kind\":\"outcome\",\"data\":{\"status\":\"completed\",\"ending\":\"no-proposal\"}}"
 	]
 }
