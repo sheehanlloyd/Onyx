@@ -2,7 +2,7 @@
 
 The question is whether the product's default tool-call protocol, edit-first, or a plain single request gets qwen2.5-coder:7b to fix real bugs from public repositories, scored by the upstream tests.
 
-**Status on 2026-12-23: registered, not run.** The task set is built, verified and frozen, and the smoke set has been run to set the time cap. No confirmatory cell has run, so this folder holds no result about the question.
+**Status: run on 2026-12-23.** The task set was built, verified and frozen, the smoke set was run to set the time cap, and then the confirmatory campaign ran as registered: all 312 planned cells. The result, the research verdict and the rubric's decision, stated apart, are in [held-out/README.md](held-out/README.md).
 
 This study is separate from the earlier lab work in [../REPORT.md](../REPORT.md). It uses new tasks, its own preregistration and its own decision rubric, and it changes nothing recorded there.
 
@@ -12,6 +12,7 @@ This study is separate from the earlier lab work in [../REPORT.md](../REPORT.md)
 | [DECISION-RUBRIC.md](DECISION-RUBRIC.md) | What the product does with each possible result, written before any confirmatory run |
 | [REPRODUCE.md](REPRODUCE.md) | Every command, labelled Quick (replay, no install), Audit (no model) or Rerun (fresh inference) |
 | [tasks/](tasks/) | The task set, built and checked by commands under `test/onyx/lab/bugfix-study/` (below) |
+| [held-out/](held-out/) | The confirmatory campaign: every cell's result and redacted record, the analysis, and the results page [held-out/README.md](held-out/README.md) |
 | [smoke/](smoke/) | The smoke set's campaigns, run only to set the time cap; they enter no confirmatory count |
 
 What `tasks/` holds:
