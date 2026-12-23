@@ -29,8 +29,20 @@ Every row above used the mock. These are the records with a real model, Ollama 0
 | Commit message | `captures.json`, `onyx-commit-message.png` | the same | a commit message written from the staged diff |
 | One agent request | `captures.json`, `onyx-agent-attempt.png`; [`budgets.json`](./progress/budgets.json), `agentRun` | the same | ended without proposing an edit, both times |
 | Keeping a proposed hunk | the review set of 2026-12-08 (commit `231d56359ba`) | the packaged build of `504b107685f` | the 7B proposed two hunks, and keeping the first applied it |
+| An edit proposed, accepted, and the task's test passing after it | [`accept-verify.json`](./progress/accept-verify.json), [`onyx-accept-verify.gif`](./images/onyx-accept-verify.gif), from `test/onyx/release/run-accept-verify.mts` at `be450a3c69d` | the packaged build of `96e37c88b26`, 2026-12-23, 14:57 to 15:06 UTC | three attempts, the limit set in the script before the first run. Attempts 1 and 3: no usable edit in 120 s ("The model's reply was not a usable edit. Nothing was changed"). Attempt 2: one hunk proposed 5 s after the request (`if (item.quantity > 0) { … }`), accepted with ⌘Enter, saved. `node --test` exited 1 before the edit and 0 after it |
 
-**On the current build there is no record of a real model's edit being accepted and then verified.** The run that would produce one: on the packaged build of `11f5765fc2f` (or the signed candidate), with Ollama 0.33.0 and the pinned 7B, carry out steps 4 and 5 of [RUNBOOK-clean-install.md](./RUNBOOK-clean-install.md): stage an inline edit, accept one hunk, let the verification run, and record what it reports. It takes about 15 minutes. On the signed candidate it is part of the clean install.
+**The task's test passed after an accepted real-model edit, once in three attempts. Onyx's own verification did not run.** The record's own outcome is `failed`, because the rule fixed in advance also required "Checks passed" from `onyx.verification.task` on the run's timeline. That note never came, and neither did any `Verification:` note. The journal of attempt 2 holds the acceptance and nothing after it.
+
+The same happens with the mock runtime, so it is not the model's doing. `OnyxVerificationService`, which listens for acceptances, is registered as a delayed singleton (`onyx.contribution.ts`). It is created only when the agent loop or the Onyx Changes view first needs it. A session that has used only ⌘I has created neither, so an inline edit's acceptance is never verified. The end-to-end suite's inline-edit check passes because earlier steps of the suite have already created the service.
+
+Until that is fixed, verification of an inline edit on a fresh window is unproven, and so is the project check. The run that would show both: the same script on a build with the fix, or the clean install's steps 4 and 5 ([RUNBOOK-clean-install.md](./RUNBOOK-clean-install.md)) on the signed candidate.
+
+Other limits of this record:
+
+- The model's name comes from the Compute view in the last frame (`127.0.0.1:11500/qwen2.5-coder:7b`). The journal names only `onyx:auto`.
+- The settings exposed only the 7B on that endpoint, but the chat's welcome counted four local models, so the restriction may not have held.
+- The record's test summaries are empty: the script's filter expected TAP lines, and Node printed its default report. The exit codes are recorded.
+- The script deleted each attempt's profile, so attempt 2's journal was read during the run and was not kept.
 
 ## Advisories
 
@@ -81,7 +93,7 @@ Fixing the open ones means merging upstream 1.151.1 or later (DEC-05), or overri
 |---|---|---|
 | User data lost | no known instance. Not yet observed by anyone outside the project: the pilot has not run | the conflict and reload cases of `onyxChangeSetService.test.ts`; `run-replace-check.mts` in gate 5 ([UPDATING.md](./UPDATING.md)) |
 | An edit applied without acceptance | no known instance | C-03 in [CLAIMS.md](./CLAIMS.md) (`onyxChangeSetService.test.ts`, `onyxChangeSet.test.ts`); the end-to-end suite asserts it on every CI run and in the soak |
-| Required verification failing | CI and the packaged smoke pass at `11f5765fc2f`. **Gate 5 does not pass** (six checks that need the owner), and the gates have not been rerun on the build of `12c719ce566` | the runs above; [STATE.md](./progress/STATE.md) |
+| Required verification failing | CI and the packaged smoke pass at `11f5765fc2f`. **Gate 5 does not pass** (six checks that need the owner), and the gates have not been rerun on the build of `12c719ce566`. **Open, found on 2026-12-23**: on the packaged build of `96e37c88b26`, an inline edit accepted in a window that has used only ⌘I gets no verification and no project check | the runs above; [STATE.md](./progress/STATE.md); [`accept-verify.json`](./progress/accept-verify.json) and the section above |
 | Signing or clean install unverified | **open, BLOCKED on the owner**: no Developer ID, no notarization, no clean install, no uninstall check on a clean Mac | [RELEASING.md](./RELEASING.md), "What only the owner can do" |
 | Important inherited advisories without a disposition | every advisory above has one. **Open blockers**: `undici`, and the upstream advisories for the markdown preview and terminal suggestions (three); one more (agent network policy) is open until its reach is established | the tables above |
 

@@ -47,7 +47,9 @@ The model in the picture below is a real one. It is the inline edit (⌘I) of `q
 
 ![The inline edit: the instruction, the streaming line, and the proposal shown under the lines it would replace](docs/images/onyx-demo.gif)
 
-<!-- Placeholder, nothing visible: a real-model demonstration of a proposal that was accepted and whose task test then passed goes here. No such record exists yet. -->
+The next picture is the same model, `qwen2.5-coder:7b` on Ollama 0.33.0, on the packaged build of `96e37c88b26` on 2026-12-23. It is one attempt of three, and the limit of three was set before the first. ⌘I on `invoiceTotal` got one proposed hunk 5 s after the request. The hunk was accepted with ⌘Enter and the file saved. The task's test (`node --test`) failed before the edit and passed after it. The test was run by the recording script, outside the app, and its result is not in the frames. Onyx's own check after an acceptance did not run on this build, so the frames show no verdict from Onyx. The other two attempts got no usable edit in 120 s. All three are in [`docs/progress/accept-verify.json`](docs/progress/accept-verify.json). One frame a second, played at two frames a second:
+
+![The inline edit on invoiceTotal: the instruction, one proposed hunk that skips items whose quantity is not positive, the hunk accepted into the file, and the Onyx side bar counting one hunk proposed and one accepted](docs/images/onyx-accept-verify.gif)
 
 Asked for a change through the agent, the same model ended its run with no proposal on 2026-12-18 ([docs/KNOWN-FAILURES.md](docs/KNOWN-FAILURES.md) has the screenshot).
 
