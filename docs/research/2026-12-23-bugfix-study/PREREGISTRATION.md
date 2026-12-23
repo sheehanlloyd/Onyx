@@ -154,8 +154,8 @@ The same for every arm:
 
 ## Smoke set
 
-- **What ran.** The 4 smoke tasks were run under every arm at seed 1, to set the per-unit time cap. Results: [smoke/](smoke/).
-- **The cap.** It was set to 600 seconds from the longest smoke unit, with room to spare.
+- **What ran.** The 4 smoke tasks were run under every arm at seed 1, to set the per-unit time cap. They ran twice: once before the review, and once after the fixes, through run-study.mts. Results: [smoke/](smoke/).
+- **The cap.** It was set to 600 seconds from the longest smoke unit (69 seconds in the first run, 65.2 in the second), with room to spare.
 - **What was not changed.** No prompt, task, threshold or analysis was changed because of the smoke results.
 - **Kept apart.** Smoke results enter no confirmatory count.
 
