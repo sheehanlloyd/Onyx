@@ -1,0 +1,115 @@
+{
+	"ranAt": "2026-12-23T14:57:33.462Z",
+	"endedAt": "2026-12-23T15:05:47.170Z",
+	"script": "test/onyx/release/run-accept-verify.mts",
+	"protocol": {
+		"attempts": 3,
+		"stopAtFirstSuccess": true,
+		"instruction": "Skip items whose quantity is not a positive number",
+		"proposalTimeoutSeconds": 120,
+		"success": "a proposal shown as hunks, at least one hunk accepted with Cmd+Enter and saved, \"Checks passed\" on the run's timeline from onyx.verification.task = test, and node --test exiting 0 afterwards"
+	},
+	"product": {
+		"nameShort": "Onyx",
+		"commit": "96e37c88b264d34b0e9d93bd7f6f0011b8b99cc0"
+	},
+	"runtime": "Ollama 0.33.0 at http://127.0.0.1:11500",
+	"model": {
+		"name": "qwen2.5-coder:7b",
+		"digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+	},
+	"machine": {
+		"platform": "darwin",
+		"arch": "arm64",
+		"cpu": "Apple M4 Pro",
+		"memoryGB": 24,
+		"release": "25.5.0"
+	},
+	"outcome": "failed",
+	"attemptsRun": 3,
+	"attempts": [
+		{
+			"attempt": 1,
+			"startedAt": "2026-12-23T14:57:33.498Z",
+			"testsBefore": {
+				"exitCode": 1,
+				"summary": ""
+			},
+			"proposal": {
+				"shown": false,
+				"status": "The model's reply was not a usable edit. Nothing was changed — try rephrasing.",
+				"seconds": 123
+			},
+			"accepted": 0,
+			"saved": false,
+			"checkApproved": false,
+			"timeline": [],
+			"modelInJournal": [],
+			"outcome": "failed",
+			"reason": "no proposal shown as hunks within 120 s; the widget said: The model's reply was not a usable edit. Nothing was changed — try rephrasing.",
+			"screenshots": [
+				"attempt-1-no-proposal.png"
+			],
+			"endedAt": "2026-12-23T15:00:11.539Z"
+		},
+		{
+			"attempt": 2,
+			"startedAt": "2026-12-23T15:00:11.616Z",
+			"testsBefore": {
+				"exitCode": 1,
+				"summary": ""
+			},
+			"proposal": {
+				"shown": true,
+				"seconds": 5,
+				"hunks": 1,
+				"status": "Proposed, not yet in the file: hunk 1 of 1 — ⌘Enter accept · ⌘Backspace reject · F7 next · ⌥D diff · Escape discard the rest"
+			},
+			"accepted": 1,
+			"saved": true,
+			"checkApproved": false,
+			"timeline": [
+				"Staged 1 hunk for review; the file is unchanged"
+			],
+			"modelInJournal": [
+				"onyx:auto"
+			],
+			"outcome": "failed",
+			"reason": "accepted 1, saved true, timeline check: none, node --test afterwards exited 0",
+			"screenshots": [
+				"attempt-2-proposal.png",
+				"attempt-2-verified-state.png"
+			],
+			"diff": "diff --git a/src/invoice.js b/src/invoice.js\nindex c4f8b8e..8755973 100644\n--- a/src/invoice.js\n+++ b/src/invoice.js\n@@ -2,7 +2,9 @@\n export function invoiceTotal(items) {\n \tlet total = 0;\n \tfor (const item of items) {\n-\t\ttotal += item.price * item.quantity;\n+\t\tif (item.quantity > 0) {\n+\t\t\ttotal += item.price * item.quantity;\n+\t\t}\n \t}\n \treturn total;\n }\n",
+			"testsAfter": {
+				"exitCode": 0,
+				"summary": ""
+			},
+			"endedAt": "2026-12-23T15:03:11.164Z"
+		},
+		{
+			"attempt": 3,
+			"startedAt": "2026-12-23T15:03:11.244Z",
+			"testsBefore": {
+				"exitCode": 1,
+				"summary": ""
+			},
+			"proposal": {
+				"shown": false,
+				"status": "The model's reply was not a usable edit. Nothing was changed — try rephrasing.",
+				"seconds": 123
+			},
+			"accepted": 0,
+			"saved": false,
+			"checkApproved": false,
+			"timeline": [],
+			"modelInJournal": [],
+			"outcome": "failed",
+			"reason": "no proposal shown as hunks within 120 s; the widget said: The model's reply was not a usable edit. Nothing was changed — try rephrasing.",
+			"screenshots": [
+				"attempt-3-no-proposal.png"
+			],
+			"endedAt": "2026-12-23T15:05:47.134Z"
+		}
+	]
+}
