@@ -2,7 +2,7 @@
 
 Onyx is a fork of [Code - OSS](https://github.com/microsoft/vscode) with the upstream history preserved. The editor, the extension host, the language features and nearly all of the code in this repository are the work of Microsoft and the upstream contributors, under the MIT licence. Onyx adds an agent, a review surface for what the agent proposes, a harness that checks its behaviour, and a research lab. This page says where each of those lives, so that a reader can tell upstream's code from Onyx's.
 
-[REBASE.md](../REBASE.md) is the source for everything below about upstream files. It lists every upstream file Onyx touches, and `node test/onyx/run-upstream-drill.mts` rehearses a merge from upstream.
+[REBASE.md](../REBASE.md) is the source for everything below about upstream files. It lists every upstream file Onyx touches, and `node test/onyx/run-upstream-drill.mts` rehearses a merge from upstream. Onyx added no third-party dependency to the upstream set.
 
 ## Project map
 
@@ -40,7 +40,7 @@ Onyx's own new files carry the upstream MIT header, because the repository's inh
 
 ## How the Onyx code was written
 
-Onyx was built by its maintainer with substantial help from AI coding assistants (Claude). The maintainer set the direction and requirements, reviewed and accepted the changes, and is responsible for every claim made here.
+Onyx was built by its maintainer with substantial help from AI coding assistants (Claude). The maintainer set the direction and requirements, reviewed and accepted the changes, and is responsible for every claim made here. Which lines were written by a person and which by a tool is not recorded.
 
 What that leaves for a reader to check is how each claim is backed: [CLAIMS.md](./CLAIMS.md) ties each strong public sentence to a record, and the gates in [CONTRIBUTING](../.github/CONTRIBUTING.md) run on every pull request. [drafts/ownership-section.md](./drafts/ownership-section.md) is a draft of the maintainer's own contribution in specific terms, written for the maintainer to confirm or replace.
 
