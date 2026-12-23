@@ -10,7 +10,7 @@ Onyx treats a language model as an untrusted component: its output is a proposal
 
 Ten hypotheses (H-1 to H-10) were registered with their thresholds before their data existed. Amendments 1 to 6 changed designs before the data they affect; two errata later said where a reported outcome departs from the rule as written, and changed no record. The measurements ran on one Apple M4 Pro with 24 GB, using Ollama 0.33.0 and four models from 1.5B to 14B, on temperature 0 and a fixed seed. Three kinds of evidence are used, and the report keeps them apart:
 
-- A seeded simulator and a corpus of 41 resurrected defects (mutants), which test the harness's guarantees. Episodes are simulated; they are not coding tasks.
+- A seeded simulator and a corpus of resurrected defects (mutants): 41 at registration, 48 in the soak of 2026-12-18 (`docs/progress/soak.json`). They test the harness's guarantees. Episodes are simulated; they are not coding tasks.
 - Agent campaigns on tasks taken from the commits of two real repositories, scored by whether an attempt reproduces the author's change exactly.
 - Agent campaigns on an easy tier of 63 original single-file tasks, each with a test that fails before the change and passes after it, split by family into a development half and a held-out half of 33 tasks (eleven families of three). Amendment 6 scores these by running the tests.
 

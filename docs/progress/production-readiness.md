@@ -43,7 +43,7 @@ Two product defaults were set for this rule (D1): extension update checks, auto-
 | .github/SECURITY.md | rewritten to the shipped model in Module 2; this module added the outbound-request list (now checked by the audit) and that extensions are code with no signature verification |
 | Issue and pull-request templates | present (`onyx_bug_report.yml`, `onyx_feature_request.yml`, `pull_request_template.md`) |
 | CITATION.cff | added (L19) |
-| Shipped identity | the hygiene check's identity scan passes. The built bundle no longer says "Microsoft Corporation" as its company or "All rights reserved" in its copyright string (`build/lib/electron.ts`, found in this pass). `product.json` still carries upstream's `defaultChatAgent` block with `aka.ms` and `api.github.com/copilot_internal` addresses, because core reads it without guards (REBASE.md); the audit saw none of them contacted |
+| Shipped identity | the hygiene check's identity scan passes. The built bundle no longer says "Microsoft Corporation" as its company or "All rights reserved" in its copyright string (`build/lib/electron.ts`, found in this pass). `product.json` still carries upstream's `defaultChatAgent` block, because core reads it without guards (REBASE.md). Since #41 its entitlement, sign-up and token addresses are empty and the remaining addresses are `aka.ms` documentation links (`.github/SECURITY.md`); the audit saw none of them contacted |
 
 ## Stability: one-hour soak
 
