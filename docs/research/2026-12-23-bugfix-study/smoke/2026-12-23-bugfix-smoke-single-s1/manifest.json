@@ -1,0 +1,71 @@
+{
+	"version": 1,
+	"name": "2026-12-23-bugfix-smoke-single-s1",
+	"createdAt": "2026-12-23T06:53:25.216Z",
+	"models": [
+		{
+			"identifier": "ollama:qwen2.5-coder:7b",
+			"digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+			"runtime": {
+				"name": "ollama",
+				"version": "0.33.0"
+			},
+			"context": {
+				"requestedTokens": 16384,
+				"reportedTokens": null,
+				"verifiedTokens": null,
+				"mechanism": "OLLAMA_CONTEXT_LENGTH"
+			}
+		}
+	],
+	"seeds": [
+		1
+	],
+	"sampling": {
+		"temperature": 0.2,
+		"maxTokens": 2457,
+		"responseFormat": false
+	},
+	"harnessConfigurations": [
+		{
+			"name": "none-single-turn",
+			"hash": "00000000",
+			"configuration": {}
+		}
+	],
+	"taskSet": {
+		"name": "bug-fix study, smoke set",
+		"hash": "aa6e57d3c039e91e",
+		"count": 4
+	},
+	"repetitions": 1,
+	"machine": {
+		"platform": "darwin",
+		"arch": "arm64",
+		"cpu": "Apple M4 Pro",
+		"memoryGiB": 24,
+		"nodeVersion": "24.22.3"
+	},
+	"regenerate": [
+		{
+			"output": "traces/records.jsonl, campaign.json",
+			"command": "node test/onyx/lab/bugfix-study/run-study.mts docs/research/2026-12-23-bugfix-study/smoke/study.json --repo <task repository>"
+		},
+		{
+			"output": "results.jsonl, summary.json",
+			"command": "node test/onyx/lab/run-lab.mts docs/research/2026-12-23-bugfix-study/smoke/2026-12-23-bugfix-smoke-single-s1/manifest.json --repo <task repository> --rescore"
+		}
+	],
+	"notes": "The bug-fix study (docs/research/2026-12-23-bugfix-study), smoke set, seed 1. The task repository is built by make-tasks.mts.",
+	"campaign": {
+		"tier": "S",
+		"baseUrl": "http://127.0.0.1:11510/v1",
+		"tasks": "../../tasks/smoke-tasks.json",
+		"unitTimeoutMs": 600000,
+		"maxBeforeChars": 24000,
+		"oracle": {
+			"maxRunsPerCommand": 12,
+			"consent": "the bug-fix study's PREREGISTRATION.md: the lab runs each task's own test commands in the sandboxed oracle, each at most 12 times a task"
+		}
+	}
+}

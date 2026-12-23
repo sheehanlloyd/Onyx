@@ -3,23 +3,8 @@
 	"seed": 1,
 	"tasks": [
 		{
-			"id": "markdown-footnotes-b818f41",
-			"commit": "7c12227928d94131a2d28d235417ffdd27a56e30",
-			"file": "markdown/extensions/footnotes.py",
-			"family": "markdown:markdown/extensions/footnotes.py",
-			"repository": "markdown",
-			"language": "python",
-			"half": "smoke",
-			"test": {
-				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_footnotes.TestFootnotes.test_indented_footnote_definition_within_footnote_definition tests.test_syntax.extensions.test_footnotes.TestFootnotes.test_referenced_indented_footnote_definition_within_footnote_definition",
-				"passToPass": "python3 -B -m unittest -q tests.test_syntax.blocks.test_reference_links tests.test_syntax.extensions.test_footnotes",
-				"timeoutMs": 60000,
-				"hidden": "scoring/markdown-footnotes-b818f41"
-			}
-		},
-		{
 			"id": "simplejson-decoder-b84ad54",
-			"commit": "62d88b5f6405f6a487960c771cb914c9da2051bb",
+			"commit": "3290b665be87bd79edc6ca74d2c2aac793dd835d",
 			"file": "simplejson/decoder.py",
 			"family": "simplejson:simplejson/decoder.py",
 			"repository": "simplejson",
@@ -34,7 +19,7 @@
 		},
 		{
 			"id": "simplejson-decoder-bded822",
-			"commit": "ff7c9c1d51e944551cfa044b5cfd2f746a54b32d",
+			"commit": "b7723448f210108df7792fd815b3aa859d21c3b4",
 			"file": "simplejson/decoder.py",
 			"family": "simplejson:simplejson/decoder.py",
 			"repository": "simplejson",
@@ -48,8 +33,23 @@
 			}
 		},
 		{
+			"id": "markdown-footnotes-b818f41",
+			"commit": "24be52bd70462b5bf58f65bfbfdee146e6530d13",
+			"file": "markdown/extensions/footnotes.py",
+			"family": "markdown:markdown/extensions/footnotes.py",
+			"repository": "markdown",
+			"language": "python",
+			"half": "smoke",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_footnotes.TestFootnotes.test_indented_footnote_definition_within_footnote_definition tests.test_syntax.extensions.test_footnotes.TestFootnotes.test_referenced_indented_footnote_definition_within_footnote_definition",
+				"passToPass": "python3 -B -m unittest -q tests.test_syntax.blocks.test_reference_links tests.test_syntax.extensions.test_footnotes",
+				"timeoutMs": 60000,
+				"hidden": "scoring/markdown-footnotes-b818f41"
+			}
+		},
+		{
 			"id": "markdown-htmlparser-7c265bc",
-			"commit": "35941eee198e58fb783874d11798f28207b096b5",
+			"commit": "45dffa6921a8d58906c6e5f401fa4304934ae623",
 			"file": "markdown/htmlparser.py",
 			"family": "markdown:markdown/htmlparser.py",
 			"repository": "markdown",

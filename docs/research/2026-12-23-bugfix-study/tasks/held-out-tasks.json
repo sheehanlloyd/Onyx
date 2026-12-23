@@ -3,38 +3,8 @@
 	"seed": 1,
 	"tasks": [
 		{
-			"id": "markdown-toc-e0ce11d",
-			"commit": "1eee77b5d327e05b88f22e928974ab099e9f6d9b",
-			"file": "markdown/extensions/toc.py",
-			"family": "markdown:markdown/extensions/toc.py",
-			"repository": "markdown",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOC.testAttributeValueWithEscapedAngleBracket",
-				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
-				"timeoutMs": 60000,
-				"hidden": "scoring/markdown-toc-e0ce11d"
-			}
-		},
-		{
-			"id": "markdown-toc-7a497db",
-			"commit": "15b1a99cd3a0a8ecde165a105d1bff458cc553de",
-			"file": "markdown/extensions/toc.py",
-			"family": "markdown:markdown/extensions/toc.py",
-			"repository": "markdown",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOC.testSeparatorWithBackslash tests.test_syntax.extensions.test_toc.TestTOC.testSeparatorWithRegexSpecialChar",
-				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
-				"timeoutMs": 60000,
-				"hidden": "scoring/markdown-toc-7a497db"
-			}
-		},
-		{
 			"id": "markdown-abbr-de29839",
-			"commit": "caa2e0c2112ba6ddde8edb906dc8b0ec8a37e438",
+			"commit": "3e542bce335753feb128f968b575b33784666359",
 			"file": "markdown/extensions/abbr.py",
 			"family": "markdown:markdown/extensions/abbr.py",
 			"repository": "markdown",
@@ -48,188 +18,8 @@
 			}
 		},
 		{
-			"id": "markdown-attr-list-53f5516",
-			"commit": "15df125ba92fa47ecc5396987d7a6b0423f92e96",
-			"file": "markdown/extensions/attr_list.py",
-			"family": "markdown:markdown/extensions/attr_list.py",
-			"repository": "markdown",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_attr_list.TestAttrListValuelessAttributes.test_colon_cannot_start_an_attribute_name tests.test_syntax.extensions.test_attr_list.TestAttrListValuelessAttributes.test_empty_list_with_colon",
-				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_attr_list",
-				"timeoutMs": 60000,
-				"hidden": "scoring/markdown-attr-list-53f5516"
-			}
-		},
-		{
-			"id": "markdown-fenced-code-6c359af",
-			"commit": "d4b0582ab61bf994560e53e80103488a8b1782c9",
-			"file": "markdown/extensions/fenced_code.py",
-			"family": "markdown:markdown/extensions/fenced_code.py",
-			"repository": "markdown",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAndStringAttrsMixed tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAndStringAttrsMixedHtmlOutput tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAttrsHtmlOutput tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAttrsWithoutCodehilite tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAttrsXhtmlOutput tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeFalseBooleanAttrHtmlOutput tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeFalseBooleanAttrWithoutCodehilite",
-				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_fenced_code",
-				"timeoutMs": 60000,
-				"hidden": "scoring/markdown-fenced-code-6c359af"
-			}
-		},
-		{
-			"id": "markdown-abbr-8d20c3b",
-			"commit": "5d838c3323cd2f53434c9633ee91369b843e3690",
-			"file": "markdown/extensions/abbr.py",
-			"family": "markdown:markdown/extensions/abbr.py",
-			"repository": "markdown",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_abbr_after_bracket_line",
-				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
-				"timeoutMs": 60000,
-				"hidden": "scoring/markdown-abbr-8d20c3b"
-			}
-		},
-		{
-			"id": "markdown-toc-2c96e36",
-			"commit": "92538d8bbe3999e2128a6cba2698cfc529a38b17",
-			"file": "markdown/extensions/toc.py",
-			"family": "markdown:markdown/extensions/toc.py",
-			"repository": "markdown",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOCWithAttrList.testBareDataTocLabelAttribute tests.test_syntax.extensions.test_toc.TestTOCWithAttrList.testBareDataTocLabelAttributeWithTOCMarker",
-				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
-				"timeoutMs": 60000,
-				"hidden": "scoring/markdown-toc-2c96e36"
-			}
-		},
-		{
-			"id": "markdown-toc-dc26ab5",
-			"commit": "f4f02e97cfcd8255b449eb32a4f347016c61cccc",
-			"file": "markdown/extensions/toc.py",
-			"family": "markdown:markdown/extensions/toc.py",
-			"repository": "markdown",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOCWithAttrList.testBareIdAttribute tests.test_syntax.extensions.test_toc.TestTOCWithAttrList.testBareIdAttributeWithTOCMarker",
-				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
-				"timeoutMs": 60000,
-				"hidden": "scoring/markdown-toc-dc26ab5"
-			}
-		},
-		{
-			"id": "markdown-abbr-8bfb9aa",
-			"commit": "496723e974a2b0f1cd46691f28199d6a901bcc7d",
-			"file": "markdown/extensions/abbr.py",
-			"family": "markdown:markdown/extensions/abbr.py",
-			"repository": "markdown",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_abbr_glossary_empty_definition",
-				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
-				"timeoutMs": 60000,
-				"hidden": "scoring/markdown-abbr-8bfb9aa"
-			}
-		},
-		{
-			"id": "markdown-toc-5e335ef",
-			"commit": "efbd03e1dda572d997db55342465b04d2f27a267",
-			"file": "markdown/extensions/toc.py",
-			"family": "markdown:markdown/extensions/toc.py",
-			"repository": "markdown",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOC.testCustomLabelAttributeWithAngleBracket tests.test_syntax.extensions.test_toc.TestTOC.testHTMLAttributeWithAngleBracket tests.test_syntax.extensions.test_toc.testStripTags.testStripElementWithQuotedBrackets",
-				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
-				"timeoutMs": 60000,
-				"hidden": "scoring/markdown-toc-5e335ef"
-			}
-		},
-		{
-			"id": "markdown-abbr-175fb5a",
-			"commit": "9b9951a581f21ee3b99416eae0406527103b6189",
-			"file": "markdown/extensions/abbr.py",
-			"family": "markdown:markdown/extensions/abbr.py",
-			"repository": "markdown",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_abbr_override_not_in_glossary",
-				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
-				"timeoutMs": 60000,
-				"hidden": "scoring/markdown-abbr-175fb5a"
-			}
-		},
-		{
-			"id": "markdown-smarty-7aae61b",
-			"commit": "465acd4600319966314c520a57762efb2373feee",
-			"file": "markdown/extensions/smarty.py",
-			"family": "markdown:markdown/extensions/smarty.py",
-			"repository": "markdown",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_smarty.TestSmarty.test_basic",
-				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_smarty",
-				"timeoutMs": 60000,
-				"hidden": "scoring/markdown-smarty-7aae61b"
-			}
-		},
-		{
-			"id": "markdown-abbr-0ad5b0a",
-			"commit": "53444bcdbee288f4a71e228b86ab09fd90f010a2",
-			"file": "markdown/extensions/abbr.py",
-			"family": "markdown:markdown/extensions/abbr.py",
-			"repository": "markdown",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_ignore_atomic",
-				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
-				"timeoutMs": 60000,
-				"hidden": "scoring/markdown-abbr-0ad5b0a"
-			}
-		},
-		{
-			"id": "markdown-toc-7aace29",
-			"commit": "e65a4a1d1b84e79fa8e22f39ea451a2ba3280e1b",
-			"file": "markdown/extensions/toc.py",
-			"family": "markdown:markdown/extensions/toc.py",
-			"repository": "markdown",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOC.test_escaped_char_in_attr_list",
-				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_attr_list tests.test_syntax.extensions.test_toc",
-				"timeoutMs": 60000,
-				"hidden": "scoring/markdown-toc-7aace29"
-			}
-		},
-		{
-			"id": "cachetools-cached-163d67d",
-			"commit": "354096bea555ed53e817df4868acfa4b9cb093ed",
-			"file": "src/cachetools/_cached.py",
-			"family": "cachetools:src/cachetools/_cached.py",
-			"repository": "cachetools",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cached.PickleTest.test_copy_partial",
-				"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cached",
-				"timeoutMs": 60000,
-				"hidden": "scoring/cachetools-cached-163d67d"
-			}
-		},
-		{
 			"id": "cachetools-descriptor-b34643f",
-			"commit": "594842b5c2a33c1429c750b3f4f95439b478df6a",
+			"commit": "5eaf5203f66a1f69e219a8af66a4ace8c3002687",
 			"file": "src/cachetools/_descriptor.py",
 			"family": "cachetools:src/cachetools/_descriptor.py",
 			"repository": "cachetools",
@@ -243,53 +33,23 @@
 			}
 		},
 		{
-			"id": "cachetools-cachedmethod-36d4e87",
-			"commit": "58a136aa67fc9329bf71a87545cc34d0caf30c02",
-			"file": "src/cachetools/_cachedmethod.py",
-			"family": "cachetools:src/cachetools/_cachedmethod.py",
-			"repository": "cachetools",
+			"id": "markdown-toc-2c96e36",
+			"commit": "48132936397fec55bd3a1f1d908d5b2ab18bb5fa",
+			"file": "markdown/extensions/toc.py",
+			"family": "markdown:markdown/extensions/toc.py",
+			"repository": "markdown",
 			"language": "python",
 			"half": "held-out",
 			"test": {
-				"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.CacheMethodTest.test_cond_pending_keyword",
-				"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod",
+				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOCWithAttrList.testBareDataTocLabelAttribute tests.test_syntax.extensions.test_toc.TestTOCWithAttrList.testBareDataTocLabelAttributeWithTOCMarker",
+				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
 				"timeoutMs": 60000,
-				"hidden": "scoring/cachetools-cachedmethod-36d4e87"
-			}
-		},
-		{
-			"id": "cachetools-descriptor-95e6add",
-			"commit": "d85e604aea68872fe4e9dff47dc529f3f6a2c209",
-			"file": "src/cachetools/_descriptor.py",
-			"family": "cachetools:src/cachetools/_descriptor.py",
-			"repository": "cachetools",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.UnboundMethodTest.test_autospec_call",
-				"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod",
-				"timeoutMs": 60000,
-				"hidden": "scoring/cachetools-descriptor-95e6add"
-			}
-		},
-		{
-			"id": "cachetools-cached-41e4b16",
-			"commit": "db0ba11da5dfcf0b2b05b52e0d14f27f84cb0da7",
-			"file": "src/cachetools/_cached.py",
-			"family": "cachetools:src/cachetools/_cached.py",
-			"repository": "cachetools",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cached.CacheWrapperTest.test_stacked_decorators",
-				"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cached tests.test_func",
-				"timeoutMs": 60000,
-				"hidden": "scoring/cachetools-cached-41e4b16"
+				"hidden": "scoring/markdown-toc-2c96e36"
 			}
 		},
 		{
 			"id": "cachetools-init-7cfc812",
-			"commit": "188d00c6327399ae5422e1cff27725798604fb3f",
+			"commit": "aa58ed7d8f38039d513ef6d76dc942e193a63483",
 			"file": "src/cachetools/__init__.py",
 			"family": "cachetools:src/cachetools/__init__.py",
 			"repository": "cachetools",
@@ -303,38 +63,23 @@
 			}
 		},
 		{
-			"id": "cachetools-cachedmethod-ec0b97b",
-			"commit": "02a1df630fe9752f0a5dc5211e9f8f08b437b1df",
+			"id": "cachetools-cachedmethod-36d4e87",
+			"commit": "afff1abdf1e0934dd0b00fca657a68980ee7bb3b",
 			"file": "src/cachetools/_cachedmethod.py",
 			"family": "cachetools:src/cachetools/_cachedmethod.py",
 			"repository": "cachetools",
 			"language": "python",
 			"half": "held-out",
 			"test": {
-				"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.InheritanceTest.test_super_decorated_override tests.test_cachedmethod.InheritanceTest.test_super_multilevel_override tests.test_cachedmethod.InheritanceTest.test_super_undecorated_override",
+				"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.CacheMethodTest.test_cond_pending_keyword",
 				"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod",
 				"timeoutMs": 60000,
-				"hidden": "scoring/cachetools-cachedmethod-ec0b97b"
-			}
-		},
-		{
-			"id": "cachetools-cachedmethod-aa73a19",
-			"commit": "f364a8cfdd70ecf90716ce472870804472a3ba92",
-			"file": "src/cachetools/_cachedmethod.py",
-			"family": "cachetools:src/cachetools/_cachedmethod.py",
-			"repository": "cachetools",
-			"language": "python",
-			"half": "held-out",
-			"test": {
-				"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.UnboundMethodTest.test_base_class_call tests.test_cachedmethod.UnboundMethodTest.test_class_call",
-				"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod",
-				"timeoutMs": 60000,
-				"hidden": "scoring/cachetools-cachedmethod-aa73a19"
+				"hidden": "scoring/cachetools-cachedmethod-36d4e87"
 			}
 		},
 		{
 			"id": "cachetools-init-bcf9e81",
-			"commit": "828112425c60fa34a27079cf12649180043378f6",
+			"commit": "4dc0d5136f5ca6fe2e691cfccdacf8b585b0ce48",
 			"file": "src/cachetools/__init__.py",
 			"family": "cachetools:src/cachetools/__init__.py",
 			"repository": "cachetools",
@@ -348,8 +93,83 @@
 			}
 		},
 		{
+			"id": "cachetools-cached-163d67d",
+			"commit": "a63c54f110472bc62c12a775f3131c3833a8cf84",
+			"file": "src/cachetools/_cached.py",
+			"family": "cachetools:src/cachetools/_cached.py",
+			"repository": "cachetools",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cached.PickleTest.test_copy_partial",
+				"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cached",
+				"timeoutMs": 60000,
+				"hidden": "scoring/cachetools-cached-163d67d"
+			}
+		},
+		{
+			"id": "markdown-attr-list-53f5516",
+			"commit": "2dd434c8b2a631b2b5f9280b082b620f11da33c3",
+			"file": "markdown/extensions/attr_list.py",
+			"family": "markdown:markdown/extensions/attr_list.py",
+			"repository": "markdown",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_attr_list.TestAttrListValuelessAttributes.test_colon_cannot_start_an_attribute_name tests.test_syntax.extensions.test_attr_list.TestAttrListValuelessAttributes.test_empty_list_with_colon",
+				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_attr_list",
+				"timeoutMs": 60000,
+				"hidden": "scoring/markdown-attr-list-53f5516"
+			}
+		},
+		{
+			"id": "cachetools-cachedmethod-ec0b97b",
+			"commit": "b98ffa4d5c0d588be6a9b7913bb3861fc0055e8d",
+			"file": "src/cachetools/_cachedmethod.py",
+			"family": "cachetools:src/cachetools/_cachedmethod.py",
+			"repository": "cachetools",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.InheritanceTest.test_super_decorated_override tests.test_cachedmethod.InheritanceTest.test_super_multilevel_override tests.test_cachedmethod.InheritanceTest.test_super_undecorated_override",
+				"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod",
+				"timeoutMs": 60000,
+				"hidden": "scoring/cachetools-cachedmethod-ec0b97b"
+			}
+		},
+		{
+			"id": "markdown-abbr-175fb5a",
+			"commit": "fdc4d3aeb275b9402616c1a6b36865c95d4bb522",
+			"file": "markdown/extensions/abbr.py",
+			"family": "markdown:markdown/extensions/abbr.py",
+			"repository": "markdown",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_abbr_override_not_in_glossary",
+				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
+				"timeoutMs": 60000,
+				"hidden": "scoring/markdown-abbr-175fb5a"
+			}
+		},
+		{
+			"id": "markdown-abbr-8bfb9aa",
+			"commit": "932e23e0631f21c2972c287a7e1beb6f55211702",
+			"file": "markdown/extensions/abbr.py",
+			"family": "markdown:markdown/extensions/abbr.py",
+			"repository": "markdown",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_abbr_glossary_empty_definition",
+				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
+				"timeoutMs": 60000,
+				"hidden": "scoring/markdown-abbr-8bfb9aa"
+			}
+		},
+		{
 			"id": "cachetools-cachedmethod-57d2e48",
-			"commit": "b19fbfaeee571dfcb4d22548cb8f647d7a7f16ba",
+			"commit": "9211c743ff2f6d3ce55bd4fa77e384dd1b6b8f2b",
 			"file": "src/cachetools/_cachedmethod.py",
 			"family": "cachetools:src/cachetools/_cachedmethod.py",
 			"repository": "cachetools",
@@ -363,8 +183,128 @@
 			}
 		},
 		{
+			"id": "cachetools-descriptor-95e6add",
+			"commit": "ae8911b7c1f72eb44c2b4a674323334ca0de0c1b",
+			"file": "src/cachetools/_descriptor.py",
+			"family": "cachetools:src/cachetools/_descriptor.py",
+			"repository": "cachetools",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.UnboundMethodTest.test_autospec_call",
+				"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod",
+				"timeoutMs": 60000,
+				"hidden": "scoring/cachetools-descriptor-95e6add"
+			}
+		},
+		{
+			"id": "markdown-toc-dc26ab5",
+			"commit": "908c2d1683e647326cd3551058859213e0ba5a32",
+			"file": "markdown/extensions/toc.py",
+			"family": "markdown:markdown/extensions/toc.py",
+			"repository": "markdown",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOCWithAttrList.testBareIdAttribute tests.test_syntax.extensions.test_toc.TestTOCWithAttrList.testBareIdAttributeWithTOCMarker",
+				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
+				"timeoutMs": 60000,
+				"hidden": "scoring/markdown-toc-dc26ab5"
+			}
+		},
+		{
+			"id": "markdown-smarty-7aae61b",
+			"commit": "d411a96eb81bd81cdd039dfa38616bbb28f7b6d7",
+			"file": "markdown/extensions/smarty.py",
+			"family": "markdown:markdown/extensions/smarty.py",
+			"repository": "markdown",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_smarty.TestSmarty.test_basic",
+				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_smarty",
+				"timeoutMs": 60000,
+				"hidden": "scoring/markdown-smarty-7aae61b"
+			}
+		},
+		{
+			"id": "markdown-toc-e0ce11d",
+			"commit": "4948886e07cd3446e40f2d0ff85ee8f7f2a3ba45",
+			"file": "markdown/extensions/toc.py",
+			"family": "markdown:markdown/extensions/toc.py",
+			"repository": "markdown",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOC.testAttributeValueWithEscapedAngleBracket",
+				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
+				"timeoutMs": 60000,
+				"hidden": "scoring/markdown-toc-e0ce11d"
+			}
+		},
+		{
+			"id": "cachetools-cachedmethod-aa73a19",
+			"commit": "ad19919c536e2fbc12c1842e045e7fa9eef21b47",
+			"file": "src/cachetools/_cachedmethod.py",
+			"family": "cachetools:src/cachetools/_cachedmethod.py",
+			"repository": "cachetools",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.UnboundMethodTest.test_base_class_call tests.test_cachedmethod.UnboundMethodTest.test_class_call",
+				"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod",
+				"timeoutMs": 60000,
+				"hidden": "scoring/cachetools-cachedmethod-aa73a19"
+			}
+		},
+		{
+			"id": "markdown-toc-5e335ef",
+			"commit": "9d7ac67211c2351c5f103d437e16f5720ccdcddd",
+			"file": "markdown/extensions/toc.py",
+			"family": "markdown:markdown/extensions/toc.py",
+			"repository": "markdown",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOC.testCustomLabelAttributeWithAngleBracket tests.test_syntax.extensions.test_toc.TestTOC.testHTMLAttributeWithAngleBracket tests.test_syntax.extensions.test_toc.testStripTags.testStripElementWithQuotedBrackets",
+				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
+				"timeoutMs": 60000,
+				"hidden": "scoring/markdown-toc-5e335ef"
+			}
+		},
+		{
+			"id": "markdown-abbr-8d20c3b",
+			"commit": "3448dd4008de2594d2a667cf97a2a8d70ec56dcb",
+			"file": "markdown/extensions/abbr.py",
+			"family": "markdown:markdown/extensions/abbr.py",
+			"repository": "markdown",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_abbr_after_bracket_line",
+				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
+				"timeoutMs": 60000,
+				"hidden": "scoring/markdown-abbr-8d20c3b"
+			}
+		},
+		{
+			"id": "markdown-toc-7aace29",
+			"commit": "64e460f589c2ec80989d0fa77a3dd50f8f3527aa",
+			"file": "markdown/extensions/toc.py",
+			"family": "markdown:markdown/extensions/toc.py",
+			"repository": "markdown",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOC.test_escaped_char_in_attr_list",
+				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_attr_list tests.test_syntax.extensions.test_toc",
+				"timeoutMs": 60000,
+				"hidden": "scoring/markdown-toc-7aace29"
+			}
+		},
+		{
 			"id": "simplejson-tool-362bbdd",
-			"commit": "cf330f5b4c941b1cc8aa13d12b0a0e5c283238bd",
+			"commit": "25971fe201759998470e1e12cdadb78459e4b15c",
 			"file": "simplejson/tool.py",
 			"family": "simplejson:simplejson/tool.py",
 			"repository": "simplejson",
@@ -378,8 +318,53 @@
 			}
 		},
 		{
+			"id": "markdown-abbr-0ad5b0a",
+			"commit": "f9d33518536ffbbfa7fa1709b46f80b5b330e7a6",
+			"file": "markdown/extensions/abbr.py",
+			"family": "markdown:markdown/extensions/abbr.py",
+			"repository": "markdown",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_ignore_atomic",
+				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
+				"timeoutMs": 60000,
+				"hidden": "scoring/markdown-abbr-0ad5b0a"
+			}
+		},
+		{
+			"id": "markdown-fenced-code-6c359af",
+			"commit": "42db01cc58e1acca35d0261ceffd1a922cfb72f6",
+			"file": "markdown/extensions/fenced_code.py",
+			"family": "markdown:markdown/extensions/fenced_code.py",
+			"repository": "markdown",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAndStringAttrsMixed tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAndStringAttrsMixedHtmlOutput tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAttrsHtmlOutput tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAttrsWithoutCodehilite tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAttrsXhtmlOutput tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeFalseBooleanAttrHtmlOutput tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeFalseBooleanAttrWithoutCodehilite",
+				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_fenced_code",
+				"timeoutMs": 60000,
+				"hidden": "scoring/markdown-fenced-code-6c359af"
+			}
+		},
+		{
+			"id": "cachetools-cached-41e4b16",
+			"commit": "7b652760ce848ae975a1d1e4d28b9bd8d60aff13",
+			"file": "src/cachetools/_cached.py",
+			"family": "cachetools:src/cachetools/_cached.py",
+			"repository": "cachetools",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cached.CacheWrapperTest.test_stacked_decorators",
+				"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cached tests.test_func",
+				"timeoutMs": 60000,
+				"hidden": "scoring/cachetools-cached-41e4b16"
+			}
+		},
+		{
 			"id": "tomli-parser-4e245a4",
-			"commit": "79c4090b384bf7e3b35c86a177db2d3797b3b5ec",
+			"commit": "aa62752ae0cad7b86b75387b21ea11090837de2b",
 			"file": "src/tomli/_parser.py",
 			"family": "tomli:src/tomli/_parser.py",
 			"repository": "tomli",
@@ -390,6 +375,21 @@
 				"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_error",
 				"timeoutMs": 60000,
 				"hidden": "scoring/tomli-parser-4e245a4"
+			}
+		},
+		{
+			"id": "markdown-toc-7a497db",
+			"commit": "cc742b114b4c617e473697d545f3334a33f1fd42",
+			"file": "markdown/extensions/toc.py",
+			"family": "markdown:markdown/extensions/toc.py",
+			"repository": "markdown",
+			"language": "python",
+			"half": "held-out",
+			"test": {
+				"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOC.testSeparatorWithBackslash tests.test_syntax.extensions.test_toc.TestTOC.testSeparatorWithRegexSpecialChar",
+				"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
+				"timeoutMs": 60000,
+				"hidden": "scoring/markdown-toc-7a497db"
 			}
 		}
 	]

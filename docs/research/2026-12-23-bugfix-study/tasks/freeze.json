@@ -1,98 +1,11 @@
 {
-	"schema": "onyx.bugfix-freeze/1",
-	"frozenOn": "2026-12-23",
-	"scorer": {
-		"testScorer": "b88d2f81480f42d4dee1b902d57ee42586e3abe2b099dab405e68c5b04559ad5"
-	},
+	"schema": "onyx.bugfix-freeze/2",
+	"frozenAt": "2026-12-23T06:52:08.826Z",
 	"tasks": [
-		{
-			"id": "markdown-footnotes-b818f41",
-			"half": "smoke",
-			"commit": "7c12227928d94131a2d28d235417ffdd27a56e30",
-			"trees": {
-				"base": "c566a536eccba0352240e4900eff10ae7bcf8410",
-				"fix": "10d8a1638242be39666754a60506ae7e09dc1f86"
-			},
-			"file": "markdown/extensions/footnotes.py",
-			"promptSha256": "64260d55fef84cce5f1be888b5bb8510766aa2be5967f405f7482d604609417f",
-			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_footnotes.TestFootnotes.test_indented_footnote_definition_within_footnote_definition tests.test_syntax.extensions.test_footnotes.TestFootnotes.test_referenced_indented_footnote_definition_within_footnote_definition",
-			"passToPass": "python3 -B -m unittest -q tests.test_syntax.blocks.test_reference_links tests.test_syntax.extensions.test_footnotes",
-			"hiddenSha256": "3074fb7256c76e98eccda49287253f8902064f0f74dd51e4332ea8b8d21e9e7a"
-		},
-		{
-			"id": "simplejson-decoder-b84ad54",
-			"half": "smoke",
-			"commit": "62d88b5f6405f6a487960c771cb914c9da2051bb",
-			"trees": {
-				"base": "e49ef41ae7a4dc8b8f227a753acbdb616c739033",
-				"fix": "3088b2a91630d476043f4064ec92a9a89a5aad84"
-			},
-			"file": "simplejson/decoder.py",
-			"promptSha256": "2c8561e70946cd5c7f2002fc1a89de99be92303a86b663fdcf4dbf08dc7ed5c1",
-			"failToPass": "python3 -B -m unittest -q simplejson.tests.test_decode.TestDecode.test_trailing_comma_position",
-			"passToPass": "python3 -B -m unittest -q simplejson.tests.test_decode",
-			"hiddenSha256": "3aad97eae7990c1f377b1ecbbf1437cb051768336a66efe51cd000d6880c56a7"
-		},
-		{
-			"id": "simplejson-decoder-bded822",
-			"half": "smoke",
-			"commit": "ff7c9c1d51e944551cfa044b5cfd2f746a54b32d",
-			"trees": {
-				"base": "c2a6a61ef4c16b24ab71a244e6f36c6cae7526df",
-				"fix": "6ad666705f8f97e57badaa5b4358dbb449d923d6"
-			},
-			"file": "simplejson/decoder.py",
-			"promptSha256": "1f5b25a3eb46de53841e38c252ccb0860da18193f3e80b611cd7fb0c9a862169",
-			"failToPass": "python3 -B -m unittest -q simplejson.tests.test_fail.TestFail.test_truncated_input",
-			"passToPass": "python3 -B -m unittest -q simplejson.tests.test_fail",
-			"hiddenSha256": "92f2aeae39918cb18c9fe88bc84181f07a19b218ef334949831560e994798d32"
-		},
-		{
-			"id": "markdown-htmlparser-7c265bc",
-			"half": "smoke",
-			"commit": "35941eee198e58fb783874d11798f28207b096b5",
-			"trees": {
-				"base": "67b1a0f59779f671507869fa7590cb3bb74e5d56",
-				"fix": "c77d3d4c86e4277d0997adfa97382a584b8ff4cd"
-			},
-			"file": "markdown/htmlparser.py",
-			"promptSha256": "11b37aa0e4cec26903708a23cd9ba82b83814d73b8248348fa7bc1731321cd91",
-			"failToPass": "python3 -B -m unittest -q tests.test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_additional_tail_cases tests.test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_unterminated_endtag tests.test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_unterminated_endtag_in_code_span",
-			"passToPass": "python3 -B -m unittest -q tests.test_syntax.blocks.test_html_blocks",
-			"hiddenSha256": "69ec541f2a1987a5c5780e23f661be23434a7bf5449f7a4d9db917c6ad55e409"
-		},
-		{
-			"id": "markdown-toc-e0ce11d",
-			"half": "held-out",
-			"commit": "1eee77b5d327e05b88f22e928974ab099e9f6d9b",
-			"trees": {
-				"base": "a7a92ce74f1daf4310f6e42e40bbdb370fd72efa",
-				"fix": "3e44955c512b78fa82b19eec27a6cdaa01d62ac5"
-			},
-			"file": "markdown/extensions/toc.py",
-			"promptSha256": "6216c61f405a1e9d3751a03a1bdc85c4ee5a5116441f65a6375b4a395be0f431",
-			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOC.testAttributeValueWithEscapedAngleBracket",
-			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
-			"hiddenSha256": "d2a7ec8046a64861dd94be38e3855129a9c6579001710ae77c1e87e306592f51"
-		},
-		{
-			"id": "markdown-toc-7a497db",
-			"half": "held-out",
-			"commit": "15b1a99cd3a0a8ecde165a105d1bff458cc553de",
-			"trees": {
-				"base": "fce45faa0561f728634fcad883c4d210c13807c2",
-				"fix": "f9370ca1f2d8cf4947948e779c1cc4c4a98bb521"
-			},
-			"file": "markdown/extensions/toc.py",
-			"promptSha256": "c0ef5677cba9cfce93a3a7432bf1234aec6d60d8b429fcd72a122bd2eb88f3e9",
-			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOC.testSeparatorWithBackslash tests.test_syntax.extensions.test_toc.TestTOC.testSeparatorWithRegexSpecialChar",
-			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
-			"hiddenSha256": "de72b07d041e38caae5ee6e89f3fff60611441774656017338866d44ab22addb"
-		},
 		{
 			"id": "markdown-abbr-de29839",
 			"half": "held-out",
-			"commit": "caa2e0c2112ba6ddde8edb906dc8b0ec8a37e438",
+			"commit": "3e542bce335753feb128f968b575b33784666359",
 			"trees": {
 				"base": "a338e50ed0213695f6794dfee419a2498774841c",
 				"fix": "00cefd12aeedcfc29ee5b7290774140c2fc99f84"
@@ -101,180 +14,13 @@
 			"promptSha256": "d245a63f0f33d3ccf0b8ccddec9e7fb77c2cfa703851f3a4a0f328f2c3b02ae6",
 			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_abbr_that_begins_or_ends_with_a_symbol",
 			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
+			"timeoutMs": 60000,
 			"hiddenSha256": "814b58e71545a9c872b75fb883671586eaae926ee786e8c4b8fb3f576ed67236"
-		},
-		{
-			"id": "markdown-attr-list-53f5516",
-			"half": "held-out",
-			"commit": "15df125ba92fa47ecc5396987d7a6b0423f92e96",
-			"trees": {
-				"base": "bc937129bfeec61ae884d776d6189a6c0a6c213b",
-				"fix": "51d2d0d700f80b5b35be188670854cee0506f335"
-			},
-			"file": "markdown/extensions/attr_list.py",
-			"promptSha256": "2fa5f95e922a27ba36c9cdefcd0ceb4c8ce6504038f551e48d10be4dce2e423e",
-			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_attr_list.TestAttrListValuelessAttributes.test_colon_cannot_start_an_attribute_name tests.test_syntax.extensions.test_attr_list.TestAttrListValuelessAttributes.test_empty_list_with_colon",
-			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_attr_list",
-			"hiddenSha256": "61b4525a9b5b8450bfb67497ade003ce84e62c69a0c191e82676e9f79197ddee"
-		},
-		{
-			"id": "markdown-fenced-code-6c359af",
-			"half": "held-out",
-			"commit": "d4b0582ab61bf994560e53e80103488a8b1782c9",
-			"trees": {
-				"base": "cd52fed1ff658932db37be4167149d833ec29c4f",
-				"fix": "e41a5bb52cebb3ebef7c74e7e057cea31dc762b3"
-			},
-			"file": "markdown/extensions/fenced_code.py",
-			"promptSha256": "901e0107a8756d29d0c7c9d896f5487a9d2e3c14849dfd7d8657ffcf2b01ab6c",
-			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAndStringAttrsMixed tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAndStringAttrsMixedHtmlOutput tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAttrsHtmlOutput tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAttrsWithoutCodehilite tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAttrsXhtmlOutput tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeFalseBooleanAttrHtmlOutput tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeFalseBooleanAttrWithoutCodehilite",
-			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_fenced_code",
-			"hiddenSha256": "992ead132f3a0a0dec792882bc205259a1c9d5dfe30dbc65ca66d44433bfcc41"
-		},
-		{
-			"id": "markdown-abbr-8d20c3b",
-			"half": "held-out",
-			"commit": "5d838c3323cd2f53434c9633ee91369b843e3690",
-			"trees": {
-				"base": "8b33915bee33f7afbcbef90ae16f5a7cc69bd14a",
-				"fix": "0a78843fa41bc70082f1b24b8b7dd524e0071099"
-			},
-			"file": "markdown/extensions/abbr.py",
-			"promptSha256": "dc844357e0ab1ae54c2a9c060ed934967174d410d705fad43d74bfd98a908b8a",
-			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_abbr_after_bracket_line",
-			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
-			"hiddenSha256": "793a24a5fb54f4fa5a226db5e9892c470de68cc54641621c9eb09c474dd0acdc"
-		},
-		{
-			"id": "markdown-toc-2c96e36",
-			"half": "held-out",
-			"commit": "92538d8bbe3999e2128a6cba2698cfc529a38b17",
-			"trees": {
-				"base": "08567ced1fed4eb41ab607a09980d74a869e6505",
-				"fix": "74953174a3f6438191b963512f4bd0dfa205d94a"
-			},
-			"file": "markdown/extensions/toc.py",
-			"promptSha256": "23701c7c854ad5e5427e13e5c1040bcce1efa65ee717dbd42d88aeea08284c01",
-			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOCWithAttrList.testBareDataTocLabelAttribute tests.test_syntax.extensions.test_toc.TestTOCWithAttrList.testBareDataTocLabelAttributeWithTOCMarker",
-			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
-			"hiddenSha256": "3b5045880d26b51378dd101c0e904218dd1cf9818b8f119424782d04c297058a"
-		},
-		{
-			"id": "markdown-toc-dc26ab5",
-			"half": "held-out",
-			"commit": "f4f02e97cfcd8255b449eb32a4f347016c61cccc",
-			"trees": {
-				"base": "6a350b22eeaa196549782282d5d2ea416237698a",
-				"fix": "44e4437dfd726a64175794edb6113f145914cd80"
-			},
-			"file": "markdown/extensions/toc.py",
-			"promptSha256": "1be2efa9088dc1b0847b236be54e00d2f9c5a3d1d90be93dbd575ec62b4b6c76",
-			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOCWithAttrList.testBareIdAttribute tests.test_syntax.extensions.test_toc.TestTOCWithAttrList.testBareIdAttributeWithTOCMarker",
-			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
-			"hiddenSha256": "b18f775a661264b6e2d74dc944f01cc1282b26daae03c6ada1bac70686486e60"
-		},
-		{
-			"id": "markdown-abbr-8bfb9aa",
-			"half": "held-out",
-			"commit": "496723e974a2b0f1cd46691f28199d6a901bcc7d",
-			"trees": {
-				"base": "8d46690bcc84774d88f2efacaef2f823c8670cae",
-				"fix": "5c0b1feed4fa5fc925a19065f9edae3054dccbe4"
-			},
-			"file": "markdown/extensions/abbr.py",
-			"promptSha256": "d37434ea0964de2efd9e4d57abf54d405fec877adce223788d8ed0164a669c7a",
-			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_abbr_glossary_empty_definition",
-			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
-			"hiddenSha256": "3bd3656e664dbbf90d04379d1c2b31bbd623e2adf022118157f47993359aed11"
-		},
-		{
-			"id": "markdown-toc-5e335ef",
-			"half": "held-out",
-			"commit": "efbd03e1dda572d997db55342465b04d2f27a267",
-			"trees": {
-				"base": "a4ba7eac203f230970c6ab087cf808ade3d0e997",
-				"fix": "45153948169e73301f17b03aebe9a2db6b964e36"
-			},
-			"file": "markdown/extensions/toc.py",
-			"promptSha256": "0801eb9393c5bdc334977458847191f1056c8b4c84417399d96b90e5a86971fe",
-			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOC.testCustomLabelAttributeWithAngleBracket tests.test_syntax.extensions.test_toc.TestTOC.testHTMLAttributeWithAngleBracket tests.test_syntax.extensions.test_toc.testStripTags.testStripElementWithQuotedBrackets",
-			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
-			"hiddenSha256": "780a59051d0924ac58eb9d75b43042f9e40ffa669c03b0d9bedb5fc7b00ce6c7"
-		},
-		{
-			"id": "markdown-abbr-175fb5a",
-			"half": "held-out",
-			"commit": "9b9951a581f21ee3b99416eae0406527103b6189",
-			"trees": {
-				"base": "739b2eb2eae17ee370c10bdea7e321130e53031c",
-				"fix": "a70ffca1f6c49c737fa891feec1e252e224722e9"
-			},
-			"file": "markdown/extensions/abbr.py",
-			"promptSha256": "e3478cc8084324a67a62b312c4083a137791bfe98d63ea40d74268db305a777d",
-			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_abbr_override_not_in_glossary",
-			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
-			"hiddenSha256": "5c8fbc5b5a48002f41312873b2e54419e6ea06cef87541ff146cf06d899a81d5"
-		},
-		{
-			"id": "markdown-smarty-7aae61b",
-			"half": "held-out",
-			"commit": "465acd4600319966314c520a57762efb2373feee",
-			"trees": {
-				"base": "0facb409fd5ce46cef6d36b24ce91c7185ea59e1",
-				"fix": "5ad2784a6ff1ca68844bc9074161678a40bbc16a"
-			},
-			"file": "markdown/extensions/smarty.py",
-			"promptSha256": "445dd179f26ba151fd547ec1c27eefd085457ddcf0caa4f9ce7ec22649545061",
-			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_smarty.TestSmarty.test_basic",
-			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_smarty",
-			"hiddenSha256": "d4ebb1c96ce3284fa507ce52fb1cd78b23ac803e6639dda445886e970b7377f7"
-		},
-		{
-			"id": "markdown-abbr-0ad5b0a",
-			"half": "held-out",
-			"commit": "53444bcdbee288f4a71e228b86ab09fd90f010a2",
-			"trees": {
-				"base": "a0ac3af24f0d37bbe4f1bea34ec0f9d677bfaa76",
-				"fix": "850e98ae361e738c9a40fe4f79b29e2d1c72421d"
-			},
-			"file": "markdown/extensions/abbr.py",
-			"promptSha256": "f2d4fe52bb38599d814ed7e17bf2a57936f9f3b171f48ea6880721e4c1796d53",
-			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_ignore_atomic",
-			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
-			"hiddenSha256": "c3e1e1f8bc85cc6e019daae46d3914d2bccad71443008bed1dca43a1a688318b"
-		},
-		{
-			"id": "markdown-toc-7aace29",
-			"half": "held-out",
-			"commit": "e65a4a1d1b84e79fa8e22f39ea451a2ba3280e1b",
-			"trees": {
-				"base": "9c716dafb2936f2a120bdd3316e857b0ac04b9b9",
-				"fix": "761ea4a0f158382347d84a9837201c87624f504f"
-			},
-			"file": "markdown/extensions/toc.py",
-			"promptSha256": "6ac91f84846185c29aa0fa1fcc06f6400679a32ddc25ada526e336642e784eb9",
-			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOC.test_escaped_char_in_attr_list",
-			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_attr_list tests.test_syntax.extensions.test_toc",
-			"hiddenSha256": "36afcdc10bde1a54cce5ddc689bd3db27db0a56faad94e81acaa604e3ae5a81f"
-		},
-		{
-			"id": "cachetools-cached-163d67d",
-			"half": "held-out",
-			"commit": "354096bea555ed53e817df4868acfa4b9cb093ed",
-			"trees": {
-				"base": "d7b5697123100979bafb8fc17b8d104aa257b64b",
-				"fix": "783c2cbb9b174c15d6e9c5ba633a4ec4865b67cd"
-			},
-			"file": "src/cachetools/_cached.py",
-			"promptSha256": "a2418e7cc81bc8a579abbd0fffa4fe3f84b2c311814d9e2d9fc86233cb0bcb62",
-			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cached.PickleTest.test_copy_partial",
-			"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cached",
-			"hiddenSha256": "4c5ddfdc57f6859755224e488959adb8b1a0af4b3221d1d6ffe4012698e4aba2"
 		},
 		{
 			"id": "cachetools-descriptor-b34643f",
 			"half": "held-out",
-			"commit": "594842b5c2a33c1429c750b3f4f95439b478df6a",
+			"commit": "5eaf5203f66a1f69e219a8af66a4ace8c3002687",
 			"trees": {
 				"base": "c0f5d6835349ef589bea4f6c63f20d360ac1118f",
 				"fix": "e26e2d879eb43550e733b36e9cbd7eff22250799"
@@ -283,54 +29,28 @@
 			"promptSha256": "0649e49ec29089195855e59b5069a9cd6db3c67593eb4ea5655beb731f5b81af",
 			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.UnboundMethodTest.test_class_call_keyword_receiver",
 			"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod",
+			"timeoutMs": 60000,
 			"hiddenSha256": "cd258f07534e1be0e637e62b4a108cbc6fbb24feda153d8843222677167ba8a2"
 		},
 		{
-			"id": "cachetools-cachedmethod-36d4e87",
+			"id": "markdown-toc-2c96e36",
 			"half": "held-out",
-			"commit": "58a136aa67fc9329bf71a87545cc34d0caf30c02",
+			"commit": "48132936397fec55bd3a1f1d908d5b2ab18bb5fa",
 			"trees": {
-				"base": "5b1623ce81653872676eddc6f30d623f9808ae29",
-				"fix": "da404c7bf3e75b166657ddb1e1f8794972830ab2"
+				"base": "08567ced1fed4eb41ab607a09980d74a869e6505",
+				"fix": "74953174a3f6438191b963512f4bd0dfa205d94a"
 			},
-			"file": "src/cachetools/_cachedmethod.py",
-			"promptSha256": "39ca13599cb08c37e0efe2c8e985f45f90bed6654437be3fa484d248f49c59b2",
-			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.CacheMethodTest.test_cond_pending_keyword",
-			"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod",
-			"hiddenSha256": "e02d81151a80a9f396e5fddfe05fbaef9596e3f9230739164affdc39b0458ccc"
-		},
-		{
-			"id": "cachetools-descriptor-95e6add",
-			"half": "held-out",
-			"commit": "d85e604aea68872fe4e9dff47dc529f3f6a2c209",
-			"trees": {
-				"base": "bf6261f68aabdf19fa31ecdeef9d87bbd5d31150",
-				"fix": "b15426cfef288da434c827292a56b24804b0cfbc"
-			},
-			"file": "src/cachetools/_descriptor.py",
-			"promptSha256": "f0ef54424756a1788fdaf273b1d38a2e0b381d042faa7acb9c80f29dc00152e1",
-			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.UnboundMethodTest.test_autospec_call",
-			"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod",
-			"hiddenSha256": "884e312baac0fe5d286845405a7deb47e03df0e5d54823763d04967f95455d08"
-		},
-		{
-			"id": "cachetools-cached-41e4b16",
-			"half": "held-out",
-			"commit": "db0ba11da5dfcf0b2b05b52e0d14f27f84cb0da7",
-			"trees": {
-				"base": "c5c6b73075217141b62cdda5d6e2a058b7758d7a",
-				"fix": "9a1365c1a9c98dacfa4de160ab163a58e1816934"
-			},
-			"file": "src/cachetools/_cached.py",
-			"promptSha256": "86620dbe087161081c6dd6a2989bac6c24d99d93b46108bc4c0063a03a6de2c8",
-			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cached.CacheWrapperTest.test_stacked_decorators",
-			"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cached tests.test_func",
-			"hiddenSha256": "c1d87a57a4d81cabfba4af0dd1eadd17286bce8188cdcf02fddbbe101c35c569"
+			"file": "markdown/extensions/toc.py",
+			"promptSha256": "23701c7c854ad5e5427e13e5c1040bcce1efa65ee717dbd42d88aeea08284c01",
+			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOCWithAttrList.testBareDataTocLabelAttribute tests.test_syntax.extensions.test_toc.TestTOCWithAttrList.testBareDataTocLabelAttributeWithTOCMarker",
+			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
+			"timeoutMs": 60000,
+			"hiddenSha256": "3b5045880d26b51378dd101c0e904218dd1cf9818b8f119424782d04c297058a"
 		},
 		{
 			"id": "cachetools-init-7cfc812",
 			"half": "held-out",
-			"commit": "188d00c6327399ae5422e1cff27725798604fb3f",
+			"commit": "aa58ed7d8f38039d513ef6d76dc942e193a63483",
 			"trees": {
 				"base": "f04caccb6d864f0659fb6ad2513e9c0aae995280",
 				"fix": "01a81acf892469b4da72eb8a99429e09170d31f7"
@@ -339,40 +59,28 @@
 			"promptSha256": "a5e3c0d6c11c46aa76a4dd908f6dc3f7fd00aa6359d3ad3ac5a76441d3949bd6",
 			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_ttl.TTLCacheTest.test_ttl_expiration_overflow",
 			"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_ttl",
+			"timeoutMs": 60000,
 			"hiddenSha256": "ce1201c0f8260cf9acbc17b50444775fdc593a21a23f520fbb61f003baad44ef"
 		},
 		{
-			"id": "cachetools-cachedmethod-ec0b97b",
+			"id": "cachetools-cachedmethod-36d4e87",
 			"half": "held-out",
-			"commit": "02a1df630fe9752f0a5dc5211e9f8f08b437b1df",
+			"commit": "afff1abdf1e0934dd0b00fca657a68980ee7bb3b",
 			"trees": {
-				"base": "baf3aac3692678a0c471e4e06c3e252b162de3c4",
-				"fix": "1f06f82b5178856dc4d2cbae130887bd07033675"
+				"base": "5b1623ce81653872676eddc6f30d623f9808ae29",
+				"fix": "da404c7bf3e75b166657ddb1e1f8794972830ab2"
 			},
 			"file": "src/cachetools/_cachedmethod.py",
-			"promptSha256": "cdf568d47fe2a34c3834f224390bb9843de98aad9059c7b0ae03c452ec185128",
-			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.InheritanceTest.test_super_decorated_override tests.test_cachedmethod.InheritanceTest.test_super_multilevel_override tests.test_cachedmethod.InheritanceTest.test_super_undecorated_override",
+			"promptSha256": "39ca13599cb08c37e0efe2c8e985f45f90bed6654437be3fa484d248f49c59b2",
+			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.CacheMethodTest.test_cond_pending_keyword",
 			"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod",
-			"hiddenSha256": "02e360dff4b3e885bfcf4e220eb0bb97eb0723ac08ddf960831dba78d62d99ee"
-		},
-		{
-			"id": "cachetools-cachedmethod-aa73a19",
-			"half": "held-out",
-			"commit": "f364a8cfdd70ecf90716ce472870804472a3ba92",
-			"trees": {
-				"base": "c41ed5013eb2ce66c56802fc7c95432a8d8346e0",
-				"fix": "c766dda6fde10a006b03f45393a6eb3336d41dbb"
-			},
-			"file": "src/cachetools/_cachedmethod.py",
-			"promptSha256": "1b8afefda013d6352fdc21f722f7488a68614f109024398d4982523d616a2a29",
-			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.UnboundMethodTest.test_base_class_call tests.test_cachedmethod.UnboundMethodTest.test_class_call",
-			"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod",
-			"hiddenSha256": "c3f46dd4c43a952ed81a5afd0737011b2e82d0bf4446de4a6c9cb60b43646676"
+			"timeoutMs": 60000,
+			"hiddenSha256": "e02d81151a80a9f396e5fddfe05fbaef9596e3f9230739164affdc39b0458ccc"
 		},
 		{
 			"id": "cachetools-init-bcf9e81",
 			"half": "held-out",
-			"commit": "828112425c60fa34a27079cf12649180043378f6",
+			"commit": "4dc0d5136f5ca6fe2e691cfccdacf8b585b0ce48",
 			"trees": {
 				"base": "9d64608167268985cfcc934d034f8d2dfc2dad05",
 				"fix": "67e71250903ae0d5da4fa1b9c0e324ccc245dde7"
@@ -381,12 +89,118 @@
 			"promptSha256": "b573dc50c04c467f8edd11f4d150adc70e08a240b1b18de823a22b2ad0ba31d9",
 			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_rr.RRCacheTest.test_rr_popitem_empty_custom_choice",
 			"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_rr",
+			"timeoutMs": 60000,
 			"hiddenSha256": "40f8b313b3fcf054daf38ca808662c0fee440155d411ef3f7d1f2290ce02072a"
+		},
+		{
+			"id": "cachetools-cached-163d67d",
+			"half": "held-out",
+			"commit": "a63c54f110472bc62c12a775f3131c3833a8cf84",
+			"trees": {
+				"base": "d7b5697123100979bafb8fc17b8d104aa257b64b",
+				"fix": "783c2cbb9b174c15d6e9c5ba633a4ec4865b67cd"
+			},
+			"file": "src/cachetools/_cached.py",
+			"promptSha256": "a2418e7cc81bc8a579abbd0fffa4fe3f84b2c311814d9e2d9fc86233cb0bcb62",
+			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cached.PickleTest.test_copy_partial",
+			"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cached",
+			"timeoutMs": 60000,
+			"hiddenSha256": "4c5ddfdc57f6859755224e488959adb8b1a0af4b3221d1d6ffe4012698e4aba2"
+		},
+		{
+			"id": "markdown-attr-list-53f5516",
+			"half": "held-out",
+			"commit": "2dd434c8b2a631b2b5f9280b082b620f11da33c3",
+			"trees": {
+				"base": "bc937129bfeec61ae884d776d6189a6c0a6c213b",
+				"fix": "51d2d0d700f80b5b35be188670854cee0506f335"
+			},
+			"file": "markdown/extensions/attr_list.py",
+			"promptSha256": "2fa5f95e922a27ba36c9cdefcd0ceb4c8ce6504038f551e48d10be4dce2e423e",
+			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_attr_list.TestAttrListValuelessAttributes.test_colon_cannot_start_an_attribute_name tests.test_syntax.extensions.test_attr_list.TestAttrListValuelessAttributes.test_empty_list_with_colon",
+			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_attr_list",
+			"timeoutMs": 60000,
+			"hiddenSha256": "61b4525a9b5b8450bfb67497ade003ce84e62c69a0c191e82676e9f79197ddee"
+		},
+		{
+			"id": "cachetools-cachedmethod-ec0b97b",
+			"half": "held-out",
+			"commit": "b98ffa4d5c0d588be6a9b7913bb3861fc0055e8d",
+			"trees": {
+				"base": "baf3aac3692678a0c471e4e06c3e252b162de3c4",
+				"fix": "1f06f82b5178856dc4d2cbae130887bd07033675"
+			},
+			"file": "src/cachetools/_cachedmethod.py",
+			"promptSha256": "cdf568d47fe2a34c3834f224390bb9843de98aad9059c7b0ae03c452ec185128",
+			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.InheritanceTest.test_super_decorated_override tests.test_cachedmethod.InheritanceTest.test_super_multilevel_override tests.test_cachedmethod.InheritanceTest.test_super_undecorated_override",
+			"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod",
+			"timeoutMs": 60000,
+			"hiddenSha256": "02e360dff4b3e885bfcf4e220eb0bb97eb0723ac08ddf960831dba78d62d99ee"
+		},
+		{
+			"id": "markdown-abbr-175fb5a",
+			"half": "held-out",
+			"commit": "fdc4d3aeb275b9402616c1a6b36865c95d4bb522",
+			"trees": {
+				"base": "739b2eb2eae17ee370c10bdea7e321130e53031c",
+				"fix": "a70ffca1f6c49c737fa891feec1e252e224722e9"
+			},
+			"file": "markdown/extensions/abbr.py",
+			"promptSha256": "e3478cc8084324a67a62b312c4083a137791bfe98d63ea40d74268db305a777d",
+			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_abbr_override_not_in_glossary",
+			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
+			"timeoutMs": 60000,
+			"hiddenSha256": "5c8fbc5b5a48002f41312873b2e54419e6ea06cef87541ff146cf06d899a81d5"
+		},
+		{
+			"id": "simplejson-decoder-b84ad54",
+			"half": "smoke",
+			"commit": "3290b665be87bd79edc6ca74d2c2aac793dd835d",
+			"trees": {
+				"base": "e49ef41ae7a4dc8b8f227a753acbdb616c739033",
+				"fix": "3088b2a91630d476043f4064ec92a9a89a5aad84"
+			},
+			"file": "simplejson/decoder.py",
+			"promptSha256": "2c8561e70946cd5c7f2002fc1a89de99be92303a86b663fdcf4dbf08dc7ed5c1",
+			"failToPass": "python3 -B -m unittest -q simplejson.tests.test_decode.TestDecode.test_trailing_comma_position",
+			"passToPass": "python3 -B -m unittest -q simplejson.tests.test_decode",
+			"timeoutMs": 60000,
+			"hiddenSha256": "3aad97eae7990c1f377b1ecbbf1437cb051768336a66efe51cd000d6880c56a7"
+		},
+		{
+			"id": "simplejson-decoder-bded822",
+			"half": "smoke",
+			"commit": "b7723448f210108df7792fd815b3aa859d21c3b4",
+			"trees": {
+				"base": "c2a6a61ef4c16b24ab71a244e6f36c6cae7526df",
+				"fix": "6ad666705f8f97e57badaa5b4358dbb449d923d6"
+			},
+			"file": "simplejson/decoder.py",
+			"promptSha256": "1f5b25a3eb46de53841e38c252ccb0860da18193f3e80b611cd7fb0c9a862169",
+			"failToPass": "python3 -B -m unittest -q simplejson.tests.test_fail.TestFail.test_truncated_input",
+			"passToPass": "python3 -B -m unittest -q simplejson.tests.test_fail",
+			"timeoutMs": 60000,
+			"hiddenSha256": "92f2aeae39918cb18c9fe88bc84181f07a19b218ef334949831560e994798d32"
+		},
+		{
+			"id": "markdown-abbr-8bfb9aa",
+			"half": "held-out",
+			"commit": "932e23e0631f21c2972c287a7e1beb6f55211702",
+			"trees": {
+				"base": "8d46690bcc84774d88f2efacaef2f823c8670cae",
+				"fix": "5c0b1feed4fa5fc925a19065f9edae3054dccbe4"
+			},
+			"file": "markdown/extensions/abbr.py",
+			"promptSha256": "d37434ea0964de2efd9e4d57abf54d405fec877adce223788d8ed0164a669c7a",
+			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_abbr_glossary_empty_definition",
+			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
+			"timeoutMs": 60000,
+			"hiddenSha256": "3bd3656e664dbbf90d04379d1c2b31bbd623e2adf022118157f47993359aed11"
 		},
 		{
 			"id": "cachetools-cachedmethod-57d2e48",
 			"half": "held-out",
-			"commit": "b19fbfaeee571dfcb4d22548cb8f647d7a7f16ba",
+			"commit": "9211c743ff2f6d3ce55bd4fa77e384dd1b6b8f2b",
 			"trees": {
 				"base": "364b6780bbaaf0961fddcc4884681fb44102a7b1",
 				"fix": "44a6380ad699fd23896f0a5ebab0e49cc1b7311e"
@@ -395,12 +209,163 @@
 			"promptSha256": "0bdbac1502f0960e801284c82339254df7293d7eae80722518d2d17e6689e195",
 			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.AutospecTest.test_autospec_no_warnings",
 			"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod",
+			"timeoutMs": 60000,
 			"hiddenSha256": "db0fc7c9823c76d517d3ab6e901137a0c859bf3b747b9f3d56cb50f90504ad4d"
+		},
+		{
+			"id": "cachetools-descriptor-95e6add",
+			"half": "held-out",
+			"commit": "ae8911b7c1f72eb44c2b4a674323334ca0de0c1b",
+			"trees": {
+				"base": "bf6261f68aabdf19fa31ecdeef9d87bbd5d31150",
+				"fix": "b15426cfef288da434c827292a56b24804b0cfbc"
+			},
+			"file": "src/cachetools/_descriptor.py",
+			"promptSha256": "f0ef54424756a1788fdaf273b1d38a2e0b381d042faa7acb9c80f29dc00152e1",
+			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.UnboundMethodTest.test_autospec_call",
+			"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod",
+			"timeoutMs": 60000,
+			"hiddenSha256": "884e312baac0fe5d286845405a7deb47e03df0e5d54823763d04967f95455d08"
+		},
+		{
+			"id": "markdown-toc-dc26ab5",
+			"half": "held-out",
+			"commit": "908c2d1683e647326cd3551058859213e0ba5a32",
+			"trees": {
+				"base": "6a350b22eeaa196549782282d5d2ea416237698a",
+				"fix": "44e4437dfd726a64175794edb6113f145914cd80"
+			},
+			"file": "markdown/extensions/toc.py",
+			"promptSha256": "1be2efa9088dc1b0847b236be54e00d2f9c5a3d1d90be93dbd575ec62b4b6c76",
+			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOCWithAttrList.testBareIdAttribute tests.test_syntax.extensions.test_toc.TestTOCWithAttrList.testBareIdAttributeWithTOCMarker",
+			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
+			"timeoutMs": 60000,
+			"hiddenSha256": "b18f775a661264b6e2d74dc944f01cc1282b26daae03c6ada1bac70686486e60"
+		},
+		{
+			"id": "markdown-footnotes-b818f41",
+			"half": "smoke",
+			"commit": "24be52bd70462b5bf58f65bfbfdee146e6530d13",
+			"trees": {
+				"base": "c566a536eccba0352240e4900eff10ae7bcf8410",
+				"fix": "10d8a1638242be39666754a60506ae7e09dc1f86"
+			},
+			"file": "markdown/extensions/footnotes.py",
+			"promptSha256": "64260d55fef84cce5f1be888b5bb8510766aa2be5967f405f7482d604609417f",
+			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_footnotes.TestFootnotes.test_indented_footnote_definition_within_footnote_definition tests.test_syntax.extensions.test_footnotes.TestFootnotes.test_referenced_indented_footnote_definition_within_footnote_definition",
+			"passToPass": "python3 -B -m unittest -q tests.test_syntax.blocks.test_reference_links tests.test_syntax.extensions.test_footnotes",
+			"timeoutMs": 60000,
+			"hiddenSha256": "3074fb7256c76e98eccda49287253f8902064f0f74dd51e4332ea8b8d21e9e7a"
+		},
+		{
+			"id": "markdown-htmlparser-7c265bc",
+			"half": "smoke",
+			"commit": "45dffa6921a8d58906c6e5f401fa4304934ae623",
+			"trees": {
+				"base": "67b1a0f59779f671507869fa7590cb3bb74e5d56",
+				"fix": "c77d3d4c86e4277d0997adfa97382a584b8ff4cd"
+			},
+			"file": "markdown/htmlparser.py",
+			"promptSha256": "11b37aa0e4cec26903708a23cd9ba82b83814d73b8248348fa7bc1731321cd91",
+			"failToPass": "python3 -B -m unittest -q tests.test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_additional_tail_cases tests.test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_unterminated_endtag tests.test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_unterminated_endtag_in_code_span",
+			"passToPass": "python3 -B -m unittest -q tests.test_syntax.blocks.test_html_blocks",
+			"timeoutMs": 60000,
+			"hiddenSha256": "69ec541f2a1987a5c5780e23f661be23434a7bf5449f7a4d9db917c6ad55e409"
+		},
+		{
+			"id": "markdown-smarty-7aae61b",
+			"half": "held-out",
+			"commit": "d411a96eb81bd81cdd039dfa38616bbb28f7b6d7",
+			"trees": {
+				"base": "0facb409fd5ce46cef6d36b24ce91c7185ea59e1",
+				"fix": "5ad2784a6ff1ca68844bc9074161678a40bbc16a"
+			},
+			"file": "markdown/extensions/smarty.py",
+			"promptSha256": "445dd179f26ba151fd547ec1c27eefd085457ddcf0caa4f9ce7ec22649545061",
+			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_smarty.TestSmarty.test_basic",
+			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_smarty",
+			"timeoutMs": 60000,
+			"hiddenSha256": "d4ebb1c96ce3284fa507ce52fb1cd78b23ac803e6639dda445886e970b7377f7"
+		},
+		{
+			"id": "markdown-toc-e0ce11d",
+			"half": "held-out",
+			"commit": "4948886e07cd3446e40f2d0ff85ee8f7f2a3ba45",
+			"trees": {
+				"base": "a7a92ce74f1daf4310f6e42e40bbdb370fd72efa",
+				"fix": "3e44955c512b78fa82b19eec27a6cdaa01d62ac5"
+			},
+			"file": "markdown/extensions/toc.py",
+			"promptSha256": "6216c61f405a1e9d3751a03a1bdc85c4ee5a5116441f65a6375b4a395be0f431",
+			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOC.testAttributeValueWithEscapedAngleBracket",
+			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
+			"timeoutMs": 60000,
+			"hiddenSha256": "d2a7ec8046a64861dd94be38e3855129a9c6579001710ae77c1e87e306592f51"
+		},
+		{
+			"id": "cachetools-cachedmethod-aa73a19",
+			"half": "held-out",
+			"commit": "ad19919c536e2fbc12c1842e045e7fa9eef21b47",
+			"trees": {
+				"base": "c41ed5013eb2ce66c56802fc7c95432a8d8346e0",
+				"fix": "c766dda6fde10a006b03f45393a6eb3336d41dbb"
+			},
+			"file": "src/cachetools/_cachedmethod.py",
+			"promptSha256": "1b8afefda013d6352fdc21f722f7488a68614f109024398d4982523d616a2a29",
+			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod.UnboundMethodTest.test_base_class_call tests.test_cachedmethod.UnboundMethodTest.test_class_call",
+			"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cachedmethod",
+			"timeoutMs": 60000,
+			"hiddenSha256": "c3f46dd4c43a952ed81a5afd0737011b2e82d0bf4446de4a6c9cb60b43646676"
+		},
+		{
+			"id": "markdown-toc-5e335ef",
+			"half": "held-out",
+			"commit": "9d7ac67211c2351c5f103d437e16f5720ccdcddd",
+			"trees": {
+				"base": "a4ba7eac203f230970c6ab087cf808ade3d0e997",
+				"fix": "45153948169e73301f17b03aebe9a2db6b964e36"
+			},
+			"file": "markdown/extensions/toc.py",
+			"promptSha256": "0801eb9393c5bdc334977458847191f1056c8b4c84417399d96b90e5a86971fe",
+			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOC.testCustomLabelAttributeWithAngleBracket tests.test_syntax.extensions.test_toc.TestTOC.testHTMLAttributeWithAngleBracket tests.test_syntax.extensions.test_toc.testStripTags.testStripElementWithQuotedBrackets",
+			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
+			"timeoutMs": 60000,
+			"hiddenSha256": "780a59051d0924ac58eb9d75b43042f9e40ffa669c03b0d9bedb5fc7b00ce6c7"
+		},
+		{
+			"id": "markdown-abbr-8d20c3b",
+			"half": "held-out",
+			"commit": "3448dd4008de2594d2a667cf97a2a8d70ec56dcb",
+			"trees": {
+				"base": "8b33915bee33f7afbcbef90ae16f5a7cc69bd14a",
+				"fix": "0a78843fa41bc70082f1b24b8b7dd524e0071099"
+			},
+			"file": "markdown/extensions/abbr.py",
+			"promptSha256": "dc844357e0ab1ae54c2a9c060ed934967174d410d705fad43d74bfd98a908b8a",
+			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_abbr_after_bracket_line",
+			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
+			"timeoutMs": 60000,
+			"hiddenSha256": "793a24a5fb54f4fa5a226db5e9892c470de68cc54641621c9eb09c474dd0acdc"
+		},
+		{
+			"id": "markdown-toc-7aace29",
+			"half": "held-out",
+			"commit": "64e460f589c2ec80989d0fa77a3dd50f8f3527aa",
+			"trees": {
+				"base": "9c716dafb2936f2a120bdd3316e857b0ac04b9b9",
+				"fix": "761ea4a0f158382347d84a9837201c87624f504f"
+			},
+			"file": "markdown/extensions/toc.py",
+			"promptSha256": "6ac91f84846185c29aa0fa1fcc06f6400679a32ddc25ada526e336642e784eb9",
+			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOC.test_escaped_char_in_attr_list",
+			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_attr_list tests.test_syntax.extensions.test_toc",
+			"timeoutMs": 60000,
+			"hiddenSha256": "36afcdc10bde1a54cce5ddc689bd3db27db0a56faad94e81acaa604e3ae5a81f"
 		},
 		{
 			"id": "simplejson-tool-362bbdd",
 			"half": "held-out",
-			"commit": "cf330f5b4c941b1cc8aa13d12b0a0e5c283238bd",
+			"commit": "25971fe201759998470e1e12cdadb78459e4b15c",
 			"trees": {
 				"base": "6c63f81570d1cf7669f3f5b4feca062f45af052e",
 				"fix": "59a83aa0398633f8b118a4fa747f660800bb90a5"
@@ -409,12 +374,58 @@
 			"promptSha256": "6a2ff7a7f39fa69d2bee3996487d1e4b7e85b54a1ce52fcf92560971a1a1fb94",
 			"failToPass": "python3 -B -m unittest -q simplejson.tests.test_tool.TestTool.test_utf8_infile_outfile simplejson.tests.test_tool.TestTool.test_utf8_infile_stdout",
 			"passToPass": "python3 -B -m unittest -q simplejson.tests.test_tool",
+			"timeoutMs": 60000,
 			"hiddenSha256": "a219b513f0e2bf51b726340c0274af511118fd137cbd2ec63774ad2cf4d84c61"
+		},
+		{
+			"id": "markdown-abbr-0ad5b0a",
+			"half": "held-out",
+			"commit": "f9d33518536ffbbfa7fa1709b46f80b5b330e7a6",
+			"trees": {
+				"base": "a0ac3af24f0d37bbe4f1bea34ec0f9d677bfaa76",
+				"fix": "850e98ae361e738c9a40fe4f79b29e2d1c72421d"
+			},
+			"file": "markdown/extensions/abbr.py",
+			"promptSha256": "f2d4fe52bb38599d814ed7e17bf2a57936f9f3b171f48ea6880721e4c1796d53",
+			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr.TestAbbr.test_ignore_atomic",
+			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_abbr",
+			"timeoutMs": 60000,
+			"hiddenSha256": "c3e1e1f8bc85cc6e019daae46d3914d2bccad71443008bed1dca43a1a688318b"
+		},
+		{
+			"id": "markdown-fenced-code-6c359af",
+			"half": "held-out",
+			"commit": "42db01cc58e1acca35d0261ceffd1a922cfb72f6",
+			"trees": {
+				"base": "cd52fed1ff658932db37be4167149d833ec29c4f",
+				"fix": "e41a5bb52cebb3ebef7c74e7e057cea31dc762b3"
+			},
+			"file": "markdown/extensions/fenced_code.py",
+			"promptSha256": "901e0107a8756d29d0c7c9d896f5487a9d2e3c14849dfd7d8657ffcf2b01ab6c",
+			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAndStringAttrsMixed tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAndStringAttrsMixedHtmlOutput tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAttrsHtmlOutput tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAttrsWithoutCodehilite tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAttrsXhtmlOutput tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeFalseBooleanAttrHtmlOutput tests.test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeFalseBooleanAttrWithoutCodehilite",
+			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_fenced_code",
+			"timeoutMs": 60000,
+			"hiddenSha256": "992ead132f3a0a0dec792882bc205259a1c9d5dfe30dbc65ca66d44433bfcc41"
+		},
+		{
+			"id": "cachetools-cached-41e4b16",
+			"half": "held-out",
+			"commit": "7b652760ce848ae975a1d1e4d28b9bd8d60aff13",
+			"trees": {
+				"base": "c5c6b73075217141b62cdda5d6e2a058b7758d7a",
+				"fix": "9a1365c1a9c98dacfa4de160ab163a58e1816934"
+			},
+			"file": "src/cachetools/_cached.py",
+			"promptSha256": "86620dbe087161081c6dd6a2989bac6c24d99d93b46108bc4c0063a03a6de2c8",
+			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cached.CacheWrapperTest.test_stacked_decorators",
+			"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_cached tests.test_func",
+			"timeoutMs": 60000,
+			"hiddenSha256": "c1d87a57a4d81cabfba4af0dd1eadd17286bce8188cdcf02fddbbe101c35c569"
 		},
 		{
 			"id": "tomli-parser-4e245a4",
 			"half": "held-out",
-			"commit": "79c4090b384bf7e3b35c86a177db2d3797b3b5ec",
+			"commit": "aa62752ae0cad7b86b75387b21ea11090837de2b",
 			"trees": {
 				"base": "d770228b229aa958ce1d789db922a7f930a2cb23",
 				"fix": "ff8bd6d04f5348e296bb3d48048613363f9ac457"
@@ -423,8 +434,108 @@
 			"promptSha256": "da9d11f92c2aecab26c59710270f3889c9a9e3061b30b6d7e71949a756388577",
 			"failToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_error.TestError.test_type_error",
 			"passToPass": "PYTHONPATH=src python3 -B -m unittest -q tests.test_error",
+			"timeoutMs": 60000,
 			"hiddenSha256": "46b6a59757a97085fdaa54c7127ead5212a49a8a5f30b3125437fc665fd3de07"
+		},
+		{
+			"id": "markdown-toc-7a497db",
+			"half": "held-out",
+			"commit": "cc742b114b4c617e473697d545f3334a33f1fd42",
+			"trees": {
+				"base": "fce45faa0561f728634fcad883c4d210c13807c2",
+				"fix": "f9370ca1f2d8cf4947948e779c1cc4c4a98bb521"
+			},
+			"file": "markdown/extensions/toc.py",
+			"promptSha256": "c0ef5677cba9cfce93a3a7432bf1234aec6d60d8b429fcd72a122bd2eb88f3e9",
+			"failToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc.TestTOC.testSeparatorWithBackslash tests.test_syntax.extensions.test_toc.TestTOC.testSeparatorWithRegexSpecialChar",
+			"passToPass": "python3 -B -m unittest -q tests.test_syntax.extensions.test_toc",
+			"timeoutMs": 60000,
+			"hiddenSha256": "de72b07d041e38caae5ee6e89f3fff60611441774656017338866d44ab22addb"
 		}
 	],
-	"sha256": "5040bb13c8db1cd99fcd8f4d863404f52262236e17ad3b30c64b4294b09cd96d"
+	"sha256": "476950d9ab6ae0f06e05d62c361e20cdc849320a2be5a1a55ca42216b826562f",
+	"code": {
+		"src": "7590d592e0a1afd3d6f6a54580ae64fedc8b39e4",
+		"lab": {
+			"test/onyx/lab/test-scorer.mts": "3bfb992a9286ea45799839df64ead6d859e8dccc31a93459fd83a0907b26b9e9",
+			"test/onyx/lab/run-lab.mts": "a14b2538dbc7b98d56af70521dfc66273e4073d99c6e7e70033a8ca44111a510",
+			"test/onyx/lab/manifest.mts": "80a5b455cad78544d924987393a4b7d6d506bacee938c9d83354cb204afa693b"
+		},
+		"sha256": "5dc392601cf9baf3423b657714aa0368cb21e83f7da1d59236ce348cc2980f3d"
+	},
+	"sets": {
+		"smoke": {
+			"study": "4cbb533d65512d04537462eb230312054ad1ead4add5b8f8441430b4afdd8a98",
+			"manifests": {
+				"2026-12-23-bugfix-smoke-agent-s1": {
+					"sampling": "cfa9c9174268d9411901fa8aef25bc49806daa50e2d5cda46d304d503d3692c9",
+					"harnessConfigurations": "366227ea81771fa4530b5b634b584057a439c467274ea0c241d39b686deb953b",
+					"campaign": "1075a7ecbc629c68809c075dc8b988327ebe99f10e504b50d7cdc89a5dd8f7e6"
+				},
+				"2026-12-23-bugfix-smoke-single-s1": {
+					"sampling": "74521754cc0b18aca41ac9497c6a4eaee28ef992045b9dd33ae2d828ffcec44e",
+					"harnessConfigurations": "ae91a41fa1af537f6e410216958cb6b76788cc37dea24bccebee4db721e8b029",
+					"campaign": "d42b09c5910c9cea918caf8842c1643b5d5cd7abc4bef1cdd70a5b973e8b83ef"
+				},
+				"2026-12-23-bugfix-smoke-repaired-s1": {
+					"sampling": "cfa9c9174268d9411901fa8aef25bc49806daa50e2d5cda46d304d503d3692c9",
+					"harnessConfigurations": "9fd9204a4fc6e88bbcc78e70120b7e605b2eb9fac0d499383045a72ca0a6101f",
+					"campaign": "1075a7ecbc629c68809c075dc8b988327ebe99f10e504b50d7cdc89a5dd8f7e6"
+				}
+			},
+			"plan": "201ccaf467897f42edc5265ca2a8049f517610a8853831dde8ba89bf84bfc8eb"
+		},
+		"held-out": {
+			"study": "ebf2f1dfdc624eff911f87daa53a5d207dbff2be31bf1e0d9e5a727ddd546bce",
+			"manifests": {
+				"2026-12-23-bugfix-held-out-agent-s1": {
+					"sampling": "cfa9c9174268d9411901fa8aef25bc49806daa50e2d5cda46d304d503d3692c9",
+					"harnessConfigurations": "366227ea81771fa4530b5b634b584057a439c467274ea0c241d39b686deb953b",
+					"campaign": "9f0d59684f108c77c2de442d75b2cd853b05c61f0c400298c77f81386245e0db"
+				},
+				"2026-12-23-bugfix-held-out-single-s1": {
+					"sampling": "74521754cc0b18aca41ac9497c6a4eaee28ef992045b9dd33ae2d828ffcec44e",
+					"harnessConfigurations": "ae91a41fa1af537f6e410216958cb6b76788cc37dea24bccebee4db721e8b029",
+					"campaign": "3ef93655c43100c4b936dca27955e6d039d3c640ea9454d5794eb223a212e6a6"
+				},
+				"2026-12-23-bugfix-held-out-agent-s2": {
+					"sampling": "cfa9c9174268d9411901fa8aef25bc49806daa50e2d5cda46d304d503d3692c9",
+					"harnessConfigurations": "366227ea81771fa4530b5b634b584057a439c467274ea0c241d39b686deb953b",
+					"campaign": "9f0d59684f108c77c2de442d75b2cd853b05c61f0c400298c77f81386245e0db"
+				},
+				"2026-12-23-bugfix-held-out-single-s2": {
+					"sampling": "74521754cc0b18aca41ac9497c6a4eaee28ef992045b9dd33ae2d828ffcec44e",
+					"harnessConfigurations": "ae91a41fa1af537f6e410216958cb6b76788cc37dea24bccebee4db721e8b029",
+					"campaign": "3ef93655c43100c4b936dca27955e6d039d3c640ea9454d5794eb223a212e6a6"
+				},
+				"2026-12-23-bugfix-held-out-agent-s3": {
+					"sampling": "cfa9c9174268d9411901fa8aef25bc49806daa50e2d5cda46d304d503d3692c9",
+					"harnessConfigurations": "366227ea81771fa4530b5b634b584057a439c467274ea0c241d39b686deb953b",
+					"campaign": "9f0d59684f108c77c2de442d75b2cd853b05c61f0c400298c77f81386245e0db"
+				},
+				"2026-12-23-bugfix-held-out-single-s3": {
+					"sampling": "74521754cc0b18aca41ac9497c6a4eaee28ef992045b9dd33ae2d828ffcec44e",
+					"harnessConfigurations": "ae91a41fa1af537f6e410216958cb6b76788cc37dea24bccebee4db721e8b029",
+					"campaign": "3ef93655c43100c4b936dca27955e6d039d3c640ea9454d5794eb223a212e6a6"
+				},
+				"2026-12-23-bugfix-held-out-repaired-s1": {
+					"sampling": "cfa9c9174268d9411901fa8aef25bc49806daa50e2d5cda46d304d503d3692c9",
+					"harnessConfigurations": "9fd9204a4fc6e88bbcc78e70120b7e605b2eb9fac0d499383045a72ca0a6101f",
+					"campaign": "9f0d59684f108c77c2de442d75b2cd853b05c61f0c400298c77f81386245e0db"
+				},
+				"2026-12-23-bugfix-held-out-repaired-s2": {
+					"sampling": "cfa9c9174268d9411901fa8aef25bc49806daa50e2d5cda46d304d503d3692c9",
+					"harnessConfigurations": "9fd9204a4fc6e88bbcc78e70120b7e605b2eb9fac0d499383045a72ca0a6101f",
+					"campaign": "9f0d59684f108c77c2de442d75b2cd853b05c61f0c400298c77f81386245e0db"
+				},
+				"2026-12-23-bugfix-held-out-repaired-s3": {
+					"sampling": "cfa9c9174268d9411901fa8aef25bc49806daa50e2d5cda46d304d503d3692c9",
+					"harnessConfigurations": "9fd9204a4fc6e88bbcc78e70120b7e605b2eb9fac0d499383045a72ca0a6101f",
+					"campaign": "9f0d59684f108c77c2de442d75b2cd853b05c61f0c400298c77f81386245e0db"
+				}
+			},
+			"plan": "6e2e65245f7e1a392c55aeb13bbe3bb69beddf79a3962568fe4f0410d49a4a99"
+		}
+	},
+	"protocolSha256": "20ccf706a3c3df021a2c9db9bc39e51bd16d30527771593dce259acc82bbf0e9"
 }

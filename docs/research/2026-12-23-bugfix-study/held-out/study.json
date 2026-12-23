@@ -4,6 +4,7 @@
 		"wire": "qwen2.5-coder:7b",
 		"digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
 	},
+	"maxTokens": 2457,
 	"tasks": "../tasks/held-out-tasks.json",
 	"freeze": "../tasks/freeze.json",
 	"seeds": [
@@ -17,28 +18,43 @@
 			"tier": "A",
 			"configuration": "constrained-envelope",
 			"confirmatory": true,
-			"campaign": "2026-12-23-bugfix-held-out-agent"
+			"campaign": "2026-12-23-bugfix-held-out-agent-s{seed}"
 		},
 		{
 			"name": "edit-first",
 			"tier": "A",
 			"configuration": "constrained-edit-first",
 			"confirmatory": true,
-			"campaign": "2026-12-23-bugfix-held-out-agent"
+			"campaign": "2026-12-23-bugfix-held-out-agent-s{seed}"
 		},
 		{
 			"name": "single-turn",
 			"tier": "S",
 			"configuration": "none-single-turn",
 			"confirmatory": true,
-			"campaign": "2026-12-23-bugfix-held-out-single"
+			"campaign": "2026-12-23-bugfix-held-out-single-s{seed}"
 		},
 		{
 			"name": "repaired-text",
 			"tier": "A",
 			"configuration": "repaired-text",
 			"confirmatory": false,
-			"campaign": "2026-12-23-bugfix-held-out-repaired"
+			"campaign": "2026-12-23-bugfix-held-out-repaired-s{seed}"
 		}
-	]
+	],
+	"order": [
+		"2026-12-23-bugfix-held-out-agent-s1",
+		"2026-12-23-bugfix-held-out-single-s1",
+		"2026-12-23-bugfix-held-out-agent-s2",
+		"2026-12-23-bugfix-held-out-single-s2",
+		"2026-12-23-bugfix-held-out-agent-s3",
+		"2026-12-23-bugfix-held-out-single-s3",
+		"2026-12-23-bugfix-held-out-repaired-s1",
+		"2026-12-23-bugfix-held-out-repaired-s2",
+		"2026-12-23-bugfix-held-out-repaired-s3"
+	],
+	"capSeconds": {
+		"confirmatory": 43200,
+		"exploratory": 14400
+	}
 }
