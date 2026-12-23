@@ -776,6 +776,8 @@ export class OnyxSimPinService implements IOnyxPinService {
 export class OnyxSimTaskService implements Pick<ITaskService, 'tasks' | 'run'> {
 	declare readonly _serviceBrand: undefined;
 	readonly ran: string[] = [];
+	/** The exit code every task run returns: 0 unless a test sets a failing one. */
+	exitCode = 0;
 
 	constructor(private readonly _trace: OnyxSimTrace) { }
 
@@ -788,8 +790,8 @@ export class OnyxSimTaskService implements Pick<ITaskService, 'tasks' | 'run'> {
 		this.ran.push(label);
 		const op = this._trace.canonical('op', `task-${this.ran.length}`);
 		this._trace.record({ kind: 'commandDispatch', op, command: `Task: ${label}`, cwd: undefined });
-		this._trace.record({ kind: 'commandResult', op, exitCode: 0, timedOut: false, killed: false });
-		return { exitCode: 0 };
+		this._trace.record({ kind: 'commandResult', op, exitCode: this.exitCode, timedOut: false, killed: false });
+		return { exitCode: this.exitCode };
 	}
 }
 

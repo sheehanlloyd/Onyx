@@ -100,6 +100,21 @@ export type OnyxRunStatus = 'running' | 'paused' | 'completed' | 'failed' | 'can
 /** The statuses a run ends in. The first one a run reaches is its status; nothing replaces it (I-03). */
 export type OnyxTerminalRunStatus = Extract<OnyxRunStatus, 'completed' | 'failed' | 'cancelled' | 'budget-exhausted'>;
 
+/**
+ * How a run ended, where its status alone does not say it (H2). Each is
+ * written into the journal's outcome record and named in Agent Activity,
+ * as the chat and the timeline name it:
+ * - `no-proposal`: asked for a change, the run finished without staging
+ *   one; a reply that describes a patch is not an edit;
+ * - `edit-refused`: the run reached its turn cap and the last edit it tried
+ *   was refused;
+ * - `cut-off`, `stalled`, `unfinished-thinking`: the reply stream ended
+ *   without a finish signal, sent nothing before the deadline, or ended
+ *   inside unclosed reasoning.
+ * A run that ended as its status says has none.
+ */
+export type OnyxRunEnding = 'no-proposal' | 'edit-refused' | 'cut-off' | 'stalled' | 'unfinished-thinking';
+
 export function isTerminalRunStatus(status: string): status is OnyxTerminalRunStatus {
 	return status === 'completed' || status === 'failed' || status === 'cancelled' || status === 'budget-exhausted';
 }
