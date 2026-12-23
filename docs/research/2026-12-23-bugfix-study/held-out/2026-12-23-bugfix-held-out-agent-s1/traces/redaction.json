@@ -22,10 +22,16 @@
 		{
 			"name": "the home folder",
 			"replacedBy": "~"
+		},
+		{
+			"name": "a third party's email address",
+			"replacedBy": "<email address>"
 		}
 	],
 	"counts": {
-		"a macOS temporary folder": 5
+		"a macOS temporary folder": 5,
+		"a third party's email address": 1
 	},
-	"left": []
+	"left": [],
+	"postHoc": "the rule \"a third party's email address\" was applied after the campaign, outside the registered rule set (PREREGISTRATION.md, \"Redaction\"), to an upstream author's address in a source file header the model read; see ../README.md"
 }
