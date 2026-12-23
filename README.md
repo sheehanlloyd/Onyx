@@ -88,7 +88,7 @@ pnpm run compile
 ./scripts/code.sh
 ```
 
-Install with the frozen lockfile: an unfrozen `pnpm install` can rewrite `pnpm-lock.yaml`. You also need a local model runtime. The supported one is Ollama with `qwen2.5-coder:7b` and `qwen2.5-coder:1.5b`, at the versions in [docs/SUPPORT.md](docs/SUPPORT.md). On first run Onyx probes the default local addresses for a runtime. These steps have not been run on a clean machine ([docs/RUNBOOK-clean-install.md](docs/RUNBOOK-clean-install.md)). More detail, including the application bundle: [docs/BUILDING.md](docs/BUILDING.md).
+Install with the frozen lockfile: an unfrozen `pnpm install` can rewrite `pnpm-lock.yaml`. You also need a local model runtime. The supported one is Ollama with `qwen2.5-coder:7b` and `qwen2.5-coder:1.5b`, at the versions in [docs/SUPPORT.md](docs/SUPPORT.md). On first run Onyx probes the default local addresses for a runtime. The install and the compile passed from a fresh worktree on the reference machine on 2026-12-23 ([docs/BUILDING.md](docs/BUILDING.md)); that is not a clean machine, and the clean-machine check has not been run ([docs/RUNBOOK-clean-install.md](docs/RUNBOOK-clean-install.md)). More detail, including the application bundle: [docs/BUILDING.md](docs/BUILDING.md).
 
 ## Architecture
 
