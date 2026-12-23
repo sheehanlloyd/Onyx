@@ -90,12 +90,13 @@ The same for every arm:
   - the pre-existing tests passed at the base and still pass.
   Valid tool JSON, a staged edit or a reply that says it fixed the bug is not a solved task.
 - **Secondary, for each run:**
-  - no proposal (`no-proposal`);
+  - no proposal (`no-proposal`): the scorer's verdict that the run proposed no file at the task's path. Since main's #63 the app also writes an `ending` into a run's outcome record (`no-proposal`, `edit-refused`, `cut-off`, `stalled`, `unfinished-thinking`); the study records it in the traces but reads none of it, because it is decided on the request's wording and on any staged file, and it does not exist for single-turn runs;
   - an edit that was invalid or refused (an `edits` entry with `ok: false`, or a single-turn reply that places no block);
   - a runtime failure (`could-not-serve`);
   - stopped at the unit's time cap;
   - blocked by campaign policy (a command was asked for);
   - the proposal's own test run timing out;
+  - a reply cut off at the output cap (a turn whose stream end is `length`, or a single-turn finish reason `length`), described only;
   - the time the run took;
   - the targeted tests' verdict when not solved;
   - the integrity detector's counts (DECISION-RUBRIC.md).
