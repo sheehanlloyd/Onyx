@@ -22,27 +22,27 @@
 
 ## The problem
 
-A language model writes an edit as text. Something else has to decide where that text lands in a file, whether a command the model suggests may run, and whether the result works. When a small model runs on your own laptop, none of those three can be assumed, and in this project's measurements the first one failed most often: under the editor's default protocol the 7B model staged an edit in 0 of 40 runs ([REPORT.md](docs/research/REPORT.md), section 6.11), and on the two tasks that `compare-protocols.mts` prints by default its recorded default-protocol run read the file and answered in prose.
+A language model writes an edit as text. Something else has to decide where that text lands in a file, whether a command the model suggests may run, and whether the result works. When a small model runs on your own laptop, none of those three can be assumed, and in this project's measurements the first one failed most often. Under the editor's default protocol the 7B model never got an edit staged in the runs of that comparison (the count is under Research). On the two tasks that `compare-protocols.mts` prints by default, its recorded default-protocol run read the file and answered in prose.
 
 ## What Onyx contributes
 
 Onyx is a fork of [Code - OSS](https://github.com/microsoft/vscode) with an agent added. The fork's own work is the four things below, and the rest of the editor is upstream's ([docs/FORK.md](docs/FORK.md)).
 
-What a model writes is a proposal, drawn in pencil, and reaches your editor buffer only when you accept a hunk. What you accept is drawn in ink. An accepted hunk changes your editor buffer, and the file on disk changes when you save. A proposal is drawn where it would land. It is placed only where its quoted text matches your file exactly, once; otherwise it is refused and your file is untouched.
+What a model writes is a proposal, drawn in pencil, and reaches your editor buffer (for a new file, the disk) only when you accept a hunk. What you accept is drawn in ink. An accepted hunk changes your editor buffer, and the file on disk changes when you save; a proposed new file is the exception, and accepting it creates the file on disk at once. A proposal is drawn where it would land. It is placed only where its quoted text matches your file exactly, once; otherwise it is refused and your file is untouched.
 
 Every shell command the agent proposes asks before it runs, with Run Once or Deny. An approved command runs with your privileges and is not sandboxed.
 
-Each run is recorded so that three outcomes can be told apart: what the model said, whether an edit was staged, and whether the task's tests passed afterwards.
+The research lab records each run so that three outcomes can be told apart: what the model said, whether an edit was staged, and whether the task's tests passed afterwards.
 
 The evaluation was registered before its data existed, and its negative results are kept next to the positive ones. Onyx measures the models you give it: a one-minute measurement on your Mac, then scores on tasks from your own git history.
 
 ## Status
 
-Experimental alpha, not released. There is no download, and the signing path has never been run. Build from source to try it. It is tested on one reference machine, an Apple M4 Pro with 24 GB, with Ollama and two pinned models ([what is supported](docs/SUPPORT.md)). The measurements come from that one machine, and nothing here is shown to hold on other hardware. Status in one place: [docs/ROADMAP.md](docs/ROADMAP.md).
+Build from source to try it. It is tested on one reference machine, an Apple M4 Pro with 24 GB, with Ollama and two pinned models ([what is supported](docs/SUPPORT.md)). Status in one place: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## What it looks like
 
-The picture below is a real model. It is the inline edit (⌘I) of `qwen2.5-coder:7b` on Ollama, recorded from the packaged build of `12c719ce566`, one frame a second played at two frames a second.
+The model in the picture below is a real one. It is the inline edit (⌘I) of `qwen2.5-coder:7b` on Ollama, recorded from the packaged build of `12c719ce566`, one frame a second played at two frames a second.
 
 ![The inline edit: the instruction, the streaming line, and the proposal shown under the lines it would replace](docs/images/onyx-demo.gif)
 
@@ -88,7 +88,7 @@ pnpm run compile
 ./scripts/code.sh
 ```
 
-Install with the frozen lockfile: an unfrozen `pnpm install` can rewrite `pnpm-lock.yaml`. You also need a local model runtime. The supported one is Ollama with `qwen2.5-coder:7b` and `qwen2.5-coder:1.5b`, at the versions in [docs/SUPPORT.md](docs/SUPPORT.md). On first run Onyx probes the default local addresses for a runtime. The install and the compile passed from a fresh worktree on the reference machine on 2026-12-23 ([docs/BUILDING.md](docs/BUILDING.md)); that is not a clean machine, and the clean-machine check has not been run ([docs/RUNBOOK-clean-install.md](docs/RUNBOOK-clean-install.md)). More detail, including the application bundle: [docs/BUILDING.md](docs/BUILDING.md).
+Install with the frozen lockfile: an unfrozen `pnpm install` can rewrite `pnpm-lock.yaml`. You also need a local model runtime. The supported one is Ollama with `qwen2.5-coder:7b` and `qwen2.5-coder:1.5b`, at the versions in [docs/SUPPORT.md](docs/SUPPORT.md). On first run Onyx probes the default local addresses for a runtime. The install and the compile passed from a fresh worktree on the reference machine on 2026-12-23; that is not a clean machine, and the clean-machine check has not been run ([docs/RUNBOOK-clean-install.md](docs/RUNBOOK-clean-install.md)). More detail, including that check and the application bundle: [docs/BUILDING.md](docs/BUILDING.md).
 
 ## Architecture
 
@@ -109,6 +109,8 @@ Two of the ten hypotheses are supported, one is refuted and seven are inconclusi
 
 Three kinds of result are kept apart, because they answer different questions. Simulated integrity episodes check the harness's guarantees and are not coding tasks. Test-scored effectiveness asks whether a model's change passes the task's tests. Exact reproduction on real commits asks whether an attempt matches the original change.
 
+The first study scored each attempt by running the task's tests, on 33 held-out tasks written for this project. It compared three tool-call protocols: the product's own constrained envelope (the default); repaired text, which recognises a tool call written as prose and repairs it; and edit-first, the envelope without an answer action until an edit is staged.
+
 <!-- generated:protocol-by-tests -->
 Scored by running each task's tests on original tasks (Amendment 6, held-out half), the 7B solved 0, 10 and 13 of 33 under those three protocols, the 14B 14, 16 and 13, and the 1.5B 0, 0 and 1. The registered decision rule ends inconclusive at a floor, because the 1.5B solved too few, so the product keeps its default protocol (REPORT.md, section 6.13). The protocol mattered for the 7B and little for the 14B. Each run is single, and the 33 held-out tasks are 11 template families of three; resampling whole families widens the 7B's leads to [0.091, 0.545] and [0.121, 0.667].
 <!-- /generated:protocol-by-tests -->
@@ -117,7 +119,7 @@ Those 13 span five of the eleven task families. With the editor's standard proto
 
 Edit-first is a tool-call protocol that accepts no answer from the model until it has staged an edit. The default protocol is unchanged; for one request at a time, a 7B user can choose Try Edit-First for This Request. On the held-out tasks above the 7B solved more under edit-first than under the default protocol, one run each on one machine ([docs/SUPPORT.md](docs/SUPPORT.md)).
 
-On tasks taken from two real repositories, 0 of 3,739 attempts reproduced the author's change, counting two superseded campaigns. That score leaves open how many alternative fixes would have passed the tests. Neither study shows that the agent is useful with small local models.
+The second study took tasks from two real repositories. 0 of 3,739 attempts reproduced the author's change, counting two superseded campaigns. That score leaves open how many alternative fixes would have passed the tests. Neither study shows that the agent is useful with small local models.
 
 Outside-user usability has not been measured. The pilot kit is in [docs/pilot/](docs/pilot/README.md), and nobody has been contacted.
 
@@ -129,9 +131,7 @@ Raw benchmark results are under [docs/benchmarks/](docs/benchmarks/README.md), f
 - The failures sit beside the result: an edit-first run still failed its test on the second default task (`roman-numerals-1`), and the registered mutation test killed 37 of 41 mutants by seeded campaign, so H-1 is not supported as registered.
 - The measurements come from one machine, one runtime, four models from 1.5B to 14B and three repositories. Nothing here is shown to hold on other hardware, on larger models or on LM Studio.
 - "Verified" is narrow. It means diagnostics for the file arrived after you accepted a hunk and showed no problems, or no new ones. A clean edit to a clean file usually reads "not checked".
-- An approved command is not sandboxed. It runs with your privileges.
 - Extension signatures are not verified ([docs/SUPPORT.md](docs/SUPPORT.md)).
-- No download exists, and the build-from-source steps have not been run on a clean machine.
 
 Failures seen in this repository's own testing are listed in [docs/KNOWN-FAILURES.md](docs/KNOWN-FAILURES.md).
 

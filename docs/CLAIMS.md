@@ -33,7 +33,7 @@ File: `README.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSet.test.ts`
 
 ```text
-An accepted hunk changes your editor buffer, and the file on disk changes when you save.
+An accepted hunk changes your editor buffer, and the file on disk changes when you save; a proposed new file is the exception, and accepting it creates the file on disk at once.
 ```
 
 ## C-04
@@ -674,7 +674,7 @@ File: `README.md`
 Support: `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSetService.test.ts`, `src/vs/workbench/contrib/onyx/test/browser/onyxChangeSet.test.ts`
 
 ```text
-What a model writes is a proposal, drawn in pencil, and reaches your editor buffer only when you accept a hunk.
+What a model writes is a proposal, drawn in pencil, and reaches your editor buffer (for a new file, the disk) only when you accept a hunk.
 ```
 
 ## C-71
