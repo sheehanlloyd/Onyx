@@ -8,7 +8,7 @@ Onyx treats a language model as an untrusted component: its output is a proposal
 
 ## Methods
 
-Ten hypotheses (H-1 to H-10) were registered with their thresholds before their data existed. Amendments 1 to 6 changed designs before the data they affect; two errata later said where a reported outcome departs from the rule as written, and changed no record. The measurements ran on one Apple M4 Pro with 24 GB, using Ollama 0.33.0 and four models from 1.5B to 14B, on temperature 0 and a fixed seed. Three kinds of evidence are used, and the report keeps them apart:
+Ten hypotheses (H-1 to H-10) were registered with their thresholds before their data existed. Amendments 1 to 6 changed designs before the data they affect; two errata later said where a reported outcome departs from the rule as written, and changed no record. The measurements ran on one Apple M4 Pro with 24 GB, using Ollama 0.33.0 and four models from 1.5B to 14B, on temperature 0 and a fixed seed. (The bug-fix study below is separate: one model, three seeds at temperature 0.2.) Three kinds of evidence are used, and the report keeps them apart:
 
 - A seeded simulator and a corpus of resurrected defects (mutants): 41 at registration, 48 in the soak of 2026-12-18 (`docs/progress/soak.json`). They test the harness's guarantees. Episodes are simulated; they are not coding tasks.
 - Agent campaigns on tasks taken from the commits of two real repositories, scored by whether an attempt reproduces the author's change exactly.
@@ -33,11 +33,24 @@ Confidence here means how directly a record supports the sentence, and how littl
 
 ## Bug-fix study
 
-Protocol frozen, results pending. This note does not cite any number from it.
+Run on 2026-12-23, as registered before any confirmatory run. The full account is [held-out/README.md](./2026-12-23-bugfix-study/held-out/README.md) and its [analysis.json](./2026-12-23-bugfix-study/held-out/analysis.json). The research verdict and the product decision are separate statements.
+
+**Research verdict.** The tasks are 30 verified Python bug fixes from four public repositories (Python-Markdown, cachetools, simplejson and tomli). Four are a smoke set that only set the time cap; the other 26 are held out, in 9 clusters, and decide. The model was qwen2.5-coder:7b on one machine and one runtime, three seeds a task, 312 of 312 planned cells run. A cell is solved when the task's targeted tests pass with the proposal and the tests that passed before still pass. Out of 78 cells per arm:
+
+| Arm | Solved cells | Notes |
+|---|---|---|
+| default | 0 of 78 | no proposal in any of the 78 runs |
+| edit-first | 0 of 78 | |
+| single-turn (one request, no tools) | 6 of 78 | on 3 of 26 tasks; the six come from four distinct replies, because seeds often gave identical replies |
+| repaired-text (exploratory) | 0 of 78 | |
+
+Every comparison is inconclusive. Single-turn minus default is +0.077 with a 95% interval of −0.007 to +0.161. Edit-first minus default and repaired-text minus default are at a floor of no solves, which is not evidence that the protocols are equal: the 7B solves too few of these tasks for this design to tell them apart. A script that shares no code with the study's analysis recounted the numbers from `results.jsonl` and agrees.
+
+**Product decision.** The registered rubric ([DECISION-RUBRIC.md](./2026-12-23-bugfix-study/DECISION-RUBRIC.md)) applies row 5: no arm reached 10% mean completion, so the product keeps its default, the 7B is not recommended for agent edits, and the next step is to measure the 14B under the same protocol before any claim. The rubric covers this model on this machine and runtime only.
 
 ## Limits
 
-The agent's usefulness with small local models is not established. All measurements come from one machine, one runtime and four models from 1.5B to 14B, on three repositories, so nothing is shown to hold on other hardware, on larger models or on LM Studio. Seven hypotheses are inconclusive, several at a floor of zero successes, so they decided nothing. Each run is single. The campaigns before Amendment 6 ran before the prompt and edit-path changes of 2026-11-26 and 2026-12-01. The tasks and their tests were written for this project. No outside user has used the product, so nothing about usability is measured.
+The agent's usefulness with small local models is not established. All measurements come from one machine, one runtime and four models from 1.5B to 14B, on three repositories, so nothing is shown to hold on other hardware, on larger models or on LM Studio. Seven hypotheses are inconclusive, several at a floor of zero successes, so they decided nothing. Each run is single. The campaigns before Amendment 6 ran before the prompt and edit-path changes of 2026-11-26 and 2026-12-01. The easy-tier tasks and their tests were written for this project, and the bug-fix study covers one model on small Python fixes. No outside user has used the product, so nothing about usability is measured.
 
 ## How to verify
 

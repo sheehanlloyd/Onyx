@@ -11,6 +11,7 @@ This file says what Onyx is, who it is for, and how it talks. It is the source f
 3. README hero order: tagline, then "The model proposes. You decide." as the subline, then "Proposals in pencil. Accepted work in ink." as the figure caption.
 4. No rights claim for the name anywhere. docs/ROADMAP.md keeps its clearance-search line, written for Onyx, and says that other software already uses the name.
 5. Accepting a proposal is "in ink", never "verified" or "ok". Green and "verified" are for results that were checked (C-13).
+6. **Superseded on 2026-12-23: the tagline is out of the README.** The README hero now reads "A local-first AI code editor for macOS." with "By default, models run on this Mac." beneath it, because a cold read found the slogan said nothing a stranger could check. Decisions 2 and 3 and every later mention of the tagline in this file (the fixed-lines table, the headline table, the hero sketch in section 5) describe the earlier plan and are not the current README. The tagline may still appear where the owner chooses, with the "by default" line directly beneath it; the README hero does not use it.
 
 ## How to read the citations
 
