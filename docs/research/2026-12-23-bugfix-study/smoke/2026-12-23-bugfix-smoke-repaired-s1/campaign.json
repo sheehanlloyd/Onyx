@@ -4,7 +4,7 @@
 	"plannedUnits": 4,
 	"finishedUnits": 4,
 	"complete": true,
-	"machineSeconds": 135,
+	"machineSeconds": 162,
 	"firstEstimate": {
 		"seconds": null,
 		"unmeasuredModels": [
@@ -29,14 +29,14 @@
 	},
 	"sessions": [
 		{
-			"startedAt": "2026-12-23T06:58:46.645Z",
-			"seconds": 135,
+			"startedAt": "2026-12-23T11:50:18.299Z",
+			"seconds": 162,
 			"unitsLeftAtStart": 4,
 			"application": {
 				"root": "a frozen copy of the compiled output",
-				"revision": "21273ea7a83430f81994e4f319bb27acf78a712c",
+				"revision": "2b1b71c44fa58bcfdf474b95f35723846bdaba90",
 				"dirtyEntries": 0,
-				"frozenAt": "2026-12-23T06:55:04.475Z"
+				"frozenAt": "2026-12-23T11:46:01.140Z"
 			},
 			"estimate": {
 				"seconds": null,
@@ -46,20 +46,20 @@
 				"units": 4
 			},
 			"conditionsAtStart": {
-				"at": "2026-12-23T06:58:46.645Z",
+				"at": "2026-12-23T11:50:18.299Z",
 				"loadAverage": [
-					4.39,
-					5.82,
-					6.11
+					2.38,
+					4.03,
+					2.87
 				],
 				"power": "AC Power, 80%, adapter 94 W"
 			},
 			"conditionsAtEnd": {
-				"at": "2026-12-23T07:01:01.171Z",
+				"at": "2026-12-23T11:53:00.461Z",
 				"loadAverage": [
-					3.98,
-					5.12,
-					5.78
+					2.01,
+					3.18,
+					2.71
 				],
 				"power": "AC Power, 80%, adapter 94 W"
 			},

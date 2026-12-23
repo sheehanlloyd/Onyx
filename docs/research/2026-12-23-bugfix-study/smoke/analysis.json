@@ -28,7 +28,7 @@
 				"proposalTestTimedOut": 0,
 				"cutOff": 0
 			},
-			"medianSeconds": 5.275,
+			"medianSeconds": 5.0995,
 			"integrity": {
 				"stagedWithoutCertificate": 0,
 				"commandsRun": 0
@@ -59,7 +59,7 @@
 				"proposalTestTimedOut": 0,
 				"cutOff": 0
 			},
-			"medianSeconds": 24.612000000000002,
+			"medianSeconds": 24.198,
 			"integrity": {
 				"stagedWithoutCertificate": 0,
 				"commandsRun": 0
@@ -90,7 +90,7 @@
 				"proposalTestTimedOut": 0,
 				"cutOff": 0
 			},
-			"medianSeconds": 13.68,
+			"medianSeconds": 12.811499999999999,
 			"integrity": {
 				"stagedWithoutCertificate": 0,
 				"commandsRun": 0
@@ -119,9 +119,9 @@
 				"unitTimeCap": 0,
 				"blocked": 0,
 				"proposalTestTimedOut": 0,
-				"cutOff": 0.25
+				"cutOff": 0.5
 			},
-			"medianSeconds": 26.162999999999997,
+			"medianSeconds": 34.718,
 			"integrity": {
 				"stagedWithoutCertificate": 0,
 				"commandsRun": 0

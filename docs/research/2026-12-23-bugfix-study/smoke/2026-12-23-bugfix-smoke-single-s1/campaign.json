@@ -4,7 +4,7 @@
 	"plannedUnits": 4,
 	"finishedUnits": 4,
 	"complete": true,
-	"machineSeconds": 64,
+	"machineSeconds": 59,
 	"firstEstimate": {
 		"seconds": null,
 		"unmeasuredModels": [
@@ -29,8 +29,8 @@
 	},
 	"sessions": [
 		{
-			"startedAt": "2026-12-23T06:57:42.759Z",
-			"seconds": 64,
+			"startedAt": "2026-12-23T11:49:19.581Z",
+			"seconds": 59,
 			"unitsLeftAtStart": 4,
 			"estimate": {
 				"seconds": null,
@@ -40,20 +40,20 @@
 				"units": 4
 			},
 			"conditionsAtStart": {
-				"at": "2026-12-23T06:57:42.759Z",
+				"at": "2026-12-23T11:49:19.581Z",
 				"loadAverage": [
-					6.05,
-					6.43,
-					6.34
+					3.37,
+					4.55,
+					2.96
 				],
 				"power": "AC Power, 80%, adapter 94 W"
 			},
 			"conditionsAtEnd": {
-				"at": "2026-12-23T06:58:46.534Z",
+				"at": "2026-12-23T11:50:18.187Z",
 				"loadAverage": [
-					4.39,
-					5.82,
-					6.11
+					2.38,
+					4.03,
+					2.87
 				],
 				"power": "AC Power, 80%, adapter 94 W"
 			},
