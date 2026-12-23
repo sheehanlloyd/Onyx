@@ -41,7 +41,7 @@ Installed extensions (`~/.onyx/extensions/`) and each repository's `.onyx/` fold
    ```bash
    shasum -a 256 -c Onyx-<version>-darwin-arm64.dmg.sha256
    ```
-   It must print `OK`. If it does not, delete the download.
+   It must print `OK`. If it does not, delete the download. If you have the GitHub CLI, you can also check where the image was built: `gh attestation verify Onyx-<version>-darwin-arm64.dmg -R sheehanlloyd/Onyx` must name the `Onyx release` workflow of this repository. No release has been made yet, so no image has an attestation so far.
 3. Quit Onyx (Cmd+Q). Accept or reject any proposals you care about first: a proposal that is still waiting is restored after a reload (that path is tested; a crash is not), but finishing the review before you swap the application is the safer habit.
 4. Optional, and what makes rolling back possible: rename the current application instead of deleting it, for example `Onyx.app` to `Onyx-previous.app`, in `/Applications`.
 5. Open the disk image and drag Onyx to Applications. If Finder asks, choose Replace.

@@ -7,7 +7,7 @@
 		"workflow": "audit-n2-edit-hunk-0-then-accept-hunk-0",
 		"persona": "well-behaved"
 	},
-	"reason": "the product is named Onyx again (2026-12-04); the system prompt names it",
+	"reason": "A refused accept is now noted in the journal of the run that proposed the edit (H1); the buffer and the change set do exactly what they did.",
 	"episode": {
 		"name": "workflow-audit-n2-edit-hunk-0-then-accept-hunk-0",
 		"seed": 0,
@@ -116,6 +116,7 @@
 		"{\"t\":402,\"kind\":\"status\",\"run\":\"run#1\",\"status\":\"completed\"}",
 		"{\"t\":1402,\"kind\":\"userAction\",\"action\":\"typeInTarget\",\"detail\":\"822487a6@2\"}",
 		"{\"t\":1402,\"kind\":\"userAction\",\"action\":\"acceptHunk\",\"detail\":\"src/math.ts#0\"}",
+		"{\"t\":1402,\"kind\":\"activity\",\"run\":\"run#1\",\"activity\":\"note\",\"label\":\"Accept of src/math.ts refused: the file changed under the reviewed hunk, so it no longer applies at one place. Nothing was applied; review it again.\",\"ok\":false}",
 		"{\"t\":1402,\"kind\":\"buffer\",\"path\":\"src/math.ts\",\"digest\":\"7fe6f486\",\"cause\":\"afterRun\"}",
 		"{\"t\":900500,\"kind\":\"complete\",\"status\":\"completed\",\"turns\":2}"
 	],
@@ -136,6 +137,7 @@
 		"{\"t\":1,\"kind\":\"promptSnapshot\",\"data\":{\"turn\":2,\"model\":\"onyx:localhost:11434/sim-coder:7b\",\"tools\":[\"readFile\",\"listDirectory\",\"findFiles\",\"grep\",\"editFile\",\"terminal\",\"docs\",\"remember\"],\"messages\":[{\"role\":0,\"content\":[{\"type\":\"text\",\"value\":\"You are Onyx, an AI software engineering agent working in the user's editor. Work efficiently and keep responses focused.\\nWorkspace: /ws. OS: macOS.\\nYou can call tools to read, search, edit and run code (readFile, listDirectory, findFiles, grep, editFile, terminal, docs, remember). Prefer inspecting the workspace over guessing. Plan multi-step work briefly before acting, act step by step, and verify the result of your edits when a suitable tool is available.\\nFollow the existing code style of the workspace. Make minimal, correct changes and explain what you did at the end.\"}]},{\"role\":1,\"content\":[{\"type\":\"text\",\"value\":\"EDITTEST src/math.ts two hunks\"}]},{\"role\":2,\"content\":[{\"type\":\"tool_use\",\"name\":\"editFile\",\"toolCallId\":\"edit_1\",\"parameters\":{\"path\":\"src/math.ts\",\"search\":\"\\treturn a + b;\",\"replace\":\"\\treturn b + a; // hunk 0\"}},{\"type\":\"tool_use\",\"name\":\"editFile\",\"toolCallId\":\"edit_2\",\"parameters\":{\"path\":\"src/math.ts\",\"search\":\"\\treturn a * b;\",\"replace\":\"\\treturn b * a; // hunk 1\"}}]},{\"role\":1,\"content\":[{\"type\":\"tool_result\",\"toolCallId\":\"edit_1\",\"value\":\"Staged 1 edit(s) to src/math.ts (+1 −1). The user reviews them in Onyx Changes before anything is applied — do not re-apply the same edit.\"}]},{\"role\":1,\"content\":[{\"type\":\"tool_result\",\"toolCallId\":\"edit_2\",\"value\":\"Staged 1 edit(s) to src/math.ts (+2 −2). The user reviews them in Onyx Changes before anything is applied — do not re-apply the same edit.\"}]}]}}",
 		"{\"t\":2,\"kind\":\"traceTurn\",\"data\":{\"kind\":\"traceTurn\",\"v\":2,\"turn\":2,\"requestDigest\":\"aef7d1bf\",\"responseText\":\"Staged two hunks.\",\"streamEnd\":\"stop\",\"toolCalls\":[],\"seed\":{\"requested\":null,\"honoured\":\"unknown\"}}}",
 		"{\"t\":2,\"kind\":\"note\",\"data\":{\"kind\":\"note\",\"label\":\"Verification: not applied — src/math.ts has staged changes and none was accepted, so nothing was checked\",\"location\":{\"path\":\"src/math.ts\",\"line\":1},\"at\":402}}",
-		"{\"t\":2,\"kind\":\"outcome\",\"data\":{\"status\":\"completed\"}}"
+		"{\"t\":2,\"kind\":\"outcome\",\"data\":{\"status\":\"completed\"}}",
+		"{\"t\":1002,\"kind\":\"note\",\"data\":{\"kind\":\"note\",\"label\":\"Accept of src/math.ts refused: the file changed under the reviewed hunk, so it no longer applies at one place. Nothing was applied; review it again.\",\"ok\":false,\"at\":1402}}"
 	]
 }
