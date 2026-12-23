@@ -245,7 +245,7 @@ test('the reviewer\'s simulation: 156 agent cells with perfect fixes are all sol
 			// The agent campaign's order: task, configuration, seed (planLabCampaign).
 			for (const entry of tasks) {
 				for (let cell = 0; cell < 6; cell++) {
-					const score = await scorer.score({ id: entry.id, commit: commits.get(entry.id)!, file: `${entry.id}.txt`, test: entry.test }, 'fixed\n', 'fixed\n');
+					const score = await scorer.score({ id: entry.id, commit: commits.get(entry.id)!, file: `${entry.id}.txt`, test: { failToPass: entry.test.failToPass, passToPass: entry.test.passToPass, timeoutMs: entry.test.timeoutMs } }, 'fixed\n', 'fixed\n');
 					solved += score?.solved ? 1 : 0;
 				}
 			}
@@ -256,8 +256,9 @@ test('the reviewer\'s simulation: 156 agent cells with perfect fixes are all sol
 		assert.deepStrictEqual({
 			sharedCommands: shared > 0,
 			perTask: await solvedWith('per-task', gate => gate),
-			perCommandString: (await solvedWith('per-command', gate => command => gate(command))) < 156,
-		}, { sharedCommands: true, perTask: 156, perCommandString: true });
+			// Counted per command string, as before the fix: the reviewer's 90 of 156.
+			perCommandString: await solvedWith('per-command', gate => command => gate(command)),
+		}, { sharedCommands: true, perTask: 156, perCommandString: 90 });
 	} finally {
 		fs.rmSync(root, { recursive: true, force: true });
 	}
