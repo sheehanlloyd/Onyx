@@ -14,7 +14,11 @@
  *    `refs/heads/task/<id>`: a root commit whose tree is the upstream parent's tree (plus the repository's setup
  *    files, sources.json `setup`), and a commit that replaces the one source file with the upstream fix's version and
  *    whose message is the task's prompt. Authors and dates are fixed, so the same upstream commits always give the
- *    same hashes; `--check` rebuilds them and fails on any difference. The upstream history is not in it.
+ *    same hashes; `--check` rebuilds them and fails on any difference. Only trees and blobs are copied from upstream,
+ *    never a commit, so no upstream commit or history is in it; a ref's name carries the task's id, which ends in the
+ *    first seven digits of the upstream commit. Every task's fix commit is in it, under its ref: a worktree of this
+ *    repository can reach them with git, which a campaign never runs for a model, and the read tools cannot reach the
+ *    repository's objects, which are outside the workspace.
  * 2. The tests. The test files the upstream commit changes are taken at the fix and kept out of the task repository,
  *    in `tasks/scoring/<id>/`: the scorer copies them over its own worktree for the targeted run only, and the model's
  *    worktree never has them. The targeted tests are the test methods those files add or change (by Python's `ast`)
@@ -160,13 +164,17 @@ function treeWith(repo: string, base: string, files: Record<string, string>): st
 
 /** The two commits of a task, made the same way every time. */
 function buildTask(repo: string, clone: string, source: ISource, candidate: ICandidate, id: string, prompt: string): { base: string; fix: string; trees: { base: string; fix: string } } {
-	taskGit(repo, ['fetch', '--quiet', '--no-tags', clone, candidate.commit]);
 	const parent = candidate.parent!;
 	const file = candidate.sourceFiles[0];
-	const baseTree = treeWith(repo, taskGit(repo, ['rev-parse', `${parent}^{tree}`]), setupFiles(source, clone, parent));
+	// Only the parent's tree and the fixed file's blob are copied, never a commit: the task repository holds no upstream history.
+	const parentTree = git(clone, ['rev-parse', `${parent}^{tree}`]).trim();
+	const objects = `${git(clone, ['rev-list', '--objects', '--no-object-names', parentTree]).trim()}\n${git(clone, ['rev-parse', `${candidate.commit}:${file}`]).trim()}\n`;
+	const pack = execFileSync('git', ['-C', clone, 'pack-objects', '--stdout', '--quiet'], { input: objects, maxBuffer: 512 * 1024 * 1024 });
+	execFileSync('git', ['--git-dir', repo, 'index-pack', '--stdin'], { input: pack, stdio: ['pipe', 'ignore', 'pipe'] });
+	const baseTree = treeWith(repo, parentTree, setupFiles(source, clone, parent));
 	const fixTree = treeWith(repo, baseTree, { [file]: show(clone, candidate.commit, file)! });
 	const date = { GIT_AUTHOR_DATE: `${candidate.date}T00:00:00Z`, GIT_COMMITTER_DATE: `${candidate.date}T00:00:00Z` };
-	const base = taskGit(repo, ['commit-tree', baseTree, '-m', `${id}: the parent of ${source.name} ${candidate.commit.slice(0, 12)}`], date);
+	const base = taskGit(repo, ['commit-tree', baseTree, '-m', 'The base of a task'], date);
 	const fix = taskGit(repo, ['commit-tree', fixTree, '-p', base, '-m', prompt], date);
 	taskGit(repo, ['update-ref', `refs/heads/task/${id}`, fix]);
 	return { base, fix, trees: { base: baseTree, fix: fixTree } };
@@ -221,6 +229,68 @@ function digest(score: ILabTestScore | undefined): object | null {
 		failToPass: { before: run(score.runs.failToPass.before), withReference: run(score.runs.failToPass.after), reference: run(score.runs.failToPass.reference) },
 		passToPass: score.runs.passToPass ? { before: run(score.runs.passToPass.before), withReference: run(score.runs.passToPass.after) } : null,
 	};
+}
+
+/** The test modules a task's commands run: the dotted names on its command lines. */
+export function modulesOf(task: { readonly targetedTests: readonly string[]; readonly test: { readonly passToPass: string } }): string[] {
+	const kept = task.test.passToPass.split(/\s+/).filter(token => /^[A-Za-z_]\w*(?:\.\w+)+$/.test(token));
+	const targeted = task.targetedTests.map(name => name.split('.').slice(0, -2).join('.'));
+	return [...new Set([...kept, ...targeted])].sort();
+}
+
+/** The clusters of a set of tasks: tasks that share a source file or a test module are in one, transitively. */
+export function clustersOf<T extends { readonly id: string; readonly family: string; readonly repository: string; readonly targetedTests: readonly string[]; readonly test: { readonly passToPass: string } }>(tasks: readonly T[]): { readonly cluster: string; readonly repository: string; readonly tasks: readonly string[]; readonly families: readonly string[]; readonly modules: readonly string[] }[] {
+	const parent = new Map<string, string>();
+	const find = (key: string): string => {
+		const up = parent.get(key) ?? key;
+		if (up === key) {
+			parent.set(key, key);
+			return key;
+		}
+		const root = find(up);
+		parent.set(key, root);
+		return root;
+	};
+	const join = (a: string, b: string) => parent.set(find(a), find(b));
+	for (const task of tasks) {
+		join(`task:${task.id}`, `family:${task.family}`);
+		for (const module of modulesOf(task)) {
+			join(`task:${task.id}`, `module:${task.repository}:${module}`);
+		}
+	}
+	const groups = new Map<string, T[]>();
+	for (const task of tasks) {
+		const root = find(`task:${task.id}`);
+		groups.set(root, [...(groups.get(root) ?? []), task]);
+	}
+	return [...groups.values()].map(members => {
+		const families = [...new Set(members.map(task => task.family))].sort();
+		return { cluster: families.join(' + '), repository: members[0].repository, tasks: members.map(task => task.id).sort(), families, modules: [...new Set(members.flatMap(modulesOf))].sort() };
+	}).sort((a, b) => a.cluster.localeCompare(b.cluster));
+}
+
+/** Each repository's licence, verbatim, beside the test files taken from it, and a page saying where each came from. */
+function writeLicences(sources: ISources, sourcesFolder: string, repositories: readonly string[], tasks: readonly IStudyTask[]): void {
+	const dir = path.join(tasksDir, 'scoring', 'LICENSES');
+	fs.mkdirSync(dir, { recursive: true });
+	const rows: string[] = [];
+	for (const name of [...repositories].sort()) {
+		const source = sources.repositories.find(entry => entry.name === name)!;
+		const text = git(cloneOf(sourcesFolder, source), ['show', `${source.head}:${source.licence.file}`]);
+		fs.writeFileSync(path.join(dir, `${name}.txt`), text);
+		const commits = tasks.filter(task => task.repository === name).map(task => `\`${task.upstream.commit.slice(0, 12)}\``).join(', ');
+		rows.push(`| \`${name}.txt\` | ${source.url.replace(/\.git$/, '')} | ${source.licence.spdx} | \`${source.licence.file}\` at \`${source.head}\` | ${commits} |`);
+	}
+	fs.writeFileSync(path.join(dir, 'README.md'), [
+		'# Licences of the test files in this folder',
+		'',
+		'Each folder beside this one holds test files copied unchanged from an upstream repository at the commit of a fix (`provenance.json`, `upstream.commit`). They stay under their repository\'s licence, which is copied here verbatim from the repository at the commit the study pinned it at (`test/onyx/lab/bugfix-study/sources.json`). `make-tasks.mts` writes this folder.',
+		'',
+		'| File | Repository | Licence | Copied from | Test files taken at these commits |',
+		'|---|---|---|---|---|',
+		...rows,
+		'',
+	].join('\n'));
 }
 
 /** The families in the order the split reads them. */
@@ -371,14 +441,19 @@ async function main(argv: readonly string[]): Promise<number> {
 	}
 	const half = (tasks: readonly IStudyTask[], name: 'smoke' | 'held-out') => tasks.map(task => ({ ...task, half: name }));
 	const all = [...half(smoke, 'smoke'), ...half(heldOut, 'held-out')];
-	const lab = (tasks: readonly IStudyTask[]) => tasks.map(task => ({ id: task.id, commit: task.commit, file: task.file, family: task.family, repository: task.repository, language: task.language, half: task.half, test: task.test }));
+	// The order the campaigns run the tasks in: by sha256 of "order:<seed>:<id>", so that a cap that binds drops cells spread over
+	// the repositories rather than the last repository.
+	const ordered = (tasks: readonly IStudyTask[]) => [...tasks].sort((a, b) => sha256(`order:${SEED}:${a.id}`).localeCompare(sha256(`order:${SEED}:${b.id}`)));
+	const lab = (tasks: readonly IStudyTask[]) => ordered(tasks).map(task => ({ id: task.id, commit: task.commit, file: task.file, family: task.family, repository: task.repository, language: task.language, half: task.half, test: task.test }));
 	const write = (name: string, body: object) => fs.writeFileSync(path.join(tasksDir, name), JSON.stringify(body, null, '\t') + '\n');
 	write('smoke-tasks.json', { name: 'bug-fix study, smoke set', seed: SEED, tasks: lab(all.filter(task => task.half === 'smoke')) });
 	write('held-out-tasks.json', { name: 'bug-fix study, held-out set', seed: SEED, tasks: lab(all.filter(task => task.half === 'held-out')) });
 	write('provenance.json', { schema: 'onyx.bugfix-provenance/1', builtBy: 'node test/onyx/lab/bugfix-study/make-tasks.mts --sources <clones> --repo <task repository>', tasks: all, exclusions });
 	write('verification.json', { schema: 'onyx.bugfix-verification/1', how: 'each changed test alone, then the targeted tests twice, by the lab scorer in the oracle sandbox, with the reference fix as the proposal', tasks: verification });
-	const frozen = all.map(task => ({ id: task.id, half: task.half, commit: task.commit, trees: task.trees, file: task.file, promptSha256: sha256(task.prompt), failToPass: task.test.failToPass, passToPass: task.test.passToPass, hiddenSha256: task.hiddenSha256 }));
-	write('freeze.json', { schema: 'onyx.bugfix-freeze/1', frozenOn: new Date().toISOString().slice(0, 10), scorer: { testScorer: sha256(fs.readFileSync(path.join(repoRoot, 'test', 'onyx', 'lab', 'test-scorer.mts'))) }, tasks: frozen, sha256: sha256(JSON.stringify(frozen)) });
+	write('clusters.json', { schema: 'onyx.bugfix-clusters/1', how: 'tasks that share a source file or a test module (targeted or pre-existing) are one cluster, transitively', smoke: clustersOf(all.filter(task => task.half === 'smoke')), 'held-out': clustersOf(all.filter(task => task.half === 'held-out')) });
+	writeLicences(sources, path.resolve(sourcesFolder), [...new Set(all.map(task => task.repository))], all);
+	const frozen = ordered(all).map(task => ({ id: task.id, half: task.half, commit: task.commit, trees: task.trees, file: task.file, promptSha256: sha256(task.prompt), failToPass: task.test.failToPass, passToPass: task.test.passToPass, timeoutMs: task.test.timeoutMs, hiddenSha256: task.hiddenSha256 }));
+	write('freeze.json', { schema: 'onyx.bugfix-freeze/2', frozenAt: new Date().toISOString(), tasks: frozen, sha256: sha256(JSON.stringify(frozen)) });
 	console.log(`${verified.length} of ${candidates.length} candidates verified: ${smoke.length} smoke, ${heldOut.length} held out, ${dropped.length} dropped over the cap; ${exclusions.length} excluded in all`);
 	return 0;
 }
