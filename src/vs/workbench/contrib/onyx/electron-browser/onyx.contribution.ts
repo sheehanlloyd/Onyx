@@ -35,7 +35,7 @@ import { OnyxChatAgentContribution } from '../browser/agent/onyxChatAgent.js';
 import { IOnyxChangeSetService, OnyxChangeSetService } from '../browser/changes/onyxChangeSetService.js';
 import { OnyxEditToolContribution } from '../browser/changes/onyxEditTool.js';
 import { OnyxProposalDocuments } from '../browser/changes/onyxProposalDiff.js';
-import { IOnyxVerificationService, OnyxVerificationService } from '../browser/verification/onyxVerificationService.js';
+import { IOnyxVerificationService, OnyxVerificationContribution, OnyxVerificationService } from '../browser/verification/onyxVerificationService.js';
 import { IOnyxTerminalService, OnyxTerminalService, OnyxTerminalToolContribution } from '../browser/terminal/onyxTerminalTool.js';
 import { OnyxInlineCompletionsContribution } from '../browser/autocomplete/onyxInlineCompletions.js';
 import { IOnyxMemoryService, OnyxMemoryService } from '../browser/intelligence/onyxMemoryService.js';
@@ -230,6 +230,9 @@ registerWorkbenchContribution2(OnyxModelsContribution.ID, OnyxModelsContribution
 // registered the chat pane's first frame was upstream's "Build with Agent" welcome with a sparkle.
 registerWorkbenchContribution2(OnyxChatAgentContribution.ID, OnyxChatAgentContribution, WorkbenchPhase.BlockRestore);
 registerWorkbenchContribution2(OnyxProposalDocuments.ID, OnyxProposalDocuments, WorkbenchPhase.AfterRestored);
+// With the proposal documents, whose code lenses accept from the editor: every acceptance is verified, including
+// one in a window that has used only the inline edit and never the agent or Onyx Changes.
+registerWorkbenchContribution2(OnyxVerificationContribution.ID, OnyxVerificationContribution, WorkbenchPhase.AfterRestored);
 registerWorkbenchContribution2(OnyxStatusBarContribution.ID, OnyxStatusBarContribution, WorkbenchPhase.AfterRestored);
 registerWorkbenchContribution2(OnyxInlineCompletionsContribution.ID, OnyxInlineCompletionsContribution, WorkbenchPhase.Eventually);
 registerWorkbenchContribution2(OnyxReadFileToolContribution.ID, OnyxReadFileToolContribution, WorkbenchPhase.AfterRestored);

@@ -12,6 +12,7 @@ import { IModelService } from '../../../../../editor/common/services/model.js';
 import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
 import { IInstantiationService, createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IMarker, IMarkerService, MarkerSeverity } from '../../../../../platform/markers/common/markers.js';
+import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { ITextFileService } from '../../../../services/textfile/common/textfiles.js';
 import { traceDigest } from '../../common/onyxTrace.js';
 import { describeVerification, diffProblems, IOnyxCheckOutcome, IOnyxProblem, IOnyxVerificationResult, ONYX_VERIFICATION_TIMING } from '../../common/onyxVerification.js';
@@ -250,4 +251,21 @@ export class OnyxVerificationService extends Disposable implements IOnyxVerifica
 			}
 		}));
 	}
+}
+
+/**
+ * Makes the verification service exist from the start of a window. It is a
+ * delayed singleton, and it verifies only the acceptances it hears about; an
+ * inline edit (Cmd+I) or a proposal accepted from the editor needs neither the
+ * agent loop nor the Onyx Changes view, which were its only other dependents,
+ * so in a window that used only those nothing listened and an acceptance was
+ * never verified.
+ */
+export class OnyxVerificationContribution implements IWorkbenchContribution {
+
+	static readonly ID = 'workbench.contrib.onyxVerification';
+
+	constructor(
+		@IOnyxVerificationService _verificationService: IOnyxVerificationService,
+	) { }
 }

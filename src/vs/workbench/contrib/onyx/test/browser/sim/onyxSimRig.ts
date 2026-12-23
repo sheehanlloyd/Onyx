@@ -70,12 +70,13 @@ import '../../../browser/controlPlane/onyxControlPlane.contribution.js';
 import { IViewDescriptorService } from '../../../../../common/views.js';
 import { ViewDescriptorService } from '../../../../../services/views/browser/viewDescriptorService.js';
 import { ServiceCollection } from '../../../../../../platform/instantiation/common/serviceCollection.js';
+import { SyncDescriptor } from '../../../../../../platform/instantiation/common/descriptors.js';
 import { IOnyxHarnessConfigService, OnyxHarnessConfigService } from '../../../browser/agent/onyxHarnessConfigService.js';
 import { IOnyxContextAllocationService, OnyxContextAllocationService } from '../../../browser/models/onyxContextAllocationService.js';
 import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
 import { IStorageService, WillSaveStateReason } from '../../../../../../platform/storage/common/storage.js';
 import { OnyxProposalDocuments } from '../../../browser/changes/onyxProposalDiff.js';
-import { IOnyxVerificationService, OnyxVerificationService } from '../../../browser/verification/onyxVerificationService.js';
+import { IOnyxVerificationService, OnyxVerificationContribution, OnyxVerificationService } from '../../../browser/verification/onyxVerificationService.js';
 import { IMarkerService } from '../../../../../../platform/markers/common/markers.js';
 import { MarkerService } from '../../../../../../platform/markers/common/markerService.js';
 import { OnyxInlineEditSession } from '../../../browser/editor/onyxInlineEditSession.js';
@@ -180,6 +181,11 @@ export interface IOnyxSimRigOptions {
 	/** The first request's metadata and attempt, as the chat service would pass them (a follow-up request carries neither). */
 	readonly requestMetadata?: Record<string, unknown>;
 	readonly requestAttempt?: number;
+	/**
+	 * Start as a window does: the verification service is registered as the delayed singleton it is, and only
+	 * the window's own start makes it, through its workbench contribution. Default false: the rig makes it at once.
+	 */
+	readonly startsLikeAWindow?: boolean;
 }
 
 export interface IOnyxSimResult {
@@ -293,7 +299,7 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 	private readonly _modelService: IModelService;
 	private readonly _textModelService: ITextModelService;
 	private readonly _textFileService: ITextFileService;
-	private readonly _instantiationService: IInstantiationService;
+	private _instantiationService: IInstantiationService;
 	private readonly _storageService: TestStorageService;
 	private readonly _changeSetClass: typeof OnyxChangeSetService;
 	private readonly _inlineEditSessionClass: typeof OnyxInlineEditSession;
@@ -301,14 +307,18 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 	private _shownText = '';
 	private readonly _buttons: { readonly id: string; readonly title: string; readonly arguments: readonly unknown[]; readonly secondary: boolean }[] = [];
 	private _changesView: { readonly root: HTMLElement; readonly accepts: Promise<OnyxAcceptOutcome>[] } | undefined;
-	readonly verification: IOnyxVerificationService;
+	/** The verification service; reading it makes it, if nothing has yet. */
+	get verification(): IOnyxVerificationService {
+		return this._instantiationService.invokeFunction(accessor => accessor.get(IOnyxVerificationService));
+	}
 	/** The window's diagnostics, for a test to report problems as a language service would. */
 	readonly markers: IMarkerService;
 	/** The window's language features, for a test to attach a language service to a file (C2). */
 	readonly languageFeatures: ILanguageFeaturesService;
 	/** The product's own path service, for callers that turn a file's address into the path the tools use. */
 	readonly workspaceAccess: IOnyxWorkspaceAccessService;
-	private readonly _loop: OnyxAgentLoop;
+	/** Made up front, unless the rig starts like a window: there a loop is made for a request, as the chat agent does. */
+	private _loop: OnyxAgentLoop | undefined;
 	private readonly _languageModels: OnyxSimLanguageModelsService;
 	private readonly _references = new Map<string, IReference<IResolvedTextEditorModel>>();
 	private readonly _occurrences = new Map<OnyxSimBoundary, number>();
@@ -425,8 +435,19 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 		// The product's marker service, not the test stub: diagnostics have to arrive as events (C2).
 		instantiationService.stub(IMarkerService, this._disposables.add(new MarkerService()));
 		// The real verification service (C2): it watches the change set and reports after an acceptance.
-		this.verification = this._disposables.add(instantiationService.createInstance(OnyxVerificationService));
-		instantiationService.stub(IOnyxVerificationService, this.verification);
+		if (options.startsLikeAWindow) {
+			// A window's services hold the delayed service as a descriptor; the rig's later services are made from them.
+			const windowServices = instantiationService.createChild(new ServiceCollection([IOnyxVerificationService, new SyncDescriptor(OnyxVerificationService)]));
+			this._instantiationService = windowServices;
+			windowServices.createInstance(OnyxVerificationContribution);
+			// The test instantiation service does not dispose what it made: the rig does.
+			const made = windowServices.invokeFunction(accessor => accessor.get(IOnyxVerificationService));
+			if (made instanceof OnyxVerificationService) {
+				this._disposables.add(made);
+			}
+		} else {
+			instantiationService.stub(IOnyxVerificationService, this._disposables.add(instantiationService.createInstance(OnyxVerificationService)));
+		}
 		this.markers = instantiationService.get(IMarkerService);
 		this.languageFeatures = instantiationService.get(ILanguageFeaturesService);
 		// The product's playbook service over the in-memory disk (D11): it reads `.onyx/playbooks/*.md` the way the product does.
@@ -458,12 +479,12 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 				{ id: tool.id, toolReferenceName: tool.name, displayName: tool.name, modelDescription: `Simulated ${tool.name}.`, source, canBeReferencedInPrompt: true, inputSchema: { type: 'object', properties: {} } },
 				{ invoke: async () => ({ content: [{ kind: 'text', value: `ran ${tool.id}` }] }) }));
 		}
-		this._createLoop = () => instantiationService.createInstance(classes.AgentLoop);
+		this._createLoop = () => this._instantiationService.createInstance(classes.AgentLoop);
 
 		this._modelService = instantiationService.get(IModelService);
 		this._textModelService = instantiationService.get(ITextModelService);
 		this._textFileService = instantiationService.get(ITextFileService);
-		this._loop = instantiationService.createInstance(classes.AgentLoop);
+		this._loop = options.startsLikeAWindow ? undefined : instantiationService.createInstance(classes.AgentLoop);
 
 		this._disposables.add(this.controlPlane.onDidRecordEvent(({ runId, event }) => {
 			this.journalLines.push(JSON.stringify(event));
@@ -502,6 +523,11 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 	/** The live text model of a workspace file, when it has one. */
 	textModel(path: string): ITextModel | undefined {
 		return this._modelService.getModel(this._uri(path)) ?? undefined;
+	}
+
+	/** An inline edit (Cmd+I) of the target's lines, as the editor's controller makes it, with the reply the runtime gives. */
+	async inlineEdit(startLine: number, endLine: number, reply: string): Promise<void> {
+		await this._act({ kind: 'inlineEdit', startLine, endLine, reply });
 	}
 
 	/** Closes a file the rig had open: its text model is disposed, as when the last editor on it closes. */
@@ -1120,7 +1146,7 @@ export class OnyxSimRig implements IOnyxSimScheduler, IOnyxSimState {
 			}
 		});
 		try {
-			const result = await this._loop.run(request, progress, [], this._cancellation.token);
+			const result = await (this._loop ??= this._createLoop()).run(request, progress, [], this._cancellation.token);
 			this._completed = true;
 			errorMessage = result.errorDetails?.message;
 			const run = this._runId ? this.controlPlane.getRun(this._runId) : undefined;

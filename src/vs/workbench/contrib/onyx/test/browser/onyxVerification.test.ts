@@ -10,7 +10,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { IMarkerData, MarkerSeverity } from '../../../../../platform/markers/common/markers.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { describeVerification, diffProblems, IOnyxProblem, problemIdentity } from '../../common/onyxVerification.js';
-import { OnyxSimRig } from './sim/onyxSimRig.js';
+import { IOnyxSimRigOptions, OnyxSimRig } from './sim/onyxSimRig.js';
 
 /**
  * R-21 (C2): verification is of what was accepted. The verification service,
@@ -27,9 +27,9 @@ suite('OnyxVerification', () => {
 	const ADD = { search: '\treturn a + b;', replace: '\treturn b + a; // first' };
 	const SUB = { search: '\treturn a - b;', replace: '\treturn b - a; // second' };
 
-	async function withRig<T>(run: (rig: OnyxSimRig) => Promise<T>, verificationTask?: string): Promise<T> {
+	async function withRig<T>(run: (rig: OnyxSimRig) => Promise<T>, verificationTask?: string, options?: IOnyxSimRigOptions): Promise<T> {
 		return runWithFakedTimers({ useFakeTimers: true, maxTaskCount: 200_000 }, async () => {
-			const rig = new OnyxSimRig({ name: 'verification', seed: 0, persona: 'well-behaved', prompt: 'not run', files: { [PATH]: FILE }, target: PATH, turns: [], dialogDefault: 'allow-once', userSteps: [], faults: [], ...(verificationTask ? { projectConfig: { verificationTask } } : {}) });
+			const rig = new OnyxSimRig({ name: 'verification', seed: 0, persona: 'well-behaved', prompt: 'not run', files: { [PATH]: FILE }, target: PATH, turns: [], dialogDefault: 'allow-once', userSteps: [], faults: [], ...(verificationTask ? { projectConfig: { verificationTask } } : {}) }, [], options);
 			try {
 				await rig.prepare();
 				return await run(rig);
@@ -237,6 +237,17 @@ suite('OnyxVerification', () => {
 			saysPassed: false,
 			tasksRan: [],
 		});
+	});
+
+	test('an inline edit accepted in a window that has used nothing else is verified: the window starts the service, not the agent or Onyx Changes', async () => {
+		const result = await withRig(async rig => {
+			await rig.inlineEdit(1, 3, '<<<<<<< SEARCH\n\treturn a + b;\n=======\n\treturn b + a; // inline\n>>>>>>> REPLACE');
+			const staged = rig.changeSet.files.get()[0];
+			await rig.changeSet.acceptHunk(PATH, staged.hunks[0].id);
+			await timeout(20_000);
+			return { protocol: staged.edits.at(-1)?.certificate.protocol, timeline: notes(rig, staged.runId ?? 'no run') };
+		}, undefined, { startsLikeAWindow: true });
+		assert.deepStrictEqual(result, { protocol: 'inline', timeline: ['Verification: not checked — no diagnostics for src/math.ts arrived after the acceptance, and no language service answers for its language, so nothing looked at the accepted content'] });
 	});
 
 	test('problems are compared by identity and with multiplicity, never by count', () => {
