@@ -10,7 +10,7 @@ node test/onyx/run-benchmarks.mts
 
 It prints a readable report. `--json-out <path>` writes the same run as JSON,
 and [`test/onyx/make-charts.mts`](../test/onyx/make-charts.mts) turns that JSON
-into the SVGs in the README. **The charts are generated, never hand-edited** —
+into the SVGs in [BENCHMARK-RESULTS.md](BENCHMARK-RESULTS.md). **The charts are generated, never hand-edited** —
 a chart cannot claim a number the harness did not produce, and a number that
 was not measured on the machine you are reading this on is simply absent.
 
@@ -27,7 +27,7 @@ repository-benchmark attempt (commit, score, reason, how the reply ended) and
 every skip and failure. `make-charts.mts` refuses a report without that block,
 and each chart starts with a comment naming its manifest, its models and the
 commit of each report. The reports are under [`docs/benchmarks/`](benchmarks/);
-the charts in the README today come from
+the charts in BENCHMARK-RESULTS.md today come from
 [`docs/benchmarks/2026-11-24/`](benchmarks/2026-11-24/report.json). LM Studio
 has no API for its version or a model's digest: the harness reads the version
 from LM Studio's own file under `~/.lmstudio/.internal/` and hashes the GGUF
@@ -141,7 +141,7 @@ is and how many were eligible. On 2026-11-20 it was 18,205 of 18,205: source,
 tests, documentation and the built-in extensions.
 
 **The current result.** On that corpus the index finds 7 of the 10 files, and
-the chart shows that. (Until C8 the README showed 9 of 10, drawn in August 2026
+the chart shows that. (Until C8 the published chart showed 9 of 10, drawn in August 2026
 when the benchmark indexed only the `.ts` files under `src/vs` and the tree was
 smaller.) The three misses are `onyxChangeSetService.ts`, which ranks behind
 the README and other prose that describe staging; `onyxTerminalPolicy.ts`,
@@ -193,7 +193,7 @@ exactly once (DEC-07), so that reply changes nothing and says why. Remeasured
 on 2026-11-21: 8 of 8 shapes whose SEARCH text is exact are recovered, 2 of 2
 are refused, and none is applied where its text is not (`node
 test/onyx/run-benchmarks.mts --skip-models`, "Parser resilience"). The chart
-in the README was drawn before this change, when the drifted quote counted
+in BENCHMARK-RESULTS.md was drawn before this change, when the drifted quote counted
 as recovered; it is redrawn with its manifest under C8.
 
 Then 5,000 fuzzed inputs, assembled from marker fragments, fences, braces,
@@ -451,6 +451,6 @@ work.
   and an LLM-graded score from a model in the same weight class would be
   theatre.
 - **Comparisons against other editors.** Onyx has measured no other product,
-  so the README compares on structure — where inference runs, what is staged
+  so [COMPARISON.md](COMPARISON.md) compares on structure — where inference runs, what is staged
   before it lands — and prints no performance number it did not produce.
 - **Anything about models not installed on the machine that ran the report.**

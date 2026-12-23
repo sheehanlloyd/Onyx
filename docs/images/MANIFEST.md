@@ -15,7 +15,6 @@ missing from this table or a row names a file that does not exist.
 
 | File | Source | Model | Date | Notes |
 |---|---|---|---|---|
-| `badges.svg` | dev (generated) | n/a | 2026-08-30 | README badge strip; the test counts it carries are re-derived by `run-benchmarks.mts` |
 | `chart-parsers.svg` | dev (`make-charts.mts` from `docs/benchmarks/2026-11-24/`, C8) | n/a (pure-logic section) | 2026-12-03 | Parser resilience chart. Redrawn on 2026-12-03 from the same reports with Lodvane labels and the highlight in steel; the numbers are unchanged. Its labels name no product, so the 2026-12-04 renames left it as it was |
 | `chart-repobench.svg` | dev (`make-charts.mts` from `docs/benchmarks/2026-11-24/`, C8) | `qwen2.5-coder:7b`, `qwen2.5-coder:1.5b`, `llama3.2:3b` on Ollama 0.33.0; `qwen2.5-coder-7b/1.5b/0.5b-instruct` on LM Studio 0.4.23; digests in the report | 2026-12-03 | Per-model scores on this repository's commits. Redrawn on 2026-12-03 from the same reports with Lodvane labels and the highlight in steel; the numbers are unchanged. Its labels name no product, so the 2026-12-04 renames left it as it was |
 | `chart-retrieval.svg` | dev (`make-charts.mts` from `docs/benchmarks/2026-11-24/`, C8) | n/a (pure-logic section) | 2026-12-04 | BM25 versus substring search. Redrawn on 2026-12-04 from the same reports with Onyx labels (2026-12-04, earlier the same day: Rockling labels; 2026-12-03: Lodvane labels) and the highlight in steel; the numbers are unchanged |

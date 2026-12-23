@@ -28,15 +28,17 @@ differences run in both directions.
 **What being local removes.** Onyx has no vendor account, no server-side prompt
 log, no retention policy to read, and no service of its own that your code is
 sent to. The hosts it contacts, by default, are: model runtime endpoints (the
-ones it discovers on `127.0.0.1` and the ones you configure); open-vsx.org when
+ones it discovers on `127.0.0.1` and the ones you configure); open-vsx.org and its file host, openvsx.eclipsecontent.org, when
 you open the Extensions view, search it or install from it; and api.github.com
 when you run `Onyx: Check for Updates`. The egress audit (`R-60`,
 `test/onyx/run-egress-audit.mts`) recorded connections by host on the reference
 machine, and found none to another host at startup or while the window was idle;
 `docs/progress/production-readiness.md` has the table and says what the method
-could not see. The audit was last run on 2026-12-07, on the packaged Onyx build of
-`61f83546b0e` (`docs/progress/egress-audit.json`): it found no direct connection to a
-non-loopback address in any phase, and with the shipped defaults no request for
+could not see. The audit was last run on 2026-12-18, on the packaged Onyx build of
+`12c719ce566` (`docs/progress/egress-audit.json`); code under `src/` has changed since that
+build: it found no direct connection to a
+non-loopback address in any phase (the hosts above were reached through the audit's proxy,
+and no host outside that list in the default phases), and with the shipped defaults no request for
 a JSON schema or a package record; each of those two went out only after its
 opt-in was turned on. Opt-ins widen the list: an
 endpoint on your network (`onyx.inference.allowLan`), a cloud-backed or unknown
@@ -86,7 +88,7 @@ The location fixtures and R-17 test these rules. All of it rests on what the
 runtime reports. Onyx cannot establish what a runtime, or
 anything between Onyx and it, does with a request after receiving it, and a
 loopback address is evidence of where a request was sent and of nothing else.
-The README's "Where inference happens" lists exactly which fields are read.
+The "Where inference happens" section of [docs/SUPPORT.md](../docs/SUPPORT.md) lists exactly which fields are read.
 
 **What being local does not remove.** Onyx runs a language model's output against
 your machine, and a model is not a trusted party:

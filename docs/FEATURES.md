@@ -84,7 +84,7 @@ runtime reported, not that the location was verified.
 
 <img src="./images/onyx-terminal-approval.png" alt="The approval for one command: Run this command?, the exact command, its folder and time limit, and Run Once or Deny" width="900" />
 
-<sub>The packaged build, 2026-12-04, driven by the end-to-end suite: the model in this picture is its scripted mock, not a real one (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build, driven by the end-to-end suite: the model in both pictures is its scripted mock, not a real one. Onyx Changes is the build of `9f8856cd480` on 2026-12-04, the approval card the build of `12c719ce566` on 2026-12-18 (`docs/images/MANIFEST.md`).</sub>
 
 - **Agent edits stage before they land.** The agent's `editFile` tool stages its
   edits in Onyx Changes: a diff per file, per-hunk accept and reject,
@@ -204,7 +204,7 @@ runtime reported, not that the location was verified.
 
 <img src="./images/onyx-inline-edit.png" alt="Inline edit on the packaged build: qwen2.5-coder:7b's proposal shown as a dashed hunk under the lines it would replace, the file unchanged" width="900" />
 
-<sub>The packaged build with qwen2.5-coder:7b, 2026-12-04. The proposal is shown, not applied; whether it is right is yours to judge (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build of `12c719ce566` with qwen2.5-coder:7b, 2026-12-18. The proposal is shown, not applied; whether it is right is yours to judge. This capture was the third try: the first two got no usable proposal in 120 s (`docs/images/MANIFEST.md`).</sub>
 
 - **Inline edit (`⌘I`).** Select code, say what to
   change, and the edit comes back as a proposal: its hunks are shown under the
@@ -236,14 +236,14 @@ runtime reported, not that the location was verified.
 
   <img src="./images/onyx-commit-message.png" alt="A commit message written by qwen2.5-coder:7b from one staged change, in the SCM input" width="900" />
 
-<sub>The packaged build with qwen2.5-coder:7b, 2026-12-04. The first line matches the diff; one of the two bullets says `invoiceTotal` now uses `discount`, which the diff does not do (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build of `12c719ce566` with qwen2.5-coder:7b, 2026-12-18. The message is shown as the model wrote it, scrolled to its bullets, which describe the new `discount` function. Whether it matches the diff is yours to judge (`docs/images/MANIFEST.md`).</sub>
 - **The debugger, in the conversation.** While a session is paused, **Onyx:
   Explain This Failure** sends the stack, frames and variable values through
   normal chat as part of the request.
 
 <img src="./images/onyx-debug.png" alt="Onyx: Explain This Failure paused on a debugger statement, with the stack, the variables and qwen2.5-coder:7b's reply" width="900" />
 
-<sub>The packaged build with qwen2.5-coder:7b, 2026-12-04. The stack and the variable values go into the request; this reply names the null in the array, then proposes a check on non-positive quantities, which this code does not use. Whether a fix is right is yours to judge (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build of `12c719ce566` with qwen2.5-coder:7b, 2026-12-18. The stack and the variable values go into the request; this reply names the null in the array, then proposes a check on non-positive quantities, which this code does not use. Whether a fix is right is yours to judge (`docs/images/MANIFEST.md`).</sub>
 
 - **Tournament mode.** `Onyx: Run in Parallel` races one instruction across
   several local models, each in its own `git worktree`. You compare the diffs
@@ -284,16 +284,16 @@ runtime reported, not that the location was verified.
 
 <br/>
 
-<img src="./images/onyx-onboarding.png" alt="Onyx first run: Connect a Local Runtime, with live runtime detection" width="720" />
+<img src="./images/onyx-onboarding.png" alt="Onyx first run: Onyx Runs on This Mac, with the private runtime found on its own port" width="720" />
 
-*First run on the packaged build: Connect a Local Runtime, with live runtime
-detection. This screen has no account step.*
+*First run on the packaged build: Onyx Runs on This Mac, with the runtime found
+on its own port. This screen has no account step.*
 
 <img src="./images/onyx-workbench.png" alt="The packaged build in Onyx Dark after the first run: the editor and the empty chat" width="900" />
 
 <img src="./images/onyx-light.png" alt="The same window in Onyx Light" width="900" />
 
-<sub>The packaged build, 2026-12-04 (`docs/images/MANIFEST.md`).</sub>
+<sub>The packaged build of `12c719ce566`, 2026-12-18 (`docs/images/MANIFEST.md`).</sub>
 
 *Onyx Dark is a near-black and Onyx Light a warm stone, and both use one gold accent that marks what waits for your decision
 ([docs/brand/IDENTITY.md](./brand/IDENTITY.md)). Both themes ship with high-contrast variants, pinned as the product defaults.*

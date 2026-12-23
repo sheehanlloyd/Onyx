@@ -54,11 +54,11 @@ What this means in use: the review, approval and verification machinery is what 
 
 ## Known limits
 
-- Extension packages from Open VSX are not signature-verified: this build cannot run the verifier. They are fetched over HTTPS from open-vsx.org and nothing else is checked.
+- Extension packages from Open VSX are not signature-verified: this build cannot run the verifier. They are fetched over HTTPS from open-vsx.org and its file host, openvsx.eclipsecontent.org, and nothing else about them is checked.
 - No automatic updates, by design.
 - Where a model runs is what the runtime reports. A runtime on this machine can forward a request elsewhere, and Onyx cannot see that; it says what it knows and what it does not.
 - Extension update checks and recommendations are off by default, so that nothing asks the network unless you do. Turn `extensions.autoCheckUpdates` on if you want them.
-- A clean file that stays clean after you accept a change is reported as "timed out", not "verified".
+- A clean file that stays clean after you accept a change usually reads "not checked", not "verified".
 - An approval dialog that is open when you press Stop stays on screen; its answer is ignored.
 - Reasoning models are handled by code tested on constructed transcripts, not against a real reasoning model.
 - LM Studio is benchmarked (tool calling, speed, speculative decoding) but was in none of the research campaigns, and is not in the supported matrix.
