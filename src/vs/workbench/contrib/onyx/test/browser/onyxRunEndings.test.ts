@@ -5,9 +5,9 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { runStatusLabel } from '../../browser/controlPlane/onyxActivityView.js';
+import { runMarkLabel } from '../../browser/controlPlane/onyxActivityView.js';
 import { runMark } from '../../common/onyxWaiting.js';
-import { OnyxRunStatus } from '../../common/onyxTypes.js';
+import { OnyxRunEnding, OnyxRunStatus } from '../../common/onyxTypes.js';
 import { OnyxSimEpisode, OnyxSimModelTurn, SIM_FILES, SIM_TARGET_FILE } from './sim/onyxSimEpisode.js';
 import { allCheckers } from './sim/onyxSimInvariants.js';
 import { IOnyxSimResult } from './sim/onyxSimRig.js';
@@ -15,6 +15,8 @@ import { runEpisode } from './sim/onyxSimRun.js';
 
 const READ: OnyxSimModelTurn = { kind: 'toolCall', tool: 'readFile', arguments: { path: SIM_TARGET_FILE } };
 const REFUSED_EDIT: OnyxSimModelTurn = { kind: 'toolCall', tool: 'editFile', arguments: { path: SIM_TARGET_FILE, search: 'no such text in the file', replace: 'x' } };
+/** A reply that describes the change instead of making it: the patch is prose and a fence, and no tool is called. */
+const DESCRIBED_PATCH = 'Change line 2 of `src/math.ts` so the operands are swapped:\n\n```diff\n-\treturn a + b;\n+\treturn b + a;\n```\n\nThat fixes it.';
 const STAGED_EDIT: OnyxSimModelTurn = { kind: 'toolCall', tool: 'editFile', arguments: { path: SIM_TARGET_FILE, search: '\treturn a + b;', replace: '\treturn b + a;' } };
 
 function episode(extra: Partial<OnyxSimEpisode>): OnyxSimEpisode {
@@ -35,7 +37,7 @@ function ending(result: IOnyxSimResult): unknown {
 	const status = result.status as OnyxRunStatus;
 	return {
 		status,
-		activity: `${runStatusLabel(status)} / ${runMark(status, result.stagedPaths.length > 0, false)}`,
+		activity: runMarkLabel(runMark(status, result.stagedPaths.length > 0, false), status, outcome?.ending as OnyxRunEnding | undefined),
 		chatEnd: result.shownText.trim().split('\n').slice(-1)[0]?.slice(0, 160) ?? '',
 		error: result.errorMessage?.slice(0, 160) ?? null,
 		lastNote: notes[notes.length - 1]?.slice(0, 160) ?? null,
@@ -69,7 +71,7 @@ suite('OnyxRunEndings', () => {
 		assert.deepStrictEqual(Object.fromEntries(Object.entries(runs).map(([name, result]) => [name, ending(result)])), {
 			questionAnswered: {
 				status: 'completed',
-				activity: 'Completed / nothing-accepted',
+				activity: 'Completed · nothing of it was accepted',
 				chatEnd: 'Because it adds them.',
 				error: null,
 				lastNote: null,
@@ -80,7 +82,7 @@ suite('OnyxRunEndings', () => {
 			},
 			staged: {
 				status: 'completed',
-				activity: 'Completed / waiting',
+				activity: 'Completed · waiting for you',
 				chatEnd: 'Staged for review, not applied: `src/math.ts`. The file does not change until you accept the change in Onyx Changes.',
 				error: null,
 				lastNote: null,
@@ -91,29 +93,31 @@ suite('OnyxRunEndings', () => {
 			},
 			cutOff: {
 				status: 'failed',
-				activity: 'Failed / failed',
+				activity: 'Failed · the reply was cut off',
 				chatEnd: 'I will swap the',
 				error: 'The model\'s reply ended before it was finished: the connection closed without a finish signal. Nothing from that reply was run or staged. You can send the reque',
 				lastNote: 'The model\'s reply was cut off before it finished',
 				outcome: {
 					status: 'failed',
+					ending: 'cut-off',
 				},
 				staged: [],
 			},
 			stalled: {
 				status: 'failed',
-				activity: 'Failed / failed',
+				activity: 'Failed · the model stopped responding',
 				chatEnd: '',
 				error: 'The model stopped sending anything, so the request was stopped. Nothing from that reply was run or staged. Check that the runtime is still running, then send th',
 				lastNote: 'The model stopped responding',
 				outcome: {
 					status: 'failed',
+					ending: 'stalled',
 				},
 				staged: [],
 			},
 			stopped: {
 				status: 'cancelled',
-				activity: 'Stopped / stopped',
+				activity: 'Stopped',
 				chatEnd: 'Thinking',
 				error: null,
 				lastNote: null,
@@ -124,7 +128,7 @@ suite('OnyxRunEndings', () => {
 			},
 			turnCap: {
 				status: 'budget-exhausted',
-				activity: 'Ended at its turn or time limit, unfinished / stopped',
+				activity: 'Ended at its turn or time limit, unfinished',
 				chatEnd: '',
 				error: 'Stopped after the maximum of 16 agent turns.',
 				lastNote: null,
@@ -135,15 +139,36 @@ suite('OnyxRunEndings', () => {
 			},
 			editRefused: {
 				status: 'budget-exhausted',
-				activity: 'Ended at its turn or time limit, unfinished / stopped',
+				activity: 'Ended at its turn or time limit, unfinished · its last edit was refused',
 				chatEnd: '`editFile` did not complete: Edit refused for src/math.ts (staged content included). The "search" text is not in the file exactly as quoted. The first line that',
 				error: 'Onyx could not stage an edit in 16 turns: the last edit was refused (Error: Edit refused for src/math.ts (staged content included). The "search" text is not in ',
 				lastNote: null,
 				outcome: {
 					status: 'budget-exhausted',
+					ending: 'edit-refused',
 				},
 				staged: [],
 			},
+		});
+	});
+
+	test('an edit request answered with a reply that describes the patch ends as "no change proposed" in the chat, on the timeline, in Agent Activity and in the journal, and no file changes', async function () {
+		this.timeout(60_000);
+		const result = await runEpisode(episode({ turns: [READ, { kind: 'text', text: DESCRIBED_PATCH }] }), allCheckers());
+		assert.deepStrictEqual({ ending: ending(result), buffer: result.targetBuffer === SIM_FILES[SIM_TARGET_FILE] }, {
+			ending: {
+				status: 'completed',
+				activity: 'Completed · no change proposed',
+				chatEnd: 'No change was proposed: the reply is text, and nothing was staged, so no file was changed. If it describes an edit you want, ask for the edit itself, or make it',
+				error: null,
+				lastNote: 'No change was proposed',
+				outcome: {
+					status: 'completed',
+					ending: 'no-proposal',
+				},
+				staged: [],
+			},
+			buffer: true,
 		});
 	});
 });
