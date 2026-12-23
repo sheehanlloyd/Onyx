@@ -21,6 +21,7 @@ import { IOnyxBudgetedMessage, IOnyxTurnPlan, isContextOverflowError, OnyxBudget
 import { elideMiddle } from '../../common/onyxContextCompression.js';
 import { runtimeEnforcesSchema } from '../../common/onyxDatasheet.js';
 import { applyEditFirstForOneRun, asksForEditFirst, editFirstActionLabel, editFirstOfferText, editFirstUnavailable, isExplicitEditRequest, ONYX_TRY_EDIT_FIRST_COMMAND_ID } from '../../common/onyxEditFirst.js';
+import { incompleteReplyEnding, textReplyEnding, turnCapEnding } from '../../common/onyxRunEnding.js';
 import { IOnyxResolvedHarness, isConstrainedProtocol } from '../../common/onyxHarnessConfig.js';
 import { buildToolEnvelopeFormat, OnyxEnvelopeAnswerStream, parseToolEnvelope, toolEnvelopeInstruction, unwrapEnvelopeParameters, ONYX_ANCHORED_EDIT_TOOL } from '../../common/onyxConstrainedToolCalls.js';
 import { findUnexecutedToolCall, IOnyxAssistantTextStream, OnyxAssistantTextStream, OnyxPlainTextStream } from '../../common/onyxTextToolCalls.js';
@@ -510,7 +511,8 @@ export class OnyxAgentLoop {
 							: 'the stream ended without a finish signal; nothing from this reply was run or staged',
 					ok: false,
 				});
-				run.complete('failed', incomplete === 'stalled' ? 'stalled' : incomplete === 'thinking' ? 'unfinished-thinking' : 'cut-off');
+				const failed = incompleteReplyEnding(incomplete);
+				run.complete(failed.status, failed.ending);
 				return {
 					errorDetails: {
 						message: incomplete === 'stalled'
@@ -603,12 +605,12 @@ export class OnyxAgentLoop {
 				this._closingNote(run, progress);
 				// Asked for a change and none is staged: the reply is text, whatever it describes (H2). It is said in
 				// the chat, on the timeline and in the journal's outcome, and the run is not shown as a finished edit.
-				const noProposal = selection.kind === 'edit' && isExplicitEditRequest(request.message) && !this._runHoldsProposal(run);
-				if (noProposal) {
+				const answered = textReplyEnding({ routedAsEdit: selection.kind === 'edit', explicitEditRequest: isExplicitEditRequest(request.message), holdsProposal: this._runHoldsProposal(run) });
+				if (answered.ending === 'no-proposal') {
 					this._noProposalNote(run, progress, offerEditFirst);
 				}
 				this._offerEditFirst(run, request, offerEditFirst, progress);
-				run.complete('completed', noProposal ? 'no-proposal' : undefined);
+				run.complete(answered.status, answered.ending);
 				return {};
 			}
 
@@ -655,14 +657,14 @@ export class OnyxAgentLoop {
 			this._offerEditFirst(run, request, offerEditFirst, progress);
 		}
 		// When the run was trying to make an edit and holds none, its last word says that, and why.
-		const couldNotStage = !stopped && !this._runHoldsProposal(run) && (editRefused || (editFirst && !editStaged));
-		run.complete(stopped ? 'cancelled' : 'budget-exhausted', couldNotStage ? (editRefused ? 'edit-refused' : 'no-proposal') : undefined);
+		const ended = turnCapEnding({ stopped, holdsProposal: this._runHoldsProposal(run), editRefused, editFirst, editStaged });
+		run.complete(ended.status, ended.ending);
 		if (stopped) {
 			return {};
 		}
-		const message = !couldNotStage
+		const message = ended.ending === undefined
 			? localize('onyx.agent.turnCap', "Stopped after the maximum of {0} agent turns.", maxTurns)
-			: editRefused
+			: ended.ending === 'edit-refused'
 				? localize('onyx.agent.turnCapEditRefused', "Onyx could not stage an edit in {0} turns: the last edit was refused ({1}). Nothing was staged and no file was changed.", maxTurns, lastRefusal ?? '')
 				: localize('onyx.agent.turnCapNoEdit', "Onyx could not stage an edit in {0} turns: no edit that changes the file was made, and this run's protocol does not let the model answer until one is staged. Nothing was staged and no file was changed.", maxTurns);
 		return { errorDetails: { message, responseIsIncomplete: true } };
