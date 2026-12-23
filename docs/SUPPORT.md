@@ -34,7 +34,7 @@ A row of the supported matrix is tested only as far as the record cited for it s
 product derives for both. No run of it reached an edit entry in 320 agent runs. Those runs pool four configurations
 of 80 each, and only one of the four (`constrained-elide-numbered`) has the product's configuration hash. In 18 of
 them the edit call was rejected for its arguments (`docs/progress/L13.md`, `docs/research/REPORT.md` section 8).
-The campaigns before Amendment 6 predate the harness changes of 2026-11-26 and 2026-12-01; the six of Amendment 6 ran on 2026-12-02 after them (`docs/research/REPORT.md`, section 6.13). Whether the product should keep
+The campaigns before Amendment 6 predate the harness changes of 2026-11-26 and 2026-12-01; the six of Amendment 6 ran on 2026-12-02 after them (`docs/research/REPORT.md`, section 6.13). The bug-fix study of 2026-12-23 ran the 7B on 26 held-out real bug-fix tasks, three runs each. It solved none under the default protocol or edit-first (under the default, no run proposed an edit) and six of 78 runs under a single request with no tools; every comparison is inconclusive (`docs/research/2026-12-23-bugfix-study/held-out/README.md`). Its registered rule keeps the default protocol, does not recommend the 7B for agent edits, and names the 14B under the same protocol as the next measurement. That covers one model on one machine and one runtime, and it changes no behaviour described on this page. Whether the product should keep
 recommending these two models for agent work is an open question for the owner (`docs/progress/STATE.md`).
 
 ## Experimental runtimes and models (not supported)

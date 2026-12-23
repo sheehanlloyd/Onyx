@@ -28,13 +28,17 @@ Three tool-call protocols were compared on the same tasks, scored first by wheth
 
 The biggest caveat is the sample. The 33 tasks are eleven families of three, written for this project, one run each, on one machine. The 13 edit-first solves of the 7B span five of the eleven families. Resampling whole families widens the 7B's leads to [0.091, 0.545] and [0.121, 0.667]. A second caveat sits beside it: the other study, on real commits, found 0 of 3,739 exact reproductions, which is a tally of exact matches and not a rate of failed tasks.
 
+## A study on real bug fixes
+
+The question came back on real code. A later study took 30 verified Python bug fixes from four public repositories and scored each proposal by the upstream tests; 26 of them were held out and decide. The 7B, on one machine and one runtime, solved none of 78 runs under the default protocol (none proposed an edit) and none of 78 under edit-first. A single request with no tools solved six of 78, on three of the 26 tasks, from four distinct replies. No comparison is conclusive, and the two at zero are at a floor that does not show the protocols are equal. The registered rubric kept the default, did not recommend the 7B for agent edits and named the 14B under the same protocol as the next measurement ([results](research/2026-12-23-bugfix-study/held-out/README.md), [note](research/NOTE.md)). The pinned link is in [EVIDENCE.md](./EVIDENCE.md).
+
 ## One failure
 
 `roman-numerals-1`. Under the default protocol the 7B answered in prose. Under edit-first the command prints "1 block staged after 1 refused": the first edit was refused, then it staged a change that replaced the `not implemented` stub with a range check and a loop. The task's new test passed 0 of 2 with that change and the existing tests passed 1 of 1; the verdict is `fails-after`. The harness behaved as designed, since nothing unaccepted reached a file, and the model's change was wrong.
 
 ## What it changed and the next decision
 
-The result is a per-request protocol choice for one model, and an unchanged default. It is not a claim that the agent is useful with small local models: that is not established, and the evidence so far is against it. The open decision recorded in [ROADMAP.md](ROADMAP.md) is whether the product should keep recommending these two models for agent work. What would inform it is a larger local model on a machine that holds one, and an outside user; neither has been measured.
+The result is a per-request protocol choice for one model, and an unchanged default. It is not a claim that the agent is useful with small local models: that is not established, and the evidence so far is against it. The open decision recorded in [ROADMAP.md](ROADMAP.md) is whether the product should keep recommending these two models for agent work. What would inform it is a larger local model on a machine that holds one, and an outside user. The bug-fix study above names the 14B as its next measurement, and no outside user has been measured.
 
 ## Verify
 
