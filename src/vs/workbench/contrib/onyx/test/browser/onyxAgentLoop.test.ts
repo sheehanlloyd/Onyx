@@ -137,6 +137,7 @@ suite('OnyxAgentLoop', () => {
 					'turn | Model turn 2',
 					'note | Cut the newest tool result further to fit the context window',
 					'traceTurn | stop | ',
+					'note | No change was proposed | the request asked for a change; the reply is text and no edit was staged, so no file was changed | false',
 				],
 			},
 			reportedOnLoad: {
@@ -150,6 +151,7 @@ suite('OnyxAgentLoop', () => {
 					'trace | {"budgetedTokens":8192,"source":"server","requestedTokens":null,"reportedTokens":8192,"verifiedTokens":null,"mechanism":null}',
 					'turn | Model turn 1',
 					'traceTurn | stop | ',
+					'note | No change was proposed | the request asked for a change; the reply is text and no edit was staged, so no file was changed | false',
 				],
 			},
 			stopWhileStreaming: {
@@ -210,6 +212,7 @@ suite('OnyxAgentLoop', () => {
 					'traceTurn | tool_calls | vscode_fetchWebPage_internal:c15a8422:false',
 					'turn | Model turn 2',
 					'traceTurn | stop | ',
+					'note | No change was proposed | the request asked for a change; the reply is text and no edit was staged, so no file was changed | false',
 				],
 			},
 			refusedCalls: {
@@ -232,6 +235,7 @@ suite('OnyxAgentLoop', () => {
 					'traceTurn | tool_calls | editFile:7d89864b:false',
 					'turn | Model turn 4',
 					'traceTurn | stop | ',
+					'note | No change was proposed | the request asked for a change; the reply is text and no edit was staged, so no file was changed | false',
 				],
 			},
 			cutOff: {
@@ -261,6 +265,7 @@ suite('OnyxAgentLoop', () => {
 					'trace | {"budgetedTokens":8192,"source":"default","requestedTokens":null,"reportedTokens":null,"verifiedTokens":null,"mechanism":null}',
 					'turn | Model turn 1',
 					'traceTurn | stop | ',
+					'note | No change was proposed | the request asked for a change; the reply is text and no edit was staged, so no file was changed | false',
 				],
 			},
 			editFirstAnswer: {

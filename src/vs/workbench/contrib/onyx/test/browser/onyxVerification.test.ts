@@ -190,6 +190,55 @@ suite('OnyxVerification', () => {
 		});
 	});
 
+	test('H2: a project check that fails is shown as failed, in the result and on the timeline, as the one that passes is shown as passed', async () => {
+		const result = await withRig(async rig => {
+			const uri = rig.uri(PATH);
+			rig.tasks.exitCode = 1;
+			const run = rig.controlPlane.beginRun({ sessionResource: URI.parse('onyx-test://verification'), requestId: 'r4', title: 'verification', task: 'quick-edit', modelKey: 'auto' });
+			// A warning that was there before the edit, and is there after it: no new diagnostics.
+			report(rig, uri, [problem('A warning that was there all along.', 1)]);
+			await rig.changeSet.stage(PATH, [ADD], run.runId);
+			await rig.changeSet.acceptFile(PATH);
+			report(rig, uri, [problem('A warning that was there all along.', 1)]);
+			await timeout(1000);
+			await rig.save(PATH);
+			await timeout(1000);
+			const check = rig.verification.resultFor(PATH)?.check;
+			run.complete('completed');
+			const timeline = (rig.controlPlane.getRun(run.runId)?.activity.get() ?? []).filter(entry => entry.label.startsWith('Checks') || entry.label.startsWith('Running checks')).map(entry => `${entry.label} | ${entry.ok}`);
+			return { check: { kind: check?.kind, passed: check?.kind === 'ran' ? check.passed : undefined }, timeline };
+		}, 'test');
+		assert.deepStrictEqual(result, {
+			check: { kind: 'ran', passed: false },
+			timeline: [
+				'Checks not run: src/math.ts has unsaved changes, and the check reads the saved file. Save it to run the check on what you accepted | undefined',
+				'Running checks: npm: test on the accepted, saved src/math.ts | undefined',
+				'Checks failed: npm: test exited with 1 (0.0s) | false',
+			],
+		});
+	});
+
+	test('H2: with no project check configured, diagnostics that show nothing new are said to be diagnostics, and nothing says a check or a test passed', async () => {
+		const result = await withRig(async rig => {
+			const uri = rig.uri(PATH);
+			const run = rig.controlPlane.beginRun({ sessionResource: URI.parse('onyx-test://verification'), requestId: 'r5', title: 'verification', task: 'quick-edit', modelKey: 'auto' });
+			// A warning that was there before the edit, and is there after it: no new diagnostics.
+			report(rig, uri, [problem('A warning that was there all along.', 1)]);
+			await rig.changeSet.stage(PATH, [ADD], run.runId);
+			await rig.changeSet.acceptFile(PATH);
+			report(rig, uri, [problem('A warning that was there all along.', 1)]);
+			await timeout(1000);
+			run.complete('completed');
+			const labels = (rig.controlPlane.getRun(run.runId)?.activity.get() ?? []).map(entry => entry.label);
+			return { labels: labels.filter(label => label.startsWith('Verification') || label.startsWith('Checks')), saysPassed: labels.some(label => /\b(pass(ed|es)?|tests?)\b/i.test(label)), tasksRan: [...rig.tasks.ran] };
+		});
+		assert.deepStrictEqual(result, {
+			labels: ['Verification: verified — no new problems in src/math.ts after the acceptance (1 in all)'],
+			saysPassed: false,
+			tasksRan: [],
+		});
+	});
+
 	test('problems are compared by identity and with multiplicity, never by count', () => {
 		const one = (message: string, line: number, path = PATH): IOnyxProblem => ({ path, severity: 'error', source: 'ts', code: 'TS1', message, line });
 		const diff = (before: IOnyxProblem[], after: IOnyxProblem[]) => { const result = diffProblems(before, after); return { introduced: result.introduced.map(entry => entry.message), resolved: result.resolved.map(entry => entry.message) }; };
