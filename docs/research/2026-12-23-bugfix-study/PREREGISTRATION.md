@@ -112,9 +112,10 @@ The same for every arm:
 - **Clusters.** [tasks/clusters.json](tasks/clusters.json): tasks that share a source file or a test module (targeted or pre-existing) are one cluster, transitively. The held-out set has 9 clusters: Python-Markdown 4, cachetools 3, simplejson 1 and tomli 1. Markdown's `attr_list.py` task joins the toc cluster through a shared test module, and cachetools' `_descriptor.py` and `_cachedmethod.py` tasks are one cluster.
 - **Primary interval.** A cluster-robust 95% t interval:
   - the standard error is the clustered sandwich estimate, with the small-sample factor C/(C − 1);
-  - it has C − 1 degrees of freedom, with C = 9.
+  - it has C − 1 degrees of freedom, where C is the number of clusters with at least one task in the comparison: 9 when no task is missing, fewer when a missing cell takes every task of a cluster out of it.
   A percentile bootstrap over so few clusters would be anti-conservative, so it is not used for any decision. A cluster bootstrap within repositories (10,000 resamples, seed 1) is reported beside it, as a description only.
-- **Per repository.** The same estimate for Python-Markdown and for cachetools. These are reported, and the rubric reads their signs; with 4 and 3 clusters they carry little weight.
+- **Per repository.** The same estimate for Python-Markdown and for cachetools, with C counted within the repository. These are reported, and the rubric reads their signs; with 4 and 3 clusters at most, they carry little weight.
+- **The code.** [analyze-study.mts](../../../test/onyx/lab/bugfix-study/analyze-study.mts) computes everything in this section and applies the rubric. It was committed with a test on synthetic records before any confirmatory record existed, and it is one of the frozen lab files.
 - **Verdict for each primary comparison.**
   - **Supported** when the primary interval lies above 0.
   - **Reversed** when it lies below 0.
@@ -133,10 +134,12 @@ The same for every arm:
   - `study.json`;
   - each manifest's sampling, harness configuration and campaign blocks;
   - the committed `plan.jsonl`, and the plan computed from the study;
-  - the lab files that run, prompt and score a unit (`test-scorer.mts`, `run-lab.mts`, `manifest.mts`);
-  - the `src/` tree of the checkout, with no uncommitted change, and of the frozen application;
+  - `tasks/clusters.json`, against its frozen hash;
+  - the lab files that run, prompt, score, check and analyse a unit: `test-scorer.mts`, `run-lab.mts`, `manifest.mts`, and the study's `check-study.mts`, `run-study.mts`, `make-campaigns.mts` and `analyze-study.mts`;
+  - the `src/` tree of the checkout, with no uncommitted change under `src/`;
+  - the frozen application at `ONYX_LAB_APP_ROOT`, which preflight requires. It must be a clean copy made from a revision with the frozen `src/` tree, and its compiled `out/` must carry run-fresh.mts's build stamp for a clean, successful build of such a revision. run-lab.mts loads the scorer's compiled modules, the outcome rule (`labTestOutcome`) and the single-request prompt from that `out/`, the same compiled code the application runs;
   - the runtime's digest of the model.
-  Phase two therefore runs from a checkout and a frozen application whose `src/` is the frozen tree.
+  Phase two therefore runs from a checkout and a frozen application whose `src/` is the frozen tree. A change to `src/` on main before the campaign starts needs a new freeze, recorded as a dated amendment here, before any confirmatory cell runs.
 - **postflight**, after the campaigns, fails on any of these:
   - a missing cell, a duplicate cell or a cell outside the plan;
   - an agent record whose trace names another digest, seed, completion cap or configuration hash;
@@ -150,7 +153,7 @@ The same for every arm:
 - **Redaction.** Committed traces are `traces/shared.jsonl`, written by `check-study.mts redact`.
   - It replaces the temporary folder, the home folder, the Onyx checkout and the task repository's path with `<temporary>`, `~`, `<onyx>` and `<task repository>`.
   - It records each rule's count in `traces/redaction.json`, and it fails if a user or temporary folder path is left.
-  - The unredacted records are not committed. Rescoring from the shared traces gives the same verdicts and scores; this was checked on the smoke set's agent campaign.
+  - The unredacted records are not committed. Rescoring from the shared traces gives the same results. This was checked on all three campaigns of the second smoke run: each `traces/shared.jsonl` was copied to `traces/records.jsonl` in a copy of the study, and `run-lab.mts … --rescore` gave the same unit, score, success, exact, verdict, solved, keepsPassing and notRun for all 16 cells as the committed results.jsonl.
 
 ## Smoke set
 
@@ -165,6 +168,8 @@ The same for every arm:
 - **Application failures.** An application that stops is started again by the launcher, up to three times without progress, and then the campaign fails. Its records so far stand, the rest are missing cells, and run-study.mts stops.
 - **Scorer failures.**
   - A proposal's targeted or pre-existing run that times out at 60 seconds is the proposal's outcome: not solved, with the note kept.
+  - **The scoring pass that stands.** For every cell, it is the campaign's own scoring pass: the results.jsonl that run-lab.mts writes at the end of the campaign's last session, which scores every record of that campaign in one pass. No cell is rescored on its own, for a time-out or for any other reason.
+  - **When `--rescore` may be used.** Only on every cell of a set at once, after all its campaigns have run, into a copy of the study. Its results are reported beside the original, and never replace it.
   - A scorer run that is refused, hits the consent limit, or times out on the base or the reference is an infrastructure failure. postflight fails on it, and the cause is found and recorded before any analysis.
 - **A stopped or killed campaign.** It resumes at the next cell without a record. A unit in flight when it was stopped leaves no record and runs again.
 - **Failing controls.** If postflight fails for any other reason, the analysis is not run until the cause is found and recorded. A cell found to be wrong (for example, scored against a changed test) is reported and removed from the analysis with its reason; it is not run again with a different seed.

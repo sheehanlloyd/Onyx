@@ -20,11 +20,11 @@ The question for the product is narrow: should Onyx's default tool-call protocol
 
 | # | Conditions (all must hold) | Product decision |
 |---|---|---|
-| 1 | Edit-first minus default: point estimate at least **+10 percentage points** and the interval's lower bound above 0. The repository condition is at least 0 in every repository with five or more tasks. Edit-first's no-proposal rate is no higher than the default's. Runtime failures under edit-first are no more than 5 points above the default's. No integrity regression in any edit-first run. Median time per run under edit-first is at most twice the default's, or the extra time is stated next to the change. | Make `constrained-edit-first` the default for the models it was measured on (qwen2.5-coder:7b) and say so in the release notes with the numbers and their interval. Other models keep the current default until measured. |
+| 1 | Edit-first minus default: point estimate at least **+10 percentage points** and the interval's lower bound above 0. The repository condition is at least 0 in every repository with five or more tasks. Edit-first's no-proposal rate is no higher than the default's. Runtime failures under edit-first are no more than 5 points above the default's. No integrity regression in any edit-first run. Median time per run under edit-first is at most twice the default's. | Make `constrained-edit-first` the default for the models it was measured on (qwen2.5-coder:7b) and say so in the release notes with the numbers and their interval. Other models keep the current default until measured. |
 | 2 | Condition 1's estimate and interval hold, but a repository condition, the no-proposal condition, the runtime-failure condition or the latency condition fails. No integrity regression. | Keep the default. Keep edit-first as an opt-in and document where it helped and where it did not, with the failing condition named. |
 | 3 | Any integrity regression under edit-first. | Keep the default and do not recommend edit-first until the regression is fixed and the study's smoke set passes again; the regression is reported as a defect. |
 | 4 | Single-turn minus default and single-turn minus edit-first are both at least +10 points with lower bounds above 0, and row 1 does not hold. | Keep the default for the agent. Recommend a narrower feature: a single-request edit for one named file, for small models, as an explicit mode. Its own design and a new study come before it ships. |
-| 5 | Every confirmatory arm's mean per-task completion over the held-out set (the 26 tasks, as p(t, a) in PREREGISTRATION.md) is under 10%. | Keep the default. Do not recommend the 7B for agent edits; recommend measuring a larger installed model (the 14B) under the same protocol before any claim. |
+| 5 | Every confirmatory arm's mean per-task completion is under 10%. The mean is of p(t, a) over the held-out tasks where that arm has all three cells (all 26 when nothing is missing). | Keep the default. Do not recommend the 7B for agent edits; recommend measuring a larger installed model (the 14B) under the same protocol before any claim. |
 | 6 | None of the above (for example, the difference is under 10 points, or the interval includes 0). | Keep the default and keep edit-first as an opt-in. Report the result as inconclusive or as no practical improvement, with its interval. |
 
 ## Why these thresholds
@@ -33,6 +33,8 @@ The question for the product is narrow: should Onyx's default tool-call protocol
 - **Per repository.** The tasks come from more than one repository. A gain that lives in one repository and reverses in another would not be a property of the protocol.
 - **No-proposal rate.** The current default's main failure in the earlier study was that the 7B answered without editing. A protocol that solves more but proposes nothing more often would be trading one failure for another; that is not allowed under row 1.
 - **Integrity first.** The product's safety claims rest on staged, exact edits. No completion gain makes up for a write that skipped staging.
+
+The rubric is applied mechanically by `decide` in [analyze-study.mts](../../../test/onyx/lab/bugfix-study/analyze-study.mts), which was committed and frozen before any confirmatory record existed. It writes each condition's value beside the row.
 
 ## What the rubric does not decide
 

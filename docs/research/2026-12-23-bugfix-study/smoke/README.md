@@ -39,6 +39,8 @@ A median of four units is the mean of the middle two.
   - no scorer note on any cell;
   - integrity counts all zero.
 
+`analysis.json` beside this page is `analyze-study.mts` run on these 16 cells, only to check that the analysis reads real records. Every comparison is at a floor, and it decides nothing.
+
 Files in each campaign folder:
 - **Committed.** `manifest.json`, `campaign.json`, `results.jsonl`, `summary.json`, `traces/shared.jsonl` (the records with machine paths replaced) and `traces/redaction.json` (the rules and their counts: one temporary-folder path in the agent campaign, none in the others).
 - **Not committed.** `traces/records.jsonl`, the unredacted records.

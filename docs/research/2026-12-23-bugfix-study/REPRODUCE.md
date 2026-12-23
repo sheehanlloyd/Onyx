@@ -10,7 +10,7 @@ Clone with `GIT_LFS_SKIP_SMUDGE=1` (for example `GIT_LFS_SKIP_SMUDGE=1 git clone
 |---|---|---|---|
 | Quick (replay) | `node test/onyx/lab/compare-protocols.mts` | The earlier study's recorded runs of two tasks side by side, qwen2.5-coder:7b under the default protocol and under edit-first. `empty-average-1` is a recorded success (edit-first solved it by its tests). `roman-numerals-1` is a recorded failure (edit-first staged a patch and the new test still failed). Replayed from `docs/research/results/2026-12-02-test-protocol/`; no model runs. | 2026-12-23: ran from a fresh clone of `11f5765fc2f` with no `node_modules` and no `out/`, exit 0. Its only imports are Node's `fs`, `path` and `url`. |
 | Quick (replay) | `node test/onyx/lab/compare-protocols.mts <task-id> --json` | The same for any held-out task of that study, as JSON. | as above |
-| Quick (checks) | `node --test test/onyx/lab/bugfix-study/study.test.mts` | This study's frozen task set is consistent. The freeze matches the files and the hidden tests. No family is on both sides of the split. Every exclusion has a reason. Every task was verified twice. Preflight catches each kind of drift tried. The per-task run cap scores 156 of 156 perfect fixes in a simulation where counting per command scores 90. The controls catch missing, duplicate and mismatched cells and unscored proposals. Needs `git`; no model, no network. | 2026-12-23: 13 tests passed from a fresh clone of this branch with no `node_modules` and no `out/`. |
+| Quick (checks) | `node --test test/onyx/lab/bugfix-study/study.test.mts` | This study's frozen task set is consistent. The freeze matches the files and the hidden tests. No family is on both sides of the split. Every exclusion has a reason. Every task was verified twice. Preflight catches each kind of drift tried. The per-task run cap scores 156 of 156 perfect fixes in a simulation where counting per command scores 90. The controls catch missing, duplicate and mismatched cells and unscored proposals. `clusters.json` is what its rule gives, and the analysis and rubric give the hand-checked answers on synthetic records. Needs `git`; no model, no network. | 2026-12-23: 16 tests passed from a fresh clone of this branch with no `node_modules` and no `out/`. |
 
 Once the confirmatory campaign has run, its recount script will be listed here as a Quick command. It is not there yet, because nothing has run.
 
@@ -37,7 +37,10 @@ A rerun runs the model again. It does not reproduce the records byte for byte: d
   - per unit, 600 seconds, 2,457 completion tokens a request for every arm, and 8 turns with a 16,384-token context for the agent;
   - 12 hours of machine time for the confirmatory campaigns and 4 for the exploratory ones, enforced by run-study.mts.
 - **Source tree.** The checkout and the frozen application must have the `src/` tree the freeze names (preflight fails otherwise). Run from the commit that froze the protocol, or from one whose `src/` is the same tree.
-- **The application.** For the agent arms (tier A), a frozen copy of the compiled application: `pnpm run transpile-client`, then `node test/onyx/lab/freeze-app.mts`, then set `ONYX_LAB_APP_ROOT=.build/campaign-root`.
+- **The application.** A frozen copy of the compiled application, which preflight requires for every arm: the launcher loads the scorer, the outcome rule and the single-request prompt from its `out/`. Make it in this order:
+  1. `node test/onyx/run-fresh.mts --stamp-only`, which builds `out/` and stamps it with the revision it was built from.
+  2. `node test/onyx/lab/freeze-app.mts`.
+  3. Set `ONYX_LAB_APP_ROOT=.build/campaign-root`.
 
 | Tier | Command | Runs |
 |---|---|---|
