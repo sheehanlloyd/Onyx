@@ -186,6 +186,8 @@ An independent review of the first version found four defects in the controls. T
 
 The first smoke run's records are in this branch's history, at `2a1754ed13b`. The held-out tasks are the same 26, with the same trees and hidden tests. Their commit hashes changed because the base commit's message no longer names the upstream commit.
 
+A second review added controls (the clusters pinned, the compiled code loaded from the frozen application and its build stamp checked, the analysis committed and frozen). Then main took five pull requests that change `src/` (#61, #63, #64, #65, #66). The final freeze pins main's `src/` tree at `b173d71b191` (`d6bd72c6fd8`); the frozen application is this branch at `2b1b71c44fa`, which has that tree. Only the code hashes and the plans, which carry them, changed: the held-out tasks, hidden tests, clusters, arms, seeds, budgets, caps and rubric are as before. The smoke set was run a third time on it; the second run's records are in this branch's history at `8b70d210e65`.
+
 ## Deliverable
 
 - **What the second pull request holds.**
