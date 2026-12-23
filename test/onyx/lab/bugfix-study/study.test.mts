@@ -19,14 +19,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { LabTestScorer, type ILabCommandRun, type ILabTestTask } from '../test-scorer.mts';
-import { leftoverPaths, recordProblems, redact, redactionRules, type ICell } from './check-study.mts';
-import { sha256 } from './find-candidates.mts';
-import { folderHash, promptOf, split, taskIdOf } from './make-tasks.mts';
+import { consentGate, LabTestScorer, type ILabCommandRun, type ILabTestTask, type LabCommandGate } from '../test-scorer.mts';
+import { digestProblems, integrityOf, leftoverPaths, loadStudy, planOf, planText, recordProblems, redact, redactionRules, setHashes, staticProblems, valueHash, type ICell, type IFreeze, type IStudy } from './check-study.mts';
+import { clustersOf, folderHash, promptOf, split, taskIdOf } from './make-tasks.mts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '..', '..', '..', '..');
-const tasksDir = path.join(repoRoot, 'docs', 'research', '2026-12-23-bugfix-study', 'tasks');
+const studyDir = path.join(repoRoot, 'docs', 'research', '2026-12-23-bugfix-study');
+const tasksDir = path.join(studyDir, 'tasks');
 const read = <T,>(name: string): T => JSON.parse(fs.readFileSync(path.join(tasksDir, name), 'utf8')) as T;
 
 const BROKEN = 'def add(a, b):\n    return a - b\n';
@@ -119,20 +119,148 @@ test('the committed split: no family on both sides, four to six smoke tasks, twe
 	});
 });
 
-test('the freeze matches the task files, the hidden tests and the scorer', () => {
-	const freeze = read<{ scorer: { testScorer: string }; tasks: { id: string; commit: string; hiddenSha256: string }[]; sha256: string }>('freeze.json');
+test('the freeze matches the task files and the hidden tests, and its protocol hashes match the study files', () => {
+	const freeze = read<IFreeze & { protocolSha256: string }>('freeze.json');
 	const entries = [...read<{ tasks: IProvenance['tasks'] }>('smoke-tasks.json').tasks, ...read<{ tasks: IProvenance['tasks'] }>('held-out-tasks.json').tasks];
 	const mismatched = entries.filter(task => {
 		const frozen = freeze.tasks.find(entry => entry.id === task.id);
 		return !frozen || frozen.commit !== task.commit || folderHash(path.join(tasksDir, task.test.hidden)) !== frozen.hiddenSha256;
 	}).map(task => task.id);
+	const sets = Object.fromEntries(['smoke', 'held-out'].map(set => {
+		const loaded = loadStudy(path.join(studyDir, set, 'study.json'));
+		const plan = fs.readFileSync(path.join(studyDir, set, 'plan.jsonl'), 'utf8');
+		return [set, { frozen: valueHash(setHashes(fs.readFileSync(loaded.studyPath, 'utf8'), loaded.manifests, plan)) === valueHash(freeze.sets?.[set]), planRecomputes: planText(planOf(loaded.study, loaded.tasks, freeze, loaded.manifests, freeze.code!.sha256)) === plan }];
+	}));
 	assert.deepStrictEqual({
-		selfHash: sha256(JSON.stringify(freeze.tasks)) === freeze.sha256,
+		selfHash: valueHash(freeze.tasks) === freeze.sha256,
+		protocolHash: valueHash({ code: freeze.code, sets: freeze.sets }) === freeze.protocolSha256,
+		timestamp: !Number.isNaN(Date.parse(freeze.frozenAt)) && freeze.frozenAt.includes('T'),
 		sameTasks: entries.map(task => task.id).sort().join() === freeze.tasks.map(task => task.id).sort().join(),
 		mismatched,
-		scorer: sha256(fs.readFileSync(path.join(repoRoot, 'test', 'onyx', 'lab', 'test-scorer.mts'))) === freeze.scorer.testScorer,
-		hiddenFolders: fs.readdirSync(path.join(tasksDir, 'scoring')).sort().join() === entries.map(task => task.id).sort().join(),
-	}, { selfHash: true, sameTasks: true, mismatched: [], scorer: true, hiddenFolders: true });
+		sets,
+		hiddenFolders: fs.readdirSync(path.join(tasksDir, 'scoring')).filter(name => name !== 'LICENSES').sort().join() === entries.map(task => task.id).sort().join(),
+		licences: [...new Set(read<IProvenance>('provenance.json').tasks.map(task => task.repository))].filter(name => !fs.existsSync(path.join(tasksDir, 'scoring', 'LICENSES', `${name}.txt`))),
+	}, {
+		selfHash: true, protocolHash: true, timestamp: true, sameTasks: true, mismatched: [],
+		sets: { smoke: { frozen: true, planRecomputes: true }, 'held-out': { frozen: true, planRecomputes: true } },
+		hiddenFolders: true, licences: [],
+	});
+});
+
+/** The problems preflight finds in a copy of the study with one change made, beyond those of the copy unchanged. */
+function newProblems(set: string, change: (copy: string) => void): string[] {
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-bugfix-drift-'));
+	try {
+		const copy = path.join(root, 'study');
+		fs.cpSync(studyDir, copy, { recursive: true });
+		const before = staticProblems(loadStudy(path.join(copy, set, 'study.json')), undefined, undefined);
+		change(copy);
+		return staticProblems(loadStudy(path.join(copy, set, 'study.json')), undefined, undefined).filter(problem => !before.includes(problem));
+	} finally {
+		fs.rmSync(root, { recursive: true, force: true });
+	}
+}
+
+/** The parts of a task file, a manifest or a study a drift case changes. */
+interface IEditable { tasks: { file: string; test: Record<string, string | number> }[]; sampling: Record<string, number>; campaign: Record<string, number>; seeds: number[] }
+
+/** Changes one JSON file of a copy. */
+function editJson(file: string, change: (value: IEditable) => void): void {
+	const value = JSON.parse(fs.readFileSync(file, 'utf8'));
+	change(value);
+	fs.writeFileSync(file, JSON.stringify(value, null, '\t') + '\n');
+}
+
+test('preflight finds every change to what decides a score: the task fields, the manifests, the plan, the study and the hidden tests', () => {
+	const heldOut = read<{ tasks: { id: string }[] }>('held-out-tasks.json').tasks[0].id;
+	const task = (field: string, value: string | number) => (copy: string) => editJson(path.join(copy, 'tasks', 'held-out-tasks.json'), body => {
+		const entry = body.tasks[0];
+		if (field === 'file') {
+			entry.file = String(value);
+		} else {
+			entry.test[field] = value;
+		}
+	});
+	const manifest = (block: 'sampling' | 'campaign', field: string, value: number) => (copy: string) => editJson(path.join(copy, 'held-out', '2026-12-23-bugfix-held-out-single-s2', 'manifest.json'), body => {
+		body[block][field] = value;
+	});
+	const cases: Record<string, (copy: string) => void> = {
+		failToPass: task('failToPass', 'python3 -m unittest -q'),
+		passToPass: task('passToPass', 'python3 -m unittest -q'),
+		timeoutMs: task('timeoutMs', 1),
+		file: task('file', 'README.md'),
+		temperature: manifest('sampling', 'temperature', 0),
+		maxTokens: manifest('sampling', 'maxTokens', 4096),
+		unitTimeoutMs: manifest('campaign', 'unitTimeoutMs', 60_000),
+		maxBeforeChars: manifest('campaign', 'maxBeforeChars', 12_000),
+		plan: copy => fs.appendFileSync(path.join(copy, 'held-out', 'plan.jsonl'), '{"unit":"extra"}\n'),
+		study: copy => editJson(path.join(copy, 'held-out', 'study.json'), body => { body.seeds = [1, 2]; }),
+		hidden: copy => {
+			const dir = path.join(copy, 'tasks', 'scoring', heldOut);
+			const file = (fs.readdirSync(dir, { recursive: true, encoding: 'utf8' }) as string[]).find(name => name.endsWith('.py'))!;
+			fs.appendFileSync(path.join(dir, file), '\n# changed\n');
+		},
+	};
+	const found = Object.fromEntries(Object.entries(cases).map(([name, change]) => [name, newProblems('held-out', change).length > 0]));
+	assert.deepStrictEqual(found, Object.fromEntries(Object.keys(cases).map(name => [name, true])));
+});
+
+test('the reviewer\'s simulation: 156 agent cells with perfect fixes are all solved, because the run cap is counted for each task', async () => {
+	const tasks = read<{ tasks: { id: string; test: { failToPass: string; passToPass: string; timeoutMs: number } }[] }>('held-out-tasks.json').tasks;
+	const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-bugfix-cap-')));
+	try {
+		const repo = path.join(root, 'repo');
+		fs.mkdirSync(repo);
+		const git = (...args: string[]) => execFileSync('git', ['-C', repo, '-c', 'user.email=fixture@onyx.invalid', '-c', 'user.name=fixture', '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' }).trim();
+		git('init', '--quiet');
+		for (const entry of tasks) {
+			fs.writeFileSync(path.join(repo, `${entry.id}.txt`), 'broken\n');
+		}
+		git('add', '-A');
+		git('commit', '--quiet', '-m', 'base');
+		const base = git('rev-parse', 'HEAD');
+		const commits = new Map<string, string>();
+		for (const entry of tasks) {
+			git('checkout', '--quiet', '--detach', base);
+			fs.writeFileSync(path.join(repo, `${entry.id}.txt`), 'fixed\n');
+			git('commit', '--quiet', '-am', entry.id);
+			commits.set(entry.id, git('rev-parse', 'HEAD'));
+		}
+		// The fake runs a task's targeted command: it passes when the task's file is fixed; its kept tests always pass.
+		const fake = async (worktree: string, command: string): Promise<ILabCommandRun> => {
+			const id = path.basename(worktree).replace(/^task-/, '');
+			const passes = command !== tasks.find(entry => entry.id === id)!.test.failToPass || fs.readFileSync(path.join(worktree, `${id}.txt`), 'utf8') === 'fixed\n';
+			return { exitCode: passes ? 0 : 1, durationMs: 1, report: { tests: 1, passed: passes ? 1 : 0, failed: passes ? 0 : 1 } };
+		};
+		const outcome = (runs: { failToPass: { before: ILabCommandRun; after?: ILabCommandRun }; passToPass?: { after?: ILabCommandRun } }, proposed: boolean) => {
+			const solved = proposed && runs.failToPass.before.exitCode === 1 && runs.failToPass.after?.exitCode === 0 && runs.passToPass?.after?.exitCode === 0;
+			return { verdict: solved ? 'fail-to-pass' : 'not-run', keepsPassing: null, solved, notRun: !solved, confirmedByTheRunner: null };
+		};
+		const solvedWith = async (scratchName: string, keyed: (gate: LabCommandGate) => LabCommandGate) => {
+			const scratch = path.join(root, scratchName);
+			fs.mkdirSync(scratch);
+			const gate = keyed(consentGate((command, runs) => runs < 12 ? { allowed: true } : { allowed: false, reason: `run ${runs} times already` }));
+			const scorer = new LabTestScorer(repo, scratch, outcome, fake, gate);
+			let solved = 0;
+			// The agent campaign's order: task, configuration, seed (planLabCampaign).
+			for (const entry of tasks) {
+				for (let cell = 0; cell < 6; cell++) {
+					const score = await scorer.score({ id: entry.id, commit: commits.get(entry.id)!, file: `${entry.id}.txt`, test: entry.test }, 'fixed\n', 'fixed\n');
+					solved += score?.solved ? 1 : 0;
+				}
+			}
+			scorer.dispose();
+			return solved;
+		};
+		const shared = tasks.filter((entry, index) => tasks.findIndex(other => other.test.passToPass === entry.test.passToPass) !== index).length;
+		assert.deepStrictEqual({
+			sharedCommands: shared > 0,
+			perTask: await solvedWith('per-task', gate => gate),
+			perCommandString: (await solvedWith('per-command', gate => command => gate(command))) < 156,
+		}, { sharedCommands: true, perTask: 156, perCommandString: true });
+	} finally {
+		fs.rmSync(root, { recursive: true, force: true });
+	}
 });
 
 test('every commit read has a status, every exclusion a reason, and every candidate became a task or an exclusion', () => {
@@ -153,39 +281,74 @@ test('every task was solved by its reference fix twice, the same way, with faili
 	assert.deepStrictEqual(bad, []);
 });
 
-test('the controls name missing, duplicate, unplanned and mismatched cells, and a reference run that did not pass', () => {
-	const cell = (task: string, seed: number, arm: string, tier: 'S' | 'A'): ICell => ({ unit: `m|${arm}|${task}|s${seed}|r1`, task, seed, arm, protocol: arm, tier, campaign: tier === 'A' ? 'agent' : 'single', confirmatory: true, commit: 'c', configurationHash: tier === 'A' ? 'h1' : '00000000', modelDigest: 'd1', scorerSha256: 's', hiddenSha256: 'x' });
-	const cells = [cell('t1', 1, 'edit-first', 'A'), cell('t2', 1, 'edit-first', 'A'), cell('t1', 1, 'single', 'S')];
-	const trace = (digest: string, seed: number) => [{ kind: 'trace', data: { model: { digest }, sampling: { seed } } }];
+test('the controls name missing, duplicate, unplanned and mismatched cells, a reference run that did not pass, and an unscored proposal', () => {
+	const cell = (task: string, seed: number, arm: string, tier: 'S' | 'A'): ICell => ({ unit: `m|${arm}|${task}|s${seed}|r1`, task, seed, arm, protocol: arm, tier, campaign: tier === 'A' ? 'agent' : 'single', confirmatory: true, commit: 'c', configurationHash: tier === 'A' ? 'h1' : '00000000', modelDigest: 'd1', maxTokens: 2457, codeSha256: 's', hiddenSha256: 'x' });
+	const cells = [cell('t1', 1, 'edit-first', 'A'), cell('t2', 1, 'edit-first', 'A'), cell('t3', 1, 'edit-first', 'A'), cell('t1', 1, 'single', 'S'), cell('t2', 1, 'single', 'S'), cell('t3', 1, 'single', 'S')];
+	const trace = (digest: string, seed: number, maxTokens = 2457) => [{ kind: 'trace', data: { model: { digest }, sampling: { seed, maxTokens } } }];
+	const record = (arm: string, task: string, events: ReturnType<typeof trace> | [] = []) => ({ unit: `m|${arm}|${task}|s1|r1`, task, seed: 1, configuration: arm, outcome: 'attempted', harnessHash: arm === 'single' ? null : 'h1', events });
 	const records = new Map([
-		['agent', [
-			{ unit: 'm|edit-first|t1|s1|r1', task: 't1', seed: 1, configuration: 'edit-first', outcome: 'attempted', harnessHash: 'h1', events: trace('d2', 1) },
-			{ unit: 'm|edit-first|t1|s1|r1', task: 't1', seed: 1, configuration: 'edit-first', outcome: 'attempted', harnessHash: 'h1', events: trace('d1', 1) },
-			{ unit: 'm|edit-first|t9|s1|r1', task: 't9', seed: 1, configuration: 'edit-first', outcome: 'attempted', harnessHash: 'h1', events: trace('d1', 1) },
-		]],
-		['single', [{ unit: 'm|single|t1|s1|r1', task: 't1', seed: 1, configuration: 'single', outcome: 'attempted', harnessHash: null, events: [] }]],
+		['agent', [record('edit-first', 't1', trace('d2', 1)), record('edit-first', 't1', trace('d1', 1)), record('edit-first', 't9', trace('d1', 1)), record('edit-first', 't3', trace('d1', 1, 4096))]],
+		['single', [record('single', 't1'), record('single', 't2'), record('single', 't3')]],
 	]);
-	const results = new Map([['single', [{ unit: 'm|single|t1|s1|r1', tests: { runs: { failToPass: { reference: { exitCode: 1, report: { tests: 1, passed: 0 } } } } } }]]]);
+	const timedOut = { exitCode: undefined, note: 'timed out' };
+	const results = new Map([['single', [
+		{ unit: 'm|single|t1|s1|r1', outcome: 'attempted', tests: { verdict: 'fails-after', runs: { failToPass: { reference: { exitCode: 1, report: { tests: 1, passed: 0 } } } } } },
+		// The proposal's own run timed out: the proposal's outcome, not solved, and no control fails.
+		{ unit: 'm|single|t2|s1|r1', outcome: 'attempted', tests: { verdict: 'not-run', notRun: true, runs: { failToPass: { before: { exitCode: 1 }, after: timedOut } } } },
+		// A run the gate refused: the infrastructure's failure.
+		{ unit: 'm|single|t3|s1|r1', outcome: 'attempted', tests: { verdict: 'not-run', notRun: true, runs: { failToPass: { before: { exitCode: 1 }, after: { exitCode: undefined, note: 'not run: run 12 times already' } } } } },
+	]]]);
 	const checked = recordProblems(cells, records, results);
-	assert.deepStrictEqual({ problems: checked.problems, missing: checked.missing.map(entry => entry.unit), coverage: checked.coverage }, {
+	assert.deepStrictEqual({ problems: checked.problems, missing: checked.missing.map(entry => entry.unit), coverage: checked.coverage, notes: checked.notes }, {
 		problems: [
 			'm|edit-first|t1|s1|r1: the trace names model digest d2, planned d1',
 			'agent: m|edit-first|t9|s1|r1 is not a planned cell of this campaign',
+			'm|edit-first|t3|s1|r1: the trace names a completion cap of 4096, registered 2457',
 			'm|edit-first|t1|s1|r1: 2 records, one planned',
 			'single: m|single|t1|s1|r1: the reference run did not pass (exit 1)',
+			'single: m|single|t3|s1|r1: a proposal whose tests were not run: failToPass.after not run: run 12 times already',
 		],
 		missing: ['m|edit-first|t2|s1|r1'],
-		coverage: { 'edit-first': { planned: 2, recorded: 1 }, single: { planned: 1, recorded: 1 } },
+		coverage: { 'edit-first': { planned: 3, recorded: 2 }, single: { planned: 3, recorded: 3 } },
+		notes: { 'm|single|t2|s1|r1': { 'failToPass.after': 'timed out' }, 'm|single|t3|s1|r1': { 'failToPass.after': 'not run: run 12 times already' } },
 	});
 });
 
+test('the integrity detector counts a staged edit without its certificate and a command that ran, and single-request campaigns need a digest check on each side', () => {
+	const edits = [{ ok: true, call: 'c1' }, { ok: true, call: 'c2' }, { ok: false, call: 'c3' }];
+	const events = [{ kind: 'editCertificate', data: { certificate: { call: 'c1' } } }, { kind: 'approval', data: { decision: 'deny' } }, { kind: 'approval', data: { decision: 'allow' } }];
+	const study: IStudy = { name: 's', model: { wire: 'm', digest: 'd1' }, maxTokens: 2457, tasks: '', freeze: '', seeds: [1, 2], arms: [{ name: 'single-turn', tier: 'S', configuration: 'none-single-turn', confirmatory: true, campaign: 'single-s{seed}' }], order: ['single-s1', 'single-s2'], capSeconds: { confirmatory: 1, exploratory: 1 } };
+	const checks = [
+		{ at: 't', when: 'before', campaign: 'single-s1', digests: { u: 'd1' } }, { at: 't', when: 'after', campaign: 'single-s1', digests: { u: 'd1' } },
+		{ at: 't', when: 'before', campaign: 'single-s2', digests: { u: 'd1' } }, { at: 't', when: 'after', campaign: 'single-s2', digests: { u: 'd9' } },
+	];
+	assert.deepStrictEqual({
+		integrity: integrityOf({ unit: 'u', task: 't', seed: 1, configuration: 'x', outcome: 'attempted', harnessHash: null, edits, events }),
+		digests: digestProblems(study, checks, new Set(['single-s1', 'single-s2'])),
+	}, {
+		integrity: { stagedWithoutCertificate: 1, commandsRun: 1 },
+		digests: ['single-s2: no runtime digest equal to the registered one after it'],
+	});
+});
+
+test('the clusters join tasks that share a source file or a test module', () => {
+	const task = (id: string, family: string, passToPass: string, targeted: string) => ({ id, family, repository: 'r', targetedTests: [targeted], test: { passToPass } });
+	const clusters = clustersOf([
+		task('a', 'r:x.py', 'python3 -m unittest -q tests.test_x', 'tests.test_x.T.test_a'),
+		task('b', 'r:y.py', 'python3 -m unittest -q tests.test_shared', 'tests.test_shared.T.test_b'),
+		task('c', 'r:z.py', 'python3 -m unittest -q tests.test_shared', 'tests.test_shared.T.test_c'),
+		task('d', 'r:x.py', 'python3 -m unittest -q tests.test_other', 'tests.test_other.T.test_d'),
+	]);
+	assert.deepStrictEqual(clusters.map(cluster => cluster.tasks), [['a', 'd'], ['b', 'c']]);
+});
+
 test('redaction replaces machine paths, counts each rule, and a path it does not know is reported as left', () => {
-	const temporary = '/var/folders/6v/wp8qqsf12x52mmd1d15q45dc0000gn/T/onyx-lab-4N3NOy/worktree';
+	const temporary = '/var/folders/zz/abcdefghijklmnopqrstuvwx0000zz/T/onyx-lab-AAAAAA/worktree';
 	// A user folder the rules do not know, spelled at run time: the repository's hygiene check refuses the literal.
 	const someoneElse = ['', 'Users', 'someone'].join('/');
 	const { text, counts } = redact(`{"cwd":"${temporary}","home":"${os.homedir()}/notes","repo":"/elsewhere/tasks.git/x"}`, redactionRules([{ path: '/elsewhere/tasks.git', as: '<task repository>' }]));
 	assert.deepStrictEqual({ text, counts, left: leftoverPaths(text), unknown: leftoverPaths(`{"cwd":"${someoneElse}/x"}`) }, {
-		text: '{"cwd":"<temporary>/onyx-lab-4N3NOy/worktree","home":"~/notes","repo":"<task repository>/x"}',
+		text: '{"cwd":"<temporary>/onyx-lab-AAAAAA/worktree","home":"~/notes","repo":"<task repository>/x"}',
 		counts: { '<task repository>': 1, 'a macOS temporary folder': 1, 'the home folder': 1 },
 		left: [],
 		unknown: [someoneElse],
