@@ -1,6 +1,6 @@
 # Architecture
 
-Onyx is a code editor for macOS forked from [Code - OSS](https://github.com/microsoft/vscode). Requests go to a model runtime on your machine: Ollama is the supported one, and LM Studio, llama.cpp, vLLM and other OpenAI-compatible servers are best effort. Where a model then runs is what that runtime reports. Onyx has no telemetry of its own. Its other outbound requests go to Open VSX when you use the Extensions view and to GitHub when you run the update check ([SUPPORT.md](./SUPPORT.md)).
+Onyx is a code editor for macOS forked from [Code - OSS](https://github.com/microsoft/vscode). Requests go to a model runtime on your machine: Ollama is the supported one, and LM Studio, llama.cpp, vLLM and other OpenAI-compatible servers are best effort. Where a model then runs is what that runtime reports. Onyx has no telemetry of its own: `product.json` names no telemetry or crash-upload endpoint. By default its other outbound requests go to Open VSX and its file host when you use the Extensions view and to api.github.com when you run the update check. Endpoints you configure, and features you switch on, reach the hosts listed in [SUPPORT.md](./SUPPORT.md) and [.github/SECURITY.md](../.github/SECURITY.md).
 
 The agent is built around local inference. The harness depends on the model: prompt style, tool count, temperature and context budget come from a per-model capability profile. The router uses measurements taken on your hardware to choose among your models. A control plane shows what the agent is doing and what it costs in compute.
 

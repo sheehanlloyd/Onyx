@@ -35,8 +35,8 @@ when you run `Onyx: Check for Updates`. The egress audit (`R-60`,
 machine, and found none to another host at startup or while the window was idle;
 `docs/progress/production-readiness.md` has the table and says what the method
 could not see. The audit was last run on 2026-12-18, on the packaged Onyx build of
-`12c719ce566` (`docs/progress/egress-audit.json`); code under `src/` has changed since that
-build: it found no direct connection to a
+`12c719ce566` (`docs/progress/egress-audit.json`). Code under `src/` has changed since that
+build. In that run, it found no direct connection to a
 non-loopback address in any phase (the hosts above were reached through the audit's proxy,
 and no host outside that list in the default phases), and with the shipped defaults no request for
 a JSON schema or a package record; each of those two went out only after its
