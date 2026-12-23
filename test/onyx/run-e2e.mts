@@ -542,13 +542,19 @@ function journalDir(): string | undefined {
 }
 
 /** Every journaled run, oldest first, with its events parsed. */
+/**
+ * Runs made by the check of a window that has used only the inline edit. They are left out of every
+ * later read of the journal and the run index, so the checks after it see the runs they always saw.
+ */
+const windowStartRunIds = new Set<string>();
+
 function readRuns() {
 	const dir = journalDir();
 	if (!dir) {
 		return [];
 	}
 	return fs.readdirSync(dir)
-		.filter(name => name.endsWith('.jsonl'))
+		.filter(name => name.endsWith('.jsonl') && ![...windowStartRunIds].some(runId => name.startsWith(runId)))
 		.sort()
 		.map(name => {
 			const raw = fs.readFileSync(path.join(dir, name), 'utf8');
@@ -675,7 +681,7 @@ function readRunIndex(): { title: string; task: string; status: string; runId: s
 		return [];
 	}
 	try {
-		return JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+		return (JSON.parse(fs.readFileSync(indexPath, 'utf8')) as { title: string; task: string; status: string; runId: string }[]).filter(run => !windowStartRunIds.has(run.runId));
 	} catch {
 		return [];
 	}
@@ -852,6 +858,46 @@ async function main() {
 	await sleep(15000);
 
 	await dismissOnboarding(0);
+
+	// --- An inline edit accepted in a window that has used nothing else is verified. Nothing so far made the agent
+	// loop or opened Onyx Changes, the verification service's only other dependents, so here it exists only if the
+	// window's own start makes it; the inline edit step further down runs after agent runs, which always made it.
+	// Found by a real-model run on the packaged build of 96e37c88b26, where this acceptance was never verified.
+	{
+		await openFile('math.ts');
+		pw('press', toDocumentStart);
+		for (let i = 0; i < 3; i++) {
+			pw('press', 'Shift+ArrowDown');
+		}
+		pw('press', `${mod}+i`);
+		await sleep(1500);
+		pw('run-code', 'async (page) => { const input = await page.$(".onyx-inline-edit-input"); if (input) { await input.fill("mark this function"); } }');
+		pw('press', 'Enter');
+		const inBuffer = () => pwValue(pw('run-code', `async (page) => page.evaluate(() => String(Array.from(document.querySelectorAll('.editor-instance .view-line')).some(l => (l.textContent || '').includes('edited-by-mock'))))`)) === 'true';
+		const staged = () => pwValue(pw('run-code', `async (page) => page.evaluate(() => String(!!document.querySelector('.onyx-inline-hunk')))`)) === 'true';
+		await waitUntil(() => staged());
+		focusEditor();
+		pw('press', `${mod}+Enter`);
+		await waitUntil(() => inBuffer());
+		const inlineRun = () => readRunIndex().find(run => run.title.startsWith('Inline edit'));
+		const verdicts = () => {
+			const run = inlineRun();
+			const dir = journalDir();
+			const name = run && dir ? fs.readdirSync(dir).find(file => file.startsWith(run.runId) && file.endsWith('.jsonl')) : undefined;
+			const events = name && dir ? fs.readFileSync(path.join(dir, name), 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line) as { kind: string; data?: { label?: string } }) : [];
+			return events.filter(event => event.kind === 'note' && /^Verification: /.test(event.data?.label ?? '') && !event.data?.label?.startsWith('Verification: not applied')).map(event => String(event.data?.label));
+		};
+		await waitUntil(() => verdicts().length > 0, 30_000);
+		const early = inlineRun();
+		check('an inline edit accepted in a window that has used nothing else (no agent run, no Onyx Changes) is verified', verdicts().length > 0, `journal of ${early?.runId ?? 'no inline edit run'}: no verdict after the acceptance`);
+		focusEditor();
+		pw('press', `${mod}+z`);
+		await waitUntil(() => !inBuffer());
+		if (early) {
+			windowStartRunIds.add(early.runId);
+		}
+	}
+
 	await send('TOOLTEST exercise the tool loop');
 	await sleep(9000);
 	await send('SYMTEST computeTotal EXPAND');
