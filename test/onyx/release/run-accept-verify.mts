@@ -14,8 +14,8 @@
  *   - The repository is `invoice-demo`: `invoiceTotal` sums price times quantity, and its test file has two tests,
  *     one that passes and one that fails until items whose quantity is not a positive number are skipped. The tests
  *     are run before the attempt, and must fail, so a pass afterwards is the edit's doing.
- *   - The user settings name the runtime with only `qwen2.5-coder:7b` exposed, and `onyx.verification.task: test`,
- *     so Onyx runs the workspace's default test task (`node --test`) after an accepted file is saved.
+ *   - The runtime must list only `qwen2.5-coder:7b` (the script refuses to start otherwise). The user settings
+ *     name it, with `onyx.verification.task: test`, so Onyx runs the workspace's default test task (`node --test`) after an accepted file is saved.
  *   - The request: Cmd+I on the whole of `invoiceTotal`, with the instruction INSTRUCTION. The proposal must show
  *     as hunks within 120 s. Each hunk is accepted with Cmd+Enter, the file is saved with Cmd+S, and the project
  *     check's approval dialog is answered with Run Once, as a person would.
@@ -24,7 +24,8 @@
  *     with what the editor said.
  *
  * It writes `accept-verify.json` (what ran, the build, the runtime, the model digest, timestamps and each
- * attempt's outcome), the screenshots of the last attempt, and `onyx-accept-verify.gif`, one frame a second of
+ * attempt's outcome, with `node --test`'s TAP summary before and after), each attempt's journal in
+ * `attempt-<n>-journal/`, the screenshots of the last attempt, and `onyx-accept-verify.gif`, one frame a second of
  * that attempt played at two frames a second. The mock runtime is never used here.
  */
 
@@ -77,6 +78,7 @@ interface IAttempt {
 	outcome: 'verified' | 'failed';
 	reason: string;
 	screenshots: string[];
+	journal?: string;
 }
 
 function sleep(ms: number) {
@@ -92,7 +94,8 @@ function portFree(port: number): Promise<boolean> {
 }
 
 function nodeTest(workspace: string): { exitCode: number | null; summary: string } {
-	const result = spawnSync(process.execPath, ['--test'], { cwd: workspace, encoding: 'utf8' });
+	// The TAP reporter, so the summary lines below are there to keep; Node's default reporter writes none of them.
+	const result = spawnSync(process.execPath, ['--test', '--test-reporter=tap'], { cwd: workspace, encoding: 'utf8' });
 	const summary = `${result.stdout}\n${result.stderr}`.split('\n').filter(line => /^# (tests|pass|fail)\b|^not ok|^ok /.test(line.trim())).map(line => line.trim()).join('; ');
 	return { exitCode: result.status, summary };
 }
@@ -327,6 +330,19 @@ async function attempt(number: number, product: { commit?: string }): Promise<IA
 			await sleep(2500);
 		}
 		record.endedAt ??= new Date().toISOString();
+		// Keep the attempt's journal, the run's own account of what happened, before its profile is deleted.
+		const kept = path.join(out, `attempt-${number}-journal`);
+		const storageRoot = path.join(runDir, 'user-data', 'User', 'workspaceStorage');
+		for (const hash of fs.existsSync(storageRoot) ? fs.readdirSync(storageRoot) : []) {
+			const dir = path.join(storageRoot, hash, 'onyx', 'journal', 'runs');
+			for (const name of fs.existsSync(dir) ? fs.readdirSync(dir).filter(file => file.endsWith('.jsonl')) : []) {
+				fs.mkdirSync(kept, { recursive: true });
+				fs.copyFileSync(path.join(dir, name), path.join(kept, name));
+			}
+		}
+		if (fs.existsSync(kept)) {
+			record.journal = path.basename(kept);
+		}
 		fs.rmSync(runDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
 	}
 }
@@ -340,6 +356,11 @@ async function main(): Promise<number> {
 	const model = tags.models.find(entry => entry.name === MODEL);
 	if (!model) {
 		throw new Error(`${MODEL} is not on the runtime; this script downloads nothing`);
+	}
+	// Only the pinned model may be on the runtime, so nothing in the app can pick another one.
+	const exposed = tags.models.map(entry => entry.name);
+	if (exposed.length !== 1) {
+		throw new Error(`the runtime exposes ${exposed.join(', ')}; start it with a models folder that holds only ${MODEL}`);
 	}
 	if (!await portFree(cdpPort)) {
 		throw new Error(`port ${cdpPort} is in use; set ONYX_CDP_PORT to a free one`);
@@ -368,6 +389,7 @@ async function main(): Promise<number> {
 		product: { nameShort: product.nameShort, commit: product.commit },
 		runtime: `Ollama ${version.version} at ${runtime}`,
 		model: { name: model.name, digest: model.digest },
+		runtimeModels: exposed,
 		machine: { platform: process.platform, arch: process.arch, cpu: os.cpus()[0]?.model, memoryGB: Math.round(os.totalmem() / 2 ** 30), release: os.release() },
 		outcome: last.outcome,
 		attemptsRun: attempts.length,

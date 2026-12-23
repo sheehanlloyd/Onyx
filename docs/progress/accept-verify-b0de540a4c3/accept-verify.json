@@ -1,0 +1,74 @@
+{
+	"ranAt": "2026-12-23T17:51:09.928Z",
+	"endedAt": "2026-12-23T17:52:24.725Z",
+	"script": "test/onyx/release/run-accept-verify.mts",
+	"protocol": {
+		"attempts": 3,
+		"stopAtFirstSuccess": true,
+		"instruction": "Skip items whose quantity is not a positive number",
+		"proposalTimeoutSeconds": 120,
+		"success": "a proposal shown as hunks, at least one hunk accepted with Cmd+Enter and saved, \"Checks passed\" on the run's timeline from onyx.verification.task = test, and node --test exiting 0 afterwards"
+	},
+	"product": {
+		"nameShort": "Onyx",
+		"commit": "b0de540a4c3477fbe8ef7a4ce90ac3489ec8b9df"
+	},
+	"runtime": "Ollama 0.33.0 at http://127.0.0.1:11500",
+	"model": {
+		"name": "qwen2.5-coder:7b",
+		"digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+	},
+	"runtimeModels": [
+		"qwen2.5-coder:7b"
+	],
+	"machine": {
+		"platform": "darwin",
+		"arch": "arm64",
+		"cpu": "Apple M4 Pro",
+		"memoryGB": 24,
+		"release": "25.5.0"
+	},
+	"outcome": "verified",
+	"attemptsRun": 1,
+	"attempts": [
+		{
+			"attempt": 1,
+			"startedAt": "2026-12-23T17:51:09.969Z",
+			"testsBefore": {
+				"exitCode": 1,
+				"summary": "ok 1 - sums line items; not ok 2 - skips items whose quantity is not a positive number; # tests 2; # pass 1; # fail 1"
+			},
+			"proposal": {
+				"shown": true,
+				"seconds": 7,
+				"hunks": 1,
+				"status": "Proposed, not yet in the file: hunk 1 of 1 — ⌘Enter accept · ⌘Backspace reject · F7 next · ⌥D diff · Escape discard the rest"
+			},
+			"accepted": 1,
+			"saved": true,
+			"checkApproved": true,
+			"timeline": [
+				"Staged 1 hunk for review; the file is unchanged",
+				"Verification: not checked — no diagnostics for src/invoice.js arrived after the acceptance; a language service is attached to the file (symbols, definitions, hovers, references), but nothing shows it examined the accepted content",
+				"Running checks: test on the accepted, saved src/invoice.js",
+				"Checks passed: test (0.9s)"
+			],
+			"modelInJournal": [
+				"onyx:auto"
+			],
+			"outcome": "verified",
+			"reason": "1 hunk(s) accepted and saved; the timeline said \"Checks passed: test (0.9s)\"; node --test exited 0 afterwards",
+			"screenshots": [
+				"attempt-1-proposal.png",
+				"attempt-1-verified-state.png"
+			],
+			"diff": "diff --git a/src/invoice.js b/src/invoice.js\nindex c4f8b8e..8755973 100644\n--- a/src/invoice.js\n+++ b/src/invoice.js\n@@ -2,7 +2,9 @@\n export function invoiceTotal(items) {\n \tlet total = 0;\n \tfor (const item of items) {\n-\t\ttotal += item.price * item.quantity;\n+\t\tif (item.quantity > 0) {\n+\t\t\ttotal += item.price * item.quantity;\n+\t\t}\n \t}\n \treturn total;\n }\n",
+			"testsAfter": {
+				"exitCode": 0,
+				"summary": "ok 1 - sums line items; ok 2 - skips items whose quantity is not a positive number; # tests 2; # pass 2; # fail 0"
+			},
+			"endedAt": "2026-12-23T17:52:24.693Z",
+			"journal": "attempt-1-journal"
+		}
+	]
+}
