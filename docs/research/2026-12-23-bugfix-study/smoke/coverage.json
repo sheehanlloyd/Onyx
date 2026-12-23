@@ -1,0 +1,23 @@
+{
+	"at": "2026-12-23T06:22:11.028Z",
+	"coverage": {
+		"default": {
+			"planned": 4,
+			"recorded": 4
+		},
+		"edit-first": {
+			"planned": 4,
+			"recorded": 4
+		},
+		"single-turn": {
+			"planned": 4,
+			"recorded": 4
+		},
+		"repaired-text": {
+			"planned": 4,
+			"recorded": 4
+		}
+	},
+	"missing": [],
+	"problems": []
+}

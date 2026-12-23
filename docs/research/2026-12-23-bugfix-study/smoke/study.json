@@ -1,0 +1,42 @@
+{
+	"name": "bug-fix study, smoke set",
+	"model": {
+		"wire": "qwen2.5-coder:7b",
+		"digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+	},
+	"tasks": "../tasks/smoke-tasks.json",
+	"freeze": "../tasks/freeze.json",
+	"seeds": [
+		1
+	],
+	"arms": [
+		{
+			"name": "default",
+			"tier": "A",
+			"configuration": "constrained-envelope",
+			"confirmatory": true,
+			"campaign": "2026-12-23-bugfix-smoke-agent"
+		},
+		{
+			"name": "edit-first",
+			"tier": "A",
+			"configuration": "constrained-edit-first",
+			"confirmatory": true,
+			"campaign": "2026-12-23-bugfix-smoke-agent"
+		},
+		{
+			"name": "single-turn",
+			"tier": "S",
+			"configuration": "none-single-turn",
+			"confirmatory": true,
+			"campaign": "2026-12-23-bugfix-smoke-single"
+		},
+		{
+			"name": "repaired-text",
+			"tier": "A",
+			"configuration": "repaired-text",
+			"confirmatory": false,
+			"campaign": "2026-12-23-bugfix-smoke-repaired"
+		}
+	]
+}
