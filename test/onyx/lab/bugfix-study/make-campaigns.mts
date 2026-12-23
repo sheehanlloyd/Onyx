@@ -6,8 +6,9 @@
 /**
  * The bug-fix study, step 3: the protocol. For the smoke set or the held-out set, writes study.json, one run-lab manifest
  * a campaign and plan.jsonl from the registered parameters below (the study's PREREGISTRATION.md), and freezes them:
- * freeze.json gets the code hashes (FROZEN_LAB_FILES and the `src/` tree of HEAD) and, for the set, the hashes of
- * study.json, of each manifest's sampling, harness configuration and campaign blocks, and of the plan. Runs nothing.
+ * freeze.json gets the hash of tasks/clusters.json, the code hashes (FROZEN_LAB_FILES and the `src/` tree of HEAD) and,
+ * for the set, the hashes of study.json, of each manifest's sampling, harness configuration and campaign blocks, and of
+ * the plan. Runs nothing.
  *
  *   node test/onyx/lab/bugfix-study/make-campaigns.mts smoke|held-out
  *
@@ -145,7 +146,8 @@ function main(argv: readonly string[]): number {
 	const plan = planText(planOf(study, loaded.tasks, freeze, loaded.manifests, code.sha256));
 	fs.writeFileSync(path.join(setDir, 'plan.jsonl'), plan);
 	const sets = { ...(freeze.sets ?? {}), [set]: setHashes(fs.readFileSync(studyPath, 'utf8'), loaded.manifests, plan) };
-	fs.writeFileSync(freezePath, JSON.stringify({ ...freeze, code, sets, protocolSha256: valueHash({ code, sets }) }, null, '\t') + '\n');
+	const clusters = sha256(fs.readFileSync(path.join(studyDir, 'tasks', 'clusters.json')));
+	fs.writeFileSync(freezePath, JSON.stringify({ ...freeze, clusters, code, sets, protocolSha256: valueHash({ clusters, code, sets }) }, null, '\t') + '\n');
 	console.log(`${set}: study.json, plan.jsonl (${plan.trim().split('\n').length} cells) and ${order.length} manifests, frozen in freeze.json`);
 	return 0;
 }

@@ -18,7 +18,10 @@
  *   (plan.jsonl, every cell with its task, seed, digest, protocol, commit, configuration hash and code hashes), against
  *   the hashes make-campaigns.mts froze;
  * - in the code that decides a score or a prompt: the lab files and the `src/` tree the freeze names (the checkout's,
- *   with no uncommitted change under `src/`, and the frozen application's when ONYX_LAB_APP_ROOT is set);
+ *   with no uncommitted change under `src/`), and the frozen application at ONYX_LAB_APP_ROOT, which preflight requires:
+ *   a clean copy whose compiled output's build stamp names a clean build of that tree; the launcher loads its scorer,
+ *   outcome rule and prompts from that compiled output;
+ * - tasks/clusters.json, against its frozen hash;
  * - in the runtime: its digest of the model.
  * postflight, after the campaigns. It fails on any of these:
  * - a planned cell with no record, a record twice, or a record outside the plan;
@@ -46,8 +49,11 @@ import { folderHash } from './make-tasks.mts';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '..', '..', '..', '..');
 
-/** The lab files whose hash the freeze holds: they decide how a unit is run, prompted and scored, beside `src/`. */
-export const FROZEN_LAB_FILES = ['test/onyx/lab/test-scorer.mts', 'test/onyx/lab/run-lab.mts', 'test/onyx/lab/manifest.mts'];
+/** The lab files whose hash the freeze holds: they decide how a unit is run, prompted, scored, checked and analysed, beside `src/`. */
+export const FROZEN_LAB_FILES = [
+	'test/onyx/lab/test-scorer.mts', 'test/onyx/lab/run-lab.mts', 'test/onyx/lab/manifest.mts',
+	'test/onyx/lab/bugfix-study/check-study.mts', 'test/onyx/lab/bugfix-study/run-study.mts', 'test/onyx/lab/bugfix-study/make-campaigns.mts', 'test/onyx/lab/bugfix-study/analyze-study.mts',
+];
 
 /** One arm of the study: a protocol, the campaign of each seed that runs it, and whether it is confirmatory. */
 export interface IArm {
@@ -95,7 +101,7 @@ interface ITaskEntry { readonly id: string; readonly commit: string; readonly fi
 interface IFrozenTask { readonly id: string; readonly commit: string; readonly file: string; readonly failToPass: string; readonly passToPass: string; readonly timeoutMs: number; readonly trees: { readonly base: string; readonly fix: string }; readonly hiddenSha256: string }
 interface IFrozenSet { readonly study: string; readonly manifests: Record<string, { readonly sampling: string; readonly harnessConfigurations: string; readonly campaign: string }>; readonly plan: string }
 /** freeze.json: the task set (make-tasks.mts) and, once make-campaigns.mts has run, the code and each set's protocol. */
-export interface IFreeze { readonly frozenAt: string; readonly tasks: readonly IFrozenTask[]; readonly sha256: string; readonly code?: { readonly src: string; readonly lab: Record<string, string>; readonly sha256: string }; readonly sets?: Record<string, IFrozenSet> }
+export interface IFreeze { readonly frozenAt: string; readonly tasks: readonly IFrozenTask[]; readonly sha256: string; readonly clusters?: string; readonly code?: { readonly src: string; readonly lab: Record<string, string>; readonly sha256: string }; readonly sets?: Record<string, IFrozenSet> }
 interface IManifestShape { readonly name: string; readonly models: readonly { readonly identifier: string; readonly digest: string }[]; readonly seeds: readonly number[]; readonly repetitions: number; readonly sampling: object; readonly harnessConfigurations: readonly { readonly name: string; readonly hash: string }[]; readonly campaign: { readonly tier: 'S' | 'A'; readonly baseUrl: string; readonly tasks: string } }
 interface IEventShape { readonly kind: string; readonly data?: { readonly model?: { readonly digest?: string }; readonly sampling?: { readonly seed?: number; readonly maxTokens?: number }; readonly certificate?: { readonly call?: string }; readonly decision?: string } }
 interface IRecordShape { readonly unit: string; readonly task: string; readonly seed: number; readonly configuration: string; readonly outcome: string; readonly harnessHash: string | null; readonly edits?: readonly { readonly ok?: boolean; readonly call?: string }[]; readonly events: readonly IEventShape[] }
@@ -189,7 +195,7 @@ export function planText(cells: readonly ICell[]): string {
 }
 
 /** What is wrong with the frozen tasks, the code, the manifests and the plan; empty when nothing is. */
-export function staticProblems(loaded: ReturnType<typeof loadStudy>, repo: string | undefined, appRoot: string | undefined = process.env.ONYX_LAB_APP_ROOT): string[] {
+export function staticProblems(loaded: ReturnType<typeof loadStudy>, repo: string | undefined, appRoot: string | undefined = process.env.ONYX_LAB_APP_ROOT, requireApplication = false): string[] {
 	const { study, dir, set, studyPath, tasksPath, tasks, freeze, manifests } = loaded;
 	const problems: string[] = [];
 	if (valueHash(freeze.tasks) !== freeze.sha256) {
@@ -240,15 +246,14 @@ export function staticProblems(loaded: ReturnType<typeof loadStudy>, repo: strin
 			problems.push('src/ has uncommitted changes');
 		}
 		if (appRoot) {
-			try {
-				const frozenApp = readJson<{ revision: string; dirtyEntries: number }>(path.join(appRoot, 'FROZEN.json'));
-				if (frozenApp.dirtyEntries !== 0 || srcTree(frozenApp.revision) !== freeze.code.src) {
-					problems.push(`the application at ONYX_LAB_APP_ROOT was frozen from ${frozenApp.revision.slice(0, 11)}, whose src/ is not the frozen tree, or with uncommitted changes`);
-				}
-			} catch {
-				problems.push('ONYX_LAB_APP_ROOT has no FROZEN.json of a known revision');
-			}
+			problems.push(...applicationProblems(appRoot, freeze.code.src));
+		} else if (requireApplication) {
+			problems.push('ONYX_LAB_APP_ROOT is not set: the scorer, the outcome rule and the prompts load from the frozen application\'s compiled output');
 		}
+	}
+	const clustersPath = path.join(path.dirname(tasksPath), 'clusters.json');
+	if (!freeze.clusters || !fs.existsSync(clustersPath) || sha256(fs.readFileSync(clustersPath)) !== freeze.clusters) {
+		problems.push('tasks/clusters.json is not the frozen one');
 	}
 	const frozenSet = freeze.sets?.[set];
 	const planPath = path.join(dir, 'plan.jsonl');
@@ -470,10 +475,35 @@ export function leftoverPaths(text: string): string[] {
 	return [...new Set(text.match(/\/Users\/[^/"\s]+|\/(?:private\/)?var\/folders\/[^"\s]+/g) ?? [])];
 }
 
+/**
+ * What is wrong with a frozen application: it has to be a clean copy (FROZEN.json) whose compiled output carries the build stamp
+ * of run-fresh.mts (`out/.onyx-fresh.json`) for a clean, successful build of a revision whose `src/` is the frozen tree.
+ */
+export function applicationProblems(appRoot: string, frozenSrc: string): string[] {
+	const problems: string[] = [];
+	try {
+		const frozenApp = readJson<{ revision: string; dirtyEntries: number }>(path.join(appRoot, 'FROZEN.json'));
+		if (frozenApp.dirtyEntries !== 0 || srcTree(frozenApp.revision) !== frozenSrc) {
+			problems.push(`the application at ONYX_LAB_APP_ROOT was frozen from ${frozenApp.revision.slice(0, 11)}, whose src/ is not the frozen tree, or with uncommitted changes`);
+		}
+	} catch {
+		problems.push('ONYX_LAB_APP_ROOT has no FROZEN.json of a known revision');
+	}
+	try {
+		const stamp = readJson<{ revision: string; dirtyEntries: number; build?: { exitCode?: number } }>(path.join(appRoot, 'out', '.onyx-fresh.json'));
+		if (stamp.dirtyEntries !== 0 || stamp.build?.exitCode !== 0 || srcTree(stamp.revision) !== frozenSrc) {
+			problems.push(`the frozen application's out/ was built from ${stamp.revision.slice(0, 11)}, whose src/ is not the frozen tree, or from uncommitted changes, or the build failed`);
+		}
+	} catch {
+		problems.push('the frozen application\'s out/ has no build stamp (run node test/onyx/run-fresh.mts --stamp-only before freeze-app.mts)');
+	}
+	return problems;
+}
+
 /** Preflight: every static control and the runtime's digest; records the digest check. Returns the problems. */
 export async function preflight(studyPath: string, repo: string | undefined): Promise<string[]> {
 	const loaded = loadStudy(path.resolve(studyPath));
-	const problems = staticProblems(loaded, repo);
+	const problems = staticProblems(loaded, repo, process.env.ONYX_LAB_APP_ROOT, true);
 	if (!repo) {
 		problems.push('no --repo: the task repository was not checked');
 	}
