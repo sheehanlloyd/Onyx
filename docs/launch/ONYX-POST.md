@@ -16,7 +16,7 @@ Onyx was built by its maintainer with substantial help from AI coding assistants
 
 Onyx is a fork of Code - OSS for Apple-silicon Macs. By default, models run through a local runtime on this machine (Ollama is the supported one), and there is no account. The idea I built around is that a small local model is an untrusted component, so the editor is the part you can check:
 
-- What the model writes is a proposal. It reaches your file when you accept a hunk, and it is placed only where its quoted text matches your file exactly, once.
+- What the model writes is a proposal. It reaches your editor buffer when you accept a hunk, and the file on disk changes when you save, and it is placed only where its quoted text matches your file exactly, once.
 - Every shell command asks before it runs. There is no "always allow", and a file in your repository cannot grant one.
 - The design is tested by a written contract, a simulator and ten pre-registered hypotheses: two supported, one refuted, seven inconclusive. The report says which of them depend on how strictly the registered rule is read.
 
