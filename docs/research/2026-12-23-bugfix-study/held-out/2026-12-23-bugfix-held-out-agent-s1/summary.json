@@ -1,0 +1,38 @@
+{
+	"campaign": "2026-12-23-bugfix-held-out-agent-s1",
+	"tier": "A",
+	"plannedUnits": 52,
+	"finishedUnits": 52,
+	"complete": true,
+	"recordsWhoseTaskIsNotInTheRepository": 0,
+	"rows": [
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "constrained-edit-first",
+			"units": 26,
+			"attempted": 22,
+			"couldNotServe": 0,
+			"blockedByPolicy": 4,
+			"succeeded": 0,
+			"meanScore": 0.007,
+			"deniedCommands": 5,
+			"exact": 0,
+			"solvedByTests": 0,
+			"testsNotRun": 0
+		},
+		{
+			"model": "qwen2.5-coder:7b",
+			"configuration": "constrained-envelope",
+			"units": 26,
+			"attempted": 26,
+			"couldNotServe": 0,
+			"blockedByPolicy": 0,
+			"succeeded": 0,
+			"meanScore": 0,
+			"deniedCommands": 0,
+			"exact": 0,
+			"solvedByTests": 0,
+			"testsNotRun": 0
+		}
+	]
+}
