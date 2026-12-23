@@ -5,12 +5,11 @@
 <h1 align="center">Onyx</h1>
 
 <p align="center">
-  <b>Your machine. Your code. Your call.</b><br/>
-  A local-first AI code editor for macOS. By default, models run on this Mac.
+  <b>A local-first AI code editor for macOS.</b><br/>
+  By default, models run on this Mac.
 </p>
 
 <p align="center">
-  <a href="#download"><b>Download</b></a> ·
   <a href="docs/SUPPORT.md">What is supported</a> ·
   <a href="docs/SUPPORT.md#tool-capability-contract-b3-dec-03">What the agent can do</a> ·
   <a href="#research">Research</a> ·
@@ -18,37 +17,39 @@
   <a href="docs/ROADMAP.md">Status</a>
 </p>
 
-**Experimental alpha, not released.** There is [no download yet](#download), so [build from source](#build-and-install).
+**Experimental alpha, not released** ([how to get it](#download)).
+
+**Where it stands.** With the pinned 7B model on 2026-12-02, the editor's default agent protocol solved 0 of 33 test-scored tasks and edit-first solved 13, one run per task and arm. Whether the product should keep recommending these two models for agent work is an open question ([docs/SUPPORT.md](docs/SUPPORT.md)).
 
 ## The problem
 
-A language model writes an edit as text. Something else has to decide where that text lands in a file, whether a command the model suggests may run, and whether the result works. When a small model runs on your own laptop, none of those three can be assumed, and in this project's measurements the first one failed most often. Under the editor's default protocol the 7B model never got an edit staged in the runs of that comparison (the count is under Research). On the two tasks that `compare-protocols.mts` prints by default, its recorded default-protocol run read the file and answered in prose.
+A language model writes an edit as text. Something else has to decide where that text lands in a file, whether a command the model suggests may run, and whether the result works. When a small model runs on your own laptop, none of those three can be assumed. In this project's measurements the failure that showed up first was earlier still: under the editor's default protocol the 7B model's runs did not reach a staged edit: it read files and answered in prose, or its edit call was rejected for its arguments, so there was nothing for the editor to place or refuse. On the two tasks that `compare-protocols.mts` prints by default, its recorded default-protocol run read the file and answered in prose.
 
 ## What Onyx contributes
 
 Onyx is a fork of [Code - OSS](https://github.com/microsoft/vscode) with an agent added. The fork's own work is the four things below, and the rest of the editor is upstream's ([docs/FORK.md](docs/FORK.md)).
 
-What a model writes is a proposal, drawn in pencil, and reaches your editor buffer (for a new file, the disk) only when you accept a hunk. What you accept is drawn in ink. An accepted hunk changes your editor buffer, and the file on disk changes when you save; a proposed new file is the exception, and accepting it creates the file on disk at once. A proposal is drawn where it would land. It is placed only where its quoted text matches your file exactly, once; otherwise it is refused and your file is untouched.
+What a model writes is a proposal, drawn with dashed rules beside the lines it would replace (in pencil), and it reaches your project only when you accept a hunk. Accepted work is drawn solid (in ink). An accepted hunk changes your editor buffer, and the file on disk changes when you save; a proposed new file is the exception, and accepting it creates the file on disk at once. A proposal is shown where it would land. It is placed only where its quoted text matches your file exactly, once; otherwise it is refused and your file is untouched.
 
 Every shell command the agent proposes asks before it runs, with Run Once or Deny. An approved command runs with your privileges and is not sandboxed.
 
 The research lab records each run so that three outcomes can be told apart: what the model said, whether an edit was staged, and whether the task's tests passed afterwards.
 
-The evaluation was registered before its data existed, and its negative results are kept next to the positive ones. Onyx measures the models you give it: a one-minute measurement on your Mac, then scores on tasks from your own git history.
+The evaluation was registered before its data existed, and its negative results are kept next to the positive ones. Onyx can also score the models you give it on tasks taken from your own git history (`Onyx: Measure Models for This Repository`); on the packaged build, that command has been run against the test suite's mock runtime and not against a real model ([docs/SUPPORT.md](docs/SUPPORT.md)).
 
 ## Status
 
-Build from source to try it. It is tested on one reference machine, an Apple M4 Pro with 24 GB, with Ollama and two pinned models ([what is supported](docs/SUPPORT.md)). Status in one place: [docs/ROADMAP.md](docs/ROADMAP.md).
+It is tested on one reference machine, an Apple M4 Pro with 24 GB, with Ollama and two pinned models ([what is supported](docs/SUPPORT.md)). Status in one place: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## What it looks like
 
-The model in the picture below is a real one. It is the inline edit (⌘I) of `qwen2.5-coder:7b` on Ollama, recorded from the packaged build of `12c719ce566`, one frame a second played at two frames a second.
+The model in the picture below is a real one. It is the inline edit (⌘I) of `qwen2.5-coder:7b` on Ollama, recorded on 2026-12-18 from the packaged build, one frame a second played at two frames a second.
 
 ![The inline edit: the instruction, the streaming line, and the proposal shown under the lines it would replace](docs/images/onyx-demo.gif)
 
-The same model asked for a change through the agent often ended with no proposal. This frame is from the same build and capture script:
+<!-- Placeholder, nothing visible: a real-model demonstration of a proposal that was accepted and whose task test then passed goes here. No such record exists yet. -->
 
-![The agent request to the 7B ended with no proposed changes](docs/images/onyx-agent-attempt.png)
+Asked for a change through the agent, the same model ended its run with no proposal on 2026-12-18 ([docs/KNOWN-FAILURES.md](docs/KNOWN-FAILURES.md) has the screenshot).
 
 The picture of Onyx Changes with dashed gold proposals and one solid accepted hunk is scripted. Its model is the end-to-end suite's mock, not a real one:
 
@@ -64,7 +65,7 @@ You need Node 24 and a clone. You do not need `pnpm install`, a build, or a mode
 node test/onyx/lab/compare-protocols.mts
 ```
 
-This prints two recorded runs of the 7B on the same task, one under the default protocol and one under edit-first, with the tool calls, the staged patch and the test result of each. Give a task id to see another task. The two tasks it prints by default are an edit-first success and an edit-first failure.
+This prints two tasks, and for each one two recorded runs of the 7B: one under the default protocol and one under edit-first, with the tool calls, the staged patch and the test result of each. Give a task id to see another task. For the two tasks it prints by default, edit-first succeeded on one and failed on the other.
 
 The audit command needs a full history (not a shallow clone) and `pnpm install` once:
 
@@ -78,17 +79,26 @@ It regenerates and compares every table, number and figure of the research repor
 
 <a id="download"></a>There is no download yet. The first release, `v0.1.0-alpha.1`, will be one signed, notarized disk image for Apple-silicon Macs, attached to the GitHub Release with its SHA-256, and an unsigned one will not be published. The signing path has never been run, so no notarized build exists. How a release is made: [docs/RELEASING.md](docs/RELEASING.md). Updating, rolling back and uninstalling are manual: [docs/UPDATING.md](docs/UPDATING.md).
 
-You need Node 24.22.1 or a newer 24.x and the pnpm version that `package.json` pins.
+To build from source you need Node 24.22.1 or a newer 24.x and the pnpm version that `package.json` pins.
 
 ```bash
 git clone https://github.com/sheehanlloyd/Onyx.git && cd Onyx
 corepack enable pnpm
+# GIT_LFS_SKIP_SMUDGE=1 skips Git LFS downloads, which a build does not need.
+# The lockfile is frozen so that pnpm cannot rewrite pnpm-lock.yaml.
 GIT_LFS_SKIP_SMUDGE=1 pnpm_config_frozen_lockfile=true pnpm install --frozen-lockfile
 pnpm run compile
 ./scripts/code.sh
 ```
 
-Install with the frozen lockfile: an unfrozen `pnpm install` can rewrite `pnpm-lock.yaml`. You also need a local model runtime. The supported one is Ollama with `qwen2.5-coder:7b` and `qwen2.5-coder:1.5b`, at the versions in [docs/SUPPORT.md](docs/SUPPORT.md). On first run Onyx probes the default local addresses for a runtime. The install and the compile passed from a fresh worktree on the reference machine on 2026-12-23; that is not a clean machine, and the clean-machine check has not been run ([docs/RUNBOOK-clean-install.md](docs/RUNBOOK-clean-install.md)). More detail, including that check and the application bundle: [docs/BUILDING.md](docs/BUILDING.md).
+The command asks for the frozen lockfile twice, by environment variable and by flag, as the checked command in [docs/BUILDING.md](docs/BUILDING.md) does. You also need a local model runtime. The supported one is Ollama, with the two pinned models, at the versions in [docs/SUPPORT.md](docs/SUPPORT.md):
+
+```bash
+ollama pull qwen2.5-coder:7b
+ollama pull qwen2.5-coder:1.5b
+```
+
+On first run Onyx probes the default local addresses for a runtime. The install and the compile passed from a fresh worktree on the reference machine on 2026-12-23; that is not a clean machine, and the clean-machine check has not been run ([docs/RUNBOOK-clean-install.md](docs/RUNBOOK-clean-install.md)). More detail, including that check and the application bundle: [docs/BUILDING.md](docs/BUILDING.md).
 
 ## Architecture
 
@@ -101,35 +111,40 @@ New code lives in `src/vs/platform/onyxRuntime/` (logic and Node services), `src
   <img alt="Each registered hypothesis with its threshold, its measured value and interval, and its verdict; below, the share of runs with a staged edit and of runs that solved the task under each tool-call protocol, for two models scored by line overlap and three scored by tests (Amendment 6)" src="docs/images/research-glance-light.svg">
 </picture>
 
-Onyx treats the model as an untrusted component and measures it. Ten hypotheses were registered with their thresholds before their data existed ([PREREGISTRATION.md](docs/research/PREREGISTRATION.md)), and two later errata say where a reported outcome departs from the registered rule. [docs/research/VERDICTS.md](docs/research/VERDICTS.md) lists every hypothesis with its rule, its outcome file and its final verdict, [docs/research/NOTE.md](docs/research/NOTE.md) is a two-page summary, and [REPORT.md](docs/research/REPORT.md) is the full account.
+Onyx treats the model as an untrusted component and measures it, on one Mac with Ollama. The full account is [REPORT.md](docs/research/REPORT.md); the errata, amendments, intervals and hypothesis numbers are there and in [docs/research/VERDICTS.md](docs/research/VERDICTS.md).
 
-<!-- generated:outcome-tally -->
-Two of the ten hypotheses are supported, one is refuted and seven are inconclusive. H-1 is counted as refuted under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 1); H-3 is counted as inconclusive under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 2); H-5 is counted as inconclusive under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 2).
-<!-- /generated:outcome-tally -->
 
-Three kinds of result are kept apart, because they answer different questions. Simulated integrity episodes check the harness's guarantees and are not coding tasks. Test-scored effectiveness asks whether a model's change passes the task's tests. Exact reproduction on real commits asks whether an attempt matches the original change.
+One study ran the 7B and the 14B on 33 held-out tasks written for this project, scoring each attempt by running the task's tests, under three tool-call protocols: the editor's default; repaired text, which repairs a tool call written as prose; and edit-first, which accepts no answer until an edit is staged. Under those three the 7B solved none, 10 and 13 of the 33, and the 14B 14, 16 and 13. Those 13 span five of the eleven task families.
 
-One study scored each attempt by running the task's tests, on 33 held-out tasks written for this project. It compared three tool-call protocols: the product's own constrained envelope (the default); repaired text, which recognises a tool call written as prose and repairs it; and edit-first, the envelope without an answer action until an edit is staged.
+With the editor's standard protocol the 7B staged an edit in 0 of 40 runs ([REPORT.md](docs/research/REPORT.md), section 6.11). That campaign ran before the prompt and edit-path changes of 2026-11-26. A staged edit is not a solved task.
 
-<!-- generated:protocol-by-tests -->
-Scored by running each task's tests on original tasks (Amendment 6, held-out half), the 7B solved 0, 10 and 13 of 33 under those three protocols, the 14B 14, 16 and 13, and the 1.5B 0, 0 and 1. The registered decision rule ends inconclusive at a floor, because the 1.5B solved too few, so the product keeps its default protocol (REPORT.md, section 6.13). The protocol mattered for the 7B and little for the 14B. Each run is single, and the 33 held-out tasks are 11 template families of three; resampling whole families widens the 7B's leads to [0.091, 0.545] and [0.121, 0.667].
-<!-- /generated:protocol-by-tests -->
+The default protocol is unchanged; for one request at a time, a 7B user can choose Try Edit-First for This Request. On the held-out tasks above the 7B solved more under edit-first than under the default protocol, one run each on one machine ([docs/SUPPORT.md](docs/SUPPORT.md)).
 
-Those 13 span five of the eleven task families. With the editor's standard protocol the 7B staged an edit in 0 of 40 runs ([REPORT.md](docs/research/REPORT.md), section 6.11). A staged edit is not a solved task.
+The other study took tasks from two real repositories. 0 of 3,739 attempts reproduced the author's change, counting two superseded campaigns. All of those campaigns ran before the harness changes of 2026-11-26 and 2026-12-01. That score leaves open how many alternative fixes would have passed the tests. Neither study shows that the agent is useful with small local models.
 
-Edit-first is a tool-call protocol that accepts no answer from the model until it has staged an edit. The default protocol is unchanged; for one request at a time, a 7B user can choose Try Edit-First for This Request. On the held-out tasks above the 7B solved more under edit-first than under the default protocol, one run each on one machine ([docs/SUPPORT.md](docs/SUPPORT.md)).
-
-The other study took tasks from two real repositories. 0 of 3,739 attempts reproduced the author's change, counting two superseded campaigns. That score leaves open how many alternative fixes would have passed the tests. Neither study shows that the agent is useful with small local models.
+Of the ten registered hypotheses, two are supported, one is refuted and seven are inconclusive. The two supported results are narrow: repeated agent runs at temperature zero with a fixed seed were identical (160 of 160 repetitions), and a cache-aware way of dropping old context re-processed fewer prompt tokens (by an estimate from timing) than dropping the oldest first, although its success condition was met with no eviction occurring and no run succeeding.
 
 Outside-user usability has not been measured. The pilot kit is in [docs/pilot/](docs/pilot/README.md), and nobody has been contacted.
 
 Raw benchmark results are under [docs/benchmarks/](docs/benchmarks/README.md), for example [report.json](docs/benchmarks/2026-11-24/report.json).
 
+### Registered wording
+
+These two blocks are generated from the research records and checked by `make-report.mts`, so they stay as written.
+
+<!-- generated:outcome-tally -->
+Two of the ten hypotheses are supported, one is refuted and seven are inconclusive. H-1 is counted as refuted under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 1); H-3 is counted as inconclusive under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 2); H-5 is counted as inconclusive under its registered rule read strictly, where its outcome file says otherwise (PREREGISTRATION.md, Erratum 2).
+<!-- /generated:outcome-tally -->
+
+<!-- generated:protocol-by-tests -->
+Scored by running each task's tests on original tasks (Amendment 6, held-out half), the 7B solved 0, 10 and 13 of 33 under those three protocols, the 14B 14, 16 and 13, and the 1.5B 0, 0 and 1. The registered decision rule ends inconclusive at a floor, because the 1.5B solved too few, so the product keeps its default protocol (REPORT.md, section 6.13). The protocol mattered for the 7B and little for the 14B. Each run is single, and the 33 held-out tasks are 11 template families of three; resampling whole families widens the 7B's leads to [0.091, 0.545] and [0.121, 0.667].
+<!-- /generated:protocol-by-tests -->
+
 ## Limits
 
 - The agent's usefulness with small local models is not established. No model reproduced a real task in any campaign on real commits, and for the 7B the product's default protocol staged the fewest edits. [The roadmap](docs/ROADMAP.md) has the account.
-- The failures sit beside the result: an edit-first run still failed its test on the second default task (`roman-numerals-1`), and the registered mutation test killed 37 of 41 mutants by seeded campaign, so H-1 is not supported as registered.
-- The measurements come from one machine, one runtime, four models from 1.5B to 14B and three repositories. Nothing here is shown to hold on other hardware, on larger models or on LM Studio.
+- A test that plants known defects in the harness caught 37 of 41 of them in its registered run, which counts as a miss under its registered rule (hypothesis H-1; [REPORT.md](docs/research/REPORT.md)). An edit-first run also failed its test on the second default task (`roman-numerals-1`).
+- The measurements come from one machine and one runtime, with four models (`qwen2.5-coder` at 1.5B, 7B and 14B, and `llama3.2` at 3B), two real repositories and a third made for the project. Nothing here is shown to hold on other hardware, on larger models or on LM Studio.
 - "Verified" is narrow. It means diagnostics for the file arrived after you accepted a hunk and showed no problems, or no new ones. A clean edit to a clean file usually reads "not checked".
 - Extension signatures are not verified ([docs/SUPPORT.md](docs/SUPPORT.md)).
 
@@ -137,10 +152,7 @@ Failures seen in this repository's own testing are listed in [docs/KNOWN-FAILURE
 
 ## Who built it
 
-<!-- Owner to confirm or replace: this sentence has no claims-ledger entry. -->
-Onyx was built by its maintainer with substantial help from AI coding assistants (Claude). The maintainer set the direction and requirements, reviewed and accepted the changes, and is responsible for every claim made here.
-
-[Owner slot: the maintainer's own contribution, in specific terms. Candidates from the public history, each for the owner to confirm or replace, are in [docs/OWNERSHIP.md](docs/OWNERSHIP.md).]
+Onyx was built by its maintainer with substantial help from AI coding assistants (Claude). The maintainer set the direction and requirements, reviewed and accepted the changes, and is responsible for every claim made here. The code Onyx added is in the folders named under Architecture; the rest is upstream's ([docs/FORK.md](docs/FORK.md)).
 
 ## Documentation
 
