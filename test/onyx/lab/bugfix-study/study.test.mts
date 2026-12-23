@@ -21,6 +21,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { consentGate, LabTestScorer, type ILabCommandRun, type ILabTestTask, type LabCommandGate } from '../test-scorer.mts';
 import { digestProblems, integrityOf, leftoverPaths, loadStudy, planOf, planText, recordProblems, redact, redactionRules, setHashes, staticProblems, valueHash, type ICell, type IFreeze, type IStudy } from './check-study.mts';
+import { analyze, clusterRobust, studentQuantile, type ICellRow } from './analyze-study.mts';
+import { sha256 } from './find-candidates.mts';
 import { clustersOf, folderHash, promptOf, split, taskIdOf } from './make-tasks.mts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -99,7 +101,7 @@ test('the split keeps every family on one side and the sets within their sizes',
 	assert.deepStrictEqual({ smokeInRange: smoke.length >= 4 && smoke.length <= 6, heldOut: heldOut.length, shared, all: smoke.length + heldOut.length + dropped.length }, { smokeInRange: true, heldOut: 30, shared: [], all: 40 });
 });
 
-interface IProvenance { readonly tasks: readonly { readonly id: string; readonly half: string; readonly family: string; readonly repository: string; readonly commit: string; readonly hiddenSha256: string; readonly test: { readonly hidden: string } }[]; readonly exclusions: readonly { readonly id: string; readonly reason: string }[] }
+interface IProvenance { readonly tasks: readonly { readonly id: string; readonly half: string; readonly family: string; readonly repository: string; readonly commit: string; readonly hiddenSha256: string; readonly targetedTests: readonly string[]; readonly test: { readonly hidden: string; readonly passToPass: string } }[]; readonly exclusions: readonly { readonly id: string; readonly reason: string }[] }
 
 test('the committed split: no family on both sides, four to six smoke tasks, twenty to thirty held out, and the rule gives the same halves', () => {
 	const provenance = read<IProvenance>('provenance.json');
@@ -133,7 +135,8 @@ test('the freeze matches the task files and the hidden tests, and its protocol h
 	}));
 	assert.deepStrictEqual({
 		selfHash: valueHash(freeze.tasks) === freeze.sha256,
-		protocolHash: valueHash({ code: freeze.code, sets: freeze.sets }) === freeze.protocolSha256,
+		protocolHash: valueHash({ clusters: freeze.clusters, code: freeze.code, sets: freeze.sets }) === freeze.protocolSha256,
+		clustersFrozen: sha256(fs.readFileSync(path.join(tasksDir, 'clusters.json'))) === freeze.clusters,
 		timestamp: !Number.isNaN(Date.parse(freeze.frozenAt)) && freeze.frozenAt.includes('T'),
 		sameTasks: entries.map(task => task.id).sort().join() === freeze.tasks.map(task => task.id).sort().join(),
 		mismatched,
@@ -141,7 +144,7 @@ test('the freeze matches the task files and the hidden tests, and its protocol h
 		hiddenFolders: fs.readdirSync(path.join(tasksDir, 'scoring')).filter(name => name !== 'LICENSES').sort().join() === entries.map(task => task.id).sort().join(),
 		licences: [...new Set(read<IProvenance>('provenance.json').tasks.map(task => task.repository))].filter(name => !fs.existsSync(path.join(tasksDir, 'scoring', 'LICENSES', `${name}.txt`))),
 	}, {
-		selfHash: true, protocolHash: true, timestamp: true, sameTasks: true, mismatched: [],
+		selfHash: true, protocolHash: true, clustersFrozen: true, timestamp: true, sameTasks: true, mismatched: [],
 		sets: { smoke: { frozen: true, planRecomputes: true }, 'held-out': { frozen: true, planRecomputes: true } },
 		hiddenFolders: true, licences: [],
 	});
@@ -194,6 +197,10 @@ test('preflight finds every change to what decides a score: the task fields, the
 		unitTimeoutMs: manifest('campaign', 'unitTimeoutMs', 60_000),
 		maxBeforeChars: manifest('campaign', 'maxBeforeChars', 12_000),
 		plan: copy => fs.appendFileSync(path.join(copy, 'held-out', 'plan.jsonl'), '{"unit":"extra"}\n'),
+		clusters: copy => {
+			const file = path.join(copy, 'tasks', 'clusters.json');
+			fs.writeFileSync(file, fs.readFileSync(file, 'utf8').slice(0, 200));
+		},
 		study: copy => editJson(path.join(copy, 'held-out', 'study.json'), body => { body.seeds = [1, 2]; }),
 		hidden: copy => {
 			const dir = path.join(copy, 'tasks', 'scoring', heldOut);
@@ -353,5 +360,65 @@ test('redaction replaces machine paths, counts each rule, and a path it does not
 		counts: { '<task repository>': 1, 'a macOS temporary folder': 1, 'the home folder': 1 },
 		left: [],
 		unknown: [someoneElse],
+	});
+});
+
+test('tasks/clusters.json is what clustersOf gives for the committed tasks', () => {
+	const provenance = read<IProvenance>('provenance.json');
+	const clusters = read<Record<string, unknown>>('clusters.json');
+	assert.deepStrictEqual({ smoke: clusters.smoke, heldOut: clusters['held-out'] }, {
+		smoke: clustersOf(provenance.tasks.filter(task => task.half === 'smoke')),
+		heldOut: clustersOf(provenance.tasks.filter(task => task.half === 'held-out')),
+	});
+});
+
+test('the t quantile and the cluster-robust interval match values computed by hand', () => {
+	const robust = clusterRobust([{ cluster: 'a', value: 1 }, { cluster: 'a', value: 0 }, { cluster: 'b', value: 0 }, { cluster: 'c', value: 1 / 3 }]);
+	// d̄ = 1/3; cluster sums of (d − d̄): a 1/3, b −1/3, c 0; V = 3/2 · (2/9) / 16 = 1/48; t(0.975, 2) = 4.302653.
+	assert.deepStrictEqual({
+		quantiles: [1, 2, 8, 30].map(df => Math.round(studentQuantile(0.975, df) * 1e4) / 1e4),
+		estimate: Math.round(robust.estimate! * 1e6) / 1e6, standardError: Math.round(robust.standardError! * 1e6) / 1e6, df: robust.degreesOfFreedom, clusters: robust.clusters,
+		low: Math.round(robust.interval!.low * 1e4) / 1e4,
+	}, { quantiles: [12.7062, 4.3027, 2.306, 2.0423], estimate: 0.333333, standardError: Math.round(Math.sqrt(1 / 48) * 1e6) / 1e6, df: 2, clusters: 3, low: Math.round((1 / 3 - 4.302653 * Math.sqrt(1 / 48)) * 1e4) / 1e4 });
+});
+
+test('the analysis on synthetic records: missing cells, the clusters a comparison counts, the verdicts and the rubric row', () => {
+	const tasks = [
+		{ id: 't1', repository: 'r1', cluster: 'c1' }, { id: 't2', repository: 'r1', cluster: 'c1' }, { id: 't3', repository: 'r1', cluster: 'c2' },
+		{ id: 't4', repository: 'r2', cluster: 'c3' }, { id: 't5', repository: 'r2', cluster: 'c4' }, { id: 't6', repository: 'r2', cluster: 'c5' },
+	];
+	const seeds = [1, 2, 3];
+	const arms = ['default', 'edit-first', 'single-turn', 'repaired-text'];
+	// Edit-first solves every seed of t1 to t5; the default solves nothing; single-turn solves one seed of t1; t6 has a missing edit-first cell.
+	const cells: ICellRow[] = [];
+	for (const task of tasks) {
+		for (const arm of arms) {
+			for (const seed of seeds) {
+				if (arm === 'edit-first' && task.id === 't6' && seed === 3) {
+					continue;
+				}
+				const solved = arm === 'edit-first' ? task.id !== 't6' : arm === 'single-turn' ? task.id === 't1' && seed === 1 : false;
+				cells.push({ task: task.id, seed, arm, solved, outcome: 'attempted', verdict: solved ? 'fail-to-pass' : 'no-proposal', noProposal: !solved, invalidEdit: false, runtimeFailure: false, unitTimeCap: false, blocked: false, proposalTestTimedOut: false, cutOff: false, durationMs: arm === 'edit-first' ? 30_000 : 10_000, stagedWithoutCertificate: 0, commandsRun: 0 });
+			}
+		}
+	}
+	const study = { seeds, arms: arms.map(name => ({ name, campaign: name, tier: name === 'single-turn' ? 'S' as const : 'A' as const, configuration: name, confirmatory: name !== 'repaired-text' })) };
+	const result = analyze(study, tasks, cells);
+	const editFirst = result.comparisons.find(entry => entry.first === 'edit-first' && entry.second === 'default')!;
+	const single = result.comparisons.find(entry => entry.first === 'single-turn' && entry.second === 'default')!;
+	assert.deepStrictEqual({
+		editFirst: { tasks: editFirst.tasks, clusters: editFirst.clusters, estimate: editFirst.estimate, df: editFirst.degreesOfFreedom, verdict: editFirst.verdict, byRepository: Object.fromEntries(Object.entries(editFirst.byRepository).map(([name, entry]) => [name, entry.tasks])) },
+		single: { tasks: single.tasks, clusters: single.clusters, verdict: single.verdict, solvedCells: single.solvedCells },
+		editFirstArm: { tasksWithEverySeed: result.arms['edit-first'].tasksWithEverySeed, meanCompletion: result.arms['edit-first'].meanCompletion, recorded: result.arms['edit-first'].cells.recorded },
+		row: result.decision.row,
+		failing: Object.entries(result.decision.conditions).filter(([, value]) => value !== true).map(([name]) => name).sort(),
+	}, {
+		// t6 is out of the comparison (a missing cell), so its cluster c5 is not counted: 5 tasks in 4 clusters.
+		editFirst: { tasks: 5, clusters: 4, estimate: 1, df: 3, verdict: 'supported', byRepository: { r1: 3, r2: 2 } },
+		single: { tasks: 6, clusters: 5, verdict: 'at a floor', solvedCells: 1 },
+		editFirstArm: { tasksWithEverySeed: 5, meanCompletion: 1, recorded: 17 },
+		// Edit-first is three times slower than the default, so row 1's latency condition fails and row 2 applies.
+		row: 2,
+		failing: ['everyArmUnderTenPercent', 'latencyWithinFactor', 'singleTurnOverDefault', 'singleTurnOverEditFirst'],
 	});
 });
