@@ -22,8 +22,6 @@ Reading the three apart is what makes the next result visible: under edit-first 
 
 A model's edit carries quoted text that says where it goes. The editor places an edit only where that text matches the file exactly, once. If it matches nowhere or more than once, the edit is refused and the file is untouched. The alternative, a fuzzy applier, placed 28.7 points more blocks on the same model output, and 53.8% of attempts under it ended silently wrong; under exact-or-refuse 26.9% did (H-3, an observation and not a verdict, because its registered sample was not reached; see [PREREGISTRATION.md](research/PREREGISTRATION.md), Erratum 2). The refusal is visible: in the second default task, the edit-first run shows "one edit refused" before the change it later staged.
 
-[Owner to confirm or replace: who chose exact-or-refuse over the fuzzy applier, and what the alternatives looked like when it was chosen. See [OWNERSHIP.md](./OWNERSHIP.md).]
-
 ## The protocol comparison and its biggest caveat
 
 Three tool-call protocols were compared on the same tasks, scored first by whether an edit was staged (Amendment 5) and then by whether the tests passed (Amendment 6). On 33 held-out tasks the 7B solved 0 under the default protocol, 10 under repaired text and 13 under edit-first, and the 14B solved 14, 16 and 13. The registered decision ended inconclusive at a floor (the 1.5B solved too few), so the default did not change. A per-request choice, "Try Edit-First for This Request", was added for the 7B instead ([docs/SUPPORT.md](SUPPORT.md)).

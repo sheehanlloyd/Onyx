@@ -17,7 +17,7 @@ Each row is a claim, the record behind it, and a link pinned to commit `11f5765f
 | Block eviction ratio 0.42 (H-9) | [`docs/research/results/2026-11-22-eviction-scripted/`](https://github.com/sheehanlloyd/Onyx/tree/11f5765fc2f/docs/research/results/2026-11-22-eviction-scripted/) | Scripted runs; an estimate | REPORT.md H-9 row |
 | What the application sends over the network | [`docs/progress/egress-audit.json`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/docs/progress/egress-audit.json) | Capture on the reference machine | docs/progress/production-readiness.md; .github/SECURITY.md |
 | Real-model demo (inline edit) | [`docs/images/onyx-demo.gif`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/docs/images/onyx-demo.gif) | qwen2.5-coder:7b, packaged build of 12c719ce566 | docs/images/MANIFEST.md |
-| Real-model agent attempt that ended with no proposal | [`docs/images/onyx-agent-attempt.png`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/docs/images/onyx-agent-attempt.png) | qwen2.5-coder:7b, same build | docs/images/MANIFEST.md |
+| Real-model agent attempt that ended with no proposal | [`docs/progress/captures.json`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/docs/progress/captures.json) (the frame, `docs/images/onyx-agent-attempt.png`, does not state the ending in words) | qwen2.5-coder:7b, same build | docs/images/MANIFEST.md |
 | Scripted mock picture of Onyx Changes | [`docs/images/onyx-changes.png`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/docs/images/onyx-changes.png) | Mock model, not real | docs/images/MANIFEST.md |
 | Per-request edit-first choice | [`src/vs/workbench/contrib/onyx/common/onyxEditFirst.ts`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/src/vs/workbench/contrib/onyx/common/onyxEditFirst.ts) | Source; ledger C-89 | docs/SUPPORT.md |
 | Upstream files Onyx edits | [`REBASE.md`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/REBASE.md) | The list of upstream touchpoints | docs/FORK.md |
@@ -28,4 +28,4 @@ Each row is a claim, the record behind it, and a link pinned to commit `11f5765f
 
 - A figure that is in a generated block of the report is checked by `node test/onyx/lab/make-report.mts --check`. Figures quoted elsewhere come from the files named here.
 - 50,000 simulated episodes are not coding tasks, and 0 of 3,739 is a tally of exact reproduction on real commits, not a rate of failed tasks.
-- Anything that attributes personal work to the maintainer is in [OWNERSHIP.md](./OWNERSHIP.md), marked for the maintainer to confirm or replace.
+- Nothing here says who on the project did what: the records show that work exists and where, not who decided or reviewed it.

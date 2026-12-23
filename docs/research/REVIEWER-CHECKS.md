@@ -1,8 +1,8 @@
 # Reviewer checks
 
-> The command results and the findings under "Findings for the front door" were recorded on `11f5765fc2f`, before the README was rewritten, and describe the page as it was then. The four questions and the test script below are written against the current [README](../../README.md).
+> The results and the findings below were recorded on `11f5765fc2f`, before the README was rewritten twice; the "Findings for the front door" describe the README as it was then.
 
-What was checked from a fresh clone, what each command needs, and the four questions a non-author should be able to answer from the landing page alone.
+What was run from a fresh clone, what each command needs, and what happened.
 
 ## How it was run
 
@@ -27,25 +27,6 @@ In this record, the README's build commands (`pnpm install`, `pnpm run compile`,
 
 ## Findings for the front door
 
-- The first command a reader meets is dependency-free only if it is `compare-protocols.mts`. The current README lists it first, then `reproduce.mts` with "needs `pnpm install` once" beside it, which is correct. It does not say that `reproduce.mts` and `make-report.mts --check` also need a full history, and a shallow clone (what `git clone --depth 1` and many CI checkouts give) fails with a message that names the fix.
-- `make-report.mts --check --skip-analyses` is a useful middle step: no install, a full history. The README does not mention it. [REPRODUCE.md](./REPRODUCE.md) says a shallow clone cannot run the analyses that read history, and describes `--skip-analyses`, but it does not say that `--skip-analyses` also fails in a shallow clone (the index of shrunk counterexamples reads their seeds from history).
+- The first command a reader meets is dependency-free only if it is `compare-protocols.mts`. The README then listed it first, then `reproduce.mts` with "needs `pnpm install` once" beside it, which is correct. It does not say that `reproduce.mts` and `make-report.mts --check` also need a full history, and a shallow clone (what `git clone --depth 1` and many CI checkouts give) fails with a message that names the fix.
+- `make-report.mts --check --skip-analyses` is a useful middle step: no install, a full history. The README then did not mention it (it does now). [REPRODUCE.md](./REPRODUCE.md) says a shallow clone cannot run the analyses that read history, and describes `--skip-analyses`, but it does not say that `--skip-analyses` also fails in a shallow clone (the index of shrunk counterexamples reads their seeds from history).
 - Every internal link and anchor in the 92 live Markdown files resolves: 346 relative links, 0 problems. The count excludes `docs/progress/`, `docs/research/results/`, `docs/scorecards/`, `docs/brand/specs/`, `docs/brand/review/` and the upstream folders.
-
-## Four questions a non-author should answer from the landing page alone
-
-An independent reader should be able to answer each of these from the [README](../../README.md) without opening another page, and should be able to say where on the page the answer is.
-
-1. **What is it?** A fork of Code - OSS for macOS with a local-model agent whose proposals reach your editor buffer only when you accept them (a new file is created on disk at once). Where: the first screen, "What Onyx contributes" and "Status".
-2. **What did the owner write?** The Onyx-owned code, as distinct from upstream's, and what the assistants did. Where: "Architecture" and "Who built it". The owner's own contribution in specific terms is an open slot, filled from [OWNERSHIP.md](../OWNERSHIP.md) once the owner has confirmed it.
-3. **What succeeded, and what did not?** The harness's guarantees held in simulation, two of ten hypotheses are supported, one is refuted and seven are inconclusive; on held-out tasks scored by tests the 7B passed 0, 10 and 13 of 33; the 7B staged an edit in 0 of 40 runs by default. Where: "The problem", "Research" and "Limits". The three kinds of result are named apart.
-4. **How do I reproduce it?** One command with no dependencies, and an audit command with its prerequisites. Where: "Quick inspect".
-
-## Test script for the independent reader
-
-Give the reader only the rendered README and ask:
-
-- In two sentences, what does Onyx do and what is it forked from?
-- Name one thing the maintainer says the AI assistants did and one thing the maintainer says they did themselves. (If the second cannot be answered, the open slot is still open.)
-- Which result in the README is positive, which is negative, and which kind of evidence is each?
-- Is 0 of 3,739 the rate at which Onyx fails coding tasks? (The page says it is not.)
-- Run the first command. Did it work without installing anything?

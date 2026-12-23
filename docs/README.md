@@ -57,7 +57,6 @@ This is the index for everything under `docs/`. Pages are grouped by what you wa
 | Page | What it covers |
 |---|---|
 | [ROADMAP.md](./ROADMAP.md) | The one status page: what is done, what is waiting and what is not planned |
-| [OWNERSHIP.md](./OWNERSHIP.md) | Candidates for the maintainer's own-contribution section, for the maintainer to confirm or replace |
 | [TRADEMARK.md](./TRADEMARK.md) | What you may do with the name and the logo |
 | [brand/](./brand/README.md) | The identity: mark, colours, themes and the tools that draw them |
 | [naming/](./naming/README.md) | How the name was chosen |

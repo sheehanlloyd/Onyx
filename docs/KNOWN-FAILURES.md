@@ -24,9 +24,9 @@ edit just before it failed too; on 2026-12-02, 2026-12-03 and 2026-12-04 it prop
 2026-12-04, in the second of two capture runs: the first got no usable edit in 120 s). On 2026-12-18, on the build of
 `12c719ce566`, the first two capture runs of the inline edit got no usable proposal in 120 s and the third got one in 5 s, one
 success in three runs, not a rate. The screenshot is from the latest run
-([MANIFEST.md](./images/MANIFEST.md)).
+([MANIFEST.md](./images/MANIFEST.md)). It does not say in words that the agent run ended with no proposal: the "1 hunk proposed" in Onyx Changes is the earlier inline edit of the same session, which the capture rejected. That the agent run ended with no proposal is recorded in `docs/progress/captures.json`.
 
-<img src="./images/onyx-agent-attempt.png" alt="The packaged build after an agent request to qwen2.5-coder:7b: the Onyx Changes view says No proposed changes" width="900" />
+<img src="./images/onyx-agent-attempt.png" alt="The packaged build after an agent request to qwen2.5-coder:7b: Agent Activity lists the three runs of the capture session, and Onyx Changes counts one hunk proposed, none accepted and one rejected" width="900" />
 
 Staging, tool-call repair or constraint, command approval and the control plane
 are aimed at these failure modes. This section does not measure whether they
