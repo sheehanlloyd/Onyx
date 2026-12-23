@@ -1,10 +1,18 @@
 # Pilot protocol
 
-Version 1, 2026-11-22. Changing it after the first session needs a new version, and sessions under different versions are not pooled.
+Version 1, 2026-11-22, revised on 2026-12-23 before any session ran: the first session, its measures and the consent line were added. Changing it after the first session needs a new version, and sessions under different versions are not pooled.
 
 ## Participants
 
 Five to ten developers who already run local models on an Apple-silicon Mac, spread over 16, 24 and 48 GB of memory, at least one at each size. None of them has contributed to this repository. Record for each: machine model, memory, macOS version, runtime and version, and which local models they normally use.
+
+## Consent
+
+Before anything starts, the participant signs the consent line at the top of the recording sheet. It covers what is kept (the sheet, the scorecard export, and a diagnostics bundle only if they choose to send one) and whether their words may be quoted, with or without their name. A participant can withdraw their sheet and quotes at any time before the report is published.
+
+## The first session
+
+Each participant's first session follows [FIRST-SESSION.md](./FIRST-SESSION.md): install, connect a model, stage and accept one fix, verify it, recover from a refusal, and optionally uninstall. It measures time to first verified edit, assisted steps, failures, and, a week later, repeat use. The task list below comes after it.
 
 ## Before a session
 
@@ -57,4 +65,4 @@ Participants work on public repositories. Nothing leaves their machine unless th
 
 ## The report
 
-`docs/pilot/<date>.md`: participants and machines; per task and per tool, completed out of attempted; manual repair minutes; proposals accepted, rejected, failed; lost work; setup failures; cancellations; latency at the median and the 95th percentile; memory and swap; the one-week answers; quotes. Raw sheets beside it. Negative results are reported the same way as the others.
+`docs/pilot/<date>.md`: participants and machines; per task and per tool, completed out of attempted; manual repair minutes; proposals accepted, rejected, failed; lost work; setup failures; cancellations; latency at the median and the 95th percentile; memory and swap; the one-week answers; quotes. Raw sheets beside it. Negative results are reported the same way as the others. The report says that its results are directional: they describe these participants on these machines, and are not rates.
