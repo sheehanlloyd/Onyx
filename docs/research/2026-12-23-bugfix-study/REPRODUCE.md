@@ -20,7 +20,7 @@ Once the confirmatory campaign has run, its recount script will be listed here a
 |---|---|---|---|
 | Audit | `node test/onyx/reproduce.mts` | The repository's report check: it transpiles the sources and recomputes every table and number of `docs/research/REPORT.md` from the committed records ([../REPRODUCE.md](../REPRODUCE.md)). It does not cover this study. | `pnpm install`; a full (not shallow) clone |
 | Audit | `node test/onyx/lab/bugfix-study/find-candidates.mts --sources <folder> --out <copy of shortlist.json>` | Reads the six public repositories at their pinned heads again (it clones them into `<folder>`), and writes the shortlist with every exclusion and its rule. Compare it with `tasks/shortlist.json`. | network for the clones; no model |
-| Audit | `node test/onyx/lab/bugfix-study/make-tasks.mts --sources <folder> --repo <new folder>.git --check` | Builds the task repository again from the upstream commits, and fails unless every task's commits, trees and hidden tests are the frozen ones. | the clones above; no model |
+| Audit | `node test/onyx/lab/bugfix-study/make-tasks.mts --sources <folder> --repo <new folder>.git --check` | Builds the task repository again from the upstream trees, and fails unless every task's commits, trees and hidden tests are the frozen ones. | the clones above; no model |
 | Audit | `node test/onyx/lab/bugfix-study/make-tasks.mts --sources <folder> --repo <task repository>` on a copy of the repository | Verifies every candidate again in the lab's sandbox, with the upstream fix as the proposal, and writes `tasks/`. It overwrites `tasks/`, so run it on a copy and compare. It took about 5 minutes on the reference machine; one cachetools test deadlocks at its base, and each run of it waits out the 60-second limit. | `pnpm install` and `pnpm run transpile-client` (the sandbox runner is in `out/`); macOS (the sandbox is `sandbox-exec`); `python3` 3.14 |
 
 ## Rerun: fresh inference
@@ -34,17 +34,15 @@ A rerun runs the model again. It does not reproduce the records byte for byte: d
   - the model has to be present already.
 - **Model.** `qwen2.5-coder:7b` at digest `dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364`. The preflight fails on any other.
 - **Budget.** As registered in [PREREGISTRATION.md](PREREGISTRATION.md):
-  - per unit, 600 seconds, 4,096 completion tokens a request, and 8 turns with a 16,384-token context for the agent;
-  - for the confirmatory cells, a 12-hour cap on machine time, plus 4 hours for the exploratory arm.
+  - per unit, 600 seconds, 2,457 completion tokens a request for every arm, and 8 turns with a 16,384-token context for the agent;
+  - 12 hours of machine time for the confirmatory campaigns and 4 for the exploratory ones, enforced by run-study.mts.
+- **Source tree.** The checkout and the frozen application must have the `src/` tree the freeze names (preflight fails otherwise). Run from the commit that froze the protocol, or from one whose `src/` is the same tree.
 - **The application.** For the agent arms (tier A), a frozen copy of the compiled application: `pnpm run transpile-client`, then `node test/onyx/lab/freeze-app.mts`, then set `ONYX_LAB_APP_ROOT=.build/campaign-root`.
 
 | Tier | Command | Runs |
 |---|---|---|
-| Rerun | `node test/onyx/lab/bugfix-study/make-campaigns.mts held-out` | Writes the manifests and `study.json`; runs nothing. |
 | Rerun | `node test/onyx/lab/bugfix-study/check-study.mts preflight docs/research/2026-12-23-bugfix-study/held-out/study.json --repo <task repository>` | No model. It asks the runtime for the model's digest. |
-| Rerun | `ONYX_LAB_APP_ROOT=.build/campaign-root node test/onyx/lab/run-lab.mts docs/research/2026-12-23-bugfix-study/held-out/2026-12-23-bugfix-held-out-agent/manifest.json --repo <task repository>` | 156 agent runs (26 tasks × 3 seeds × 2 protocols), one at a time. |
-| Rerun | `node test/onyx/lab/run-lab.mts docs/research/2026-12-23-bugfix-study/held-out/2026-12-23-bugfix-held-out-single/manifest.json --repo <task repository>` | 78 single requests. |
-| Rerun | `ONYX_LAB_APP_ROOT=.build/campaign-root node test/onyx/lab/run-lab.mts docs/research/2026-12-23-bugfix-study/held-out/2026-12-23-bugfix-held-out-repaired/manifest.json --repo <task repository>` | 78 exploratory agent runs, after the three confirmatory arms. |
-| Rerun | `node test/onyx/lab/bugfix-study/check-study.mts postflight docs/research/2026-12-23-bugfix-study/held-out/study.json --repo <task repository>` | No model. It fails on any missing, duplicate or mismatched cell. |
+| Rerun | `ONYX_LAB_APP_ROOT=.build/campaign-root node test/onyx/lab/bugfix-study/run-study.mts docs/research/2026-12-23-bugfix-study/held-out/study.json --repo <task repository>` | Preflight, then the registered order, one run at a time: for each seed, the agent campaign (26 tasks × 2 protocols) and the single-request campaign (26). Then the three exploratory repaired-text campaigns, then postflight. 234 confirmatory and 78 exploratory runs, within the caps. |
+| Rerun | `node test/onyx/lab/bugfix-study/check-study.mts postflight docs/research/2026-12-23-bugfix-study/held-out/study.json --repo <task repository>` | No model. It fails on any missing, duplicate or mismatched cell, or any infrastructure failure of the scorer, and writes `coverage.json`. |
 
-The smoke set's campaigns are the same commands with `smoke` for `held-out`; their records are in [smoke/](smoke/) and enter no confirmatory count.
+The smoke set's campaigns are the same commands with `smoke` for `held-out`. Their records are in [smoke/](smoke/), and they enter no confirmatory count.

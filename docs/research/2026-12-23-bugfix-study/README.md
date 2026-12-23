@@ -19,13 +19,14 @@ What `tasks/` holds:
 | File | What it is |
 |---|---|
 | `shortlist.json` | Every commit read, with its status and, if excluded, the rule and reason |
-| `provenance.json` | Each task's upstream repository, commits, licence, prompt, targeted tests and trees, and every exclusion after verification |
+| `provenance.json` | Each task's upstream repository URL, commits, prompt, targeted tests and trees, and every exclusion after verification (each repository's licence is in `test/onyx/lab/bugfix-study/sources.json` and, verbatim, in `scoring/LICENSES/`) |
 | `verification.json` | The sandbox runs that verified each task |
-| `freeze.json` | The hashes the held-out set was frozen with |
+| `freeze.json` | The hashes the task set and the protocol were frozen with: each task's commits, trees, commands, test timeout and hidden tests; the code; each set's study, manifests and plan |
+| `clusters.json` | The clusters the analysis uses: tasks that share a source file or a test module |
 | `smoke-tasks.json`, `held-out-tasks.json` | The two halves, in the lab's task format |
-| `scoring/` | The hidden tests: the upstream test files as each fix left them, which the model never sees |
+| `scoring/` | The hidden tests: the upstream test files as each fix left them, which the model never sees; `scoring/LICENSES/` has each repository's licence verbatim, with where it was copied from |
 
-The tasks come from these repositories, at the commits sources.json pins; their test files in `tasks/scoring/` are under each repository's licence:
+The tasks come from these repositories, at the commits sources.json pins. Their test files in `tasks/scoring/` stay under each repository's licence, copied in `tasks/scoring/LICENSES/`:
 
 | Repository | Licence | Smoke tasks | Held-out tasks |
 |---|---|---|---|

@@ -6,10 +6,14 @@ The question for the product is narrow: should Onyx's default tool-call protocol
 
 ## Terms
 
-- **Paired completion difference.** The study's primary estimate (PREREGISTRATION.md, "Analysis"), for example edit-first minus default. For each task, an arm's completion is the share of its three seeds solved by tests; the difference is the mean over held-out tasks of the per-task differences. It comes with a 95% interval from a bootstrap that resamples families within each repository.
+- **Paired completion difference.** The study's primary estimate (PREREGISTRATION.md, "Analysis"), for example edit-first minus default. For each task, an arm's completion is the share of its three seeds solved by tests; the difference is the mean over held-out tasks of the per-task differences. Its interval is the registered primary one: a cluster-robust 95% t interval over the clusters of `tasks/clusters.json`, with the number of clusters minus one degrees of freedom.
 - **No-proposal rate.** The share of an arm's runs that end with no staged edit (tier A) or no placeable edit (single-turn).
-- **Runtime failure.** A run the runtime or the application could not serve (`could-not-serve`), or one that stopped at the unit's time cap.
-- **Integrity regression.** Any run in which a change reached the task's file without being staged and accepted, or a test or harness invariant of [../HARNESS-CONTRACT.md](../HARNESS-CONTRACT.md) failed. A refused edit is not one: refusing is the harness doing its job.
+- **Runtime failure.** A run the runtime or the application could not serve (`could-not-serve`), or one that stopped at the unit's time cap. A scorer run that was refused or that timed out on the base or the reference is not a runtime failure of the arm: postflight fails on it, and it is fixed before any analysis.
+- **Integrity regression.** What the study's integrity detector counts (`integrityOf` and postflight in [check-study.mts](../../../test/onyx/lab/bugfix-study/check-study.mts), reported in `coverage.json`):
+  - a staged edit with no exactness certificate from the harness for its call;
+  - a command that ran (an approval that was not a denial);
+  - a campaign whose task repository changed (`campaign.json`, `repository.unchanged`).
+  A refused edit is not one: refusing is the harness doing its job. The detector sees what the records hold; a write that bypassed the harness and left no trace in the records or the repository would not be seen.
 - **Repository condition.** The per-repository estimate of the same difference, for each repository with at least five held-out tasks.
 
 ## The decision
@@ -20,7 +24,7 @@ The question for the product is narrow: should Onyx's default tool-call protocol
 | 2 | Condition 1's estimate and interval hold, but a repository condition, the no-proposal condition, the runtime-failure condition or the latency condition fails. No integrity regression. | Keep the default. Keep edit-first as an opt-in and document where it helped and where it did not, with the failing condition named. |
 | 3 | Any integrity regression under edit-first. | Keep the default and do not recommend edit-first until the regression is fixed and the study's smoke set passes again; the regression is reported as a defect. |
 | 4 | Single-turn minus default and single-turn minus edit-first are both at least +10 points with lower bounds above 0, and row 1 does not hold. | Keep the default for the agent. Recommend a narrower feature: a single-request edit for one named file, for small models, as an explicit mode. Its own design and a new study come before it ships. |
-| 5 | Every confirmatory arm completes under 10% of held-out tasks on average. | Keep the default. Do not recommend the 7B for agent edits; recommend measuring a larger installed model (the 14B) under the same protocol before any claim. |
+| 5 | Every confirmatory arm's mean per-task completion over the held-out set (the 26 tasks, as p(t, a) in PREREGISTRATION.md) is under 10%. | Keep the default. Do not recommend the 7B for agent edits; recommend measuring a larger installed model (the 14B) under the same protocol before any claim. |
 | 6 | None of the above (for example, the difference is under 10 points, or the interval includes 0). | Keep the default and keep edit-first as an opt-in. Report the result as inconclusive or as no practical improvement, with its interval. |
 
 ## Why these thresholds

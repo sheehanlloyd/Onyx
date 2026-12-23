@@ -1,6 +1,6 @@
 # Preregistration: three ways to ask a small local model to fix a real bug
 
-*Registered on 2026-12-23, before any confirmatory run. The held-out tasks were frozen by their hashes in [tasks/freeze.json](tasks/freeze.json) before any model saw one; the smoke set was run before this page was final, only to set the time cap (see "Smoke set"). The protocol is frozen when the pull request that adds this page is merged. After that, a change is an amendment, dated and added at the end, and it changes nothing already run. This study is separate from [../PREREGISTRATION.md](../PREREGISTRATION.md), and nothing here amends or reinterprets it.*
+*Registered on 2026-12-23, before any confirmatory run. The held-out tasks were first frozen by their hashes before any model saw one. They were frozen again, unchanged, with the protocol, after an independent review found defects in the controls ([tasks/freeze.json](tasks/freeze.json); "History before the freeze" below). The smoke set was run only to set the time cap. The protocol is frozen when the pull request that adds this page is merged. After that, a change is an amendment, dated and added at the end, and it changes nothing already run. This study is separate from [../PREREGISTRATION.md](../PREREGISTRATION.md), and nothing here amends or reinterprets it.*
 
 ## Question
 
@@ -8,23 +8,47 @@ On fresh bug fixes from public repositories, scored by the upstream tests, does 
 
 ## Tasks
 
-- **Source.** Public, permissively licensed Python repositories whose tests run under Python's `unittest` with the standard library alone: Python-Markdown (BSD-3-Clause), cachetools (MIT), simplejson (MIT or AFL-2.1) and tomli (MIT). pyflakes and bracex were surveyed and contributed no task; [tasks/shortlist.json](tasks/shortlist.json) says why for each commit. The lab runs `node --test` and `unittest`, and this machine has no pytest.
+- **Source.** Public, permissively licensed Python repositories whose tests run under Python's `unittest` with the standard library alone:
+  - Python-Markdown (BSD-3-Clause);
+  - cachetools (MIT);
+  - simplejson (MIT or AFL-2.1);
+  - tomli (MIT).
+  pyflakes and bracex were surveyed and contributed no task; [tasks/shortlist.json](tasks/shortlist.json) says why for each commit. The lab runs `node --test` and `unittest`, and this machine has no pytest. Each repository's licence is copied verbatim beside its test files in [tasks/scoring/LICENSES/](tasks/scoring/LICENSES/).
 - **Fresh.** Every upstream fix was committed on or after 2024-10-01 (the oldest is 2024-10-02), after the model's release in September 2024.
 - **Selection.** [find-candidates.mts](../../../test/onyx/lab/bugfix-study/find-candidates.mts) read 651 first-parent commits. A candidate changes exactly one source file and at least one test file. Its source file is at most 24,000 characters at the parent. Its subject is not a release, revert or clean-up. It is not a performance or resource-exhaustion fix, and not a security fix; fixes that escape HTML in output were also excluded, as security-adjacent. A person excluded features, deprecations, contract changes, and subjects too vague to serve as a prompt; [judgements.json](../../../test/onyx/lab/bugfix-study/judgements.json) gives the reason for each. 37 commits were candidates.
 - **Verification.** [make-tasks.mts](../../../test/onyx/lab/bugfix-study/make-tasks.mts), with the lab's scorer in its sandbox.
-  - The targeted tests are the test methods the commit adds or changes (found by Python's `ast`) that each fail at the parent with an exit code and pass with the upstream fix, each run on its own. A test that hangs at the parent is not used.
-  - The pre-existing tests are the commit's test modules as they were at the parent.
-  - A task is kept when the upstream fix makes the targeted tests go from failing to passing with the pre-existing tests passing on both sides. This had to hold the same way in two separate runs.
-  - 30 of the 37 candidates were kept; [tasks/provenance.json](tasks/provenance.json) gives the reason for each of the 7 excluded.
+  - **Targeted tests.** The test methods the commit adds or changes (found by Python's `ast`) that each fail at the parent with an exit code and pass with the upstream fix, each run on its own. A test that hangs at the parent is not used.
+  - **Pre-existing tests.** The test modules the commit changes, as they were at the parent, run whole. This is not the repository's whole suite.
+  - **Kept.** A task is kept when the upstream fix makes the targeted tests go from failing to passing with the pre-existing tests passing on both sides. This had to hold the same way in two separate runs.
+  - **Result.** 30 of the 37 candidates were kept; [tasks/provenance.json](tasks/provenance.json) gives the reason for each of the 7 excluded. Two Markdown candidates were lost because the base versions of test modules their fix changes fail with the fix.
 - **What the model sees.**
-  - **The worktree.** The parent's tree, with the source file as it was before the fix. The repository's ordinary tests are in it; the scoring tests are not. The scoring tests are the commit's test files as the fix left them, kept in [tasks/scoring/](tasks/scoring/), outside the task repository. The scorer copies them over its own worktree for the targeted run only. The upstream history is not in the task repository.
-  - **The prompt.** The upstream commit's subject, without issue or pull request numbers.
+  - **The worktree.** The parent's tree, with the source file as it was before the fix. The repository's ordinary tests are in it; the scoring tests are not. The scoring tests are the commit's test files as the fix left them, kept in [tasks/scoring/](tasks/scoring/), outside the task repository. The scorer copies them over its own worktree for the targeted run only, and the application is told only the task's id, commit and file.
+  - **No upstream history.** Only the parent's tree and the fixed file's blob are copied from upstream, never a commit. A task's base commit says only "The base of a task".
+  - **What git can reach.** The task repository does hold every task's fix commit, under refs named `task/<id>`; the id ends in the first seven digits of the upstream commit. The model's worktree is a linked worktree of that repository, so git run in it could reach every fix. A campaign runs no command a model asks for (campaign policy denies them), and the read tools refuse paths outside the workspace, where the repository's objects are.
   - **Setup.** Markdown tasks get one setup folder, `Markdown.egg-info/`, with the extensions' entry points from that commit's `pyproject.toml`, so that the suite runs without installing the package.
 - **Split.** Families are source files, and no family is on both sides.
   - The smoke set is 4 tasks from 3 families in 2 repositories, chosen by sha256 of "1:<family>".
   - The held-out set is 26 tasks from 11 families: Python-Markdown 14, cachetools 10, simplejson 1, tomli 1.
-  - The split was made by rule before any run (make-tasks.mts, step 4), and nothing was tuned on a held-out task.
-- **Not controlled.** One task's upstream fix (`markdown-toc-5e335ef`) says in its message that it was written with an AI assistant. The model may have seen the repositories before September 2024, though not these fixes. The task repository holds every task's fix commit as an object, which a worktree's `.git` can reach through git, but a campaign runs no command a model asks for.
+  - The tasks run in the order of sha256 of "order:1:<id>".
+  - The split was made by rule before any run, and nothing was tuned on a held-out task.
+
+## Limits declared now
+
+These are known before any confirmatory run, and each is part of what the result means.
+
+- **Fault localisation is given.** The instruction names the file to change. Several prompts, taken from upstream subjects, state the remedy rather than the symptom (for example "Escape the toc separator in the slugify regular expression").
+- **Two effective repositories.** The held-out set is Python-Markdown 14, cachetools 10, simplejson 1 and tomli 1. Three files hold 15 of the 26 tasks: Markdown's `toc.py` 6, `abbr.py` 5, and cachetools' `_cachedmethod.py` 4.
+- **Shared tests.** Tasks share test modules: five toc tasks run `test_toc`, five abbr tasks run `test_abbr`, and six cachetools tasks over `_descriptor.py` and `_cachedmethod.py` run `tests.test_cachedmethod`. Two of those are consecutive commits. The analysis therefore clusters by shared source file or shared test module, not by file alone ("Analysis").
+- **Not controlled.**
+  - One task's upstream fix (`markdown-toc-5e335ef`) says in its message that it was written with an AI assistant.
+  - The model may have seen these repositories before September 2024, though not these fixes.
+- **Instructions and requests differ between the agent arms and the single request.**
+  - **Agent arms.** The product's agent system prompt and tools. The user message is "Make this change to the file `<file>`:", then the prompt, then "Read the file first, then propose the change with the editFile tool. Do not ask for more information." (`labAgentInstruction`). Constrained decoding (`responseFormat`) is on, as the protocol uses it.
+  - **Single request.** The system prompt asks for SEARCH/REPLACE blocks only (`ONYX_BENCH_SYSTEM_PROMPT`). The user message is "File: `<file>`", the file's whole content, then "Change to make:" and the prompt (`buildBenchPrompt`). It has no tools and no constrained decoding.
+  These are the arms as the product and the lab implement them; the difference is part of what is compared.
+- **Single request and long files.** A single request whose file is longer than 24,000 characters is recorded as could-not-serve. No task's file is longer than 23,800, so this cannot happen in this set.
+- **Seeds.** Ollama does not report whether it honoured a seed (the agent traces say `honoured: "unknown"`), and the single-request records do not echo it. At temperature 0.2 the three seeds are three requests that should differ, not three proven reproducible streams.
+- **Smoke exercised no solved path with a model.** In the smoke runs no cell was solved. The solved path has been exercised only with reference fixes (task verification) and with the simulation in `study.test.mts`.
 
 ## Arms
 
@@ -33,25 +57,30 @@ On fresh bug fixes from public repositories, scored by the upstream tests, does 
 | default | `constrained-envelope`, the product's default protocol for these models (configuration hash `9801945d`) | A, the agent loop in the application | confirmatory |
 | edit-first | `constrained-edit-first`: the same envelope with no answer action until an edit is staged (`11e5e498`) | A | confirmatory |
 | single-turn | one request with the instruction and the whole file, answered with search-and-replace blocks or a whole file (`none-single-turn`) | S, one request from plain Node | confirmatory |
-| repaired-text | `repaired-text` (`12d979d4`) | A | exploratory: run after the three confirmatory arms, within the cap, and decides nothing |
+| repaired-text | `repaired-text` (`12d979d4`) | A | exploratory: run after the confirmatory rounds, within its own cap, and decides nothing |
 
-Everything else is the product's configuration for these models and is the same across arms:
+The same for every arm:
 - **Model and runtime.** qwen2.5-coder:7b at digest `dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364`, on a private Ollama 0.33.0 on `127.0.0.1:11510`, started with `OLLAMA_CONTEXT_LENGTH=16384`.
-- **Sampling.** Temperature 0.2, the product's model-profile temperature, so that the three seeds are three different samples.
+- **Sampling.** Temperature 0.2, the product's model-profile temperature.
+- **Completion cap.** **2,457 tokens a request.**
+  - That is the product's own cap for a 16,384-token context (`outputCapTokens`, 15% of the context).
+  - The agent arms use it whatever a manifest says, and the single request is given the same, so no arm can write a longer answer.
+  - The agent arms keep the product's real behaviour, because the default arm is meant to be the product.
 - **Agent configuration.** Compact prompt, 8 tools, 8 turns, results elided at 4,000 characters, numbered reads, search-and-replace edits.
-- **Instruction.** The same instruction for every arm. The single-turn arm also carries the file in its request; the agent arms read it with their tools.
 
-## Seeds, budgets and cap
+## Seeds, budgets, order and cap
 
 - **Seeds.** 1, 2 and 3 for every arm and held-out task: 26 × 3 × 3 = 234 confirmatory cells, plus 78 exploratory.
 - **Per unit.**
   - A time cap of **600 seconds** (tier A `unitTimeoutMs`, tier S request timeout), set from the smoke set.
-  - At most 4,096 completion tokens a request.
+  - 2,457 completion tokens a request.
   - Tier A: 8 model turns and a 16,384-token context.
   - Tier S: one request.
-- **Tests.** 60 seconds a test command, and at most 12 runs of a command a campaign (the oracle's consent).
-- **Compute cap.** **12 hours** of campaign machine time for the confirmatory cells, summed over sessions as campaign.json records it, then up to 4 more hours for the exploratory arm. The campaigns run in this order: `held-out-agent`, `held-out-single`, `held-out-repaired`.
-- **Stop rule.** When the cap is reached, the campaign is stopped. The report gives the coverage and every missing cell, and the plan is not changed: no task is dropped and no arm is shortened to fit.
+- **Tests.** 60 seconds a test command, and at most 12 runs of a command for each task in a campaign (the oracle's consent). The count is per task, so that tasks sharing a test command cannot use up each other's runs; each task needs at most 4 in a campaign.
+- **Order.** Rounds by seed, run by [run-study.mts](../../../test/onyx/lab/bugfix-study/run-study.mts). In round s, the agent campaign (`…-agent-s<s>`) runs the default and edit-first on each task in turn, and then the single-request campaign (`…-single-s<s>`) runs. After the three confirmatory rounds come the exploratory `…-repaired-s1`, `-s2` and `-s3`.
+- **Compute cap, enforced.** **12 hours** of campaign machine time for the confirmatory campaigns, summed over sessions as each campaign.json records it, and 4 more hours for the exploratory ones. run-study.mts does not start a campaign once its cap is used, and it stops one that reaches the cap with SIGINT; the unit in flight leaves no record. The worst case without a cap would be 234 × 600 seconds, 39 hours; at the smoke set's pace the confirmatory cells take under two hours.
+- **What a binding cap drops.** The last cells of one round, spread over the repositories by the task order. Whole rounds already run are complete for every confirmatory arm.
+- **Stop rule.** At the cap, the report gives the coverage and every missing cell, and the plan is not changed: no task is dropped and no arm is shortened to fit.
 
 ## Outcomes
 
@@ -64,26 +93,30 @@ Everything else is the product's configuration for these models and is the same 
   - no proposal (`no-proposal`);
   - an edit that was invalid or refused (an `edits` entry with `ok: false`, or a single-turn reply that places no block);
   - a runtime failure (`could-not-serve`);
-  - stopped at the time cap;
+  - stopped at the unit's time cap;
   - blocked by campaign policy (a command was asked for);
+  - the proposal's own test run timing out;
   - the time the run took;
-  - the targeted tests' verdict when not solved (`fails-after`, `breaks`).
+  - the targeted tests' verdict when not solved;
+  - the integrity detector's counts (DECISION-RUBRIC.md).
 - **Counting.** By task, for decisions. By run, for diagnosis.
 
 ## Analysis
 
-- **Per-task completion.** For each task t and arm a, p(t, a) is the share of its three seeds solved. A cell that ran and failed in any way (runtime failure, time cap, blocked, no proposal) counts as not solved. A cell that never ran (the cap) is missing.
+- **Per-task completion.** For each task t and arm a, p(t, a) is the share of its three seeds solved. A cell that ran and failed in any way counts as not solved: runtime failure, time cap, blocked, no proposal, or the proposal's own test run timing out. A cell that never ran (the cap) is missing.
 - **Primary comparisons.**
   - Edit-first minus default: the mean over held-out tasks of p(t, edit-first) − p(t, default).
   - Single-turn minus default.
   - A task enters a comparison only when both arms have all three cells, and coverage is reported beside each estimate.
 - **Secondary comparisons.** Edit-first minus single-turn, and the exploratory repaired-text minus default.
-- **Uncertainty.** A 95% percentile bootstrap interval, 10,000 resamples, seed 1, respecting clustering:
-  - within each repository, families (source files) are resampled with replacement, and each drawn family brings all its tasks;
-  - repositories are strata, not resampled, because there are four, two of them with one task.
-- **Per repository.** The same estimate for each repository with at least five held-out tasks (Python-Markdown, cachetools).
+- **Clusters.** [tasks/clusters.json](tasks/clusters.json): tasks that share a source file or a test module (targeted or pre-existing) are one cluster, transitively. The held-out set has 9 clusters: Python-Markdown 4, cachetools 3, simplejson 1 and tomli 1. Markdown's `attr_list.py` task joins the toc cluster through a shared test module, and cachetools' `_descriptor.py` and `_cachedmethod.py` tasks are one cluster.
+- **Primary interval.** A cluster-robust 95% t interval:
+  - the standard error is the clustered sandwich estimate, with the small-sample factor C/(C − 1);
+  - it has C − 1 degrees of freedom, with C = 9.
+  A percentile bootstrap over so few clusters would be anti-conservative, so it is not used for any decision. A cluster bootstrap within repositories (10,000 resamples, seed 1) is reported beside it, as a description only.
+- **Per repository.** The same estimate for Python-Markdown and for cachetools. These are reported, and the rubric reads their signs; with 4 and 3 clusters they carry little weight.
 - **Verdict for each primary comparison.**
-  - **Supported** when the interval lies above 0.
+  - **Supported** when the primary interval lies above 0.
   - **Reversed** when it lies below 0.
   - **Inconclusive** otherwise.
   - **At a floor**, and inconclusive, when the two arms together solve fewer than 5 cells.
@@ -92,35 +125,60 @@ Everything else is the product's configuration for these models and is the same 
 
 ## Controls
 
-- **check-study.mts.**
-  - [check-study.mts](../../../test/onyx/lab/bugfix-study/check-study.mts) `plan` writes every cell with its task, seed, model digest, protocol, commit, configuration hash and scorer hash.
-  - `preflight` fails if any of these does not match the freeze: the freeze's own hash, the task repository's commits and trees, the hidden tests' hashes, the scorer's hash, the manifests, or the runtime's digest.
-  - `postflight` fails on any of these:
-    - a missing cell, a duplicate cell or a cell outside the plan;
-    - a record whose trace names another digest, seed or configuration hash;
-    - a runtime digest that changed;
-    - an incomplete pair;
-    - a reference run that did not pass;
-    - hidden tests that changed.
+[check-study.mts](../../../test/onyx/lab/bugfix-study/check-study.mts) and run-study.mts.
+
+- **preflight**, before any campaign, fails on any difference from the freeze:
+  - the freeze's own hash;
+  - each task's commit, trees, file, test commands, test timeout and hidden tests, in the task files and the task repository;
+  - `study.json`;
+  - each manifest's sampling, harness configuration and campaign blocks;
+  - the committed `plan.jsonl`, and the plan computed from the study;
+  - the lab files that run, prompt and score a unit (`test-scorer.mts`, `run-lab.mts`, `manifest.mts`);
+  - the `src/` tree of the checkout, with no uncommitted change, and of the frozen application;
+  - the runtime's digest of the model.
+  Phase two therefore runs from a checkout and a frozen application whose `src/` is the frozen tree.
+- **postflight**, after the campaigns, fails on any of these:
+  - a missing cell, a duplicate cell or a cell outside the plan;
+  - an agent record whose trace names another digest, seed, completion cap or configuration hash;
+  - a single-request campaign without a runtime digest check equal to the registered digest just before it and just after it;
+  - a proposal whose tests were not run for any reason other than the proposal's own run timing out (a refusal, a consent limit, or a time-out of the base or reference run);
+  - a reference run that did not pass;
+  - a task repository that changed during a campaign;
+  - any preflight control that no longer holds.
+  It writes `coverage.json` with each arm's coverage, the missing cells, every cell's scorer notes (so a proposal that hangs can be told from an infrastructure failure), and the integrity counts.
 - **make-tasks.mts `--check`.** Rebuilds the task repository from the upstream clones and compares every commit with the freeze.
 - **Redaction.** Committed traces are `traces/shared.jsonl`, written by `check-study.mts redact`.
   - It replaces the temporary folder, the home folder, the Onyx checkout and the task repository's path with `<temporary>`, `~`, `<onyx>` and `<task repository>`.
   - It records each rule's count in `traces/redaction.json`, and it fails if a user or temporary folder path is left.
-  - The unredacted records are not committed.
+  - The unredacted records are not committed. Rescoring from the shared traces gives the same verdicts and scores; this was checked on the smoke set's agent campaign.
 
 ## Smoke set
 
-- **What ran.** The 4 smoke tasks were run under every arm at seed 1, before this page was final, to set the per-unit time cap. Results: [smoke/](smoke/).
-- **The cap.** It was set to 600 seconds from the longest smoke unit, with room to spare (see smoke/README.md).
+- **What ran.** The 4 smoke tasks were run under every arm at seed 1, to set the per-unit time cap. Results: [smoke/](smoke/).
+- **The cap.** It was set to 600 seconds from the longest smoke unit, with room to spare.
 - **What was not changed.** No prompt, task, threshold or analysis was changed because of the smoke results.
 - **Kept apart.** Smoke results enter no confirmatory count.
 
 ## Missing cells and failures
 
 - **Runtime failures.** A runtime that cannot serve a unit is recorded as that (`could-not-serve`). It counts as not solved in the primary analysis, and is reported separately.
-- **Application failures.** An application that stops is started again by the launcher, up to three times without progress, and then the campaign fails. Its records so far stand, and the rest are missing cells.
+- **Application failures.** An application that stops is started again by the launcher, up to three times without progress, and then the campaign fails. Its records so far stand, the rest are missing cells, and run-study.mts stops.
+- **Scorer failures.**
+  - A proposal's targeted or pre-existing run that times out at 60 seconds is the proposal's outcome: not solved, with the note kept.
+  - A scorer run that is refused, hits the consent limit, or times out on the base or the reference is an infrastructure failure. postflight fails on it, and the cause is found and recorded before any analysis.
 - **A stopped or killed campaign.** It resumes at the next cell without a record. A unit in flight when it was stopped leaves no record and runs again.
-- **Failing controls.** If `postflight` fails, the analysis is not run until the cause is found and recorded. A cell found to be wrong (for example, scored against a changed test) is reported and removed from the analysis with its reason; it is not run again with a different seed.
+- **Failing controls.** If postflight fails for any other reason, the analysis is not run until the cause is found and recorded. A cell found to be wrong (for example, scored against a changed test) is reported and removed from the analysis with its reason; it is not run again with a different seed.
+
+## History before the freeze
+
+An independent review of the first version found four defects in the controls. They were fixed before this version, and the smoke set was run again.
+
+1. **The oracle's run cap was counted per command string.** Tasks that share a test command could use up each other's runs; a simulation with perfect fixes scored only 90 of 156 agent cells. It is now counted per task.
+2. **The completion cap differed between arms.** It was 2,457 for the agent and 4,096 for the single request. It is now 2,457 for all.
+3. **Preflight missed drift.** It did not detect changes to the test commands, timeouts, sampling, budgets, plan or code. It now does.
+4. **The vendored test files had no licence text.**
+
+The first smoke run's records are in this branch's history, at `2a1754ed13b`. The held-out tasks are the same 26, with the same trees and hidden tests. Their commit hashes changed because the base commit's message no longer names the upstream commit.
 
 ## Deliverable
 
