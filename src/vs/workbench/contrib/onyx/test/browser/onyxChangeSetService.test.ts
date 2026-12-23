@@ -661,4 +661,129 @@ suite('OnyxChangeSetService', () => {
 			problems: ['A stored proposal for src/huge.ts was not restored: the file and the proposed content together are 1048577 bytes; a proposal is reviewed up to 1048576. Your file was never changed by it.'],
 		});
 	});
+
+	/**
+	 * Proposals and acceptance (H1). Staging, applying and saving are three
+	 * steps; an accept is checked against the generation and the text it was
+	 * reviewed against; what the user typed survives every outcome; and the run
+	 * that proposed the edit has a record of what became of it.
+	 */
+	suite('H1: proposals and acceptance', () => {
+
+		const OTHER = 'src/other.ts';
+		const OTHER_FILE = 'export const one = 1;\nexport const two = 2;\n';
+		const TWO = { search: 'export const two = 2;', replace: 'export const two = 2; // staged' };
+		test('staging writes neither the buffer nor the disk; an accept changes the buffer and leaves it unsaved; only a save writes the disk', async () => {
+			const result = await withRig(async rig => {
+				await rig.changeSet.stage(PATH, [ADD]);
+				const afterStage = { buffer: rig.buffer(PATH) === FILE, disk: await rig.disk(PATH) === FILE, dirty: rig.isDirty(PATH) };
+				await rig.changeSet.acceptFile(PATH);
+				const afterAccept = { buffer: rig.buffer(PATH) === FILE.replace(ADD.search, ADD.replace), disk: await rig.disk(PATH) === FILE, dirty: rig.isDirty(PATH) };
+				await rig.save(PATH);
+				const afterSave = { disk: await rig.disk(PATH) === FILE.replace(ADD.search, ADD.replace), dirty: rig.isDirty(PATH) };
+				return { afterStage, afterAccept, afterSave };
+			});
+			assert.deepStrictEqual(result, {
+				afterStage: { buffer: true, disk: true, dirty: false },
+				afterAccept: { buffer: true, disk: true, dirty: true },
+				afterSave: { disk: true, dirty: false },
+			});
+		});
+
+		test('two files: accepting one leaves the other staged as it was, and accept-all then applies only what is left', async () => {
+			const result = await withRig(async rig => {
+				await rig.changeSet.stage(PATH, [ADD]);
+				await rig.changeSet.stage(OTHER, [TWO]);
+				const ids = rig.changeSet.files.get().map(file => `${file.proposal.path} ${file.hunks.map(hunk => hunk.id).join(',')}`);
+				const first = await rig.changeSet.acceptFile(OTHER);
+				const left = rig.changeSet.files.get().map(file => `${file.proposal.path} ${file.hunks.map(hunk => hunk.id).join(',')}`);
+				const all = await rig.changeSet.acceptAll();
+				return { ids, first, left, all, math: rig.buffer(PATH) === FILE.replace(ADD.search, ADD.replace), other: (rig.buffer(OTHER) ?? await rig.disk(OTHER)) === OTHER_FILE.replace(TWO.search, TWO.replace), staged: rig.changeSet.files.get().length };
+			}, { [PATH]: FILE, [OTHER]: OTHER_FILE });
+			assert.deepStrictEqual(result, {
+				ids: [`${PATH} g1.h1`, `${OTHER} g2.h1`],
+				first: { applied: true },
+				left: [`${PATH} g1.h1`],
+				all: 1,
+				math: true,
+				other: true,
+				staged: 0,
+			});
+		});
+
+		test('two hunks accepted one after the other each land once, the second by the id it was shown under; two undos give back the file', async () => {
+			const result = await withRig(async rig => {
+				await rig.changeSet.stage(PATH, [ADD, SUB]);
+				const [first, second] = staged(rig)!.hunks.map(hunk => hunk.id);
+				const one = await rig.changeSet.acceptHunk(PATH, first);
+				const between = shown(rig);
+				const two = await rig.changeSet.acceptHunk(PATH, second);
+				const both = rig.buffer(PATH);
+				const model = rig.textModel(PATH)!;
+				await model.undo();
+				await model.undo();
+				return { one, between, two, both: both === FILE.replace(ADD.search, ADD.replace).replace(SUB.search, SUB.replace), staged: staged(rig) === undefined ? 'nothing' : 'something', undone: rig.buffer(PATH) === FILE };
+			});
+			assert.deepStrictEqual(result, {
+				one: { applied: true },
+				between: { hunks: ['g1.h2 line 6: \treturn b - a; // second'], conflicts: [] },
+				two: { applied: true },
+				both: true,
+				staged: 'nothing',
+				undone: true,
+			});
+		});
+
+		test('an unsaved user edit that does not overlap the hunk: the accept lands, the user\'s text is kept, the buffer stays unsaved and the disk is as it was', async () => {
+			const result = await withRig(async rig => {
+				await rig.changeSet.stage(PATH, [SUB]);
+				const id = staged(rig)!.hunks[0].id;
+				// The user changes the line hunk 1 does not touch, and does not save.
+				const model = rig.textModel(PATH)!;
+				model.pushEditOperations(null, [{ range: { startLineNumber: 2, startColumn: 1, endLineNumber: 2, endColumn: model.getLineMaxColumn(2) }, text: '\treturn Number(a) + Number(b);' }], () => null);
+				const outcome = await rig.changeSet.acceptHunk(PATH, id);
+				return { outcome, buffer: rig.buffer(PATH), dirty: rig.isDirty(PATH), disk: await rig.disk(PATH) === FILE };
+			});
+			assert.deepStrictEqual(result, {
+				outcome: { applied: true },
+				buffer: FILE.replace(ADD.search, '\treturn Number(a) + Number(b);').replace(SUB.search, SUB.replace),
+				dirty: true,
+				disk: true,
+			});
+		});
+
+		test('the file removed while its proposal waits: the accept applies nothing, says so, creates no file, and the proposal stays for the user to reject', async () => {
+			const result = await withRig(async rig => {
+				await rig.changeSet.stage(OTHER, [TWO]);
+				const id = rig.changeSet.files.get().find(file => file.proposal.path === OTHER)!.hunks[0].id;
+				await rig.deleteDisk(OTHER);
+				const outcome = await rig.changeSet.acceptHunk(OTHER, id);
+				return { outcome: outcome.applied ? 'applied' : outcome.reason, disk: await rig.disk(OTHER) ?? 'gone', staged: rig.changeSet.files.get().map(file => file.proposal.path) };
+			}, { [PATH]: FILE, [OTHER]: OTHER_FILE });
+			assert.deepStrictEqual(result, { outcome: 'failed', disk: 'gone', staged: [OTHER] });
+		});
+
+		test('after a window reload the staged hunks are on show again under a new generation: an id from before the reload applies nothing, and the id now on show lands', async () => {
+			const result = await withRig(async rig => {
+				await rig.changeSet.stage(PATH, [ADD, SUB]);
+				const before = staged(rig)!.hunks.map(hunk => hunk.id);
+				const reloaded = rig.reloadChangeSet();
+				const after = reloaded.files.get()[0]?.hunks.map(hunk => hunk.id) ?? [];
+				// A click that was on its way from the window before the reload carries an id of the old generation.
+				const stale = await reloaded.acceptHunk(PATH, before[1]);
+				const untouched = rig.buffer(PATH) === FILE;
+				const outcome = await reloaded.acceptHunk(PATH, after[1]);
+				return { before, after, stale: stale.applied ? 'applied' : stale.reason, untouched, outcome, buffer: rig.buffer(PATH) === FILE.replace(SUB.search, SUB.replace), left: reloaded.files.get()[0]?.hunks.map(hunk => hunk.id) };
+			});
+			assert.deepStrictEqual(result, {
+				before: ['g1.h1', 'g1.h2'],
+				after: ['g2.h1', 'g2.h2'],
+				stale: 'review-changed',
+				untouched: true,
+				outcome: { applied: true },
+				buffer: true,
+				left: ['g2.h1'],
+			});
+		});
+	});
 });
