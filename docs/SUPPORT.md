@@ -7,34 +7,77 @@ Two different things live in this file, and they are kept apart on purpose:
 - **Observed inventory.** What the packaged build exposed when `test/onyx/run-packaged-smoke.mts` last ran
   against a real `.app` (`docs/progress/packaged-smoke-release.json`).
 
-## Supported matrix (target)
+## Supported matrix
 
-| Dimension | Supported in the alpha | Best effort, documented as untested |
-|---|---|---|
-| OS and hardware | macOS 14 or later, Apple silicon, 16 GB or more (targets; no record covers them) | Intel Macs, 8 GB |
-| Runtime | Ollama 0.33.0 | LM Studio, llama.cpp server, vLLM, any other OpenAI-compatible server |
-| Models | `qwen2.5-coder:7b` for the agent and `qwen2.5-coder:1.5b` for autocomplete, at the digests below | Everything else in the catalog |
-| Workflow | Read → propose → review in a diff editor → accept or reject per hunk → verify; inline edit; commit message; review; measure models for this repository | Tournament, architecture map, speculative measurement, idle review, constrained anchors (a lab arm only, by L14's decision: no user setting turns them on) |
-| Extensions | Four extensions installed from Open VSX; activation recorded once (D1, below) | Anything else on Open VSX |
+One configuration is supported in the alpha. Every row below names the record that tested it; a combination that is not in this table has not been tested and is not supported.
 
-Every run recorded in this repository is on one machine: an Apple M4 Pro with 24 GB, macOS 26.5.1. macOS 14
-and 16 GB are targets that no record covers.
+| Dimension | Supported, and what tested it |
+|---|---|
+| Mac | Apple silicon only. The one machine every record was taken on: an Apple M4 Pro (`Mac16,8`) with 24 GB, macOS 26.5.1 (`docs/progress/budgets.json`, `machine`). macOS 14 and 16 GB are the intended minimum, and no record covers them. Intel Macs are not supported: no Intel build is made |
+| Application | The packaged build of `12c719ce566`: soak, egress audit, budgets and extension smoke on 2026-12-18 (`docs/progress/soak.json`, `egress-audit.json`, `budgets.json`, `extension-smoke.json`). `main` at `11f5765fc2f` changes only records, frames and documents since, and `test/onyx/checks/candidate-evidence.mts` finds the three measurements current |
+| Runtime | Ollama 0.33.0, started by the user on this Mac (`docs/progress/budgets.json`, `runtime.version`; `docs/progress/captures.json`, `runtime`). No other runtime is supported |
+| Agent and inline-edit model | `qwen2.5-coder:7b`, digest `dae161e27b0e…` (in full below), on Ollama 0.33.0 (`budgets.json`; the inline edit, commit message and agent request of `captures.json`) |
+| Autocomplete model | `qwen2.5-coder:1.5b`, digest `d7372fd82851…` (in full below), on Ollama 0.33.0 (`budgets.json`) |
+| Workflow | Read → propose → review in a diff editor → accept or reject per hunk → verify; inline edit; commit message; review; measure models for this repository. On the packaged build these ran against the mock runtime (`soak.json`, 84 checks); with the pinned 7B, the inline edit staged a proposal and the agent request ended without one (`captures.json`) |
+| Extensions | The four extensions installed from Open VSX in "Extensions from Open VSX", below (`extension-smoke.json`) |
 
-Pinned runtime: Ollama 0.33.0. Pinned model digests, as the runtime reports them
-(`docs/research/results/2026-11-22-datasheets/`):
+Pinned runtime: Ollama 0.33.0. Pinned model digests, as the runtime reports them (`docs/progress/budgets.json`, and `docs/research/results/2026-11-22-datasheets/`):
 
 | Model | Digest |
 |---|---|
 | `qwen2.5-coder:7b` | `dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364` |
 | `qwen2.5-coder:1.5b` | `d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668` |
 
-"Supported" in this table names the target configuration; a row is tested only as far as the record cited for it
-shows. Module 4's H-2 campaign ran both pinned models on real tasks under the constrained envelope, the protocol the
+Prerequisites for a user of the packaged application: the Mac above, Ollama 0.33.0 from ollama.com, and the two models pulled with `ollama pull`. The checks in `docs/RUNBOOK-clean-install.md`, which compare the digests, are the way to confirm a machine matches. Building from source has its own prerequisites, each with the version that built it, in `docs/BUILDING.md`.
+
+A row of the supported matrix is tested only as far as the record cited for it shows. Module 4's H-2 campaign ran both pinned models on real tasks under the constrained envelope, the protocol the
 product derives for both. No run of it reached an edit entry in 320 agent runs. Those runs pool four configurations
 of 80 each, and only one of the four (`constrained-elide-numbered`) has the product's configuration hash. In 18 of
 them the edit call was rejected for its arguments (`docs/progress/L13.md`, `docs/research/REPORT.md` section 8).
 The campaigns before Amendment 6 predate the harness changes of 2026-11-26 and 2026-12-01; the six of Amendment 6 ran on 2026-12-02 after them (`docs/research/REPORT.md`, section 6.13). Whether the product should keep
 recommending these two models for agent work is an open question for the owner (`docs/progress/STATE.md`).
+
+## Experimental runtimes and models (not supported)
+
+These are reachable in the product and documented, and no record shows them working. Use them knowing that.
+
+| What | State |
+|---|---|
+| LM Studio, llama.cpp server, vLLM, any other OpenAI-compatible server | Identified by what they answer ("Where inference happens", below), and their stream shapes are handled on constructed transcripts (R-26). None was run against the packaged build |
+| Any other model in the catalog, or any model a runtime offers | Not measured with the product. `qwen2.5-coder:14b` was measured in the research campaigns only (`docs/research/REPORT.md`), not as a product configuration |
+| An endpoint on another machine (LAN or remote) | Refused by default (`onyx.inference.strictLocal`, `onyx.inference.allowLan`, below). Allowing it is the user's choice, and no record covers it |
+| Tournament, architecture map, speculative measurement, idle review | Best effort, documented as untested |
+| Constrained anchors | A lab arm only, by L14's decision: no user setting turns them on |
+| Anything else on Open VSX | Installs from the gallery; not tested |
+| A Mac with less than 16 GB, or any Mac other than the one in the matrix | Not tested. 16 GB is the intended minimum; every record is from one 24 GB machine |
+
+## What "local" covers, and what it does not
+
+Onyx sends prompts only to the model runtime on this Mac unless the user allows another endpoint. That is narrower than "nothing leaves the machine". Each statement below names the record or source that supports it.
+
+Covered, by the egress audit of the packaged build of `12c719ce566` (`docs/progress/egress-audit.json`, R-60, passed; the method and its limits are in `docs/progress/production-readiness.md`):
+
+- The whole end-to-end suite (first run, agent tasks, inline edit, review, verification, terminal approval, a measurement run) reached no host outside this machine. It ran against the mock runtime on loopback.
+- A fresh first launch followed by 30 untouched minutes reached no host outside this machine.
+- A JSON file whose `$schema` names a remote address, and a package name typed in `package.json`, reached no host with the shipped defaults (`json.schemaDownload.enable` and `npm.fetchOnlinePackageInfo` are off).
+
+Not covered: these reach other hosts, by design, when the user asks:
+
+| What the user does | Hosts reached (record) |
+|---|---|
+| Opens the Extensions view, searches, installs | `open-vsx.org` and its file host `openvsx.eclipsecontent.org` (`egress-audit.json`, phase `asked`). Extension update checks, auto-update, recommendations and experiments are off by default (`src/vs/workbench/contrib/onyx/common/onyxConfiguration.ts`) |
+| Runs `Onyx: Check for Updates` | `api.github.com`, once (`egress-audit.json`, phase `asked`; `docs/UPDATING.md`) |
+| Turns on `json.schemaDownload.enable` | the schema's own host (`egress-audit.json`, phase `schemaOptIn`) |
+| Turns on `npm.fetchOnlinePackageInfo` | `www.schemastore.org`, `json.schemastore.org`, `registry.npmjs.org` (`egress-audit.json`, phase `packagesOptIn`) |
+| Configures an endpoint on another machine and allows it | that endpoint: it is probed for its model list even while refused, with no prompt ("Where inference happens", below) |
+| Turns on `onyx.agent.networkTools` | the pages the agent asks to open, each after a confirmation ("Observed inventory", below) |
+| Installs an extension | whatever that extension requests: extensions are code, and their requests are theirs |
+| Pulls a model | the runtime's own servers: model downloads belong to Ollama, not to Onyx |
+
+Not checked by any record:
+
+- **Dictation.** Upstream's dictation (`dictation.enabled`, on by default upstream, and Onyx does not change it) downloads an on-device speech runtime and model on first use, by its own setting's description. The egress audit did not use the microphone button, so whether it is reachable in Onyx and what it contacts are not recorded.
+- DNS lookups, connections shorter than the audit's sampling interval, and anything outside the audit's phases (a second day, a crash). `product.json` names no telemetry or crash-upload endpoint and no `updateUrl` (checked on `11f5765fc2f`), so neither has a destination to send to.
 
 ## Extensions from Open VSX (D1)
 
@@ -1008,8 +1051,7 @@ looks like a numbered read is refused with the reason.
 
 Recorded by `node test/onyx/run-packaged-smoke.mts --app ../VSCode-darwin-arm64/Onyx.app --mode release`
 against the packaged build. Release mode is the `packaged-release` check of `test/onyx/gates/module-1.json` and a step of
-`.github/workflows/onyx-packaged.yml`, which runs on demand, on `release/**` branches and on pull requests that touch
-certain paths. `docs/progress/packaged-smoke-release.json` holds the run recorded on 2026-11-27, which passed.
+`.github/workflows/onyx-packaged.yml`, which builds the app and runs both modes on demand and on every push to `main` and `release/**`, and on a pull request to `main` only when it touches certain paths. `docs/progress/packaged-smoke-release.json` holds the run of 2026-12-18 (13:16 UTC) on the packaged build of `45e6120dd74`, which passed 31 of 31; the workflow's run on `main` at `11f5765fc2f` passed both modes on a hosted Mac (`docs/VERIFICATION.md`).
 
 | Field | Observed since B3 |
 |---|---|
