@@ -4,13 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
+import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
+import { URI } from '../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { runMarkLabel } from '../../browser/controlPlane/onyxActivityView.js';
 import { runMark } from '../../common/onyxWaiting.js';
 import { OnyxRunEnding, OnyxRunStatus } from '../../common/onyxTypes.js';
 import { OnyxSimEpisode, OnyxSimModelTurn, SIM_FILES, SIM_TARGET_FILE } from './sim/onyxSimEpisode.js';
 import { allCheckers } from './sim/onyxSimInvariants.js';
-import { IOnyxSimResult } from './sim/onyxSimRig.js';
+import { IOnyxSimResult, OnyxSimRig } from './sim/onyxSimRig.js';
 import { runEpisode } from './sim/onyxSimRun.js';
 
 const READ: OnyxSimModelTurn = { kind: 'toolCall', tool: 'readFile', arguments: { path: SIM_TARGET_FILE } };
@@ -171,4 +173,20 @@ suite('OnyxRunEndings', () => {
 			buffer: true,
 		});
 	});
+
+	test('Stop wins: an ending reported after the run was stopped changes nothing, and the journal has one outcome, the stop', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
+		const rig = new OnyxSimRig(episode({ turns: [] }));
+		try {
+			await rig.prepare();
+			const run = rig.controlPlane.beginRun({ sessionResource: URI.parse('onyx-test://endings'), requestId: 'late', title: 'late', task: 'chat', modelKey: 'auto' });
+			rig.controlPlane.stop(run.runId);
+			// The loop finishes its turn after the stop and reports what it would have ended as.
+			run.complete('completed', 'no-proposal');
+			const live = rig.controlPlane.getRun(run.runId);
+			const outcomes = (rig.journalsByRun.get(run.runId) ?? []).map(line => JSON.parse(line) as IJournalLine).filter(line => line.kind === 'outcome').map(line => line.data);
+			assert.deepStrictEqual({ status: live?.status.get(), ending: live?.ending.get() ?? null, outcomes }, { status: 'cancelled', ending: null, outcomes: [{ status: 'cancelled' }] });
+		} finally {
+			await rig.dispose();
+		}
+	}));
 });
