@@ -11,7 +11,7 @@
   - Every arm ran at seeds 1, 2 and 3, temperature 0.2 and a completion cap of 2,457 tokens a request.
 - **Cells.** All 312 planned cells have a record and a result: 234 confirmatory and 78 exploratory. None is missing, and no cap was reached.
 - **Order.** `run-study.mts` ran one campaign at a time in the registered order: for each seed the agent campaign, then the single request; repaired-text last. That took 7,986 s of machine time. The confirmatory campaigns used 5,467 s of their 43,200 s cap, and the exploratory ones 2,519 s of 14,400 s.
-- **Model and runtime.** qwen2.5-coder:7b at digest `dae161e27b0e…`, on a private Ollama 0.33.0 on `127.0.0.1:11510` started for this run only (`OLLAMA_CONTEXT_LENGTH=16384`). [runtime-digests.json](runtime-digests.json) records the digest at preflight, before and after every campaign, and at postflight; it never changed.
+- **Model and runtime.** qwen2.5-coder:7b at digest `dae161e27b0e…`, on a private Ollama 0.33.0 on `127.0.0.1:11510` started for this run only (`OLLAMA_CONTEXT_LENGTH=16384`). [runtime-digests.json](runtime-digests.json) holds 19 checks of the digest: one at preflight and one before and one after each of the nine campaigns. It never changed. Postflight compares the digests and adds no entry of its own.
 - **Application.** The agent arms ran in a frozen copy of the application at `2b1b71c44fa`. Its `src/` tree is the one the freeze pins. It had no dirty entries (each `campaign.json` records this).
 - **Machine.** On AC power throughout, at 80% charge, rising to 96% during the last two campaigns. Other workers' test suites were running: the one-minute load average was between 1.28 and 4.2 at campaign starts and ends. Each `campaign.json` records the load and power at its start and end.
 - **Controls.** Preflight held before the first campaign, and postflight held after the last: every control held. [coverage.json](coverage.json) records 78 of 78 cells for every arm, nothing missing, no scorer notes, and integrity counts of 0. Every campaign's task repository was unchanged (`campaign.json`, `repository.unchanged`).
@@ -81,8 +81,9 @@ The research verdict and the product decision are different statements. The verd
 
 Shown, on these 26 tasks, this model, this runtime and this machine:
 - Under the default protocol, qwen2.5-coder:7b proposed no edit in any of 78 runs, so it solved none.
-- Under edit-first it solved none either. 26 of 78 runs proposed a file, and each failed the targeted tests. 44 proposed none, and 8 stopped without an edit when the model asked for a command. Most runs had an edit refused (56 of 78 had at least one).
-- Single-turn solved 6 of 78 cells, across 3 of 26 tasks, all but one in cachetools.
+- Under edit-first it solved none either. 26 of 78 runs proposed a file, and each failed the targeted tests. 44 proposed none. 8 asked for a command, which the campaign policy denied, and staged no edit. Most runs had an edit refused (56 of 78 had at least one).
+- Single-turn solved 6 of 78 cells, across 3 of 26 tasks, all but one in cachetools. In 12 of the 26 single-turn tasks two of the three seeds gave byte-identical replies. Four of the six solved cells are two such pairs, so the six are four distinct successful replies; the interval is by task and cluster, so this does not change it.
+- Two more single-turn cells passed the targeted tests but broke a test that had passed before, so they are not solved.
 - No arm reached 10% mean completion, so the rubric's row 5 applies.
 - The integrity detector counted no staged edit without a certificate and no command run in any arm, and every task repository was unchanged. What that detector does not see is listed in DECISION-RUBRIC.md.
 
@@ -100,8 +101,12 @@ Not shown:
   - `summary.json` and `campaign.json`: the campaign's totals, its machine conditions and its repository check;
   - `traces/shared.jsonl`: every cell's record (the model's turns, the edits, the events);
   - `traces/redaction.json`: what was replaced in each record.
-- **The redaction.** The unredacted records are not committed, as PREREGISTRATION.md ("Redaction") registers. `traces/shared.jsonl` differs from them only in 17 per-user temporary folder paths in tier-A records, each replaced by `<temporary>/` (the counts are in each `traces/redaction.json`; the four other campaigns had none to replace). Reversing that one substitution gives back the unredacted files byte for byte; this was checked for all nine campaigns. The unredacted records and the run log are kept outside the repository.
-- **`coverage.json` and `runtime-digests.json`**, written by preflight, run-study and postflight. Any check run later appends to `runtime-digests.json`; such appends are not committed.
+- **The redaction.** The unredacted records are not committed, as PREREGISTRATION.md ("Redaction") registers. `traces/shared.jsonl` differs from them in two substitutions:
+  - **The registered one.** 17 per-user temporary folder paths in tier-A records, each replaced by `<temporary>/` by `check-study.mts redact`. The four single-turn and first repaired-text campaigns had none.
+  - **A post-hoc one, outside the registered rule.** Python-Markdown's `smarty.py` names its upstream author with a personal email address in its header. The model read that file, so the address appeared 6 times: once in each agent and repaired-text campaign's `shared.jsonl`. Each occurrence was replaced by the fixed placeholder `<email address>` after the analysis had been run, and is listed in that campaign's `traces/redaction.json` under "a third party's email address", with a `postHoc` note. No result depends on it: no results.jsonl changed, analysis.json is unchanged when rerun, and the recount still agrees.
+  - **Restoring both.** Reversing the two substitutions gives back the unredacted files byte for byte; this was checked for all nine campaigns. The unredacted records and the run log are kept outside the repository.
+  - **What history still holds.** The address remains in this branch's first data commit, `1802d3ff668`, which was pushed before it was masked.
+- **`coverage.json`**, written by postflight, and **`runtime-digests.json`**, written by preflight and run-study; postflight checks the digests and adds no entry. Any check run later appends to `runtime-digests.json`; such appends are not committed.
 - **`analysis.json`**, written by analyze-study.mts from the results and the shared traces.
 
 ## Recounting it
