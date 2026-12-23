@@ -167,7 +167,10 @@ if (campaign.measure && (campaign.tier !== 'A' || !/^[0-9a-f]{7,40}$/.test(campa
 	process.exit(2);
 }
 // A measurement has no task set of its own: the command selects its tasks, by the product's rule, when it runs.
-const tasksFile: { readonly tasks: readonly ILabTask[] } = campaign.tasks ? JSON.parse(fs.readFileSync(path.resolve(outDir, campaign.tasks), 'utf8')) : { tasks: [] };
+const tasksPath = campaign.tasks ? path.resolve(outDir, campaign.tasks) : undefined;
+const tasksRead: { readonly tasks: readonly ILabTask[] } = tasksPath ? JSON.parse(fs.readFileSync(tasksPath, 'utf8')) : { tasks: [] };
+// A task's hidden tests are named relative to its tasks.json; the scorer is given the folder itself.
+const tasksFile: { readonly tasks: readonly ILabTask[] } = { tasks: tasksRead.tasks.map(task => task.test?.hidden && tasksPath ? { ...task, test: { ...task.test, hidden: path.resolve(path.dirname(tasksPath), task.test.hidden) } } : task) };
 const wireModels = manifest.models.map(model => (model as { wireModel?: string }).wireModel ?? model.identifier.replace(/^[a-z]+:/, ''));
 const root = campaign.baseUrl.replace(/\/v1$/, '');
 
@@ -596,7 +599,7 @@ async function runTierA(units: readonly ILabUnit[], evictions: object[], notes: 
 				const { state, reason, exited, userDataDir } = await runApplication(workDir, worktree, heartbeatPath, evictions.length, {
 					unitTimeoutMs: campaign!.unitTimeoutMs ?? 600_000,
 					units: segment.map(unit => ({
-						id: unit.id, manifest: manifest.name, model: unit.model, configuration: { name: unit.configuration, configuration: configurations.get(unit.configuration) ?? {} }, task: unit.task,
+						id: unit.id, manifest: manifest.name, model: unit.model, configuration: { name: unit.configuration, configuration: configurations.get(unit.configuration) ?? {} }, task: { id: unit.task.id, commit: unit.task.commit, file: unit.task.file },
 						seed: unit.seed, repetition: unit.repetition, temperature: manifest.sampling.temperature, instruction: lab.labAgentInstruction(unit.task.file, instructionOf(unit.task)),
 					})),
 					...(campaign!.datasheetsFirst ? { datasheetsFirst: true } : {}),

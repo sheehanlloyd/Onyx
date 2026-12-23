@@ -30,6 +30,12 @@ export interface ILabTestCommands {
 	readonly passToPass?: string;
 	/** Per run; 60 seconds when absent (A6.1). */
 	readonly timeoutMs?: number;
+	/**
+	 * A folder of test files that are not in any commit of the task's repository, copied over the worktree before
+	 * each run of `failToPass` and only then: the scoring tests a model never sees. `passToPass` runs on the
+	 * worktree's own tests. Absolute by the time it reaches the scorer; tasks.json gives it relative to itself.
+	 */
+	readonly hidden?: string;
 }
 
 export interface ILabTestTask {
@@ -101,8 +107,10 @@ export class LabTestScorer {
 		const worktree = this._worktree(task);
 		let before = this._before.get(task.id);
 		if (!before) {
+			this._prepare(worktree, task);
+			const failToPass = await this._runGated(worktree, test.failToPass, timeout);
 			this._reset(worktree);
-			before = { failToPass: await this._runGated(worktree, test.failToPass, timeout), ...(test.passToPass ? { passToPass: await this._runGated(worktree, test.passToPass, timeout) } : {}) };
+			before = { failToPass, ...(test.passToPass ? { passToPass: await this._runGated(worktree, test.passToPass, timeout) } : {}) };
 			this._before.set(task.id, before);
 		}
 		if (proposed === undefined) {
@@ -111,15 +119,21 @@ export class LabTestScorer {
 		}
 		let referenceRun = this._reference.get(task.id);
 		if (reference !== undefined && !referenceRun) {
-			this._reset(worktree);
-			fs.writeFileSync(path.join(worktree, task.file), reference);
+			this._prepare(worktree, task, reference);
 			referenceRun = await this._runGated(worktree, test.failToPass, timeout);
 			this._reference.set(task.id, referenceRun);
 		}
-		this._reset(worktree);
-		fs.writeFileSync(path.join(worktree, task.file), proposed);
+		this._prepare(worktree, task, proposed);
 		const afterFailToPass = await this._runGated(worktree, test.failToPass, timeout);
-		const afterPassToPass = test.passToPass ? await this._runGated(worktree, test.passToPass, timeout) : undefined;
+		let afterPassToPass: ILabCommandRun | undefined;
+		if (test.passToPass) {
+			if (test.hidden) {
+				// The kept tests run on the worktree's own test files, without the hidden ones over them.
+				this._reset(worktree);
+				fs.writeFileSync(path.join(worktree, task.file), proposed);
+			}
+			afterPassToPass = await this._runGated(worktree, test.passToPass, timeout);
+		}
 		this._reset(worktree);
 		const runs = {
 			failToPass: { before: before.failToPass, after: afterFailToPass, ...(referenceRun ? { reference: referenceRun } : {}) },
@@ -161,6 +175,18 @@ export class LabTestScorer {
 			this._worktrees.set(task.id, worktree);
 		}
 		return worktree;
+	}
+
+	/** The worktree for a run of `failToPass`: the parent commit, the file under test when given, and the hidden tests over it. */
+	private _prepare(worktree: string, task: ILabTestTask, file?: string): void {
+		this._reset(worktree);
+		if (file !== undefined) {
+			fs.writeFileSync(path.join(worktree, task.file), file);
+		}
+		const hidden = task.test?.hidden;
+		if (hidden) {
+			fs.cpSync(hidden, worktree, { recursive: true, force: true });
+		}
 	}
 
 	/** Back to the parent commit exactly: tracked files restored, everything a run left removed. */
