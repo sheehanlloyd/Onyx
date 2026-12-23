@@ -59,6 +59,10 @@ This is the index for everything under `docs/`. Pages are grouped by what you wa
 | [progress/](./progress/README.md) | Gate results and records of what was run, and when |
 | [archive/](./archive/README.md) | Pages kept for history |
 
+## Drafts under review
+
+`drafts/` holds proposals that are not yet part of the documentation, each in a new file so that no shared page changes until they are integrated. [drafts/README.md](./drafts/README.md) lists them.
+
 ## What is generated
 
 Most of `docs/` is written by hand. These parts are produced by a program and are checked against it, so edit the program or its input, not the output.
