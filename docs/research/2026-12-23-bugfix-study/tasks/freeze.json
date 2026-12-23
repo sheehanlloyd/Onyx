@@ -458,10 +458,14 @@
 		"src": "7590d592e0a1afd3d6f6a54580ae64fedc8b39e4",
 		"lab": {
 			"test/onyx/lab/test-scorer.mts": "3bfb992a9286ea45799839df64ead6d859e8dccc31a93459fd83a0907b26b9e9",
-			"test/onyx/lab/run-lab.mts": "a14b2538dbc7b98d56af70521dfc66273e4073d99c6e7e70033a8ca44111a510",
-			"test/onyx/lab/manifest.mts": "80a5b455cad78544d924987393a4b7d6d506bacee938c9d83354cb204afa693b"
+			"test/onyx/lab/run-lab.mts": "215ad183b1e57c6ad86727c58cbb22fed0b13a97ff66632eafe6ef139ec2d8ad",
+			"test/onyx/lab/manifest.mts": "80a5b455cad78544d924987393a4b7d6d506bacee938c9d83354cb204afa693b",
+			"test/onyx/lab/bugfix-study/check-study.mts": "53ccc34bf1131f7ed24c3059b116c9aa3410cee2f616143408988683523b672d",
+			"test/onyx/lab/bugfix-study/run-study.mts": "09dd6c7d9bf61a2216d893ec109e8b22c98da623fa0f5b8ec78c179ace86c480",
+			"test/onyx/lab/bugfix-study/make-campaigns.mts": "32adaf8e3e7fb406fe69a2a65d7e31e38f704d3961186aba6c71d650db4f4e70",
+			"test/onyx/lab/bugfix-study/analyze-study.mts": "7bc9ab038904ee092a18c6c38d7272f616bfda3aaf13597ff5c66c6e168b6c5e"
 		},
-		"sha256": "5dc392601cf9baf3423b657714aa0368cb21e83f7da1d59236ce348cc2980f3d"
+		"sha256": "b329e5bdd4ca093bda34de633dae3d6fa4776b0ba4fa3418499dd81fa6b69423"
 	},
 	"sets": {
 		"smoke": {
@@ -483,7 +487,7 @@
 					"campaign": "1075a7ecbc629c68809c075dc8b988327ebe99f10e504b50d7cdc89a5dd8f7e6"
 				}
 			},
-			"plan": "201ccaf467897f42edc5265ca2a8049f517610a8853831dde8ba89bf84bfc8eb"
+			"plan": "6c8f0352b63e6d0f5e3f5b9dfe34345d09d381fb9cf35177222a82c0cb2fed85"
 		},
 		"held-out": {
 			"study": "ebf2f1dfdc624eff911f87daa53a5d207dbff2be31bf1e0d9e5a727ddd546bce",
@@ -534,8 +538,9 @@
 					"campaign": "9f0d59684f108c77c2de442d75b2cd853b05c61f0c400298c77f81386245e0db"
 				}
 			},
-			"plan": "6e2e65245f7e1a392c55aeb13bbe3bb69beddf79a3962568fe4f0410d49a4a99"
+			"plan": "5a1196d85d7a123b6fae31c23588712386dae6f01f0472c4abbffbadb966664f"
 		}
 	},
-	"protocolSha256": "20ccf706a3c3df021a2c9db9bc39e51bd16d30527771593dce259acc82bbf0e9"
+	"protocolSha256": "150209c03022874f21ddce54a6ddc781df60fd0ac11779ec0eeabf0b8b490074",
+	"clusters": "b3598a9f47ce8e3289984ebf3616f359756dd636aa86d4140f7cc9cd799063ed"
 }
