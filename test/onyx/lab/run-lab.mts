@@ -60,7 +60,9 @@ function applicationProvenance(): { readonly root: string; readonly revision: st
 		return { root: 'the checkout itself', revision: null, dirtyEntries: null, frozenAt: null };
 	}
 }
-const out = (relative: string) => pathToFileURL(path.join(repoRoot, 'out', relative)).href;
+// The compiled modules the launcher scores and prompts with (the outcome rule, the single-request prompt, the oracle) come from
+// the same compiled output the application runs: the frozen copy's when there is one, so that they cannot drift from it.
+const out = (relative: string) => pathToFileURL(path.join(appRoot, 'out', relative)).href;
 
 interface ILabTask { readonly id: string; readonly commit: string; readonly file: string; readonly test?: ILabTestCommands }
 interface ILabUnit { readonly id: string; readonly model: string; readonly configuration: string; readonly task: ILabTask; readonly seed: number; readonly repetition: number }
