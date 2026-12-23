@@ -1,0 +1,78 @@
+{
+	"campaign": "2026-12-23-bugfix-smoke-single-s1",
+	"tier": "S",
+	"plannedUnits": 4,
+	"finishedUnits": 4,
+	"complete": true,
+	"machineSeconds": 59,
+	"firstEstimate": {
+		"seconds": null,
+		"unmeasuredModels": [
+			"qwen2.5-coder:7b"
+		],
+		"units": 4
+	},
+	"repository": {
+		"unchanged": true,
+		"before": {
+			"status": "9b828d53402d6e332ef05a2fe03063b359192571ba99fcd3b85074f46a72fd7e",
+			"index": "absent",
+			"head": "HEAD",
+			"refs": "b601b376b059ec51bbc7103f1266120c60c848508abdbca8c453186fa8b58166"
+		},
+		"after": {
+			"status": "9b828d53402d6e332ef05a2fe03063b359192571ba99fcd3b85074f46a72fd7e",
+			"index": "absent",
+			"head": "HEAD",
+			"refs": "b601b376b059ec51bbc7103f1266120c60c848508abdbca8c453186fa8b58166"
+		}
+	},
+	"sessions": [
+		{
+			"startedAt": "2026-12-23T11:49:19.581Z",
+			"seconds": 59,
+			"unitsLeftAtStart": 4,
+			"estimate": {
+				"seconds": null,
+				"unmeasuredModels": [
+					"qwen2.5-coder:7b"
+				],
+				"units": 4
+			},
+			"conditionsAtStart": {
+				"at": "2026-12-23T11:49:19.581Z",
+				"loadAverage": [
+					3.37,
+					4.55,
+					2.96
+				],
+				"power": "AC Power, 80%, adapter 94 W"
+			},
+			"conditionsAtEnd": {
+				"at": "2026-12-23T11:50:18.187Z",
+				"loadAverage": [
+					2.38,
+					4.03,
+					2.87
+				],
+				"power": "AC Power, 80%, adapter 94 W"
+			},
+			"ended": "complete",
+			"evictions": [
+				{
+					"before": "qwen2.5-coder:7b",
+					"evicted": [],
+					"left": []
+				},
+				{
+					"after": "the campaign",
+					"evicted": [
+						"qwen2.5-coder:7b"
+					],
+					"left": []
+				}
+			],
+			"notes": []
+		}
+	]
+}

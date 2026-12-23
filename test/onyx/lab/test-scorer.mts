@@ -30,6 +30,12 @@ export interface ILabTestCommands {
 	readonly passToPass?: string;
 	/** Per run; 60 seconds when absent (A6.1). */
 	readonly timeoutMs?: number;
+	/**
+	 * A folder of test files that are not in any commit of the task's repository, copied over the worktree before
+	 * each run of `failToPass` and only then: the scoring tests a model never sees. `passToPass` runs on the
+	 * worktree's own tests. Absolute by the time it reaches the scorer; tasks.json gives it relative to itself.
+	 */
+	readonly hidden?: string;
 }
 
 export interface ILabTestTask {
@@ -51,8 +57,8 @@ export interface ILabCommandRun {
 /** Runs one command in a worktree inside the sandbox. */
 export type LabCommandRunner = (worktree: string, command: string, timeoutMs: number) => Promise<ILabCommandRun>;
 
-/** Whether one more run of this command is allowed, and why not when it is not. */
-export type LabCommandGate = (command: string) => { readonly allowed: true } | { readonly allowed: false; readonly reason: string };
+/** Whether one more run of this command for this task is allowed, and why not when it is not. */
+export type LabCommandGate = (command: string, task?: string) => { readonly allowed: true } | { readonly allowed: false; readonly reason: string };
 
 interface ILabTestOutcome { readonly verdict: string; readonly keepsPassing: boolean | null; readonly solved: boolean; readonly notRun: boolean; readonly confirmedByTheRunner: boolean | null }
 type LabTestOutcomeRule = (runs: { failToPass: { before: ILabCommandRun; after?: ILabCommandRun; reference?: ILabCommandRun }; passToPass?: { before: ILabCommandRun; after?: ILabCommandRun } }, proposed: boolean) => ILabTestOutcome;
@@ -101,8 +107,10 @@ export class LabTestScorer {
 		const worktree = this._worktree(task);
 		let before = this._before.get(task.id);
 		if (!before) {
+			this._prepare(worktree, task);
+			const failToPass = await this._runGated(worktree, task.id, test.failToPass, timeout);
 			this._reset(worktree);
-			before = { failToPass: await this._runGated(worktree, test.failToPass, timeout), ...(test.passToPass ? { passToPass: await this._runGated(worktree, test.passToPass, timeout) } : {}) };
+			before = { failToPass, ...(test.passToPass ? { passToPass: await this._runGated(worktree, task.id, test.passToPass, timeout) } : {}) };
 			this._before.set(task.id, before);
 		}
 		if (proposed === undefined) {
@@ -111,15 +119,21 @@ export class LabTestScorer {
 		}
 		let referenceRun = this._reference.get(task.id);
 		if (reference !== undefined && !referenceRun) {
-			this._reset(worktree);
-			fs.writeFileSync(path.join(worktree, task.file), reference);
-			referenceRun = await this._runGated(worktree, test.failToPass, timeout);
+			this._prepare(worktree, task, reference);
+			referenceRun = await this._runGated(worktree, task.id, test.failToPass, timeout);
 			this._reference.set(task.id, referenceRun);
 		}
-		this._reset(worktree);
-		fs.writeFileSync(path.join(worktree, task.file), proposed);
-		const afterFailToPass = await this._runGated(worktree, test.failToPass, timeout);
-		const afterPassToPass = test.passToPass ? await this._runGated(worktree, test.passToPass, timeout) : undefined;
+		this._prepare(worktree, task, proposed);
+		const afterFailToPass = await this._runGated(worktree, task.id, test.failToPass, timeout);
+		let afterPassToPass: ILabCommandRun | undefined;
+		if (test.passToPass) {
+			if (test.hidden) {
+				// The kept tests run on the worktree's own test files, without the hidden ones over them.
+				this._reset(worktree);
+				fs.writeFileSync(path.join(worktree, task.file), proposed);
+			}
+			afterPassToPass = await this._runGated(worktree, task.id, test.passToPass, timeout);
+		}
 		this._reset(worktree);
 		const runs = {
 			failToPass: { before: before.failToPass, after: afterFailToPass, ...(referenceRun ? { reference: referenceRun } : {}) },
@@ -145,8 +159,8 @@ export class LabTestScorer {
 		}
 	}
 
-	private async _runGated(worktree: string, command: string, timeoutMs: number): Promise<ILabCommandRun> {
-		const gate = this._gate(command);
+	private async _runGated(worktree: string, task: string, command: string, timeoutMs: number): Promise<ILabCommandRun> {
+		const gate = this._gate(command, task);
 		if (!gate.allowed) {
 			return { exitCode: undefined, durationMs: 0, note: `not run: ${gate.reason}` };
 		}
@@ -163,6 +177,18 @@ export class LabTestScorer {
 		return worktree;
 	}
 
+	/** The worktree for a run of `failToPass`: the parent commit, the file under test when given, and the hidden tests over it. */
+	private _prepare(worktree: string, task: ILabTestTask, file?: string): void {
+		this._reset(worktree);
+		if (file !== undefined) {
+			fs.writeFileSync(path.join(worktree, task.file), file);
+		}
+		const hidden = task.test?.hidden;
+		if (hidden) {
+			fs.cpSync(hidden, worktree, { recursive: true, force: true });
+		}
+	}
+
 	/** Back to the parent commit exactly: tracked files restored, everything a run left removed. */
 	private _reset(worktree: string): void {
 		git(worktree, ['checkout', '--quiet', '--force', 'HEAD', '--', '.']);
@@ -170,15 +196,20 @@ export class LabTestScorer {
 	}
 }
 
-/** The programmatic consent of a campaign: each command at most `maxRunsPerCommand` times, counted here. */
+/**
+ * The programmatic consent of a campaign: each command at most `maxRunsPerCommand` times for each task, counted here.
+ * The count is a task's, not the command string's: tasks that share a test command (the same test module kept by
+ * several tasks) do not use up each other's runs.
+ */
 export function consentGate(gate: (command: string, runsSoFar: number) => { allowed: boolean; reason?: string }): LabCommandGate {
 	const counts = new Map<string, number>();
-	return command => {
-		const decision = gate(command, counts.get(command) ?? 0);
+	return (command, task) => {
+		const key = `${task ?? ''}\u0000${command}`;
+		const decision = gate(command, counts.get(key) ?? 0);
 		if (!decision.allowed) {
 			return { allowed: false, reason: decision.reason ?? 'refused' };
 		}
-		counts.set(command, (counts.get(command) ?? 0) + 1);
+		counts.set(key, (counts.get(key) ?? 0) + 1);
 		return { allowed: true };
 	};
 }

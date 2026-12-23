@@ -1,0 +1,29 @@
+{
+	"schema": "onyx.redaction/1",
+	"from": "traces/records.jsonl",
+	"to": "traces/shared.jsonl",
+	"rules": [
+		{
+			"name": "<task repository>",
+			"replacedBy": "<task repository>"
+		},
+		{
+			"name": "the Onyx checkout",
+			"replacedBy": "<onyx>"
+		},
+		{
+			"name": "a macOS temporary folder",
+			"replacedBy": "<temporary>/"
+		},
+		{
+			"name": "the temporary folder",
+			"replacedBy": "<temporary>"
+		},
+		{
+			"name": "the home folder",
+			"replacedBy": "~"
+		}
+	],
+	"counts": {},
+	"left": []
+}

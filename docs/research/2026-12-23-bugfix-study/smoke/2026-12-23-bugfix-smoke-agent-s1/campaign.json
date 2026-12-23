@@ -1,0 +1,86 @@
+{
+	"campaign": "2026-12-23-bugfix-smoke-agent-s1",
+	"tier": "A",
+	"plannedUnits": 8,
+	"finishedUnits": 8,
+	"complete": true,
+	"machineSeconds": 140,
+	"firstEstimate": {
+		"seconds": null,
+		"unmeasuredModels": [
+			"qwen2.5-coder:7b"
+		],
+		"units": 8
+	},
+	"repository": {
+		"unchanged": true,
+		"before": {
+			"status": "9b828d53402d6e332ef05a2fe03063b359192571ba99fcd3b85074f46a72fd7e",
+			"index": "absent",
+			"head": "HEAD",
+			"refs": "b601b376b059ec51bbc7103f1266120c60c848508abdbca8c453186fa8b58166"
+		},
+		"after": {
+			"status": "9b828d53402d6e332ef05a2fe03063b359192571ba99fcd3b85074f46a72fd7e",
+			"index": "absent",
+			"head": "HEAD",
+			"refs": "b601b376b059ec51bbc7103f1266120c60c848508abdbca8c453186fa8b58166"
+		}
+	},
+	"sessions": [
+		{
+			"startedAt": "2026-12-23T11:46:59.300Z",
+			"seconds": 140,
+			"unitsLeftAtStart": 8,
+			"application": {
+				"root": "a frozen copy of the compiled output",
+				"revision": "2b1b71c44fa58bcfdf474b95f35723846bdaba90",
+				"dirtyEntries": 0,
+				"frozenAt": "2026-12-23T11:46:01.140Z"
+			},
+			"estimate": {
+				"seconds": null,
+				"unmeasuredModels": [
+					"qwen2.5-coder:7b"
+				],
+				"units": 8
+			},
+			"conditionsAtStart": {
+				"at": "2026-12-23T11:46:59.300Z",
+				"loadAverage": [
+					12.66,
+					4.7,
+					2.66
+				],
+				"power": "AC Power, 80%, adapter 94 W"
+			},
+			"conditionsAtEnd": {
+				"at": "2026-12-23T11:49:19.462Z",
+				"loadAverage": [
+					3.37,
+					4.55,
+					2.96
+				],
+				"power": "AC Power, 80%, adapter 94 W"
+			},
+			"ended": "complete",
+			"evictions": [
+				{
+					"before": "qwen2.5-coder:7b",
+					"evicted": [],
+					"left": []
+				},
+				{
+					"after": "the campaign",
+					"evicted": [
+						"qwen2.5-coder:7b"
+					],
+					"left": []
+				}
+			],
+			"notes": [
+				"worktree removed: true"
+			]
+		}
+	]
+}
