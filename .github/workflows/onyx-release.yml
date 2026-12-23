@@ -5,7 +5,9 @@ name: Onyx release
 # build the disk image, sign, notarize and staple that, record the Gatekeeper
 # evidence (R-39), run the packaged smoke on the signed app, and attach the
 # disk image, its SHA-256, the evidence and the smoke report to a DRAFT
-# GitHub Release with notes from docs/release/NOTES-TEMPLATE.md.
+# GitHub Release with notes from docs/release/NOTES-TEMPLATE.md. The disk
+# image also gets a build-provenance attestation, signed by GitHub, that names
+# this workflow run and commit.
 #
 # It runs only when someone dispatches it. It creates no tag: a draft release
 # names the tag it will create, and the tag exists only when the owner
@@ -22,8 +24,9 @@ name: Onyx release
 #   verify     runs the smokes on the signed app and writes the release notes. Read-only
 #              token, no signing secret. Only when every step passes does it upload the
 #              artifact set under the release's name.
-#   release    the only job that can write to the repository: it creates the draft
-#              from that artifact set, and installs and builds nothing.
+#   release    the only job that can write to the repository: it attests the disk
+#              image's build provenance and creates the draft from that artifact
+#              set, and installs and builds nothing.
 #
 # It needs five repository secrets, and fails in its first job, naming the
 # missing ones, when any is absent:
@@ -467,6 +470,11 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      # Build provenance: GitHub signs a statement that this workflow run, at this
+      # commit, produced the disk image. Verify it with
+      #   gh attestation verify <the .dmg> -R <this repository>
+      id-token: write
+      attestations: write
     env:
       VERSION: ${{ inputs.version }}
     steps:
@@ -475,6 +483,12 @@ jobs:
         with:
           name: onyx-release-${{ inputs.version }}
           path: release-out
+
+      # The digest it attests is the one in the .sha256 file attached beside the image.
+      - name: Attest the build provenance of the disk image
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release-out/*.dmg
 
       # Draft, and a pre-release while the version carries a pre-release part.
       # `--target` records the commit; the tag is created when the owner publishes.
