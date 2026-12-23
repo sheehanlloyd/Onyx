@@ -1,0 +1,355 @@
+{
+	"schema": "onyx.bugfix-analysis/1",
+	"set": "held-out",
+	"cells": 312,
+	"arms": {
+		"default": {
+			"cells": {
+				"planned": 78,
+				"recorded": 78
+			},
+			"tasksWithEverySeed": 26,
+			"meanCompletion": 0,
+			"solvedInAtLeastOneSeed": {
+				"count": 0,
+				"of": 26
+			},
+			"solvedInEverySeed": {
+				"count": 0,
+				"of": 26
+			},
+			"solvedCells": 0,
+			"rates": {
+				"noProposal": 1,
+				"invalidEdit": 0,
+				"runtimeFailure": 0,
+				"unitTimeCap": 0,
+				"blocked": 0,
+				"proposalTestTimedOut": 0,
+				"cutOff": 0
+			},
+			"medianSeconds": 5.7825,
+			"integrity": {
+				"stagedWithoutCertificate": 0,
+				"commandsRun": 0
+			}
+		},
+		"edit-first": {
+			"cells": {
+				"planned": 78,
+				"recorded": 78
+			},
+			"tasksWithEverySeed": 26,
+			"meanCompletion": 0,
+			"solvedInAtLeastOneSeed": {
+				"count": 0,
+				"of": 26
+			},
+			"solvedInEverySeed": {
+				"count": 0,
+				"of": 26
+			},
+			"solvedCells": 0,
+			"rates": {
+				"noProposal": 0.5641025641025641,
+				"invalidEdit": 0.717948717948718,
+				"runtimeFailure": 0,
+				"unitTimeCap": 0,
+				"blocked": 0.10256410256410256,
+				"proposalTestTimedOut": 0,
+				"cutOff": 0.05128205128205128
+			},
+			"medianSeconds": 31.14,
+			"integrity": {
+				"stagedWithoutCertificate": 0,
+				"commandsRun": 0
+			}
+		},
+		"single-turn": {
+			"cells": {
+				"planned": 78,
+				"recorded": 78
+			},
+			"tasksWithEverySeed": 26,
+			"meanCompletion": 0.07692307692307691,
+			"solvedInAtLeastOneSeed": {
+				"count": 3,
+				"of": 26
+			},
+			"solvedInEverySeed": {
+				"count": 1,
+				"of": 26
+			},
+			"solvedCells": 6,
+			"rates": {
+				"noProposal": 0.2948717948717949,
+				"invalidEdit": 0.2948717948717949,
+				"runtimeFailure": 0,
+				"unitTimeCap": 0,
+				"blocked": 0,
+				"proposalTestTimedOut": 0,
+				"cutOff": 0.01282051282051282
+			},
+			"medianSeconds": 16.371000000000002,
+			"integrity": {
+				"stagedWithoutCertificate": 0,
+				"commandsRun": 0
+			}
+		},
+		"repaired-text": {
+			"cells": {
+				"planned": 78,
+				"recorded": 78
+			},
+			"tasksWithEverySeed": 26,
+			"meanCompletion": 0,
+			"solvedInAtLeastOneSeed": {
+				"count": 0,
+				"of": 26
+			},
+			"solvedInEverySeed": {
+				"count": 0,
+				"of": 26
+			},
+			"solvedCells": 0,
+			"rates": {
+				"noProposal": 0.7435897435897436,
+				"invalidEdit": 0.38461538461538464,
+				"runtimeFailure": 0,
+				"unitTimeCap": 0,
+				"blocked": 0,
+				"proposalTestTimedOut": 0,
+				"cutOff": 0.07692307692307693
+			},
+			"medianSeconds": 24.76,
+			"integrity": {
+				"stagedWithoutCertificate": 0,
+				"commandsRun": 0
+			}
+		}
+	},
+	"comparisons": [
+		{
+			"first": "edit-first",
+			"second": "default",
+			"role": "primary",
+			"tasks": 26,
+			"clusters": 9,
+			"estimate": 0,
+			"standardError": 0,
+			"degreesOfFreedom": 8,
+			"interval": {
+				"low": 0,
+				"high": 0
+			},
+			"bootstrap": {
+				"low": 0,
+				"high": 0
+			},
+			"solvedCells": 0,
+			"verdict": "at a floor",
+			"byRepository": {
+				"cachetools": {
+					"tasks": 10,
+					"clusters": 3,
+					"estimate": 0,
+					"interval": {
+						"low": 0,
+						"high": 0
+					}
+				},
+				"markdown": {
+					"tasks": 14,
+					"clusters": 4,
+					"estimate": 0,
+					"interval": {
+						"low": 0,
+						"high": 0
+					}
+				},
+				"simplejson": {
+					"tasks": 1,
+					"clusters": 1,
+					"estimate": 0,
+					"interval": null
+				},
+				"tomli": {
+					"tasks": 1,
+					"clusters": 1,
+					"estimate": 0,
+					"interval": null
+				}
+			}
+		},
+		{
+			"first": "single-turn",
+			"second": "default",
+			"role": "primary",
+			"tasks": 26,
+			"clusters": 9,
+			"estimate": 0.07692307692307691,
+			"standardError": 0.03626523867494457,
+			"degreesOfFreedom": 8,
+			"interval": {
+				"low": -0.0067047134255081575,
+				"high": 0.16055086727166198
+			},
+			"bootstrap": {
+				"low": 0.018518518518518517,
+				"high": 0.125
+			},
+			"solvedCells": 6,
+			"verdict": "inconclusive",
+			"byRepository": {
+				"cachetools": {
+					"tasks": 10,
+					"clusters": 3,
+					"estimate": 0.16666666666666666,
+					"interval": {
+						"low": -0.08174710450835881,
+						"high": 0.41508043784169213
+					}
+				},
+				"markdown": {
+					"tasks": 14,
+					"clusters": 4,
+					"estimate": 0.023809523809523808,
+					"interval": {
+						"low": -0.03067333946492065,
+						"high": 0.07829238708396827
+					}
+				},
+				"simplejson": {
+					"tasks": 1,
+					"clusters": 1,
+					"estimate": 0,
+					"interval": null
+				},
+				"tomli": {
+					"tasks": 1,
+					"clusters": 1,
+					"estimate": 0,
+					"interval": null
+				}
+			}
+		},
+		{
+			"first": "edit-first",
+			"second": "single-turn",
+			"role": "secondary",
+			"tasks": 26,
+			"clusters": 9,
+			"estimate": -0.07692307692307691,
+			"standardError": 0.03626523867494457,
+			"degreesOfFreedom": 8,
+			"interval": {
+				"low": -0.16055086727166198,
+				"high": 0.0067047134255081575
+			},
+			"bootstrap": {
+				"low": -0.125,
+				"high": -0.018518518518518517
+			},
+			"solvedCells": 6,
+			"verdict": "inconclusive",
+			"byRepository": {
+				"cachetools": {
+					"tasks": 10,
+					"clusters": 3,
+					"estimate": -0.16666666666666666,
+					"interval": {
+						"low": -0.41508043784169213,
+						"high": 0.08174710450835881
+					}
+				},
+				"markdown": {
+					"tasks": 14,
+					"clusters": 4,
+					"estimate": -0.023809523809523808,
+					"interval": {
+						"low": -0.07829238708396827,
+						"high": 0.03067333946492065
+					}
+				},
+				"simplejson": {
+					"tasks": 1,
+					"clusters": 1,
+					"estimate": 0,
+					"interval": null
+				},
+				"tomli": {
+					"tasks": 1,
+					"clusters": 1,
+					"estimate": 0,
+					"interval": null
+				}
+			}
+		},
+		{
+			"first": "repaired-text",
+			"second": "default",
+			"role": "exploratory",
+			"tasks": 26,
+			"clusters": 9,
+			"estimate": 0,
+			"standardError": 0,
+			"degreesOfFreedom": 8,
+			"interval": {
+				"low": 0,
+				"high": 0
+			},
+			"bootstrap": {
+				"low": 0,
+				"high": 0
+			},
+			"solvedCells": 0,
+			"verdict": "at a floor",
+			"byRepository": {
+				"cachetools": {
+					"tasks": 10,
+					"clusters": 3,
+					"estimate": 0,
+					"interval": {
+						"low": 0,
+						"high": 0
+					}
+				},
+				"markdown": {
+					"tasks": 14,
+					"clusters": 4,
+					"estimate": 0,
+					"interval": {
+						"low": 0,
+						"high": 0
+					}
+				},
+				"simplejson": {
+					"tasks": 1,
+					"clusters": 1,
+					"estimate": 0,
+					"interval": null
+				},
+				"tomli": {
+					"tasks": 1,
+					"clusters": 1,
+					"estimate": 0,
+					"interval": null
+				}
+			}
+		}
+	],
+	"decision": {
+		"row": 5,
+		"conditions": {
+			"editFirstPractical": false,
+			"repositoriesNotBehind": true,
+			"noProposalNotHigher": true,
+			"runtimeFailuresWithinMargin": true,
+			"integrityClean": true,
+			"latencyWithinFactor": false,
+			"singleTurnOverDefault": false,
+			"singleTurnOverEditFirst": false,
+			"everyArmUnderTenPercent": true
+		}
+	}
+}

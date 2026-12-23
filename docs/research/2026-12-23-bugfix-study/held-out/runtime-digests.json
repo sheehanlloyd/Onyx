@@ -1,0 +1,155 @@
+{
+	"checks": [
+		{
+			"at": "2026-12-23T12:31:05.677Z",
+			"when": "preflight",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T12:31:05.678Z",
+			"when": "before",
+			"campaign": "2026-12-23-bugfix-held-out-agent-s1",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T12:57:38.730Z",
+			"when": "after",
+			"campaign": "2026-12-23-bugfix-held-out-agent-s1",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T12:57:38.732Z",
+			"when": "before",
+			"campaign": "2026-12-23-bugfix-held-out-single-s1",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T13:06:15.245Z",
+			"when": "after",
+			"campaign": "2026-12-23-bugfix-held-out-single-s1",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T13:06:15.247Z",
+			"when": "before",
+			"campaign": "2026-12-23-bugfix-held-out-agent-s2",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T13:26:18.255Z",
+			"when": "after",
+			"campaign": "2026-12-23-bugfix-held-out-agent-s2",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T13:26:18.257Z",
+			"when": "before",
+			"campaign": "2026-12-23-bugfix-held-out-single-s2",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T13:34:11.541Z",
+			"when": "after",
+			"campaign": "2026-12-23-bugfix-held-out-single-s2",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T13:34:11.545Z",
+			"when": "before",
+			"campaign": "2026-12-23-bugfix-held-out-agent-s3",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T13:55:06.740Z",
+			"when": "after",
+			"campaign": "2026-12-23-bugfix-held-out-agent-s3",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T13:55:06.743Z",
+			"when": "before",
+			"campaign": "2026-12-23-bugfix-held-out-single-s3",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T14:02:13.433Z",
+			"when": "after",
+			"campaign": "2026-12-23-bugfix-held-out-single-s3",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T14:02:13.434Z",
+			"when": "before",
+			"campaign": "2026-12-23-bugfix-held-out-repaired-s1",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T14:17:19.333Z",
+			"when": "after",
+			"campaign": "2026-12-23-bugfix-held-out-repaired-s1",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T14:17:19.335Z",
+			"when": "before",
+			"campaign": "2026-12-23-bugfix-held-out-repaired-s2",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T14:30:53.575Z",
+			"when": "after",
+			"campaign": "2026-12-23-bugfix-held-out-repaired-s2",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T14:30:53.577Z",
+			"when": "before",
+			"campaign": "2026-12-23-bugfix-held-out-repaired-s3",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T14:44:13.155Z",
+			"when": "after",
+			"campaign": "2026-12-23-bugfix-held-out-repaired-s3",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		}
+	]
+}
