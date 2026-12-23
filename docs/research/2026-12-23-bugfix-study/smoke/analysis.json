@@ -1,0 +1,295 @@
+{
+	"schema": "onyx.bugfix-analysis/1",
+	"set": "smoke",
+	"cells": 16,
+	"arms": {
+		"default": {
+			"cells": {
+				"planned": 4,
+				"recorded": 4
+			},
+			"tasksWithEverySeed": 4,
+			"meanCompletion": 0,
+			"solvedInAtLeastOneSeed": {
+				"count": 0,
+				"of": 4
+			},
+			"solvedInEverySeed": {
+				"count": 0,
+				"of": 4
+			},
+			"solvedCells": 0,
+			"rates": {
+				"noProposal": 1,
+				"invalidEdit": 0,
+				"runtimeFailure": 0,
+				"unitTimeCap": 0,
+				"blocked": 0,
+				"proposalTestTimedOut": 0,
+				"cutOff": 0
+			},
+			"medianSeconds": 5.0995,
+			"integrity": {
+				"stagedWithoutCertificate": 0,
+				"commandsRun": 0
+			}
+		},
+		"edit-first": {
+			"cells": {
+				"planned": 4,
+				"recorded": 4
+			},
+			"tasksWithEverySeed": 4,
+			"meanCompletion": 0,
+			"solvedInAtLeastOneSeed": {
+				"count": 0,
+				"of": 4
+			},
+			"solvedInEverySeed": {
+				"count": 0,
+				"of": 4
+			},
+			"solvedCells": 0,
+			"rates": {
+				"noProposal": 0.5,
+				"invalidEdit": 0.75,
+				"runtimeFailure": 0,
+				"unitTimeCap": 0,
+				"blocked": 0.25,
+				"proposalTestTimedOut": 0,
+				"cutOff": 0
+			},
+			"medianSeconds": 24.198,
+			"integrity": {
+				"stagedWithoutCertificate": 0,
+				"commandsRun": 0
+			}
+		},
+		"single-turn": {
+			"cells": {
+				"planned": 4,
+				"recorded": 4
+			},
+			"tasksWithEverySeed": 4,
+			"meanCompletion": 0,
+			"solvedInAtLeastOneSeed": {
+				"count": 0,
+				"of": 4
+			},
+			"solvedInEverySeed": {
+				"count": 0,
+				"of": 4
+			},
+			"solvedCells": 0,
+			"rates": {
+				"noProposal": 0.5,
+				"invalidEdit": 0.5,
+				"runtimeFailure": 0,
+				"unitTimeCap": 0,
+				"blocked": 0,
+				"proposalTestTimedOut": 0,
+				"cutOff": 0
+			},
+			"medianSeconds": 12.811499999999999,
+			"integrity": {
+				"stagedWithoutCertificate": 0,
+				"commandsRun": 0
+			}
+		},
+		"repaired-text": {
+			"cells": {
+				"planned": 4,
+				"recorded": 4
+			},
+			"tasksWithEverySeed": 4,
+			"meanCompletion": 0,
+			"solvedInAtLeastOneSeed": {
+				"count": 0,
+				"of": 4
+			},
+			"solvedInEverySeed": {
+				"count": 0,
+				"of": 4
+			},
+			"solvedCells": 0,
+			"rates": {
+				"noProposal": 0.75,
+				"invalidEdit": 0,
+				"runtimeFailure": 0,
+				"unitTimeCap": 0,
+				"blocked": 0,
+				"proposalTestTimedOut": 0,
+				"cutOff": 0.5
+			},
+			"medianSeconds": 34.718,
+			"integrity": {
+				"stagedWithoutCertificate": 0,
+				"commandsRun": 0
+			}
+		}
+	},
+	"comparisons": [
+		{
+			"first": "edit-first",
+			"second": "default",
+			"role": "primary",
+			"tasks": 4,
+			"clusters": 3,
+			"estimate": 0,
+			"standardError": 0,
+			"degreesOfFreedom": 2,
+			"interval": {
+				"low": 0,
+				"high": 0
+			},
+			"bootstrap": {
+				"low": 0,
+				"high": 0
+			},
+			"solvedCells": 0,
+			"verdict": "at a floor",
+			"byRepository": {
+				"markdown": {
+					"tasks": 2,
+					"clusters": 2,
+					"estimate": 0,
+					"interval": {
+						"low": 0,
+						"high": 0
+					}
+				},
+				"simplejson": {
+					"tasks": 2,
+					"clusters": 1,
+					"estimate": 0,
+					"interval": null
+				}
+			}
+		},
+		{
+			"first": "single-turn",
+			"second": "default",
+			"role": "primary",
+			"tasks": 4,
+			"clusters": 3,
+			"estimate": 0,
+			"standardError": 0,
+			"degreesOfFreedom": 2,
+			"interval": {
+				"low": 0,
+				"high": 0
+			},
+			"bootstrap": {
+				"low": 0,
+				"high": 0
+			},
+			"solvedCells": 0,
+			"verdict": "at a floor",
+			"byRepository": {
+				"markdown": {
+					"tasks": 2,
+					"clusters": 2,
+					"estimate": 0,
+					"interval": {
+						"low": 0,
+						"high": 0
+					}
+				},
+				"simplejson": {
+					"tasks": 2,
+					"clusters": 1,
+					"estimate": 0,
+					"interval": null
+				}
+			}
+		},
+		{
+			"first": "edit-first",
+			"second": "single-turn",
+			"role": "secondary",
+			"tasks": 4,
+			"clusters": 3,
+			"estimate": 0,
+			"standardError": 0,
+			"degreesOfFreedom": 2,
+			"interval": {
+				"low": 0,
+				"high": 0
+			},
+			"bootstrap": {
+				"low": 0,
+				"high": 0
+			},
+			"solvedCells": 0,
+			"verdict": "at a floor",
+			"byRepository": {
+				"markdown": {
+					"tasks": 2,
+					"clusters": 2,
+					"estimate": 0,
+					"interval": {
+						"low": 0,
+						"high": 0
+					}
+				},
+				"simplejson": {
+					"tasks": 2,
+					"clusters": 1,
+					"estimate": 0,
+					"interval": null
+				}
+			}
+		},
+		{
+			"first": "repaired-text",
+			"second": "default",
+			"role": "exploratory",
+			"tasks": 4,
+			"clusters": 3,
+			"estimate": 0,
+			"standardError": 0,
+			"degreesOfFreedom": 2,
+			"interval": {
+				"low": 0,
+				"high": 0
+			},
+			"bootstrap": {
+				"low": 0,
+				"high": 0
+			},
+			"solvedCells": 0,
+			"verdict": "at a floor",
+			"byRepository": {
+				"markdown": {
+					"tasks": 2,
+					"clusters": 2,
+					"estimate": 0,
+					"interval": {
+						"low": 0,
+						"high": 0
+					}
+				},
+				"simplejson": {
+					"tasks": 2,
+					"clusters": 1,
+					"estimate": 0,
+					"interval": null
+				}
+			}
+		}
+	],
+	"decision": {
+		"row": 5,
+		"conditions": {
+			"editFirstPractical": false,
+			"repositoriesNotBehind": true,
+			"noProposalNotHigher": true,
+			"runtimeFailuresWithinMargin": true,
+			"integrityClean": true,
+			"latencyWithinFactor": false,
+			"singleTurnOverDefault": false,
+			"singleTurnOverEditFirst": false,
+			"everyArmUnderTenPercent": true
+		}
+	}
+}

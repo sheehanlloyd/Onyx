@@ -1,0 +1,189 @@
+{
+	"schema": "onyx.bugfix-clusters/1",
+	"how": "tasks that share a source file or a test module (targeted or pre-existing) are one cluster, transitively",
+	"smoke": [
+		{
+			"cluster": "markdown:markdown/extensions/footnotes.py",
+			"repository": "markdown",
+			"tasks": [
+				"markdown-footnotes-b818f41"
+			],
+			"families": [
+				"markdown:markdown/extensions/footnotes.py"
+			],
+			"modules": [
+				"tests.test_syntax.blocks.test_reference_links",
+				"tests.test_syntax.extensions.test_footnotes"
+			]
+		},
+		{
+			"cluster": "markdown:markdown/htmlparser.py",
+			"repository": "markdown",
+			"tasks": [
+				"markdown-htmlparser-7c265bc"
+			],
+			"families": [
+				"markdown:markdown/htmlparser.py"
+			],
+			"modules": [
+				"tests.test_syntax.blocks.test_html_blocks"
+			]
+		},
+		{
+			"cluster": "simplejson:simplejson/decoder.py",
+			"repository": "simplejson",
+			"tasks": [
+				"simplejson-decoder-b84ad54",
+				"simplejson-decoder-bded822"
+			],
+			"families": [
+				"simplejson:simplejson/decoder.py"
+			],
+			"modules": [
+				"simplejson.tests.test_decode",
+				"simplejson.tests.test_fail"
+			]
+		}
+	],
+	"held-out": [
+		{
+			"cluster": "cachetools:src/cachetools/__init__.py",
+			"repository": "cachetools",
+			"tasks": [
+				"cachetools-init-7cfc812",
+				"cachetools-init-bcf9e81"
+			],
+			"families": [
+				"cachetools:src/cachetools/__init__.py"
+			],
+			"modules": [
+				"tests.test_rr",
+				"tests.test_ttl"
+			]
+		},
+		{
+			"cluster": "cachetools:src/cachetools/_cached.py",
+			"repository": "cachetools",
+			"tasks": [
+				"cachetools-cached-163d67d",
+				"cachetools-cached-41e4b16"
+			],
+			"families": [
+				"cachetools:src/cachetools/_cached.py"
+			],
+			"modules": [
+				"tests.test_cached",
+				"tests.test_func"
+			]
+		},
+		{
+			"cluster": "cachetools:src/cachetools/_cachedmethod.py + cachetools:src/cachetools/_descriptor.py",
+			"repository": "cachetools",
+			"tasks": [
+				"cachetools-cachedmethod-36d4e87",
+				"cachetools-cachedmethod-57d2e48",
+				"cachetools-cachedmethod-aa73a19",
+				"cachetools-cachedmethod-ec0b97b",
+				"cachetools-descriptor-95e6add",
+				"cachetools-descriptor-b34643f"
+			],
+			"families": [
+				"cachetools:src/cachetools/_cachedmethod.py",
+				"cachetools:src/cachetools/_descriptor.py"
+			],
+			"modules": [
+				"tests.test_cachedmethod"
+			]
+		},
+		{
+			"cluster": "markdown:markdown/extensions/abbr.py",
+			"repository": "markdown",
+			"tasks": [
+				"markdown-abbr-0ad5b0a",
+				"markdown-abbr-175fb5a",
+				"markdown-abbr-8bfb9aa",
+				"markdown-abbr-8d20c3b",
+				"markdown-abbr-de29839"
+			],
+			"families": [
+				"markdown:markdown/extensions/abbr.py"
+			],
+			"modules": [
+				"tests.test_syntax.extensions.test_abbr"
+			]
+		},
+		{
+			"cluster": "markdown:markdown/extensions/attr_list.py + markdown:markdown/extensions/toc.py",
+			"repository": "markdown",
+			"tasks": [
+				"markdown-attr-list-53f5516",
+				"markdown-toc-2c96e36",
+				"markdown-toc-5e335ef",
+				"markdown-toc-7a497db",
+				"markdown-toc-7aace29",
+				"markdown-toc-dc26ab5",
+				"markdown-toc-e0ce11d"
+			],
+			"families": [
+				"markdown:markdown/extensions/attr_list.py",
+				"markdown:markdown/extensions/toc.py"
+			],
+			"modules": [
+				"tests.test_syntax.extensions.test_attr_list",
+				"tests.test_syntax.extensions.test_toc"
+			]
+		},
+		{
+			"cluster": "markdown:markdown/extensions/fenced_code.py",
+			"repository": "markdown",
+			"tasks": [
+				"markdown-fenced-code-6c359af"
+			],
+			"families": [
+				"markdown:markdown/extensions/fenced_code.py"
+			],
+			"modules": [
+				"tests.test_syntax.extensions.test_fenced_code"
+			]
+		},
+		{
+			"cluster": "markdown:markdown/extensions/smarty.py",
+			"repository": "markdown",
+			"tasks": [
+				"markdown-smarty-7aae61b"
+			],
+			"families": [
+				"markdown:markdown/extensions/smarty.py"
+			],
+			"modules": [
+				"tests.test_syntax.extensions.test_smarty"
+			]
+		},
+		{
+			"cluster": "simplejson:simplejson/tool.py",
+			"repository": "simplejson",
+			"tasks": [
+				"simplejson-tool-362bbdd"
+			],
+			"families": [
+				"simplejson:simplejson/tool.py"
+			],
+			"modules": [
+				"simplejson.tests.test_tool"
+			]
+		},
+		{
+			"cluster": "tomli:src/tomli/_parser.py",
+			"repository": "tomli",
+			"tasks": [
+				"tomli-parser-4e245a4"
+			],
+			"families": [
+				"tomli:src/tomli/_parser.py"
+			],
+			"modules": [
+				"tests.test_error"
+			]
+		}
+	]
+}

@@ -1,0 +1,26 @@
+{
+	"about": "Exclusions that need a person to read the commit, each with its reason. find-candidates.mts applies them after every mechanical rule, and fails if one names a commit no rule reaches. Written on 2026-12-23 from each commit's subject and message, before any task was run.",
+	"exclusions": {
+		"2155487f3171047bb83f8117ebe20e37e9c6e1a5": "reads as an optimisation (reusing stored wrappers), not a fix",
+		"2aeffb0448b06151c60b239f95a139d58dc458fd": "a new implementation of the class",
+		"330f14787234029e135d07df8635c57ae93c6ded": "a new method",
+		"3d70cfccdc0b54c0783edd5e7d168c5d8bfc0b1e": "escapes HTML in output: security-adjacent",
+		"59d4db25cd7e75a49886bdf5e1a01665811b935f": "drops support for a usage: a change of contract",
+		"5cf074fc11f51f540b1af65d8ec7ad5297c4f66a": "changes the wording of an error message",
+		"7e760bf6e98d98e47c84bbbd1956cea84217d4f1": "escapes HTML in output: security-adjacent",
+		"7f29f1a69d236f5bb11645c2fa03fcf701487c8c": "the subject does not say what was wrong, so it cannot be the task's prompt",
+		"86352aed2bedb23aa0cc461a58e76bd667617eaa": "a redesign (decorators converted to descriptors)",
+		"8f793ecab1477687c66deba02888db4017ab9892": "escapes HTML in output: security-adjacent",
+		"902dce4b450e1159f75ee00339767f829b82826d": "an optimisation (fewer lock operations)",
+		"9b7fe6ca659382158897723205882f0b4126241e": "a deprecation",
+		"9eb2125ef49071e673d42e383b5221a268665193": "a new feature (TOML 1.1)",
+		"a6e8a1114a6c5c841af334bc9154291383ccbcc1": "changes which interpreter names are detected: a compatibility change, not a fix",
+		"c4386475a6b6daea43b7d7717add4271adc9a3c1": "the subject does not say what was wrong, so it cannot be the task's prompt",
+		"c933a9767348d43a570397de47455b98ecd6c191": "drops support for a usage: a change of contract",
+		"d1d6a8571b06b18005af8bf9078c1d37de5353e1": "a new feature and a deprecation",
+		"d5c7eea7e52d18fed0ec1b575db1956b1d035782": "adds a check that rejects input accepted before: a change of contract, not a fix of wrong behaviour",
+		"dd181c5a72a74fcc01045c17cc943f72cb521262": "adds a check that rejects input accepted before: a change of contract, not a fix of wrong behaviour",
+		"f9253495f5d9919f2fdd5e147832b5fc21330f65": "the subject does not say what was wrong, so it cannot be the task's prompt",
+		"fd503adb7d1da7aa600230ffd7340ae2f23b0cd2": "adds a check that rejects input accepted before: a change of contract, not a fix of wrong behaviour"
+	}
+}

@@ -1,0 +1,66 @@
+{
+	"checks": [
+		{
+			"at": "2026-12-23T11:46:51.322Z",
+			"when": "preflight",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T11:46:59.183Z",
+			"when": "preflight",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T11:46:59.183Z",
+			"when": "before",
+			"campaign": "2026-12-23-bugfix-smoke-agent-s1",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T11:49:19.465Z",
+			"when": "after",
+			"campaign": "2026-12-23-bugfix-smoke-agent-s1",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T11:49:19.468Z",
+			"when": "before",
+			"campaign": "2026-12-23-bugfix-smoke-single-s1",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T11:50:18.189Z",
+			"when": "after",
+			"campaign": "2026-12-23-bugfix-smoke-single-s1",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T11:50:18.191Z",
+			"when": "before",
+			"campaign": "2026-12-23-bugfix-smoke-repaired-s1",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		},
+		{
+			"at": "2026-12-23T11:53:00.463Z",
+			"when": "after",
+			"campaign": "2026-12-23-bugfix-smoke-repaired-s1",
+			"digests": {
+				"http://127.0.0.1:11510/v1": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+			}
+		}
+	]
+}
