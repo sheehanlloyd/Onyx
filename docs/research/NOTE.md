@@ -1,6 +1,6 @@
 # Research note: does a small local model get an edit into a file safely, and does it pass the tests?
 
-A two-page summary of [REPORT.md](./REPORT.md). It changes no record. Pinned to commit `11f5765fc2f`; the full report, the raw results, the [pre-registration](./PREREGISTRATION.md) with its errata and the [verdict index](./VERDICTS.md) are linked and unchanged.
+A two-page summary of [REPORT.md](./REPORT.md). It changes no record. Links are pinned to commit `11f5765fc2f`. The "Link pin" column names that commit only: the revision each result was measured on is in the report. The full report, the raw results, the [pre-registration](./PREREGISTRATION.md) with its errata and the [verdict index](./VERDICTS.md) are linked and unchanged.
 
 ## Question
 
@@ -22,7 +22,7 @@ For the effectiveness question, the primary metric of Amendment 6 is a task solv
 
 Confidence here means how directly a record supports the sentence, and how little the sentence depends on judgement. Each row has its commit, sample, verification command and caveat.
 
-| # | Finding | Commit | Sample | Verify with | Caveat |
+| # | Finding | Link pin | Sample | Verify with | Caveat |
 |---|---|---|---|---|---|
 | 1 | Under the default tool-call protocol the 7B staged an edit in 0 of 40 runs, against 9 of 40 under repaired text and 15 of 40 under edit-first | `11f5765fc2f` | 40 runs per arm, H-2's tasks | `node test/onyx/lab/make-report.mts --check --skip-analyses` (generated block `a5-protocol`, REPORT section 6.11) | A staged edit is not a solved task. Campaigns before Amendment 6 predate the harness changes of 2026-11-26 and 2026-12-01 |
 | 2 | On 33 held-out tasks scored by tests, the 7B solved 0, 10 and 13 under the default, repaired-text and edit-first protocols; the 14B solved 14, 16 and 13 | `11f5765fc2f` | 33 tasks, one run per task and arm, seed 1 | `node test/onyx/lab/compare-protocols.mts` for two tasks; `make-report.mts --check` for the counts (block `protocol-by-tests`) | The 33 tasks are eleven families of three; resampling whole families widens the 7B's leads to [0.091, 0.545] and [0.121, 0.667]. The 1.5B solved too few, so the registered rule ended inconclusive at a floor and the product keeps its default |

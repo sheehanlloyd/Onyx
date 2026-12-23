@@ -1,8 +1,8 @@
-# Status audit (D4)
+# Status audit, 2026-12-23
 
-A written audit. It changes no shared page. Baseline: `origin/main` at `11f5765fc2f`. Line numbers are for that commit. The records win where a record states a fact: `docs/progress/STATE.md` ("S"), `docs/progress/production-readiness.md` ("PR") and the committed JSON records.
+A dated record of a page-by-page audit of every status statement in the live documents against the records. Baseline: `origin/main` at `11f5765fc2f`. Line numbers are for that commit and have since moved. Where a record states a fact it wins: `docs/progress/STATE.md` ("S"), `docs/progress/production-readiness.md` ("PR") and the committed JSON records.
 
-The audit was made by reading every page named below against those records. I re-opened and confirmed findings 1, 2 (the 168 and 73 counts), 3 (the 42 of 48 soak figure), 4 (the audit date and the missing README section), 6 and 7 against the files. The rest are the auditor's quotations and are reproducible with the line numbers given.
+Every page named below was read against those records. Findings 1, 2 (the 168 and 73 counts), 3 (the 42 of 48 soak figure), 4 (the audit date and the missing README section), 6 and 7 were re-checked against the files a second time. The others are quotations from the first reading and were not re-checked. Most findings were corrected in the commits of pull request 59; what stays open is listed at the end.
 
 ## Proposal: one status page
 
@@ -55,15 +55,15 @@ Records: S:15 says the end-to-end suite passed 84 of 84, unit 516 passing and 3 
 ### 5. FEATURES.md captions and alt text contradict MANIFEST (MEDIUM-HIGH)
 Manifest rows were retaken 2026-12-18 on `12c719ce566` (MANIFEST:11, :28, :31, :34, :39-45).
 - `docs/FEATURES.md:207` "qwen2.5-coder:7b, 2026-12-04" (inline edit). MANIFEST:39: 2026-12-18, and that run got no usable proposal in 2 of 3 attempts.
-- `docs/FEATURES.md:239` commit message "2026-12-04", `:246` debug "2026-12-04", `:296` onboarding, workbench and light "2026-12-04". MANIFEST:31, :34, :40-42, :45 say 2026-12-18. The commit-message and debug captions describe specific model text ("one of the two bullets says `invoiceTotal` now uses `discount`"; "names the null in the array") that may not match the retaken frames. I did not view those frames. I could not verify.
+- `docs/FEATURES.md:239` commit message "2026-12-04", `:246` debug "2026-12-04", `:296` onboarding, workbench and light "2026-12-04". MANIFEST:31, :34, :40-42, :45 say 2026-12-18. The commit-message and debug captions describe specific model text ("one of the two bullets says `invoiceTotal` now uses `discount`"; "names the null in the array") that may not match the retaken frames. The retaken frames were not compared with these captions in this audit, so the captions could not be verified.
 - `docs/FEATURES.md:87` is one caption for `onyx-changes.png` (2026-12-04, correct) and `onyx-terminal-approval.png` (MANIFEST:44: 12c719ce566, 2026-12-18).
-- Alt text `docs/FEATURES.md:287-289`: "Connect a Local Runtime, with live runtime detection". The image `onyx-onboarding.png` (I viewed it) is titled "Onyx Runs on This Mac" and shows "Ollama · 4 models ready", 127.0.0.1:11500. MANIFEST:42 agrees with the image.
+- Alt text `docs/FEATURES.md:287-289`: "Connect a Local Runtime, with live runtime detection". The image `onyx-onboarding.png` (viewed) is titled "Onyx Runs on This Mac" and shows "Ollama · 4 models ready", 127.0.0.1:11500. MANIFEST:42 agrees with the image.
 - Model-real vs mock labelling otherwise matches MANIFEST: architecture, compute, control-plane, terminal-approval and changes are "scripted mock" in both. README:27 caption on `onyx-changes.png` matches MANIFEST:30. The README and FEATURES alt texts for it (two proposed and one accepted hunk) match MANIFEST.
 - Fix: drop dates from the captions, or write 2026-12-18 and "build of 12c719ce566". Fix the onboarding alt text to the dialog's real title.
 
 ### 6. SUPPORT.md "Observed inventory" date, and the smoke record's commit vs STATE (MEDIUM)
 - `docs/SUPPORT.md:1012`: "`docs/progress/packaged-smoke-release.json` holds the run recorded on 2026-11-27, which passed." The JSON has `ranAt 2026-12-18T13:16:54Z`, 31 checks, passed.
-- That JSON's `observed.product.commit` is `45e6120dd74`. S:16 says "Records on `12c719ce566`: packaged smoke baseline passed, release 31 of 31". The committed records name the older build. Either the smoke was not recommitted after #57 or S:16 is wrong. I cannot tell which.
+- That JSON's `observed.product.commit` is `45e6120dd74`. S:16 says "Records on `12c719ce566`: packaged smoke baseline passed, release 31 of 31". The committed records name the older build. Either the smoke was not recommitted after #57 or S:16 is wrong. (Resolved afterwards: the smoke records are on `45e6120dd74`, and S:16 was corrected.)
 - Fix: say "recorded on 2026-12-18" (or drop the date), and reconcile S:16 with the JSON.
 
 ### 7. KNOWN-FAILURES omits the newest failure run (MEDIUM)
@@ -86,16 +86,16 @@ Manifest rows were retaken 2026-12-18 on `12c719ce566` (MANIFEST:11, :28, :31, :
 - `.github/CONTRIBUTING.md:13` and `:40-41`, `docs/TESTING.md:5-11` and `test/onyx/README.md:104` tell the reader `pnpm run compile` then run the suite. `package.json` `compile` is `compile-client`, which does not compile extensions.
 - Fix: add the step to CONTRIBUTING, TESTING and test/onyx/README.
 
-### 11. FORK.md at the baseline referred to a list that was not there (MEDIUM-LOW, fixed in this branch)
+### 11. FORK.md at the baseline referred to a list that was not there (MEDIUM-LOW, fixed in pull request 59)
 - `git show HEAD:docs/FORK.md` line 8: "plus the documents listed above", but lines 2-5 are blank. `docs/BUILDING.md:2-4` has the same stripped-intro blank lines.
-- `docs/FORK.md` is rewritten in this pull request. `docs/BUILDING.md` still has the blank lines at the top.
+- `docs/FORK.md` was rewritten in pull request 59. `docs/BUILDING.md` still has the blank lines at the top.
 
 ### 12. Records that are internally stale (STATE.md; flag, do not copy into public pages)
 - S "Waiting on the owner" item 1 (~line 131): "The product carries the name Lodvane since 2026-12-02". The same file's header (S:2) says Onyx again since 2026-12-04. Item 9: "Re-capture the images listed as to be re-captured in `docs/images/MANIFEST.md`". The manifest has no such list. The "Open for agent sessions" table (Wave 3, #24) is from 2026-12-03.
 - ROADMAP:20 paraphrases item 1 correctly ("the name Onyx ... clearance search"). It did not inherit the Lodvane error.
 
 ### 13. Smaller items
-- `docs/RELEASING.md:3` and `:61` "State on 2026-11-22": rehearsal "2 of 6 requirements met". I found no matching record in S, so it cannot be verified. It is also the oldest dated status in the release docs. Rename it "as of 2026-11-22" and point to S:4 ("The signed release path has never run end to end").
+- `docs/RELEASING.md:3` and `:61` "State on 2026-11-22": rehearsal "2 of 6 requirements met". No matching record was found in S, so it cannot be verified. It is also the oldest dated status in the release docs. Rename it "as of 2026-11-22" and point to S:4 ("The signed release path has never run end to end").
 - `docs/BENCHMARK-RESULTS.md:33` macOS 26.5, vs `docs/SUPPORT.md:20` and `budgets.json` 26.5.1. The 2026-11-24 report may legitimately differ, but the page says nothing about it.
 - `docs/BENCHMARK-RESULTS.md:38` and `:88-89`: the 7B at 49 tok/s on 2026-11-24, vs `docs/SUPPORT.md:88` 26.4 (2026-12-18) and 52.1 (2026-12-08). Dated, but a reader sees three speeds.
 - `docs/FEATURES.md:38`: "the energy figure is a proxy (`B·s`), not a power measurement". `docs/SUPPORT.md:1052`: "so energy was measured, at a resolution of about a minute". These are different things (in-product ledger vs the H-10 study), and nothing says so.
@@ -103,13 +103,13 @@ Manifest rows were retaken 2026-12-18 on `12c719ce566` (MANIFEST:11, :28, :31, :
 - `docs/ARCHITECTURE.md:80` hardcodes "pnpm 12.16.0". README:50, BUILDING:6 and CONTRIBUTING:7 say "the pnpm that package.json pins". Same value today (`package.json`: `pnpm@12.16.0`), so only a drift risk.
 - `docs/COMPARISON.md:3` links to itself ("The sources ... are in `docs/COMPARISON.md`"), copied from the README. The page is also dated 2026-11-22 throughout (labelled).
 - `docs/images/MANIFEST.md:11`: "seven from `run-captures.mts` ... the GIF and the video with them, `onyx-light.png` ..." then "The nine images `run-captures.mts` took". The counts are not reconciled (7 + light + gif + video).
-- Images: every file in `docs/images/` has a MANIFEST row, and every MANIFEST row has a file. Not referenced from README, FEATURES or docs index: `badges.svg`, `onyx-demo.gif`, `onyx-demo.mp4`, `onyx-social-preview.png`. Only brand specs reference them. The MANIFEST:12 "sixteen rows are packaged" count is correct (I counted 16).
-- `docs/launch/README.md:35`: "The current description and card say that every model runs on your machine." I cannot verify this from the repo (it is a GitHub setting).
+- Images: every file in `docs/images/` has a MANIFEST row, and every MANIFEST row has a file. Not referenced from README, FEATURES or docs index: `badges.svg`, `onyx-demo.gif`, `onyx-demo.mp4`, `onyx-social-preview.png`. Only brand specs reference them. The MANIFEST:12 "sixteen rows are packaged" count is correct (counted: 16).
+- `docs/launch/README.md:35`: "The current description and card say that every model runs on your machine." This cannot be verified from the repository (it is a GitHub setting).
 - `docs/pilot/README.md:5` "Prepared on 2026-11-22" and `pilot/PROTOCOL.md:3` "Version 1, 2026-11-22": still true per S (pilot not started).
 
 ---
 
-## Checked and consistent (so you need not re-check)
+## Checked and consistent
 - **Release / download status.** "No download", unsigned never published and signing never run: README:31, :46, :105, ROADMAP:7, :19, :23, SUPPORT:5, RELEASING:3, RUNBOOK-clean-install:3, pilot/README:5, launch/README:22 and S:4 all agree.
 - **Shell approval and tools.** "Every shell command asks, Run Once or Deny, no always allow": README:29, :38, FEATURES:107-109, SECURITY:94-101, SUPPORT:118 and :157, NOTES-TEMPLATE:41, launch drafts. Tool list and gates agree between SUPPORT:114-121, NOTES-TEMPLATE:37-45 and the smoke JSON (8 advertised tools). Network tools are opt-in, user scope, three tools, each call asks: SUPPORT:123-132, SECURITY:44, NOTES-TEMPLATE:45.
 - **Toolchain.** Node 24.22.1 and pnpm are consistent across README, BUILDING, CONTRIBUTING and ARCHITECTURE. Ollama 0.33.0 and the two model digests are consistent across SUPPORT, BENCHMARK-RESULTS, MANIFEST and `budgets.json`. macOS 14 and 16 GB targets, and M4 Pro 24 GB, are consistent across SUPPORT, NOTES-TEMPLATE, RUNBOOK and README.
@@ -144,4 +144,11 @@ Manifest rows were retaken 2026-12-18 on `12c719ce566` (MANIFEST:11, :28, :31, :
 | `docs/archive/*` | Already labelled historical. | **Archive, as is.** |
 | `docs/README.md`, `docs/progress/README.md`, `docs/brand/*`, `docs/naming/*` | Index pages and brand records. | **Keep.** No status statements found. |
 | `docs/FORK.md`, `docs/BUILDING.md`, `.github/CONTRIBUTING.md` | Procedures only. | **Keep.** Fix finding 10 and finding 11. |
-| `docs/CLAIMS.md` (not on your list) | Contains the 37-of-41 text (:446) and the open-vsx.org-only host list (:577). | **Keep as the ledger.** Update with findings 3 and 4. Its checks fail when claim and file disagree, so change both together. |
+| `docs/CLAIMS.md` (not on the audit's page list) | Contains the 37-of-41 text (:446) and the open-vsx.org-only host list (:577). | **Keep as the ledger.** Update with findings 3 and 4. Its checks fail when claim and file disagree, so change both together. |
+
+## What stays open after pull request 59
+
+- `docs/CLAIMS.md` C-60 quotes a string in `src/vs/workbench/contrib/onyx/browser/onboarding/onyxRuntimeStep.ts` that names open-vsx.org only; changing it is a code change.
+- `docs/RELEASING.md` "2 of 6 requirements met" (2026-11-22) has no record in S or PR.
+- The GitHub repository description (`docs/launch/README.md:35`) is a setting and was not checked.
+- The smaller items of finding 13 that were not corrected: macOS version and throughput figures on `docs/BENCHMARK-RESULTS.md`, the energy wording, the network opt-in inventory's tool list, the pnpm version in `docs/ARCHITECTURE.md`, and the image-count sentence in `docs/images/MANIFEST.md`.

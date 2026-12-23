@@ -32,7 +32,7 @@ The biggest caveat is the sample. The 33 tasks are eleven families of three, wri
 
 ## One failure
 
-`roman-numerals-1`. Under the default protocol the 7B answered in prose. Under edit-first one edit was refused, then it staged a change that replaced the `not implemented` stub with a range check and a loop. The task's new test passed 0 of 2 with that change and the existing tests passed 1 of 1; the verdict is `fails-after`. The harness behaved as designed, since nothing unaccepted reached a file, and the model's change was wrong.
+`roman-numerals-1`. Under the default protocol the 7B answered in prose. Under edit-first the command prints "1 block staged after 1 refused": the first edit was refused, then it staged a change that replaced the `not implemented` stub with a range check and a loop. The task's new test passed 0 of 2 with that change and the existing tests passed 1 of 1; the verdict is `fails-after`. The harness behaved as designed, since nothing unaccepted reached a file, and the model's change was wrong.
 
 ## What it changed and the next decision
 

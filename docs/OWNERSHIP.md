@@ -4,7 +4,7 @@
 
 Every candidate below comes from the public record. The record shows that the work exists and where; it does not show who made which decision, who read which diff, or who chased which bug. Each item is marked "for the owner to confirm or replace". Nothing here is to be published as written until the owner has done that. Do not publish an item the owner cannot speak to in their own words.
 
-The README sentence that stays regardless is: "Onyx was built by its maintainer with substantial help from AI coding assistants (Claude). The maintainer set the direction and requirements, reviewed and accepted the changes, and is responsible for every claim made here." It is also in [docs/FORK.md](FORK.md) and has no ledger entry because no record can support a statement about who did what.
+The README carries this sentence, and it is an owner slot too, for the owner to confirm or replace: "Onyx was built by its maintainer with substantial help from AI coding assistants (Claude). The maintainer set the direction and requirements, reviewed and accepted the changes, and is responsible for every claim made here." It is also in [docs/FORK.md](FORK.md) and has no ledger entry because no record can support a statement about who did what.
 
 ## Structure of the section
 
@@ -46,7 +46,7 @@ For the owner to confirm or replace.
 |---|---|---|
 | The determinism campaign's first run was invalid | 146 of 160 repetitions matched. The other 14 differed at turn 1, in the request and in no response, which meant the harness was the cause. The runtime service kept the list of recently committed files for a minute, so prompts after a checkout still named the previous task's files. The campaign was run again with the fix | [PREREGISTRATION.md](research/PREREGISTRATION.md), Amendment 4; [REPORT.md](research/REPORT.md) H-6 |
 | H-1 was reported as supported when 4 of 41 mutants were killed only by a script | The outcome file says "supported"; read against the registered rule it is not | [PREREGISTRATION.md](research/PREREGISTRATION.md), Erratum 1 |
-| Two commands had no warning when an outside review ran 24 of them | A bare redirection and `xargs rm` got no warning; both now do, and are asserted as a regression set | [PR 41](https://github.com/sheehanlloyd/Onyx/pull/41); [BENCHMARKS.md](BENCHMARKS.md), "Terminal classification" |
+| Two commands had no warning | A bare redirection and `xargs rm` got no warning when an outside review re-ran its commands; both now do, and are asserted as a regression set. The review's other commands are not in this repository | [PR 41](https://github.com/sheehanlloyd/Onyx/pull/41); [BENCHMARKS.md](BENCHMARKS.md), "Terminal classification" |
 
 ### 4. What the assistants did and what the owner did
 

@@ -1,6 +1,6 @@
-# Reviewer checks (D5)
+# Reviewer checks
 
-> Recorded on `11f5765fc2f`, before the README was rewritten. Findings about the README describe the page as it was then.
+> The command results and the findings under "Findings for the front door" were recorded on `11f5765fc2f`, before the README was rewritten, and describe the page as it was then. The four questions and the test script below are written against the current [README](../../README.md).
 
 What was checked from a fresh clone, what each command needs, and the four questions a non-author should be able to answer from the landing page alone.
 
@@ -23,7 +23,7 @@ Two fresh clones of the repository at `11f5765fc2f`, made with `GIT_LFS_SKIP_SMU
 | `node --test test/onyx/checks/claims-ledger.test.mts` | Node 24 and a clone | Passes, 5 of 5 |
 | `node test/onyx/run-hygiene.mts` | Node 24 and a clone | Passes: all checks |
 
-The README's build commands (`pnpm install`, `pnpm run compile`, `./scripts/code.sh`) and the test commands in [TESTING.md](../TESTING.md) were not run. They need an install and a build, and the build has not been run on a clean machine (see [RUNBOOK-clean-install.md](../RUNBOOK-clean-install.md)).
+In this record, the README's build commands (`pnpm install`, `pnpm run compile`, `./scripts/code.sh`) and the test commands in [TESTING.md](../TESTING.md) were not run. ([BUILDING.md](../BUILDING.md) records a later install and compile from a fresh worktree on 2026-12-23.) They need an install and a build, and the build has not been run on a clean machine (see [RUNBOOK-clean-install.md](../RUNBOOK-clean-install.md)).
 
 ## Findings for the front door
 
@@ -35,9 +35,9 @@ The README's build commands (`pnpm install`, `pnpm run compile`, `./scripts/code
 
 An independent reader should be able to answer each of these from the [README](../../README.md) without opening another page, and should be able to say where on the page the answer is.
 
-1. **What is it?** A fork of Code - OSS for macOS with a local-model agent whose proposals reach a file only when you accept them. Where: the first screen, "What Onyx contributes" and "Status".
-2. **What did the owner write?** The Onyx-owned code, as distinct from upstream's, and what the assistants did. Where: "Architecture" and "Who built it". The owner's own contribution in specific terms is an open slot, filled from [ownership-section.md](../OWNERSHIP.md) once the owner has confirmed it.
-3. **What succeeded, and what did not?** The harness's guarantees held in simulation, two of ten hypotheses are supported, one is refuted and seven are inconclusive; on held-out tasks scored by tests the 7B passed 0, 10 and 13 of 33; the 7B staged an edit in 0 of 40 runs by default. Where: "The problem", "Evaluation" and "Limits". The three kinds of result are named apart.
+1. **What is it?** A fork of Code - OSS for macOS with a local-model agent whose proposals reach your editor buffer only when you accept them (a new file is created on disk at once). Where: the first screen, "What Onyx contributes" and "Status".
+2. **What did the owner write?** The Onyx-owned code, as distinct from upstream's, and what the assistants did. Where: "Architecture" and "Who built it". The owner's own contribution in specific terms is an open slot, filled from [OWNERSHIP.md](../OWNERSHIP.md) once the owner has confirmed it.
+3. **What succeeded, and what did not?** The harness's guarantees held in simulation, two of ten hypotheses are supported, one is refuted and seven are inconclusive; on held-out tasks scored by tests the 7B passed 0, 10 and 13 of 33; the 7B staged an edit in 0 of 40 runs by default. Where: "The problem", "Research" and "Limits". The three kinds of result are named apart.
 4. **How do I reproduce it?** One command with no dependencies, and an audit command with its prerequisites. Where: "Quick inspect".
 
 ## Test script for the independent reader

@@ -21,7 +21,7 @@ Each row is a claim, the record behind it, and a link pinned to commit `11f5765f
 | Scripted mock picture of Onyx Changes | [`docs/images/onyx-changes.png`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/docs/images/onyx-changes.png) | Mock model, not real | docs/images/MANIFEST.md |
 | Per-request edit-first choice | [`src/vs/workbench/contrib/onyx/common/onyxEditFirst.ts`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/src/vs/workbench/contrib/onyx/common/onyxEditFirst.ts) | Source; ledger C-89 | docs/SUPPORT.md |
 | Upstream files Onyx edits | [`REBASE.md`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/REBASE.md) | The list of upstream touchpoints | docs/FORK.md |
-| Each strong public sentence and its support | [`docs/CLAIMS.md`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/docs/CLAIMS.md) | Checked by claims-ledger.test.mts | node --test test/onyx/checks/claims-ledger.test.mts |
+| Each strong public sentence and its support | [`docs/CLAIMS.md`](./CLAIMS.md) (current file, not a pin: the ledger changes with the sentences it quotes, and the pinned copy holds an older sentence for the accepted-edit claim) | Checked by claims-ledger.test.mts | node --test test/onyx/checks/claims-ledger.test.mts |
 | Known failures with real local models | [`docs/KNOWN-FAILURES.md`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/docs/KNOWN-FAILURES.md) | From the repository's own testing | docs/SUPPORT.md |
 
 ## Rules this index follows
