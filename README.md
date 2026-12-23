@@ -109,7 +109,7 @@ Two of the ten hypotheses are supported, one is refuted and seven are inconclusi
 
 Three kinds of result are kept apart, because they answer different questions. Simulated integrity episodes check the harness's guarantees and are not coding tasks. Test-scored effectiveness asks whether a model's change passes the task's tests. Exact reproduction on real commits asks whether an attempt matches the original change.
 
-The first study scored each attempt by running the task's tests, on 33 held-out tasks written for this project. It compared three tool-call protocols: the product's own constrained envelope (the default); repaired text, which recognises a tool call written as prose and repairs it; and edit-first, the envelope without an answer action until an edit is staged.
+One study scored each attempt by running the task's tests, on 33 held-out tasks written for this project. It compared three tool-call protocols: the product's own constrained envelope (the default); repaired text, which recognises a tool call written as prose and repairs it; and edit-first, the envelope without an answer action until an edit is staged.
 
 <!-- generated:protocol-by-tests -->
 Scored by running each task's tests on original tasks (Amendment 6, held-out half), the 7B solved 0, 10 and 13 of 33 under those three protocols, the 14B 14, 16 and 13, and the 1.5B 0, 0 and 1. The registered decision rule ends inconclusive at a floor, because the 1.5B solved too few, so the product keeps its default protocol (REPORT.md, section 6.13). The protocol mattered for the 7B and little for the 14B. Each run is single, and the 33 held-out tasks are 11 template families of three; resampling whole families widens the 7B's leads to [0.091, 0.545] and [0.121, 0.667].
@@ -119,7 +119,7 @@ Those 13 span five of the eleven task families. With the editor's standard proto
 
 Edit-first is a tool-call protocol that accepts no answer from the model until it has staged an edit. The default protocol is unchanged; for one request at a time, a 7B user can choose Try Edit-First for This Request. On the held-out tasks above the 7B solved more under edit-first than under the default protocol, one run each on one machine ([docs/SUPPORT.md](docs/SUPPORT.md)).
 
-The second study took tasks from two real repositories. 0 of 3,739 attempts reproduced the author's change, counting two superseded campaigns. That score leaves open how many alternative fixes would have passed the tests. Neither study shows that the agent is useful with small local models.
+The other study took tasks from two real repositories. 0 of 3,739 attempts reproduced the author's change, counting two superseded campaigns. That score leaves open how many alternative fixes would have passed the tests. Neither study shows that the agent is useful with small local models.
 
 Outside-user usability has not been measured. The pilot kit is in [docs/pilot/](docs/pilot/README.md), and nobody has been contacted.
 
