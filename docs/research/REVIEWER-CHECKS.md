@@ -1,5 +1,7 @@
 # Reviewer checks (D5)
 
+> Recorded on `11f5765fc2f`, before the README was rewritten. Findings about the README describe the page as it was then.
+
 What was checked from a fresh clone, what each command needs, and the four questions a non-author should be able to answer from the landing page alone.
 
 ## How it was run
@@ -26,21 +28,21 @@ The README's build commands (`pnpm install`, `pnpm run compile`, `./scripts/code
 ## Findings for the front door
 
 - The first command a reader meets is dependency-free only if it is `compare-protocols.mts`. The current README lists it first, then `reproduce.mts` with "needs `pnpm install` once" beside it, which is correct. It does not say that `reproduce.mts` and `make-report.mts --check` also need a full history, and a shallow clone (what `git clone --depth 1` and many CI checkouts give) fails with a message that names the fix.
-- `make-report.mts --check --skip-analyses` is a useful middle step: no install, a full history. The README does not mention it. [REPRODUCE.md](../research/REPRODUCE.md) says a shallow clone cannot run the analyses that read history, and describes `--skip-analyses`, but it does not say that `--skip-analyses` also fails in a shallow clone (the index of shrunk counterexamples reads their seeds from history).
+- `make-report.mts --check --skip-analyses` is a useful middle step: no install, a full history. The README does not mention it. [REPRODUCE.md](./REPRODUCE.md) says a shallow clone cannot run the analyses that read history, and describes `--skip-analyses`, but it does not say that `--skip-analyses` also fails in a shallow clone (the index of shrunk counterexamples reads their seeds from history).
 - Every internal link and anchor in the 92 live Markdown files resolves: 346 relative links, 0 problems. The count excludes `docs/progress/`, `docs/research/results/`, `docs/scorecards/`, `docs/brand/specs/`, `docs/brand/review/` and the upstream folders.
 
 ## Four questions a non-author should answer from the landing page alone
 
-An independent reader should be able to answer each of these from the proposed README ([README-proposed.md](./README-proposed.md)) without opening another page, and should be able to say where on the page the answer is.
+An independent reader should be able to answer each of these from the [README](../../README.md) without opening another page, and should be able to say where on the page the answer is.
 
 1. **What is it?** A fork of Code - OSS for macOS with a local-model agent whose proposals reach a file only when you accept them. Where: the first screen, "What Onyx contributes" and "Status".
-2. **What did the owner write?** The Onyx-owned code, as distinct from upstream's, and what the assistants did. Where: "Architecture" and "Who built it". The owner's own contribution in specific terms is an open slot, filled from [ownership-section.md](./ownership-section.md) once the owner has confirmed it.
+2. **What did the owner write?** The Onyx-owned code, as distinct from upstream's, and what the assistants did. Where: "Architecture" and "Who built it". The owner's own contribution in specific terms is an open slot, filled from [ownership-section.md](../OWNERSHIP.md) once the owner has confirmed it.
 3. **What succeeded, and what did not?** The harness's guarantees held in simulation, two of ten hypotheses are supported, one is refuted and seven are inconclusive; on held-out tasks scored by tests the 7B passed 0, 10 and 13 of 33; the 7B staged an edit in 0 of 40 runs by default. Where: "The problem", "Evaluation" and "Limits". The three kinds of result are named apart.
 4. **How do I reproduce it?** One command with no dependencies, and an audit command with its prerequisites. Where: "Quick inspect".
 
 ## Test script for the independent reader
 
-Give the reader only the rendered proposed README and ask:
+Give the reader only the rendered README and ask:
 
 - In two sentences, what does Onyx do and what is it forked from?
 - Name one thing the maintainer says the AI assistants did and one thing the maintainer says they did themselves. (If the second cannot be answered, the open slot is still open.)

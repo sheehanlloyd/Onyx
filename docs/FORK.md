@@ -42,7 +42,7 @@ Onyx's own new files carry the upstream MIT header, because the repository's inh
 
 Onyx was built by its maintainer with substantial help from AI coding assistants (Claude). The maintainer set the direction and requirements, reviewed and accepted the changes, and is responsible for every claim made here. Which lines were written by a person and which by a tool is not recorded.
 
-What that leaves for a reader to check is how each claim is backed: [CLAIMS.md](./CLAIMS.md) ties each strong public sentence to a record, and the gates in [CONTRIBUTING](../.github/CONTRIBUTING.md) run on every pull request. [drafts/ownership-section.md](./drafts/ownership-section.md) is a draft of the maintainer's own contribution in specific terms, written for the maintainer to confirm or replace.
+What that leaves for a reader to check is how each claim is backed: [CLAIMS.md](./CLAIMS.md) ties each strong public sentence to a record, and the gates in [CONTRIBUTING](../.github/CONTRIBUTING.md) run on every pull request. [OWNERSHIP.md](./OWNERSHIP.md) lists candidates for the maintainer's own contribution in specific terms, for the maintainer to confirm or replace.
 
 ## Community files
 

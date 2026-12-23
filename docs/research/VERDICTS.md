@@ -1,10 +1,10 @@
 # Verdict index
 
-One table for the ten registered hypotheses: the rule as registered, the outcome file as written, what the errata say about it, and the verdict the report counts. No record is edited. Where an outcome file and an erratum disagree, both are shown and the verdict follows the erratum, which is how [REPORT.md](../research/REPORT.md) counts it.
+One table for the ten registered hypotheses: the rule as registered, the outcome file as written, what the errata say about it, and the verdict the report counts. No record is edited. Where an outcome file and an erratum disagree, both are shown and the verdict follows the erratum, which is how [REPORT.md](./REPORT.md) counts it.
 
 Pinned to commit `11f5765fc2f`. Paths are repository-relative; links go to that commit.
 
-How to read it. "Registered rule" is the support and refutation threshold in [PREREGISTRATION.md](../research/PREREGISTRATION.md); everything else is inconclusive. "Outcome file" is what the analysis wrote at the time. "Final verdict" is the REPORT's generated tally (`generated:outcome-tally`), checked by `node test/onyx/lab/make-report.mts --check`.
+How to read it. "Registered rule" is the support and refutation threshold in [PREREGISTRATION.md](./PREREGISTRATION.md); everything else is inconclusive. "Outcome file" is what the analysis wrote at the time. "Final verdict" is the REPORT's generated tally (`generated:outcome-tally`), checked by `node test/onyx/lab/make-report.mts --check`.
 
 | H | Registered rule (support / refute) | Outcome file as written | Erratum or amendment | Final verdict | Evidence in one line |
 |---|---|---|---|---|---|

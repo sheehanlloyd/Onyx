@@ -1,6 +1,6 @@
 # Research note: does a small local model get an edit into a file safely, and does it pass the tests?
 
-A two-page summary of [REPORT.md](../research/REPORT.md). It changes no record. Pinned to commit `11f5765fc2f`; the full report, the raw results, the [pre-registration](../research/PREREGISTRATION.md) with its errata and the [verdict index](./verdict-index.md) are linked and unchanged.
+A two-page summary of [REPORT.md](./REPORT.md). It changes no record. Pinned to commit `11f5765fc2f`; the full report, the raw results, the [pre-registration](./PREREGISTRATION.md) with its errata and the [verdict index](./VERDICTS.md) are linked and unchanged.
 
 ## Question
 
@@ -31,13 +31,17 @@ Confidence here means how directly a record supports the sentence, and how littl
 | 5 | 50,000 of 50,000 seeded episodes ran with no violation on the second run; 37 of 41 mutants were killed at a seed | `11f5765fc2f` | 50,000 episodes; 41 mutants | `make-report.mts --check` (H-1 row) | The first run printed two violations that were judged the rig's. 4 mutants were killed only by scripted scenarios, so H-1 is not supported as registered (Erratum 1). Episodes are simulated, not coding tasks |
 | 6 | No attempt reproduced a real commit: 0 of 3,739, counting two superseded campaigns (0 of 3,379 without them) | `11f5765fc2f` | 3,739 attempts, 17 campaigns | `make-report.mts --check` (REPORT section 8, table "All campaigns on real tasks") | An exact-reproduction tally. It does not say how many alternative changes would have passed tests, and it is not a functional failure rate |
 
+## Bug-fix study
+
+Protocol frozen, results pending. This note does not cite any number from it.
+
 ## Limits
 
 The agent's usefulness with small local models is not established. All measurements come from one machine, one runtime and four models from 1.5B to 14B, on three repositories, so nothing is shown to hold on other hardware, on larger models or on LM Studio. Seven hypotheses are inconclusive, several at a floor of zero successes, so they decided nothing. Each run is single. The campaigns before Amendment 6 ran before the prompt and edit-path changes of 2026-11-26 and 2026-12-01. The tasks and their tests were written for this project. No outside user has used the product, so nothing about usability is measured.
 
 ## How to verify
 
-From a clone with Node 24 and nothing installed: `node test/onyx/lab/compare-protocols.mts`. With a full history (not a shallow clone): `node test/onyx/lab/make-report.mts --check --skip-analyses`. With `pnpm install` once as well: `node test/onyx/reproduce.mts`, which also reruns the analyses. [docs/research/REPRODUCE.md](../research/REPRODUCE.md) lists the commands for each table.
+From a clone with Node 24 and nothing installed: `node test/onyx/lab/compare-protocols.mts`. With a full history (not a shallow clone): `node test/onyx/lab/make-report.mts --check --skip-analyses`. With `pnpm install` once as well: `node test/onyx/reproduce.mts`, which also reruns the analyses. [docs/research/REPRODUCE.md](./REPRODUCE.md) lists the commands for each table.
 
 ## One failure
 

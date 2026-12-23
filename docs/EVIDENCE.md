@@ -9,7 +9,7 @@ Each row is a claim, the record behind it, and a link pinned to commit `11f5765f
 | Two recorded tasks side by side | [`test/onyx/lab/compare-protocols.mts`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/test/onyx/lab/compare-protocols.mts) | Inspection command | docs/research/REPRODUCE.md |
 | The raw runs behind that command | [`docs/research/results/2026-12-02-test-protocol/results.jsonl`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/docs/research/results/2026-12-02-test-protocol/results.jsonl) | One line per run | tasks.json beside it |
 | The 33 held-out tasks and their families | [`docs/research/results/2026-12-02-test-protocol/tasks.json`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/docs/research/results/2026-12-02-test-protocol/tasks.json) | 11 families of 3 | family-intervals.json beside it |
-| Pre-registration, amendments and errata | [`docs/research/PREREGISTRATION.md`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/docs/research/PREREGISTRATION.md) | Hypotheses H-1 to H-10; Errata 1 and 2 | drafts/verdict-index.md |
+| Pre-registration, amendments and errata | [`docs/research/PREREGISTRATION.md`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/docs/research/PREREGISTRATION.md) | Hypotheses H-1 to H-10; Errata 1 and 2 | research/VERDICTS.md |
 | Full report | [`docs/research/REPORT.md`](https://github.com/sheehanlloyd/Onyx/blob/11f5765fc2f/docs/research/REPORT.md) | Generated tables and prose | make-report.mts --check |
 | 37 of 41 mutants killed at a seed; 50,000 episodes | [`docs/research/results/2026-11-22-assurance/`](https://github.com/sheehanlloyd/Onyx/tree/11f5765fc2f/docs/research/results/2026-11-22-assurance/) | Simulated integrity episodes | PREREGISTRATION.md Erratum 1 |
 | 160 of 160 identical repetitions (H-6) | [`docs/research/results/2026-11-22-determinism-2/`](https://github.com/sheehanlloyd/Onyx/tree/11f5765fc2f/docs/research/results/2026-11-22-determinism-2/) | Determinism | Amendment 4 explains the first campaign |
@@ -28,4 +28,4 @@ Each row is a claim, the record behind it, and a link pinned to commit `11f5765f
 
 - A figure that is in a generated block of the report is checked by `node test/onyx/lab/make-report.mts --check`. Figures quoted elsewhere come from the files named here.
 - 50,000 simulated episodes are not coding tasks, and 0 of 3,739 is a tally of exact reproduction on real commits, not a rate of failed tasks.
-- Anything that attributes personal work to the maintainer is in [ownership-section.md](./ownership-section.md), marked for the maintainer to confirm or replace.
+- Anything that attributes personal work to the maintainer is in [OWNERSHIP.md](./OWNERSHIP.md), marked for the maintainer to confirm or replace.

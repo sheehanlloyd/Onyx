@@ -40,6 +40,11 @@ This is the index for everything under `docs/`. Pages are grouped by what you wa
 |---|---|
 | [research/REPORT.md](./research/REPORT.md) | The research report: hypotheses, outcomes and threats to validity |
 | [research/FINDINGS.md](./research/FINDINGS.md) | A shorter summary of the findings |
+| [research/NOTE.md](./research/NOTE.md) | A two-page research note: question, methods, findings with their caveats, limits |
+| [research/VERDICTS.md](./research/VERDICTS.md) | Every hypothesis: registered rule, outcome file, errata and final verdict |
+| [research/REVIEWER-CHECKS.md](./research/REVIEWER-CHECKS.md) | Which commands run from a fresh clone, and what each needs |
+| [EVIDENCE.md](./EVIDENCE.md) | Claims linked to records at a pinned commit |
+| [CASE-STUDY.md](./CASE-STUDY.md) | A short case study: the problem, the instrumentation and one failure |
 | [research/REPRODUCE.md](./research/REPRODUCE.md) | Commands that regenerate the report's numbers |
 | [research/PREREGISTRATION.md](./research/PREREGISTRATION.md) | The hypotheses and their thresholds, registered before the data |
 | [research/HARNESS-CONTRACT.md](./research/HARNESS-CONTRACT.md) | What the agent must not do, and how that is checked |
@@ -51,17 +56,14 @@ This is the index for everything under `docs/`. Pages are grouped by what you wa
 
 | Page | What it covers |
 |---|---|
-| [ROADMAP.md](./ROADMAP.md) | What is done, what is waiting and what is not planned |
+| [ROADMAP.md](./ROADMAP.md) | The one status page: what is done, what is waiting and what is not planned |
+| [OWNERSHIP.md](./OWNERSHIP.md) | Candidates for the maintainer's own-contribution section, for the maintainer to confirm or replace |
 | [TRADEMARK.md](./TRADEMARK.md) | What you may do with the name and the logo |
 | [brand/](./brand/README.md) | The identity: mark, colours, themes and the tools that draw them |
 | [naming/](./naming/README.md) | How the name was chosen |
 | [launch/](./launch/README.md) | Drafts for announcing the release |
 | [progress/](./progress/README.md) | Gate results and records of what was run, and when |
 | [archive/](./archive/README.md) | Pages kept for history |
-
-## Drafts under review
-
-`drafts/` holds proposals that are not yet part of the documentation, each in a new file so that no shared page changes until they are integrated. [drafts/README.md](./drafts/README.md) lists them.
 
 ## What is generated
 

@@ -4,7 +4,7 @@ Applied-engineering write-up of one problem in Onyx. Pinned to commit `11f5765fc
 
 ## The problem
 
-Onyx runs coding models on the user's own Mac. With the pinned `qwen2.5-coder:7b`, asked to change a function through the agent, the model often wrote about the change and did not make it. Under the editor's default tool-call protocol it staged an edit in 0 of 40 runs ([REPORT.md](../research/REPORT.md), section 6.11). On the first task that `node test/onyx/lab/compare-protocols.mts` prints, its recorded run read the file, then answered in prose; the run's recorded reason was "the run proposed no edit to the file".
+Onyx runs coding models on the user's own Mac. With the pinned `qwen2.5-coder:7b`, asked to change a function through the agent, the model often wrote about the change and did not make it. Under the editor's default tool-call protocol it staged an edit in 0 of 40 runs ([REPORT.md](research/REPORT.md), section 6.11). On the first task that `node test/onyx/lab/compare-protocols.mts` prints, its recorded run read the file, then answered in prose; the run's recorded reason was "the run proposed no edit to the file".
 
 An agent that reports a change it did not make is worse than one that reports nothing, so the design question was how to tell the difference without trusting what the model says.
 
@@ -20,13 +20,13 @@ Reading the three apart is what makes the next result visible: under edit-first 
 
 ## The refusal path
 
-A model's edit carries quoted text that says where it goes. The editor places an edit only where that text matches the file exactly, once. If it matches nowhere or more than once, the edit is refused and the file is untouched. The alternative, a fuzzy applier, placed 28.7 points more blocks on the same model output, and 53.8% of attempts under it ended silently wrong; under exact-or-refuse 26.9% did (H-3, an observation and not a verdict, because its registered sample was not reached; see [PREREGISTRATION.md](../research/PREREGISTRATION.md), Erratum 2). The refusal is visible: in the second default task, the edit-first run shows "one edit refused" before the change it later staged.
+A model's edit carries quoted text that says where it goes. The editor places an edit only where that text matches the file exactly, once. If it matches nowhere or more than once, the edit is refused and the file is untouched. The alternative, a fuzzy applier, placed 28.7 points more blocks on the same model output, and 53.8% of attempts under it ended silently wrong; under exact-or-refuse 26.9% did (H-3, an observation and not a verdict, because its registered sample was not reached; see [PREREGISTRATION.md](research/PREREGISTRATION.md), Erratum 2). The refusal is visible: in the second default task, the edit-first run shows "one edit refused" before the change it later staged.
 
-[Owner to confirm or replace: who chose exact-or-refuse over the fuzzy applier, and what the alternatives looked like when it was chosen. See [ownership-section.md](./ownership-section.md).]
+[Owner to confirm or replace: who chose exact-or-refuse over the fuzzy applier, and what the alternatives looked like when it was chosen. See [OWNERSHIP.md](./OWNERSHIP.md).]
 
 ## The protocol comparison and its biggest caveat
 
-Three tool-call protocols were compared on the same tasks, scored first by whether an edit was staged (Amendment 5) and then by whether the tests passed (Amendment 6). On 33 held-out tasks the 7B solved 0 under the default protocol, 10 under repaired text and 13 under edit-first, and the 14B solved 14, 16 and 13. The registered decision ended inconclusive at a floor (the 1.5B solved too few), so the default did not change. A per-request choice, "Try Edit-First for This Request", was added for the 7B instead ([docs/SUPPORT.md](../SUPPORT.md)).
+Three tool-call protocols were compared on the same tasks, scored first by whether an edit was staged (Amendment 5) and then by whether the tests passed (Amendment 6). On 33 held-out tasks the 7B solved 0 under the default protocol, 10 under repaired text and 13 under edit-first, and the 14B solved 14, 16 and 13. The registered decision ended inconclusive at a floor (the 1.5B solved too few), so the default did not change. A per-request choice, "Try Edit-First for This Request", was added for the 7B instead ([docs/SUPPORT.md](SUPPORT.md)).
 
 The biggest caveat is the sample. The 33 tasks are eleven families of three, written for this project, one run each, on one machine. The 13 edit-first solves of the 7B span five of the eleven families. Resampling whole families widens the 7B's leads to [0.091, 0.545] and [0.121, 0.667]. A second caveat sits beside it: the other study, on real commits, found 0 of 3,739 exact reproductions, which is a tally of exact matches and not a rate of failed tasks.
 
@@ -36,7 +36,7 @@ The biggest caveat is the sample. The 33 tasks are eleven families of three, wri
 
 ## What it changed and the next decision
 
-The result is a per-request protocol choice for one model, and an unchanged default. It is not a claim that the agent is useful with small local models: that is not established, and the evidence so far is against it. The open decision recorded in [ROADMAP.md](../ROADMAP.md) is whether the product should keep recommending these two models for agent work. What would inform it is a larger local model on a machine that holds one, and an outside user; neither has been measured.
+The result is a per-request protocol choice for one model, and an unchanged default. It is not a claim that the agent is useful with small local models: that is not established, and the evidence so far is against it. The open decision recorded in [ROADMAP.md](ROADMAP.md) is whether the product should keep recommending these two models for agent work. What would inform it is a larger local model on a machine that holds one, and an outside user; neither has been measured.
 
 ## Verify
 
@@ -46,4 +46,4 @@ node test/onyx/lab/compare-protocols.mts roman-numerals-1
 node test/onyx/lab/make-report.mts --check --skip-analyses   # full history; the counts above
 ```
 
-Evidence links pinned to commits are in [evidence-index.md](./evidence-index.md).
+Evidence links pinned to commits are in [EVIDENCE.md](./EVIDENCE.md).
