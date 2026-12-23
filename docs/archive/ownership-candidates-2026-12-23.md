@@ -1,6 +1,6 @@
-# Ownership: candidates for the owner to confirm or replace
+# Working note, 2026-12-23: what the public record shows about who did what
 
-> **Owner slot.** Nothing on this page is published as fact. The narrative the README points to is the owner's to write; this page only lists what the public record shows.
+A dated working note, kept for the owner. It is not linked from the README or the docs index, and nothing on it is a statement about who did what: the record shows that work exists and where, not who decided or reviewed it. The owner writes any such account.
 
 Every candidate below comes from the public record. The record shows that the work exists and where; it does not show who made which decision, who read which diff, or who chased which bug. Each item is marked "for the owner to confirm or replace". Nothing here is to be published as written until the owner has done that. Do not publish an item the owner cannot speak to in their own words.
 

@@ -28,4 +28,4 @@ Each row is a claim, the record behind it, and a link pinned to commit `11f5765f
 
 - A figure that is in a generated block of the report is checked by `node test/onyx/lab/make-report.mts --check`. Figures quoted elsewhere come from the files named here.
 - 50,000 simulated episodes are not coding tasks, and 0 of 3,739 is a tally of exact reproduction on real commits, not a rate of failed tasks.
-- Anything that attributes personal work to the maintainer is in [OWNERSHIP.md](./OWNERSHIP.md), marked for the maintainer to confirm or replace.
+- Nothing here says who on the project did what: the records show that work exists and where, not who decided or reviewed it.
