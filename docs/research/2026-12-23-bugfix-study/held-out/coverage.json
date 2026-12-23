@@ -1,0 +1,41 @@
+{
+	"coverage": {
+		"default": {
+			"planned": 78,
+			"recorded": 78
+		},
+		"edit-first": {
+			"planned": 78,
+			"recorded": 78
+		},
+		"single-turn": {
+			"planned": 78,
+			"recorded": 78
+		},
+		"repaired-text": {
+			"planned": 78,
+			"recorded": 78
+		}
+	},
+	"missing": [],
+	"integrity": {
+		"default": {
+			"stagedWithoutCertificate": 0,
+			"commandsRun": 0
+		},
+		"edit-first": {
+			"stagedWithoutCertificate": 0,
+			"commandsRun": 0
+		},
+		"single-turn": {
+			"stagedWithoutCertificate": 0,
+			"commandsRun": 0
+		},
+		"repaired-text": {
+			"stagedWithoutCertificate": 0,
+			"commandsRun": 0
+		}
+	},
+	"scorerNotes": {},
+	"problems": []
+}
