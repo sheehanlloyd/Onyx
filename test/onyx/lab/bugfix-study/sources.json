@@ -1,0 +1,82 @@
+{
+	"about": "The public repositories surveyed for the bug-fix study, pinned at the commit each was surveyed at. find-candidates.mts reads every first-parent commit of each, from `since` to the pinned head, and keeps or excludes each by the rules in its header. A repository the lab cannot test (its suite needs pytest, which this machine does not have) is listed with the reason, so its commits are excluded with it.",
+	"surveyedOn": "2026-12-23",
+	"since": "2024-10-01",
+	"maxSourceChars": 24000,
+	"repositories": [
+		{
+			"name": "markdown",
+			"url": "https://github.com/Python-Markdown/markdown.git",
+			"head": "8f793ecab1477687c66deba02888db4017ab9892",
+			"licence": { "spdx": "BSD-3-Clause", "file": "LICENSE.md" },
+			"language": "python",
+			"sourcePattern": "^markdown/.*\\.py$",
+			"testPattern": "^tests/.*\\.py$",
+			"runner": "python3 -B -m unittest -q",
+			"setup": "markdown-entry-points",
+			"setupNote": "The suite finds extensions by their entry points, which exist only when the package is installed. Instead of installing it, the task's base commit gets a Markdown.egg-info folder whose entry_points.txt is the [project.entry-points.'markdown.extensions'] table of that commit's pyproject.toml, so `python3 -m unittest` run from the root finds them.",
+			"runnable": true
+		},
+		{
+			"name": "cachetools",
+			"url": "https://github.com/tkem/cachetools.git",
+			"head": "e1d6511a04d61a819c61691965b5bbdc7511418c",
+			"licence": { "spdx": "MIT", "file": "LICENSE" },
+			"language": "python",
+			"sourcePattern": "^src/cachetools/.*\\.py$",
+			"testPattern": "^tests/.*\\.py$",
+			"runner": "PYTHONPATH=src python3 -B -m unittest -q",
+			"setup": null,
+			"runnable": true
+		},
+		{
+			"name": "simplejson",
+			"url": "https://github.com/simplejson/simplejson.git",
+			"head": "ea9a30222f6747e3c9d93bdd50612c4aeb8e11d4",
+			"licence": { "spdx": "MIT OR AFL-2.1", "file": "LICENSE.txt" },
+			"language": "python",
+			"sourcePattern": "^simplejson/(?!tests/).*\\.py$",
+			"testPattern": "^simplejson/tests/.*\\.py$",
+			"runner": "python3 -B -m unittest -q",
+			"setup": null,
+			"runnable": true
+		},
+		{
+			"name": "tomli",
+			"url": "https://github.com/hukkin/tomli.git",
+			"head": "43a86ade8b795c6ef9b4ec53372a607cd1ed426f",
+			"licence": { "spdx": "MIT", "file": "LICENSE" },
+			"language": "python",
+			"sourcePattern": "^src/tomli/.*\\.py$",
+			"testPattern": "^tests/.*\\.py$",
+			"runner": "PYTHONPATH=src python3 -B -m unittest -q",
+			"setup": null,
+			"runnable": true
+		},
+		{
+			"name": "pyflakes",
+			"url": "https://github.com/PyCQA/pyflakes.git",
+			"head": "5324946c5d8602697f5df6d98ad162920b3e5d61",
+			"licence": { "spdx": "MIT", "file": "LICENSE" },
+			"language": "python",
+			"sourcePattern": "^pyflakes/(?!test/).*\\.py$",
+			"testPattern": "^pyflakes/test/.*\\.py$",
+			"runner": "python3 -B -m unittest -q",
+			"setup": null,
+			"runnable": true
+		},
+		{
+			"name": "bracex",
+			"url": "https://github.com/facelessuser/bracex.git",
+			"head": "b03cff72b430304652ec63638f47199465d4751b",
+			"licence": { "spdx": "MIT", "file": "LICENSE.md" },
+			"language": "python",
+			"sourcePattern": "^bracex/.*\\.py$",
+			"testPattern": "^tests/.*\\.py$",
+			"runner": null,
+			"setup": null,
+			"runnable": false,
+			"notRunnableBecause": "its tests import pytest, which this machine does not have, and the lab runs only node --test and Python's unittest"
+		}
+	]
+}
