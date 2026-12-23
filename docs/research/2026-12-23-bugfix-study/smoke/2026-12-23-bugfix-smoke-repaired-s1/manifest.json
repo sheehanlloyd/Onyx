@@ -1,7 +1,7 @@
 {
 	"version": 1,
 	"name": "2026-12-23-bugfix-smoke-repaired-s1",
-	"createdAt": "2026-12-23T06:53:25.217Z",
+	"createdAt": "2026-12-23T11:46:09.434Z",
 	"models": [
 		{
 			"identifier": "ollama:qwen2.5-coder:7b",

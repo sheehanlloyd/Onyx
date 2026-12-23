@@ -455,7 +455,7 @@
 	],
 	"sha256": "476950d9ab6ae0f06e05d62c361e20cdc849320a2be5a1a55ca42216b826562f",
 	"code": {
-		"src": "7590d592e0a1afd3d6f6a54580ae64fedc8b39e4",
+		"src": "d6bd72c6fd81286ac3a8382aa13393f12e15c72a",
 		"lab": {
 			"test/onyx/lab/test-scorer.mts": "3bfb992a9286ea45799839df64ead6d859e8dccc31a93459fd83a0907b26b9e9",
 			"test/onyx/lab/run-lab.mts": "215ad183b1e57c6ad86727c58cbb22fed0b13a97ff66632eafe6ef139ec2d8ad",
@@ -465,7 +465,7 @@
 			"test/onyx/lab/bugfix-study/make-campaigns.mts": "32adaf8e3e7fb406fe69a2a65d7e31e38f704d3961186aba6c71d650db4f4e70",
 			"test/onyx/lab/bugfix-study/analyze-study.mts": "7bc9ab038904ee092a18c6c38d7272f616bfda3aaf13597ff5c66c6e168b6c5e"
 		},
-		"sha256": "b329e5bdd4ca093bda34de633dae3d6fa4776b0ba4fa3418499dd81fa6b69423"
+		"sha256": "353d54ccb0e46c0b17ec8164bd2a426581b4e31254a9be7a95cbda480f892050"
 	},
 	"sets": {
 		"smoke": {
@@ -487,7 +487,7 @@
 					"campaign": "1075a7ecbc629c68809c075dc8b988327ebe99f10e504b50d7cdc89a5dd8f7e6"
 				}
 			},
-			"plan": "6c8f0352b63e6d0f5e3f5b9dfe34345d09d381fb9cf35177222a82c0cb2fed85"
+			"plan": "d379f5b87b9dc84bdb61473d648c3cbf95ab17489ffe65bfec5346bf2732c507"
 		},
 		"held-out": {
 			"study": "ebf2f1dfdc624eff911f87daa53a5d207dbff2be31bf1e0d9e5a727ddd546bce",
@@ -538,9 +538,9 @@
 					"campaign": "9f0d59684f108c77c2de442d75b2cd853b05c61f0c400298c77f81386245e0db"
 				}
 			},
-			"plan": "5a1196d85d7a123b6fae31c23588712386dae6f01f0472c4abbffbadb966664f"
+			"plan": "b2f37399aa0044f5be86752fb95ddcfcd7d3290a48fb8a0b618d0d163c5b6ae1"
 		}
 	},
-	"protocolSha256": "150209c03022874f21ddce54a6ddc781df60fd0ac11779ec0eeabf0b8b490074",
+	"protocolSha256": "4cd488ff4c4ddbc9be60885ee890fc72121d9e1ac30465c69d52049e6386e2f8",
 	"clusters": "b3598a9f47ce8e3289984ebf3616f359756dd636aa86d4140f7cc9cd799063ed"
 }
