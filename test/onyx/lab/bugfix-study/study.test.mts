@@ -21,7 +21,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { consentGate, LabTestScorer, type ILabCommandRun, type ILabTestTask, type LabCommandGate } from '../test-scorer.mts';
 import { digestProblems, integrityOf, leftoverPaths, loadStudy, planOf, planText, recordProblems, redact, redactionRules, setHashes, staticProblems, valueHash, type ICell, type IFreeze, type IStudy } from './check-study.mts';
-import { analyze, clusterRobust, studentQuantile, type ICellRow } from './analyze-study.mts';
+import { analyze, cellOf, clusterRobust, studentQuantile, type ICellRow } from './analyze-study.mts';
 import { sha256 } from './find-candidates.mts';
 import { clustersOf, folderHash, promptOf, split, taskIdOf } from './make-tasks.mts';
 
@@ -337,6 +337,28 @@ test('the integrity detector counts a staged edit without its certificate and a 
 		integrity: { stagedWithoutCertificate: 1, commandsRun: 1 },
 		digests: ['single-s2: no runtime digest equal to the registered one after it'],
 	});
+});
+
+test('a run\'s ending in its outcome record changes no cell: no proposal is the scorer\'s verdict on the task\'s file, and cut off is the turn\'s stream end', () => {
+	const record = (ending: string | undefined, streamEnd: string, edits: readonly { ok: boolean; call: string }[]) => {
+		const events: { kind: string; data: { streamEnd?: string; status?: string; ending?: string; decision?: string } }[] = [{ kind: 'traceTurn', data: { streamEnd } }, { kind: 'outcome', data: ending ? { status: 'completed', ending } : { status: 'completed' } }];
+		return { unit: 'u', task: 't', seed: 1, configuration: 'constrained-edit-first', outcome: 'attempted', durationMs: 1000, harnessHash: 'h', edits, events };
+	};
+	const noFile = { unit: 'u', tests: { verdict: 'no-proposal', solved: false } };
+	const read = (ending: string | undefined, streamEnd: string, edits: readonly { ok: boolean; call: string }[] = []) => {
+		const { durationMs, ...cell } = cellOf('edit-first', 'A', record(ending, streamEnd, edits), noFile);
+		return { cell, integrity: integrityOf(record(ending, streamEnd, edits)), durationMs };
+	};
+	const plain = read(undefined, 'stop');
+	assert.deepStrictEqual({
+		// The app's own ending, with and without it: the same cell.
+		noProposal: read('no-proposal', 'stop'),
+		// A run that staged an edit to some other file holds a proposal, so the app writes no ending; the study still reads no proposal for the task's file.
+		otherFile: read(undefined, 'stop', [{ ok: true, call: 'c1' }]).cell.noProposal,
+		// A reply stream that ended without a finish signal: the ending says cut-off, the registered cut-off rate counts only a turn that stopped at the length cap.
+		cutOffEnding: read('cut-off', 'truncated').cell.cutOff,
+		lengthCap: read(undefined, 'length').cell.cutOff,
+	}, { noProposal: plain, otherFile: true, cutOffEnding: false, lengthCap: true });
 });
 
 test('the clusters join tasks that share a source file or a test module', () => {
