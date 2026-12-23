@@ -6,6 +6,7 @@
 import assert from 'assert';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { timeout } from '../../../../../base/common/async.js';
 import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
 import { Event } from '../../../../../base/common/event.js';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
@@ -673,6 +674,11 @@ suite('OnyxChangeSetService', () => {
 		const OTHER = 'src/other.ts';
 		const OTHER_FILE = 'export const one = 1;\nexport const two = 2;\n';
 		const TWO = { search: 'export const two = 2;', replace: 'export const two = 2; // staged' };
+		/** The notes and acceptances a run's journal holds, in order: what the run says became of its proposals. */
+		const decisionsOf = (rig: OnyxSimRig, runId: string) => (rig.journalsByRun.get(runId) ?? []).map(line => JSON.parse(line) as { kind: string; data: { label?: string; path?: string; hunk?: string } })
+			.filter(event => event.kind === 'acceptance' || (event.kind === 'note' && /accept/i.test(event.data.label ?? '')))
+			.map(event => event.kind === 'acceptance' ? `acceptance ${event.data.path} ${event.data.hunk}` : `note ${event.data.label}`);
+
 		test('staging writes neither the buffer nor the disk; an accept changes the buffer and leaves it unsaved; only a save writes the disk', async () => {
 			const result = await withRig(async rig => {
 				await rig.changeSet.stage(PATH, [ADD]);
@@ -749,6 +755,33 @@ suite('OnyxChangeSetService', () => {
 				buffer: FILE.replace(ADD.search, '\treturn Number(a) + Number(b);').replace(SUB.search, SUB.replace),
 				dirty: true,
 				disk: true,
+			});
+		});
+
+		test('a refused accept is on the record of the run that proposed the edit, and only an accept that landed is recorded as an acceptance', async () => {
+			const result = await withRig(async rig => {
+				const run = rig.controlPlane.beginRun({ sessionResource: URI.parse('onyx-test://h1'), requestId: 'h1', title: 'h1', task: 'quick-edit', modelKey: 'auto' });
+				await rig.changeSet.stage(PATH, [ADD, SUB], run.runId);
+				const [first, second] = staged(rig)!.hunks.map(hunk => hunk.id);
+				run.complete('completed');
+				// After the run has ended the user rewrites hunk 1's line, then accepts what was shown as hunk 1.
+				const model = rig.textModel(PATH)!;
+				model.pushEditOperations(null, [{ range: { startLineNumber: 2, startColumn: 1, endLineNumber: 2, endColumn: model.getLineMaxColumn(2) }, text: '\treturn Number(a) + Number(b);' }], () => null);
+				const userText = rig.buffer(PATH);
+				const refused = await rig.changeSet.acceptHunk(PATH, first);
+				const keptUsersText = rig.buffer(PATH) === userText;
+				const landed = await rig.changeSet.acceptHunk(PATH, second);
+				await timeout(0);
+				return { refused: refused.applied ? 'applied' : refused.reason, keptUsersText, landed, record: decisionsOf(rig, run.runId) };
+			});
+			assert.deepStrictEqual(result, {
+				refused: 'conflict',
+				keptUsersText: true,
+				landed: { applied: true },
+				record: [
+					`note Accept of ${PATH} refused: the file changed under the reviewed hunk, so it no longer applies at one place. Nothing was applied; review it again.`,
+					`acceptance ${PATH} g1.h2`,
+				],
 			});
 		});
 
