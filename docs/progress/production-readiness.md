@@ -1,6 +1,6 @@
 # Production readiness (D8)
 
-Candidate: the packaged Onyx build of `12c719ce566`, which is `main` after sheehanlloyd/Onyx#56 and #57, built on the reference machine on 2026-12-18 (`records-after-57`). On 2026-12-18 the gates were not rerun on it, because the owner deferred the next gate run to the signed release candidate (STATE.md). The soak, the budgets and the egress audit (2026-12-18, 16:52:06 to 17:33:23 UTC, 30 idle minutes, [egress-audit.json](./egress-audit.json): **passed**) were taken on that build; the later commits change only records and documents (`candidate-evidence.mts` checks this for the soak, the egress audit and the budgets). The accessibility probe below is older: it is from the build of `5d07499ac2c`.
+Candidate: the packaged Onyx build of `12c719ce566`, which is `main` after sheehanlloyd/Onyx#56 and #57, built on the reference machine on 2026-12-18 (`records-after-57`). On 2026-12-18 the gates were not rerun on it, because the owner deferred the next gate run to the signed release candidate (STATE.md). The soak, the budgets and the egress audit (2026-12-18, 16:52:06 to 17:33:23 UTC, 30 idle minutes, [egress-audit.json](./egress-audit.json): **passed**) were taken on that build; the later commits change only records and documents (`candidate-evidence.mts` checks this for the soak, the egress audit and the budgets). The accessibility probe below is older: it is from the build of `5d07499ac2c`. What has changed on `main` since is in the Revision line of [STATE.md](./STATE.md).
 
 **What the records cover.** The soak, the egress audit, the budgets and the extension smoke were taken against the packaged build of `12c719ce566`, and `run-pr-checks.mts --full` and the end-to-end suite against the packaged app ran on `12c719ce566` itself. The commits after `12c719ce566` on `records-after-57` change only records, frames and documents.
 
@@ -43,7 +43,7 @@ Two product defaults were set for this rule (D1): extension update checks, auto-
 | .github/SECURITY.md | rewritten to the shipped model in Module 2; this module added the outbound-request list (now checked by the audit) and that extensions are code with no signature verification |
 | Issue and pull-request templates | present (`onyx_bug_report.yml`, `onyx_feature_request.yml`, `pull_request_template.md`) |
 | CITATION.cff | added (L19) |
-| Shipped identity | the hygiene check's identity scan passes. The built bundle no longer says "Microsoft Corporation" as its company or "All rights reserved" in its copyright string (`build/lib/electron.ts`, found in this pass). `product.json` still carries upstream's `defaultChatAgent` block with `aka.ms` and `api.github.com/copilot_internal` addresses, because core reads it without guards (REBASE.md); the audit saw none of them contacted |
+| Shipped identity | the hygiene check's identity scan passes. The built bundle no longer says "Microsoft Corporation" as its company or "All rights reserved" in its copyright string (`build/lib/electron.ts`, found in this pass). `product.json` still carries upstream's `defaultChatAgent` block, because core reads it without guards (REBASE.md). Since #41 its entitlement, sign-up and token addresses are empty and the remaining addresses are `aka.ms` documentation links (`.github/SECURITY.md`); the audit saw none of them contacted |
 
 ## Stability: one-hour soak
 

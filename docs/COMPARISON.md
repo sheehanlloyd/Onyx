@@ -1,6 +1,6 @@
 # How Onyx compares
 
-By what you are trying to do, from each project's own documentation, repository or release data, read on 2026-11-22. Where the documentation read was silent, the cell says so; that is not a "no". This table makes no claim that another tool cannot work offline, and no performance number for another product appears, because none was measured. The sources, with what could not be opened, are in [docs/COMPARISON.md](./COMPARISON.md).
+By what you are trying to do, from each project's own documentation, repository or release data, read on 2026-11-22. Where the documentation read was silent, the cell says so; that is not a "no". This table makes no claim that another tool cannot work offline, and no performance number for another product appears, because none was measured. The sources, with what could not be opened, are in [Sources](#sources), below.
 
 | You want to | Onyx | Cline | Zed | VS Code with your own model | Void | Continue |
 |---|---|---|---|---|---|---|

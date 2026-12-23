@@ -5,6 +5,7 @@ How to run the checks, and what runs in CI.
 ```bash
 ./scripts/test.sh --grep Onyx      # the Onyx unit tests, including parser fuzzing, the simulation smoke and the trace replay
 node test/onyx/mock-ollama.mts     # an OpenAI-compatible mock, no model needed
+pnpm run gulp compile-extensions   # once, before any end-to-end run: without the built-in extensions there is no TypeScript server
 node test/onyx/run-e2e.mts         # the end-to-end suite against a real workbench; it prints its own count
 node test/onyx/run-benchmarks.mts  # the benchmark charts' numbers, re-measured
 ONYX_PACKAGED_APP=../VSCode-darwin-arm64/Onyx.app node test/onyx/run-module-gate.mts --module 5   # everything, on a packaged build
